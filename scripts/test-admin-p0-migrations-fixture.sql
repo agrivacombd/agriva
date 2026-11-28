@@ -6,6 +6,45 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id uuid PRIMARY KEY,
   role text NOT NULL
 );
+-- Minimal authenticated Admin article catalogue fixture for route-level QA.
+-- Mirrors the read contract used by /admin/articles without importing unrelated
+-- editorial-generation dependencies into this isolated migration fixture.
+CREATE TABLE IF NOT EXISTS public.content_drafts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_type text NOT NULL DEFAULT 'article',
+  title text,
+  primary_keyword text,
+  status text NOT NULL DEFAULT 'draft',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  slug text,
+  meta_title text,
+  meta_description text,
+  deleted_at timestamptz
+);
+ALTER TABLE public.content_drafts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ci_admin_content_drafts_read ON public.content_drafts;
+CREATE POLICY ci_admin_content_drafts_read ON public.content_drafts
+  FOR SELECT TO authenticated
+  USING (EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = auth.uid() AND p.role = 'admin'
+  ));
+GRANT SELECT ON public.content_drafts TO authenticated;
+INSERT INTO public.content_drafts (
+  id, content_type, title, primary_keyword, status, slug, meta_title, meta_description
+) VALUES (
+  'a2200000-0000-4000-8000-000000000001',
+  'article',
+  'Synthetic Admin QA article',
+  'agriva test article',
+  'draft',
+  'synthetic-admin-qa-article',
+  'Synthetic AGRIVA Admin QA article title',
+  'A synthetic article record used only to validate the authenticated Admin article catalogue in isolated CI.'
+)
+ON CONFLICT (id) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS public.admin_audit_log (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   admin_id uuid NOT NULL,
