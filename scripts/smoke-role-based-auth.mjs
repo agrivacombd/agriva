@@ -98,6 +98,7 @@ assert.match(orgMigration, /o\.status = 'verified'/, "suspended organizations mu
 assert.match(orgMigration, /DROP POLICY IF EXISTS "products_seller_insert"/);
 assert.match(orgMigration, /CREATE POLICY "marketplace_orders_parties_read"/);
 assert.match(orgMigration, /can_manage_organization_marketplace\(v_order\.organization_id, 'manage_orders'\)/);
+assert.match(orgMigration, /v_order\.organization_id IS NULL AND v_order\.farmer_id = v_uid/, "organization orders must never fall back to legacy farmer ownership after staff grants are revoked");
 assert.match(orgMigration, /CREATE POLICY "Sellers can upload own product images"/, "organization catalog staff must be able to upload only to their own actor folder");
 assert.match(sellerProductApi, /farmer_id: access\.organizationOwnerId/);
 assert.match(sellerProductApi, /organization_id: access\.organizationId/);
