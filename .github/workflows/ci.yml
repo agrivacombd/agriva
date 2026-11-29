@@ -107,6 +107,8 @@ jobs:
         run: npm run test:marketplace-purchase-options
       - name: Checkout error disclosure regression test
         run: npm run test:checkout-error-safety
+      - name: Order confirmation SMS safety regression
+        run: npm run test:order-confirmation-sms
       - name: API role and error disclosure regression test
         run: npm run test:api-role-hardening
       - name: Order notifications and admin click-through regression test
