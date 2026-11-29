@@ -9,6 +9,8 @@ type Scope = "identity" | "seller" | "plant";
 type StatusFilter = "pending" | "approved" | "rejected" | "all";
 type Props = { scope: Scope; status?: string; q?: string; category?: string };
 type ApplicantContact = { user_id: string; email: string | null; auth_phone: string | null; phone_verified: boolean };
+type SellerGrant = { user_id: string; scope_id: string | null; granted_at: string; reason: string | null };
+type SellerOrganization = { id: string; name: string; organization_type: string; status: string };
 
 const STATUS_FILTERS: StatusFilter[] = ["pending", "approved", "rejected", "all"];
 const STATUS_LABELS: Record<StatusFilter, string> = {
@@ -90,6 +92,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   const isSeller = scope === "seller";
   const isPlant = scope === "plant";
   const moduleKey = isSeller ? "marketplace" : isPlant ? "plant_market" : null;
+  const directoryModule = moduleKey;
   const basePath = isSeller ? "/admin/seller-applications" : isPlant ? "/admin/plant-market-applications" : "/admin/identity-verification";
   const title = isSeller ? "Marketplace seller applications" : isPlant ? "Plant Market seller verification" : "Identity verification";
   const description = isSeller
@@ -111,7 +114,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   const userIds = [...new Set(applications.map((item) => item.user_id))];
   const contactUserIds = [...new Set(applications.filter((item) => item.module === "plant_market" || item.module === "marketplace").map((item) => item.user_id))];
 
-  const [pendingCount, approvedCount, rejectedCount, allCount, profilesResult, eventsResult, contactsResult] = await Promise.all([
+  const [pendingCount, approvedCount, rejectedCount, allCount, eventsResult, sellerGrantsResult] = await Promise.all([
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
       .in("status", ["pending", "under_review"]).match(moduleKey ? { module: moduleKey } : {}),
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
@@ -120,12 +123,35 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
       .eq("status", "rejected").match(moduleKey ? { module: moduleKey } : {}),
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
       .match(moduleKey ? { module: moduleKey } : {}),
-    userIds.length ? supabase.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
     ids.length ? supabase.from("module_access_application_events")
       .select("id,application_id,actor_id,event_type,note,created_at")
       .in("application_id", ids).order("created_at", { ascending: false }).limit(1000)
       : Promise.resolve({ data: [], error: null }),
+    directoryModule ? supabase.from("user_module_grants")
+      .select("user_id,scope_id,granted_at,reason")
+      .eq("module", directoryModule).eq("permission", "create").eq("status", "active")
+      .eq("scope_type", directoryModule === "marketplace" ? "organization" : "global")
+      .order("granted_at", { ascending: false }).limit(500)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  const sellerGrantRows = (sellerGrantsResult.data || []) as SellerGrant[];
+  const directoryUserIds = [...new Set(sellerGrantRows.map((grant) => grant.user_id))];
+  const directoryOrgIds = [...new Set(sellerGrantRows.map((grant) => grant.scope_id).filter((id): id is string => Boolean(id)))];
+  const allUserIds = [...new Set([...userIds, ...directoryUserIds])];
+  const contactUserIds = [...new Set([
+    ...applications.filter((item) => item.module === "plant_market" || item.module === "marketplace").map((item) => item.user_id),
+    ...directoryUserIds,
+  ])];
+
+  const [profilesResult, contactsResult, organizationsResult, sourceApplicationsResult] = await Promise.all([
+    allUserIds.length ? supabase.from("profiles").select("id,full_name").in("id", allUserIds) : Promise.resolve({ data: [], error: null }),
     contactUserIds.length ? supabase.rpc("admin_get_seller_application_contacts", { p_user_ids: contactUserIds }) : Promise.resolve({ data: [], error: null }),
+    directoryOrgIds.length ? supabase.from("organizations").select("id,name,organization_type,status").in("id", directoryOrgIds) : Promise.resolve({ data: [], error: null }),
+    directoryUserIds.length ? supabase.from("module_access_applications")
+      .select("id,user_id,module,applicant_data,created_at").in("user_id", directoryUserIds)
+      .in("module", ["plant_market", "marketplace"]).order("created_at", { ascending: false }).limit(1000)
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   const profileNames = new Map((profilesResult.data || []).map((profile) => [profile.id, profile.full_name]));
@@ -133,6 +159,30 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   for (const contact of (contactsResult.data || []) as ApplicantContact[]) {
     contactsByUser.set(contact.user_id, contact);
   }
+  const organizationsById = new Map((organizationsResult.data || []).map((organization) => [organization.id, organization as SellerOrganization]));
+  const sourceApplicationByUser = new Map<string, { id: string; module: string; applicant_data: Record<string, unknown> }>();
+  for (const application of sourceApplicationsResult.data || []) {
+    if (!sourceApplicationByUser.has(application.user_id)) {
+      sourceApplicationByUser.set(application.user_id, {
+        id: application.id,
+        module: application.module,
+        applicant_data: (application.applicant_data || {}) as Record<string, unknown>,
+      });
+    }
+  }
+  const activeSellerDirectory = sellerGrantRows.map((grant) => {
+    const sourceApplication = sourceApplicationByUser.get(grant.user_id) || null;
+    const sourceDetails = sourceApplication?.applicant_data || {};
+    return {
+      userId: grant.user_id,
+      name: String(sourceDetails.contact_name || sourceDetails.organization_name || sourceDetails.nursery_name || profileNames.get(grant.user_id) || "Seller"),
+      contact: contactsByUser.get(grant.user_id) || null,
+      organization: grant.scope_id ? organizationsById.get(grant.scope_id) || null : null,
+      grantedAt: grant.granted_at,
+      reason: grant.reason,
+      sourceApplication,
+    };
+  });
   const eventsByApplication = new Map<string, typeof eventsResult.data>();
   for (const event of eventsResult.data || []) {
     const current = eventsByApplication.get(event.application_id) || [];
@@ -166,6 +216,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   }));
 
   const needle = q.trim().toLocaleLowerCase();
+  const filteredSellerDirectory = activeSellerDirectory.filter((seller) => !needle || [seller.name, seller.userId, seller.contact?.email, seller.contact?.auth_phone, seller.organization?.name, seller.sourceApplication?.id].join(" ").toLocaleLowerCase().includes(needle));
   const searchedItems = needle ? items.filter((app) => [
     app.id, app.user_id, app.applicantName, app.module, app.applicant_type,
     textValue(app.details.seller_category), textValue(app.details.district), textValue(app.details.upazila), textValue(app.details.full_address),
@@ -223,6 +274,34 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
       </section>
 
       {hasCountErrors && <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">এক বা একাধিক status count লোড করা যায়নি। “—” মানে unavailable; এটিকে শূন্য হিসেবে গণ্য করবেন না।</p>}
+
+      {(isSeller || isPlant) && <section className="mt-6 rounded-2xl border border-[#dce9d8] bg-[#f7fbf5] p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#779080]">Approved access directory</p>
+            <h2 className="mt-1 text-lg font-black text-[#173b2d]">Active {isPlant ? "Plant Market" : "Marketplace"} sellers</h2>
+            <p className="mt-1 text-xs leading-5 text-[#637568]">Users with an active seller-create permission, including people appointed from an application in the other marketplace.</p>
+          </div>
+          <span className="rounded-xl border border-[#dce7dc] bg-white px-3 py-2 text-xs font-bold text-[#41634d]">{filteredSellerDirectory.length} active seller access records</span>
+        </div>
+        {filteredSellerDirectory.length > 0 ? <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          {filteredSellerDirectory.map((seller) => <article key={seller.userId + (seller.organization?.id || "plant")} className="rounded-xl border border-[#e1e9df] bg-white p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0"><h3 className="break-words text-sm font-black text-[#234b35]">{seller.name}</h3><p className="mt-1 break-all text-[11px] text-[#829084]">User ID: {seller.userId}</p></div>
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-800">Active seller</span>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-lg bg-[#f8faf6] p-2.5"><p className="text-[10px] font-bold text-[#829084]">Account email</p><p className="mt-1 break-all text-xs font-semibold">{seller.contact?.email || "Not available"}</p></div>
+              <div className="rounded-lg bg-[#f8faf6] p-2.5"><p className="text-[10px] font-bold text-[#829084]">Verified phone</p><p className="mt-1 break-all text-xs font-semibold">{seller.contact?.auth_phone || "Not available"} · {seller.contact?.phone_verified ? "Verified" : "Unverified"}</p></div>
+              {seller.organization && <div className="rounded-lg bg-[#f8faf6] p-2.5 sm:col-span-2"><p className="text-[10px] font-bold text-[#829084]">Marketplace organization</p><p className="mt-1 text-xs font-semibold">{seller.organization.name} · {seller.organization.organization_type.replaceAll("_"," ")} · {seller.organization.status}</p></div>}
+              <div className="rounded-lg bg-[#f8faf6] p-2.5"><p className="text-[10px] font-bold text-[#829084]">Access granted</p><p className="mt-1 text-xs font-semibold">{new Date(seller.grantedAt).toLocaleString("en-GB")}</p></div>
+              <div className="rounded-lg bg-[#f8faf6] p-2.5"><p className="text-[10px] font-bold text-[#829084]">Appointment source</p><p className="mt-1 text-xs font-semibold">{seller.sourceApplication ? MODULE_LABELS[seller.sourceApplication.module] : "Admin appointment"}</p></div>
+            </div>
+            {seller.sourceApplication && <Link href={`${seller.sourceApplication.module === "plant_market" ? "/admin/plant-market-applications" : "/admin/seller-applications"}?status=all&q=${encodeURIComponent(seller.sourceApplication.id)}`} className="mt-3 inline-flex text-xs font-bold text-[#126b4f] underline underline-offset-2">View original application ↗</Link>}
+            {seller.reason && <p className="mt-2 break-words text-[10px] text-[#829084]">{seller.reason}</p>}
+          </article>)}
+        </div> : <div className="mt-4 rounded-xl border border-dashed border-[#dce7dc] bg-white p-4 text-sm text-[#718174]">No active seller appointments match this view.</div>}
+      </section>}
 
       <form method="get" className="mt-5 flex flex-col gap-2 rounded-2xl border border-[#e1e9df] bg-white p-3 shadow-[0_2px_12px_rgba(23,59,45,0.025)] sm:flex-row">
         <input type="hidden" name="status" value={activeStatus}/>
@@ -360,7 +439,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                     </select>
                   </div>}
                   <textarea name="reviewNote" maxLength={700} rows={2} placeholder="Appointment note (optional)" aria-label="Appointment note" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"/>
-                  <AdminConfirmSubmitButton confirmMessage="এই application approve করে নির্বাচিত seller module-গুলোতে access grant করবেন? ফোন verification ও organization scope server-এ যাচাই হবে।" className="min-h-11 rounded-xl bg-[#126b4f] px-4 text-sm font-bold text-white hover:bg-[#0f5942]">Approve & appoint seller</AdminConfirmSubmitButton>
+                  <AdminConfirmSubmitButton confirmMessage="এই application approve করে নির্বাচিত module-গুলোতে seller access grant করবেন? ফোন verification ও organization scope server-এ যাচাই হবে।" className="min-h-11 rounded-xl bg-[#126b4f] px-4 text-sm font-bold text-white hover:bg-[#0f5942]">Approve & appoint seller</AdminConfirmSubmitButton>
                 </form>
                 <form action={reviewModuleApplication} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                   <input type="hidden" name="applicationId" value={app.id}/>
