@@ -13,12 +13,12 @@ Supabase CLI intentionally excludes managed schemas such as auth and storage. Th
 
 ## Required GitHub Actions secrets
 
-In the private agrivacombd/agriva repository, open Settings → Secrets and variables → Actions and add:
+In the agrivacombd/agriva repository, open Settings → Secrets and variables → Actions and add:
 
 1. SUPABASE_DB_URL: Production database connection URI from Supabase Dashboard → Connect. Prefer the Session Pooler URI if the runner/network cannot reach the direct IPv6 endpoint. Keep the password embedded only in this GitHub secret.
 2. BACKUP_ENCRYPTION_PASSPHRASE: A unique, high-entropy passphrase (at least 32 random bytes). Store a separate copy in an approved password manager. Never commit it or paste it into chat.
 
-The workflow encrypts the archive with OpenSSL AES-256-CBC, PBKDF2 (600,000 iterations), and a random salt before uploading it as a GitHub Actions artifact. The artifact is retained for 30 days. GitHub artifact retention is temporary storage, not a durable off-site archive; periodically download the encrypted artifact to a separate secure location if longer retention is required.
+The workflow encrypts the archive with OpenSSL AES-256-CBC, PBKDF2 (600,000 iterations), and a random salt before uploading it as a GitHub Actions artifact. The artifact is retained for 30 days. The AGRIVA GitHub repository is public, so assume anyone may be able to download the workflow artifact. Only ciphertext is uploaded; never upload a plaintext dump. GitHub artifact retention is temporary storage, not a durable off-site archive; periodically download the encrypted artifact to a separate secure location if longer retention is required.
 
 ## Run and verify
 
