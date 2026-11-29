@@ -99,9 +99,9 @@ jobs:
         run: |
           set -euo pipefail
           tar -czf agriva-supabase-backup.tar.gz backup/
-          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \\
-            -in agriva-supabase-backup.tar.gz \\
-            -out agriva-supabase-backup.tar.gz.enc \\
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
+            -in agriva-supabase-backup.tar.gz \
+            -out agriva-supabase-backup.tar.gz.enc \
             -pass env:BACKUP_ENCRYPTION_PASSPHRASE
           sha256sum agriva-supabase-backup.tar.gz.enc > agriva-supabase-backup.tar.gz.enc.sha256
           rm -rf backup agriva-supabase-backup.tar.gz
