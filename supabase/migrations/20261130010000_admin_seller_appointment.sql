@@ -16,7 +16,7 @@ begin
   raise exception 'Too many seller applicant references' using errcode = '22023';
  end if;
  return query
- select u.id,u.email,u.phone,(u.phone is not null and u.phone_confirmed_at is not null)
+ select u.id,u.email::text,u.phone::text,(u.phone is not null and u.phone_confirmed_at is not null)
  from auth.users u
  where u.id = any(coalesce(p_user_ids,'{}'::uuid[]));
 end;
