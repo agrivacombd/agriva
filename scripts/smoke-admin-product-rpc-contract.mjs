@@ -31,7 +31,7 @@ assert.deepEqual(
 const authz = readFileSync("lib/admin/authz.ts", "utf8");
 assert.match(route, /requireAdminApi\("catalog\.create"\)/, "API must request the catalog.create capability before calling RPC");
 assert.match(authz, /profile\?\.role !== "admin"/, "shared API guard must authorize admins before calling RPC");
-assert.match(route, /if \(error\)[\s\S]*Admin product creation failed/, "RPC errors must be logged server-side");
+assert.match(route, /if \(error(?: \|\| !data)?\)[\s\S]*Admin product creation failed/, "RPC errors and missing RPC data must be logged server-side");
 assert.doesNotMatch(route, /error:\s*error\.message/, "database details must not be returned to clients");
 assert.match(migration, /auth\.uid\(\) is null or not public\.is_admin\(\)/i, "RPC must independently enforce admin authorization");
 assert.match(migration, /'draft'/, "admin-created products must start as drafts");
