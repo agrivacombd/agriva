@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
 
@@ -53,6 +54,7 @@ export default async function DashboardPage() {
   const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
   const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
+  const sellerNeedsPhoneVerification = !getVerifiedAuthPhone(user) && roles.some((role) => ["seller", "organization", "rooftop_gardener"].includes(role));
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-24 text-[#173b2d] md:pb-0">
@@ -67,7 +69,7 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">\n        {sellerNeedsPhoneVerification && <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-black text-amber-950">Seller Account-এর মোবাইল নম্বর Verify করা হয়নি</p><p className="mt-1 text-sm leading-6 text-amber-900">নতুন অর্ডার ও Seller Notification পেতে Account Information-এ ফোন নম্বর যোগ করে OTP Verify করুন।</p></div><Link href="/account/phone?next=%2Fdashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-amber-900 px-4 py-2 text-sm font-bold text-white">মোবাইল Verify করুন</Link></div>}
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#a67f25]">AGRIVA • PERSONAL DASHBOARD</p>
