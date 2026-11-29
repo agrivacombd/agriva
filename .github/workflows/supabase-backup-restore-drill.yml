@@ -18,12 +18,13 @@ concurrency:
 
 jobs:
   restore-drill:
-    name: Restore into disposable PostgreSQL 17
+    name: Restore into disposable Supabase-compatible PostgreSQL 17
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
       postgres:
-        image: postgres:17
+        # Same Supabase PostgreSQL image/version observed from the Production dump operation.
+        image: ghcr.io/supabase/postgres:17.12.0.002
         env:
           POSTGRES_PASSWORD: restore-drill-only
           POSTGRES_DB: agriva_restore_drill
@@ -70,7 +71,7 @@ jobs:
           test -s extracted/backup/schema.sql
           test -s extracted/backup/data.sql
 
-      - name: Prepare minimal Supabase compatibility objects
+      - name: Prepare minimal Supabase Auth compatibility objects
         env:
           PGPASSWORD: restore-drill-only
         run: |
@@ -88,9 +89,6 @@ jobs:
           CREATE OR REPLACE FUNCTION auth.role()
           RETURNS text LANGUAGE sql STABLE
           AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), current_user) $$;
-          CREATE EXTENSION IF NOT EXISTS pgcrypto;
-          CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-          CREATE EXTENSION IF NOT EXISTS pg_trgm;
           SQL
 
       - name: Restore roles, schema and data
@@ -114,7 +112,6 @@ jobs:
           DO $$
           DECLARE
             public_tables integer;
-            app_rows bigint;
           BEGIN
             SELECT count(*) INTO public_tables
             FROM information_schema.tables
@@ -122,10 +119,7 @@ jobs:
             IF public_tables < 1 THEN
               RAISE EXCEPTION 'Restore drill found no public application tables';
             END IF;
-            SELECT coalesce(sum(n_live_tup), 0) INTO app_rows
-            FROM pg_stat_user_tables
-            WHERE schemaname = 'public';
-            RAISE NOTICE 'Restore drill verified % public tables and approximately % rows', public_tables, app_rows;
+            RAISE NOTICE 'Restore drill verified % public application tables', public_tables;
           END $$;
           SQL
-          echo "Restore drill completed against an isolated ephemeral PostgreSQL 17 service."
+          echo "Restore drill completed against an isolated ephemeral Supabase PostgreSQL 17 service."
