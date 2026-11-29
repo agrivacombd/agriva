@@ -90,7 +90,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
   const router = useRouter();
   const isMarketplaceReturn = Boolean(returnTo && returnTo.startsWith("/marketplace/"));
   const isCustomOrderReturn = Boolean(returnTo && (returnTo === "/custom-order" || returnTo.startsWith("/custom-order?")));
-  const safeReturnTo = returnTo && (isMarketplaceReturn || isCustomOrderReturn) && !returnTo.startsWith("//") && !returnTo.includes("\\\\") ? returnTo : null;
+  const safeReturnTo = returnTo && (isMarketplaceReturn || isCustomOrderReturn) && !returnTo.startsWith("//") && !returnTo.includes("\\") ? returnTo : null;
   const [language, setLanguage] = useState<Language>("bn");
   const [method, setMethod] = useState<"email" | "phone">("email");
   const [fullName, setFullName] = useState("");
