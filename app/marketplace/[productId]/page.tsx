@@ -60,6 +60,14 @@ async function getPublicProduct(slugOrId: string): Promise<ProductRecord | null>
   const columns = "id,slug,name,category,category_slug,subcategory_slug,price,stock,unit,shipping_class,shipping_weight_grams,description,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt";
   const { data: bySlug } = await supabase.from("products").select(columns).eq("slug", normalized).eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).maybeSingle();
   if (bySlug) return bySlug as ProductRecord;
+  const { data: slugAlias } = await supabase.from("product_slug_history")
+    .select("product_id").eq("market", "marketplace").eq("old_slug", normalized).maybeSingle();
+  if (slugAlias?.product_id) {
+    const { data: aliasedProduct } = await supabase.from("products").select(columns)
+      .eq("id", slugAlias.product_id).eq("status", "active")
+      .eq("marketplace_channel", "marketplace").is("deleted_at", null).maybeSingle();
+    if (aliasedProduct) return aliasedProduct as ProductRecord;
+  }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalized)) return null;
   const { data: byId } = await supabase.from("products").select(columns).eq("id", normalized).eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).maybeSingle();
   return (byId as ProductRecord | null) ?? null;
