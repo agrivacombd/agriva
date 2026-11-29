@@ -1,4 +1,4 @@
-const ONE9_ENDPOINT = "https://sms.one9.one/api/v3/sms/send";
+const ONE9_ENDPOINT = "https://sms.one9.one/sms/api?action=send-sms";
 
 export const DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE =
   "AGRIVA: Your order #{{order_id}} is confirmed. মোট: ৳{{total_amount}}. ধন্যবাদ!";
@@ -46,10 +46,21 @@ export async function sendOrderConfirmationSms(
   if (!apiKey || !recipient || !message) return false;
 
   try {
+    const form = new URLSearchParams({
+      to: recipient,
+      from: "AGRIVA",
+      sms: message,
+    });
+    if (/[^\u0000-\u007f]/.test(message)) form.set("unicode", "1");
+
     const response = await fetch(ONE9_ENDPOINT, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ recipient, sender_id: "AGRIVA", message, type: "plain" }),
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: form.toString(),
       signal: AbortSignal.timeout(10000),
       cache: "no-store",
     });
