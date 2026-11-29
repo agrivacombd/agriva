@@ -35,11 +35,25 @@ DECLARE
   actor uuid := auth.uid();
 BEGIN
   IF OLD.slug IS DISTINCT FROM NEW.slug THEN
+    IF EXISTS (
+      SELECT 1 FROM public.product_slug_history
+      WHERE market = market_name AND old_slug = OLD.slug AND product_id <> NEW.id
+    ) THEN
+      RAISE EXCEPTION 'Historical product slug is already assigned to another product'
+        USING ERRCODE = '23505';
+    END IF;
+    IF EXISTS (
+      SELECT 1 FROM public.product_slug_history
+      WHERE market = market_name AND old_slug = NEW.slug AND product_id <> NEW.id
+    ) THEN
+      RAISE EXCEPTION 'Requested product slug is reserved by a previous URL'
+        USING ERRCODE = '23505';
+    END IF;
     INSERT INTO public.product_slug_history(market, product_id, old_slug, new_slug, changed_by)
     VALUES (market_name, NEW.id, OLD.slug, NEW.slug, actor)
     ON CONFLICT (market, old_slug) DO UPDATE
-      SET product_id = EXCLUDED.product_id, new_slug = EXCLUDED.new_slug,
-          changed_at = now(), changed_by = EXCLUDED.changed_by;
+      SET new_slug = EXCLUDED.new_slug, changed_at = now(), changed_by = EXCLUDED.changed_by
+      WHERE public.product_slug_history.product_id = EXCLUDED.product_id;
   END IF;
   RETURN NEW;
 END;
