@@ -132,6 +132,11 @@ assert.match(sellerTeamPage, /"use server"/, "invitation and permission mutation
 assert.match(supabaseAdmin, /import "server-only"/, "service-role client must never enter the browser bundle");
 assert.match(supabaseAdmin, /SUPABASE_SERVICE_ROLE_KEY/, "Auth invitations must use a server-only admin credential");
 assert.match(sellerProductsPage, /href="\/seller\/team"/, "catalog workspace must link to team permissions");
+assert.match(sellerProductsPage, /createAccess\.allowed/, "read-only staff must not see product creation controls");
+assert.match(sellerProductsPage, /updateAccess\.allowed/, "read-only staff must not see product edit controls");
+assert.match(sellerProductsPage, /teamAccess\.allowed/, "only owners should see team management navigation");
+assert.match(sellerOrdersPage, /teamAccess\.allowed/, "order managers must not receive owner-only team controls");
+
 assert.match(sellerOrdersPage, /href="\/seller\/team"/, "order workspace must link to team permissions");
 assert.match(dashboard, /findMarketplaceOrganizationWithAccess\("read"\)/, "active organization staff must receive a seller workspace even without a seller profile role");
 assert.match(dashboard, /organizationOrders\?\.allowed/, "order navigation must only appear for order-capable organization roles");
