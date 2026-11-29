@@ -299,7 +299,8 @@ BEGIN
   ELSE
     IF OLD.farmer_id IS DISTINCT FROM v_uid
        OR NEW.farmer_id IS DISTINCT FROM OLD.farmer_id
-       OR NEW.organization_id IS NOT NULL THEN
+       OR NEW.organization_id IS NOT NULL
+       OR NEW.created_by IS DISTINCT FROM OLD.created_by THEN
       RAISE EXCEPTION 'Cannot modify another seller listing or transfer ownership' USING ERRCODE = '42501';
     END IF;
   END IF;
@@ -327,7 +328,16 @@ DROP POLICY IF EXISTS "products_public_active" ON public.products;
 CREATE POLICY "products_public_active"
 ON public.products FOR SELECT
 USING (
-  status = 'active'
+  (
+    status = 'active'
+    AND (
+      organization_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.organizations o
+        WHERE o.id = organization_id AND o.status = 'verified'
+      )
+    )
+  )
   OR farmer_id = (SELECT auth.uid())
   OR (
     organization_id IS NOT NULL
