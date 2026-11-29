@@ -152,3 +152,15 @@ These findings raise a **P0 migration-drift/security verification gate**. They m
 3. Configure branch-scoped Preview Supabase variables and verify all public and server-side connection families point to staging. Do not reuse Production service-role or direct database credentials.
 4. Apply/replay the existing hardening migrations on isolated staging, then run `supabase/tests/security_definer_api_grants.sql`, Admin security regression tests, Marketplace/Plant Market RLS tests and authenticated synthetic E2E.
 5. Only after exact-commit Preview isolation and independent review, prepare a separate Production migration plan for explicit user approval.
+
+
+## 10. Free GitHub-only execution decision — 2026-11-29
+
+The owner has directed that remaining work proceed using GitHub Free facilities only. No paid Supabase branch/project or Vercel upgrade/quota purchase is authorized. Therefore:
+
+- Continue source review, SQL migration hardening, synthetic fixtures, local Supabase CLI integration, lint/type/build checks and browser E2E in GitHub Actions.
+- PR #416 exact head `d2dc287333868f332c2a83a690ad0306726f5d10` has a completed successful GitHub Actions run (`46256892954`). This is CI evidence only; it is not independent human review or hosted staging evidence.
+- PR #417 documentation head `b3a68d06370d9eae527098449d840e424baf4172` has an active CI run (`46258748736`): Quality completed successfully; isolated seller-verification E2E and local Supabase Auth/PostgREST jobs were still running at the time of this update.
+- PR #417's Vercel Preview deployment is READY, but no write-capable Preview QA is authorized because its Supabase target mapping is not verified as isolated.
+- Hosted staging creation and branch-scoped Vercel backend configuration are deferred. This is a deliberate no-cost boundary, not a completed release gate.
+- Do not merge PRs or change Production resources without explicit approval and the required independent review.
