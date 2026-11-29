@@ -24,6 +24,8 @@ export async function POST(request: NextRequest) {
   if (authError || !user) {
     return NextResponse.json({ error: "অর্ডার করতে আগে লগইন করুন।" }, { status: 401 });
   }
+  const verifiedPhone = getVerifiedAuthPhone(user);
+  if (!verifiedPhone) return NextResponse.json({ error: "অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
 
   const body = await request.json().catch(() => null);
   const rawAddress = body?.shippingAddress;
@@ -34,6 +36,7 @@ export async function POST(request: NextRequest) {
   if (!phone) {
     return NextResponse.json({ error: "বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।" }, { status: 400 });
   }
+  if (phone !== verifiedPhone) return NextResponse.json({ error: "ডেলিভারি নম্বরটি আপনার Verified Account নম্বরের সঙ্গে মিলছে না। Account Information থেকে নম্বর পরিবর্তন করে Verify করুন।", code: "PHONE_MISMATCH" }, { status: 409 });
 
   // New checkout asks for one full address. Map only user-provided details to
   // the legacy required RPC keys; no additional location is fabricated.
@@ -47,8 +50,7 @@ export async function POST(request: NextRequest) {
   const legacyArea = cleanText(rawAddress.unionOrArea, 120);
   const legacyStreet = cleanText(rawAddress.villageRoadHouse, 250);
 
-  // Guest checkout does not require SMS verification. The phone is collected
-  // for delivery coordination; anonymous users remain buyer-only at the DB layer.
+  // Anonymous guest sessions can verify a phone without creating a password-based account.
 
   const shippingAddress = {
     fullName: cleanText(rawAddress.fullName, 100),
