@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Clock3, FileEdit, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
