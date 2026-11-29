@@ -68,7 +68,7 @@ export async function PATCH(request: NextRequest) {
   for (const field of editableFields) {
     if (!(field in body)) continue;
     if (field === "slug") {
-      if (typeof body.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug) || body.slug.length > 90) return NextResponse.json({ error: "SEO URL Slug ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন দিয়ে ৩–৯০ অক্ষরে লিখুন।" }, { status: 400 });
+      if (typeof body.slug !== "string" || body.slug.length < 3 || body.slug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug)) return NextResponse.json({ error: "SEO URL Slug ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন দিয়ে ৩–৯০ অক্ষরে লিখুন।" }, { status: 400 });
       patch.slug = body.slug;
     } else if (field === "price" || field === "stock") {
       const n = Number(body[field]);
