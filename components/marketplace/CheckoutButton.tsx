@@ -248,7 +248,7 @@ export default function CheckoutButton({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 401) setLoginRequired(true);
-        if (res.status === 428 || data.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);
+        if (res.status === 428) setPhoneVerificationRequired(true);
         setMessage(typeof data.error === "string" ? data.error : "অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।");
         return;
       }
