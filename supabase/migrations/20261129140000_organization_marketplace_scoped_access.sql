@@ -408,6 +408,127 @@ USING (
   OR public.is_admin()
 );
 
+-- Replace the older restrictive Marketplace grant guards as well as the
+-- permissive policies above. Restrictive policies are ANDed with every
+-- permissive policy, so leaving the legacy owner-only predicate in place would
+-- silently block authorized organization staff even when the new RPC allows it.
+DROP POLICY IF EXISTS products_module_access_insert_guard ON public.products;
+CREATE POLICY products_module_access_insert_guard
+ON public.products AS RESTRICTIVE FOR INSERT TO authenticated
+WITH CHECK (
+  public.is_admin()
+  OR (
+    marketplace_channel = 'marketplace'
+    AND (
+      (
+        organization_id IS NOT NULL
+        AND public.can_manage_organization_marketplace(organization_id, 'manage_catalog')
+        AND farmer_id = (
+          SELECT o.owner_id FROM public.organizations o
+          WHERE o.id = organization_id AND o.status = 'verified'
+        )
+        AND created_by = (SELECT auth.uid())
+      )
+      OR (
+        organization_id IS NULL
+        AND farmer_id = (SELECT auth.uid())
+        AND EXISTS (
+          SELECT 1 FROM public.organizations o
+          WHERE o.owner_id = (SELECT auth.uid())
+            AND o.status = 'verified'
+            AND public.has_module_access('marketplace', 'create', 'organization', o.id)
+        )
+      )
+    )
+  )
+);
+
+DROP POLICY IF EXISTS products_module_access_update_guard ON public.products;
+CREATE POLICY products_module_access_update_guard
+ON public.products AS RESTRICTIVE FOR UPDATE TO authenticated
+USING (
+  public.is_admin()
+  OR (
+    marketplace_channel = 'marketplace'
+    AND (
+      (
+        organization_id IS NOT NULL
+        AND public.can_manage_organization_marketplace(organization_id, 'manage_catalog')
+        AND farmer_id = (
+          SELECT o.owner_id FROM public.organizations o
+          WHERE o.id = organization_id AND o.status = 'verified'
+        )
+      )
+      OR (
+        organization_id IS NULL
+        AND farmer_id = (SELECT auth.uid())
+        AND EXISTS (
+          SELECT 1 FROM public.organizations o
+          WHERE o.owner_id = (SELECT auth.uid())
+            AND o.status = 'verified'
+            AND public.has_module_access('marketplace', 'update', 'organization', o.id)
+        )
+      )
+    )
+  )
+)
+WITH CHECK (
+  public.is_admin()
+  OR (
+    marketplace_channel = 'marketplace'
+    AND (
+      (
+        organization_id IS NOT NULL
+        AND public.can_manage_organization_marketplace(organization_id, 'manage_catalog')
+        AND farmer_id = (
+          SELECT o.owner_id FROM public.organizations o
+          WHERE o.id = organization_id AND o.status = 'verified'
+        )
+      )
+      OR (
+        organization_id IS NULL
+        AND farmer_id = (SELECT auth.uid())
+        AND EXISTS (
+          SELECT 1 FROM public.organizations o
+          WHERE o.owner_id = (SELECT auth.uid())
+            AND o.status = 'verified'
+            AND public.has_module_access('marketplace', 'update', 'organization', o.id)
+        )
+      )
+    )
+  )
+);
+
+DROP POLICY IF EXISTS products_module_access_delete_guard ON public.products;
+CREATE POLICY products_module_access_delete_guard
+ON public.products AS RESTRICTIVE FOR DELETE TO authenticated
+USING (
+  public.is_admin()
+  OR (
+    marketplace_channel = 'marketplace'
+    AND (
+      (
+        organization_id IS NOT NULL
+        AND public.can_manage_organization_marketplace(organization_id, 'delete')
+        AND farmer_id = (
+          SELECT o.owner_id FROM public.organizations o
+          WHERE o.id = organization_id AND o.status = 'verified'
+        )
+      )
+      OR (
+        organization_id IS NULL
+        AND farmer_id = (SELECT auth.uid())
+        AND EXISTS (
+          SELECT 1 FROM public.organizations o
+          WHERE o.owner_id = (SELECT auth.uid())
+            AND o.status = 'verified'
+            AND public.has_module_access('marketplace', 'delete', 'organization', o.id)
+        )
+      )
+    )
+  )
+);
+
 -- Staff image uploads remain actor-scoped: each member may upload only into
 -- their own UUID folder, and only active catalog-capable organization members
 -- gain the organization pathway.
