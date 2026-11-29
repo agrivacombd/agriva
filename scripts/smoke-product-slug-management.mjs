@@ -11,7 +11,8 @@ const plantAdmin = readFileSync("app/api/admin/plant-market-products/route.ts", 
 const plantEditor = readFileSync("components/admin/PlantMarketProductReview.tsx", "utf8");
 const migration = readFileSync("supabase/migrations/20261129180000_product_slug_history_and_redirects.sql", "utf8");
 const marketplacePage = readFileSync("app/marketplace/[productId]/page.tsx", "utf8");
-const plantPage = readFileSync("app/plant-market/[slug]/page.tsx", "utf8");\nconst sitemap = readFileSync("app/sitemap.ts", "utf8");
+const plantPage = readFileSync("app/plant-market/[slug]/page.tsx", "utf8");
+const sitemap = readFileSync("app/sitemap.ts", "utf8");
 
 assert.match(slug, /transliterateProductName/);
 assert.match(slug, /productNameToSlug/);
@@ -26,5 +27,10 @@ assert.match(migration, /record_product_slug_change/);
 assert.match(migration, /products_record_slug_change/);
 assert.match(migration, /plant_market_products_record_slug_change/);
 assert.match(marketplacePage, /product_slug_history/);
-assert.match(plantPage, /product_slug_history/);\nassert.match(plantPage, /BreadcrumbList/);\nassert.match(plantPage, /breadcrumbSchema/);\nassert.match(plantPage, /locale:"bn_BD"/);\nassert.match(sitemap, /image_urls/);\nassert.match(sitemap, /images:/);
+assert.match(plantPage, /product_slug_history/);
+assert.match(plantPage, /BreadcrumbList/);
+assert.match(plantPage, /breadcrumbSchema/);
+assert.match(plantPage, /locale:"bn_BD"/);
+assert.match(sitemap, /image_urls/);
+assert.match(sitemap, /images:/);
 console.log("Product slug generation, admin editing and redirect regression checks passed.");
