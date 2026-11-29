@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
 import { notifyMarketplaceSeller } from "@/lib/sms/seller-order-notification";
 
 function cleanText(value: unknown, maxLength: number): string {
@@ -12,6 +13,8 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError) return NextResponse.json({ error: "লগইন করে অর্ডার করুন।" }, { status: 401 });
   if (!user) return NextResponse.json({ error: "লগইন করে অর্ডার করুন।" }, { status: 401 });
+  const verifiedPhone = getVerifiedAuthPhone(user);
+  if (!verifiedPhone) return NextResponse.json({ error: "অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ error: "অর্ডারের তথ্য সঠিক নয়।" }, { status: 400 });
   const productId = cleanText(body.productId, 64);
