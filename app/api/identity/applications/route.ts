@@ -28,9 +28,12 @@ function evidencePaths(value: unknown, userId: string): string[] | null {
   ) ? paths : null;
 }
 
-function isBangladeshPhone(value: string): boolean {
-  const normalized = value.replace(/[\s()-]/g, "");
-  return /^(?:\+?8801|01)[3-9]\d{8}$/.test(normalized);
+function normalizeBangladeshPhone(value: string): string | null {
+  const compact = value.trim().replace(/[\s()-]/g, "");
+  if (/^\+8801[3-9]\d{8}$/.test(compact)) return compact;
+  if (/^8801[3-9]\d{8}$/.test(compact)) return "+" + compact;
+  if (/^01[3-9]\d{8}$/.test(compact)) return "+88" + compact;
+  return null;
 }
 
 function isHttpsUrl(value: string): boolean {
@@ -102,6 +105,7 @@ export async function POST(request: NextRequest) {
 
   const contactName = clean(input.contactName, 120);
   const contactPhone = clean(input.contactPhone, 30);
+  const normalizedContactPhone = normalizeBangladeshPhone(contactPhone);
   const district = clean(input.district, 80);
   const upazila = clean(input.upazila, 80);
   const fullAddress = clean(input.fullAddress, 500);
@@ -109,8 +113,11 @@ export async function POST(request: NextRequest) {
   const validUpazila = districtRecord?.upazilas.some((item) => item.name === upazila) === true;
   const sourceDeclaration = clean(input.sourceDeclaration, 2000);
   const identityDocumentType = clean(input.identityDocumentType, 40);
-  if (!contactName || !isBangladeshPhone(contactPhone) || !districtRecord || !validUpazila || fullAddress.length < 5 || sourceDeclaration.length < 20) {
+  if (!contactName || !normalizedContactPhone || !districtRecord || !validUpazila || fullAddress.length < 5 || sourceDeclaration.length < 20) {
     return NextResponse.json({ error: "Contact name, valid Bangladesh phone, district, upazila, detailed address and a source declaration (at least 20 characters) are required." }, { status: 400 });
+  }
+  if (!user.phone_confirmed_at || user.phone !== normalizedContactPhone) {
+    return NextResponse.json({ error: "Verify this exact mobile number with SMS OTP before submitting the seller application." }, { status: 403 });
   }
   const validIdentityTypes = ["nid", "passport", "driving_license", "birth_registration"];
   if (!validIdentityTypes.includes(identityDocumentType)) return NextResponse.json({ error: "Select a valid identity document type." }, { status: 400 });
