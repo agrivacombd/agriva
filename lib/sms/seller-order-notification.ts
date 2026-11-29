@@ -18,10 +18,6 @@ function createServiceClient() {
   });
 }
 
-function money(value: number) {
-  return new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(Math.round(value));
-}
-
 export async function notifyMarketplaceSeller(orderId: string) {
   const supabase = createServiceClient();
   if (!supabase) return;
