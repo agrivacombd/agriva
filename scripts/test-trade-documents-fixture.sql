@@ -13,6 +13,9 @@ as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
 
+grant usage on schema auth to anon, authenticated;
+grant execute on function auth.uid() to anon, authenticated;
+
 create or replace function public.is_admin()
 returns boolean
 language sql stable
