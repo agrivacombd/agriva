@@ -11,7 +11,6 @@ import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
 import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
-import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 type Item = {
   id: string;
@@ -234,7 +233,7 @@ export default function Checkout() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        if (response.status === 428 || result.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);
+        if (response.status === 428) setPhoneVerificationRequired(true);
         throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
       }
       setConfirmed(true);
