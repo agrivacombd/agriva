@@ -92,7 +92,7 @@ export async function sendOrderConfirmationSms(
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: form.toString(),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
     const responseBody = await response.text();
@@ -136,7 +136,7 @@ export async function sendSellerOrderSms(
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: form.toString(),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
     const responseBody = await response.text();
