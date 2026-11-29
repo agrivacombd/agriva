@@ -55,6 +55,7 @@ export default function IdentityVerificationPage() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "আবেদন লোড করা যায়নি");
     setApplications(data.applications || []);
+    setPhoneVerificationRequired(data.phoneVerified !== true);
   }, [router]);
 
   useEffect(() => {
@@ -108,6 +109,11 @@ export default function IdentityVerificationPage() {
     event.preventDefault();
     const formElement = event.currentTarget;
     if (busy) return;
+    if (phoneVerificationRequired) {
+      setError(true);
+      setMessage("Seller আবেদন জমা দেওয়ার আগে Account Phone OTP দিয়ে Verify করুন।");
+      return;
+    }
     if (files.length < 1 || files.length > 5) {
       setError(true);
       setMessage("কমপক্ষে ১টি এবং সর্বোচ্চ ৫টি সহায়ক নথি নির্বাচন করুন।");
