@@ -196,7 +196,7 @@ export default function PhoneVerificationForm({ returnTo }: { returnTo: string }
           <button type="submit" disabled={busy} className="min-h-12 w-full rounded-xl bg-emerald-800 px-5 py-3 font-black text-white disabled:opacity-60">
             {busy ? "যাচাই হচ্ছে…" : "OTP Verify করুন"}
           </button>
-          <button type="button" onClick={() => void resendOtp()} disabled={busy || Date.now() - lastSentAt < 60000}
+          <button type="button" onClick={() => void resendOtp()} disabled={busy}
             className="w-full py-2 text-sm font-bold text-emerald-800 underline disabled:opacity-40">OTP আবার পাঠান</button>
           <button type="button" onClick={() => { setPendingPhone(""); setOtp(""); setMessage(""); }}
             className="w-full py-2 text-sm font-semibold text-slate-600 underline">নম্বর পরিবর্তন করুন</button>
