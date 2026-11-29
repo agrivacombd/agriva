@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Wheat } from "lucide-react";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import CheckoutButton from "@/components/marketplace/CheckoutButton";
 import RelatedProductUpsell from "@/components/marketplace/RelatedProductUpsell";
@@ -121,7 +121,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { productId } = await params;
   const product = await getPublicProduct(productId);
   if (!product) notFound();
-  if (normalizeSlug(productId) !== product.slug) redirect(`/marketplace/${product.slug}`);
+  if (normalizeSlug(productId) !== product.slug) permanentRedirect(`/marketplace/${product.slug}`);
 
   const taxonomy = getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug);
   const category = taxonomy?.category;
