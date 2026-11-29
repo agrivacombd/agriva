@@ -160,7 +160,7 @@ begin
     raise exception 'Admin access required' using errcode = '42501';
   end if;
 
-  if p_decision not in ('approved','rejected','needs_info') then
+  if p_decision is null or p_decision not in ('approved','rejected','needs_info') then
     raise exception 'Invalid review decision' using errcode = '22023';
   end if;
 
