@@ -8,6 +8,7 @@ import { AdminPage, AdminErrorState, AdminEmptyState } from "@/components/admin/
 type Scope = "identity" | "seller" | "plant";
 type StatusFilter = "pending" | "approved" | "rejected" | "all";
 type Props = { scope: Scope; status?: string; q?: string; category?: string };
+type ApplicantContact = { user_id: string; email: string | null; auth_phone: string | null; phone_verified: boolean };
 
 const STATUS_FILTERS: StatusFilter[] = ["pending", "approved", "rejected", "all"];
 const STATUS_LABELS: Record<StatusFilter, string> = {
@@ -128,7 +129,10 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   ]);
 
   const profileNames = new Map((profilesResult.data || []).map((profile) => [profile.id, profile.full_name]));
-  const contactsByUser = new Map((contactsResult.data || []).map((contact: { user_id: string; email: string | null; auth_phone: string | null; phone_verified: boolean }) => [contact.user_id, contact]));
+  const contactsByUser = new Map<string, ApplicantContact>();
+  for (const contact of (contactsResult.data || []) as ApplicantContact[]) {
+    contactsByUser.set(contact.user_id, contact);
+  }
   const eventsByApplication = new Map<string, typeof eventsResult.data>();
   for (const event of eventsResult.data || []) {
     const current = eventsByApplication.get(event.application_id) || [];
