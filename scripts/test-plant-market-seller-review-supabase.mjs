@@ -56,7 +56,7 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
   const evidenceTypes = ["nid_front", "nid_back", "nursery_photos"];
   const evidencePaths = [];
   for (const type of evidenceTypes) {
-    const objectPath = `${user.id}/${randomUUID()}-${type}.pdf`;
+    const objectPath = `${user.id}/${randomUUID()}.pdf`;
     const uploaded = await request(`/storage/v1/object/identity-verification/${objectPath}`, {
       method: "POST", key: serviceKey, token: serviceKey,
       rawBody: Buffer.from("%PDF-1.4\\nAGRIVA synthetic private " + type + "\\n%%EOF\\n"),
