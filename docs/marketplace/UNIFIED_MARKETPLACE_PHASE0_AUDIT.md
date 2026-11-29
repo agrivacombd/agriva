@@ -110,3 +110,45 @@ Adopt a **Unified Marketplace**:
 ## 8. Audit limitations
 
 This is a read-only integration and metadata audit. No live checkout/payment was made; no real customer data was inspected; no secrets were decrypted; no Production schema, data, Storage, Auth or Vercel configuration was changed. The exact Production Supabase project identity and the full live application behavior still need owner confirmation and isolated authenticated QA.
+
+
+## 9. P0.1/P0.2 follow-up — verified 2026-11-29
+
+This follow-up is based on Vercel environment metadata (decryption disabled), Supabase project metadata, migration history and read-only PostgreSQL catalog queries. No environment values or application data were read.
+
+### Preview isolation is not yet safe for new branches
+
+The Vercel project has generic `preview` + `production` environment entries for the same Supabase connection variable families, including:
+- `NEXT_PUBLIC_SUPABASE_URL` and public/anon key variants.
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`.
+- `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING`, `POSTGRES_HOST`, `POSTGRES_USER`, `POSTGRES_DATABASE`, `POSTGRES_PASSWORD`.
+
+Metadata also shows some historical feature branches have dedicated branch-scoped Preview overrides, but the current seller verification branch and the new unified marketplace audit branch do not have a complete isolated database override. Since values are intentionally not decrypted, the exact target mapping remains unverified. The risk is that generic Preview values can resolve to the same backend as Production.
+
+The full-schema candidate Supabase project currently lists only its default `main` branch. No isolated development branch was found. Creating a branch/project may incur cost; obtain user approval after presenting the quote before provisioning.
+
+### Migration drift observed on the full-schema candidate
+
+The candidate project's migration history ends at `20261128204243` and does not list the repository migrations:
+- `20261129120000_harden_security_definer_api_grants.sql`
+- `20261129130000_production_bulk_rpc_search_path_hardening.sql`
+
+The repository contains both migrations on main. This is evidence of schema/migration drift on this candidate, not proof that it is Production. Confirm environment mapping before any apply/reconcile action.
+
+### Read-only catalog verification
+
+On the full-schema candidate:
+- The five internal registry/idempotency/ranking tables all have RLS enabled, zero policies, and no direct SELECT/INSERT grants for anon or authenticated. This is intentional server-only isolation; do not add public policies merely to clear the Advisor warning.
+- `public.rls_auto_enable()` is still bound to the `ensure_rls` DDL event trigger and currently reports EXECUTE for both anon and authenticated.
+- The repository's unapplied `20261129120000` migration explicitly revokes API-role EXECUTE on this trigger-only function and hardens public-first SECURITY DEFINER search paths.
+- A read-only catalog query found 12 authenticated-callable SECURITY DEFINER functions with `search_path=public, pg_temp` on this candidate, including bulk-RFQ actions. The same repository migration is intended to harden these paths.
+
+These findings raise a **P0 migration-drift/security verification gate**. They must be resolved on a confirmed isolated staging target first, with the existing migration and regression SQL; no direct Production apply is authorized.
+
+### Next safe actions
+
+1. Confirm the authoritative Production Supabase project and exact Vercel-to-Supabase environment mapping through an authorized owner workflow, without exposing secret values.
+2. Obtain approval for a full-schema isolated Supabase staging branch/project if no existing active isolated environment is suitable; first present the actual quoted cost.
+3. Configure branch-scoped Preview Supabase variables and verify all public and server-side connection families point to staging. Do not reuse Production service-role or direct database credentials.
+4. Apply/replay the existing hardening migrations on isolated staging, then run `supabase/tests/security_definer_api_grants.sql`, Admin security regression tests, Marketplace/Plant Market RLS tests and authenticated synthetic E2E.
+5. Only after exact-commit Preview isolation and independent review, prepare a separate Production migration plan for explicit user approval.
