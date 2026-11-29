@@ -75,7 +75,7 @@ Implementation is staged in PR #435 on top of seller SMS PR #433 and buyer SMS P
 1. Confirm Supabase Auth SMS provider settings and test phone-change OTP with a dedicated test account.
 2. Add an explicit, time-boxed grace period for existing sellers and then enforce verified phone before new orders can be placed with those sellers.
 3. Move outbox enqueue into the checkout SQL transactions to close the post-commit enqueue gap, and add dead-letter monitoring plus an admin retry view.
-4. Add Admin visibility for pending seller phone verification and notification delivery health without exposing full phone numbers.
+4. Add Admin retry controls for dead-letter events with an audited action trail; the current Admin queue page is read-only and hides recipient phone/user identity.
 5. Add a separate verified alternate delivery-contact flow only if business requirements need SMS to the delivery recipient instead of the Account owner.
 
 ## Rollout safety
