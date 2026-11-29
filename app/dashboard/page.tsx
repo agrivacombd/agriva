@@ -36,7 +36,8 @@ const commonLinks: { label: string; href: string; icon: LucideIcon; description:
   { label: "শেখার কেন্দ্র", href: "/learn", icon: GraduationCap, description: "গাইড ও শিক্ষামূলক কনটেন্ট" },
   { label: "Green Impact", href: "/impact", icon: Sprout, description: "যাচাইযোগ্য সবুজ কার্যক্রমের প্রভাব দেখুন" },
   { label: "চাকরি", href: "/jobs", icon: Briefcase, description: "কৃষি খাতের কাজের সুযোগ" },
-  { label: "প্রোফাইল সেটিংস", href: "/profile", icon: Settings, description: "আপনার তথ্য ও পছন্দ আপডেট করুন" },
+  { label: "Account Settings", href: "/account/settings", icon: Settings, description: "ব্যক্তিগত ও ব্যবসায়িক তথ্য আপডেট করুন" },
+  { label: "ভূমিকা সেটিংস", href: "/profile", icon: Settings, description: "আপনার account-এর ভূমিকা পরিচালনা করুন" },
   { label: "মোবাইল নম্বর Verify", href: "/account/phone", icon: ShieldCheck, description: "Order SMS ও Seller Notification-এর জন্য নম্বর নিশ্চিত করুন" },
 ];
 
@@ -65,7 +66,7 @@ export default async function DashboardPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <BrandLogo href="/" imageClassName="h-10 w-40 sm:w-48" priority />
           <div className="flex items-center gap-3">
-            <Link href="/profile" className="hidden rounded-full border border-[#dce6da] px-4 py-2 text-sm font-semibold sm:block">প্রোফাইল সেটিংস</Link>
+            <Link href="/account/settings" className="hidden rounded-full border border-[#dce6da] px-4 py-2 text-sm font-semibold sm:block">Account Settings</Link>
             <SignOutButton />
             <span className="max-w-[140px] truncate rounded-full bg-[#eaf4eb] px-4 py-2 text-sm font-bold text-[#126b4f] sm:max-w-[220px]">{name}</span>
           </div>
