@@ -485,9 +485,12 @@ BEGIN
 
   IF v_old_status = p_status THEN
     IF NOT v_is_admin
-       AND v_order.farmer_id <> v_uid
        AND v_order.buyer_id IS DISTINCT FROM v_uid
-       AND (v_order.organization_id IS NULL OR NOT public.can_manage_organization_marketplace(v_order.organization_id, 'manage_orders')) THEN
+       AND NOT (
+         v_order.organization_id IS NOT NULL
+         AND public.can_manage_organization_marketplace(v_order.organization_id, 'manage_orders')
+       )
+       AND NOT (v_order.organization_id IS NULL AND v_order.farmer_id = v_uid) THEN
       RAISE EXCEPTION 'Not authorized' USING ERRCODE = '42501';
     END IF;
     RETURN v_order;
@@ -507,7 +510,7 @@ BEGIN
       (v_old_status = 'processing' AND p_status = 'shipped') OR
       (v_old_status = 'shipped' AND p_status = 'delivered') OR
       (v_old_status = 'delivered' AND p_status = 'completed');
-  ELSIF v_order.farmer_id = v_uid THEN
+  ELSIF v_order.organization_id IS NULL AND v_order.farmer_id = v_uid THEN
     v_allowed :=
       (v_old_status = 'pending' AND p_status = 'processing') OR
       (v_old_status = 'processing' AND p_status = 'shipped') OR
