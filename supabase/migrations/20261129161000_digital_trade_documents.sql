@@ -214,11 +214,7 @@ security definer
 set search_path = pg_catalog, public, private, pg_temp
 as $$
 declare
-  v_buyer_id uuid;
-  v_seller_id uuid;
-  v_item record;
-  v_offer record;
-  v_request record;
+  v_data record;
   v_buyer jsonb;
   v_seller jsonb;
   v_subtotal numeric(14,2);
@@ -229,10 +225,7 @@ begin
          i.product_name, i.quantity, i.unit, i.specification,
          o.unit_price, o.shipping_fee, o.extra_fee,
          r.district, r.upazila, q.details, q.lead_days
-    into v_buyer_id, v_seller_id,
-         v_item.product_name, v_item.quantity, v_item.unit, v_item.specification,
-         v_offer.unit_price, v_offer.shipping_fee, v_offer.extra_fee,
-         v_request.district, v_request.upazila, v_offer.details, v_offer.lead_days
+    into v_data
   from public.bulk_item_awards a
   join public.bulk_requests r on r.id = a.request_id
   join public.bulk_request_items i on i.id = a.item_id and i.request_id = a.request_id
@@ -243,18 +236,18 @@ begin
     and a.request_id = new.request_id
     and a.buyer_id = r.buyer_id;
 
-  if v_buyer_id is null or v_seller_id is null then
+  if v_data.buyer_id is null or v_data.wholesaler_id is null then
     raise exception 'Selected custom-order offer could not be resolved';
   end if;
 
   select jsonb_build_object('name', coalesce(nullif(full_name, ''), 'Buyer'), 'business_name', business_name)
-    into v_buyer from public.profiles where id = v_buyer_id;
+    into v_buyer from public.profiles where id = v_data.buyer_id;
   select jsonb_build_object('name', coalesce(nullif(full_name, ''), nullif(business_name, ''), 'Verified wholesaler'),
     'business_name', business_name, 'address', business_address, 'district', business_district)
-    into v_seller from public.profiles where id = v_seller_id;
+    into v_seller from public.profiles where id = v_data.wholesaler_id;
 
-  v_subtotal := round(v_item.quantity * v_offer.unit_price, 2);
-  v_total := v_subtotal + v_offer.shipping_fee + v_offer.extra_fee;
+  v_subtotal := round(v_data.quantity * v_data.unit_price, 2);
+  v_total := v_subtotal + v_data.shipping_fee + v_data.extra_fee;
   v_snapshot := jsonb_build_object(
     'source', 'bulk_item_award',
     'request_id', new.request_id,
@@ -262,28 +255,28 @@ begin
     'offer_id', new.offer_id,
     'buyer', coalesce(v_buyer, jsonb_build_object('name', 'Buyer')),
     'seller', coalesce(v_seller, jsonb_build_object('name', 'Verified wholesaler')),
-    'delivery_area', jsonb_build_object('district', v_request.district, 'upazila', v_request.upazila),
+    'delivery_area', jsonb_build_object('district', v_data.district, 'upazila', v_data.upazila),
     'items', jsonb_build_array(jsonb_build_object(
-      'name', v_item.product_name,
-      'specification', v_item.specification,
-      'quantity', v_item.quantity,
-      'unit', v_item.unit,
-      'unit_price', v_offer.unit_price,
+      'name', v_data.product_name,
+      'specification', v_data.specification,
+      'quantity', v_data.quantity,
+      'unit', v_data.unit,
+      'unit_price', v_data.unit_price,
       'line_total', v_subtotal
     )),
     'amounts', jsonb_build_object(
-      'subtotal', v_subtotal, 'shipping_fee', v_offer.shipping_fee,
-      'extra_fee', v_offer.extra_fee, 'discount', 0, 'tax', 0,
+      'subtotal', v_subtotal, 'shipping_fee', v_data.shipping_fee,
+      'extra_fee', v_data.extra_fee, 'discount', 0, 'tax', 0,
       'total', v_total, 'currency', 'BDT'
     ),
-    'quotation', jsonb_build_object('details', v_offer.details, 'lead_days', v_offer.lead_days),
+    'quotation', jsonb_build_object('details', v_data.details, 'lead_days', v_data.lead_days),
     'payment', jsonb_build_object('method', 'to_be_agreed', 'status', 'unpaid'),
     'terms', jsonb_build_object('acceptance', 'Buyer selected this supplier offer')
   );
 
   perform private.create_trade_document_pair(
-    'bulk_item_award', new.item_id, v_buyer_id, v_seller_id,
-    v_subtotal, v_offer.shipping_fee, v_offer.extra_fee, v_total,
+    'bulk_item_award', new.item_id, v_data.buyer_id, v_data.wholesaler_id,
+    v_subtotal, v_data.shipping_fee, v_data.extra_fee, v_total,
     'to_be_agreed', 'unpaid', v_snapshot
   );
   return new;
