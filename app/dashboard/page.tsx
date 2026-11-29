@@ -8,9 +8,9 @@ import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
 
-type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
+type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "admin";
 
-const roleInfo: Record<Role, { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
+const roleInfo: Record<Role | "organization", { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
   farmer: { bn: "কৃষক", en: "Farmer", description: "খামার, ফসল, ক্রেতার চাহিদা ও অর্ডার এক জায়গায় পরিচালনা করুন।", links: [{ label: "কৃষক ড্যাশবোর্ড", href: "/dashboard/farmer", icon: Wheat }, { label: "আমার খামার", href: "/farms", icon: Building2 }, { label: "ফসল বিক্রি করুন", href: "/sell-harvest", icon: ShoppingBasket }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands", icon: ClipboardList }, { label: "ফসলের রোগ শনাক্ত", href: "/crop-disease", icon: Microscope }, { label: "আবহাওয়া", href: "/weather", icon: CloudSun }] },
   buyer: { bn: "ক্রেতা", en: "Buyer", description: "কৃষিপণ্য খুঁজুন, অর্ডার ট্র্যাক করুন এবং bulk demand প্রকাশ করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }, { label: "আমার কার্ট", href: "/cart", icon: ShoppingBasket }, { label: "আমার অর্ডার", href: "/orders", icon: Package }, { label: "ক্রেতার চাহিদা ও RFQ", href: "/buyer-demands", icon: ClipboardList }, { label: "পাইকারি অর্ডার", href: "/bulk-orders", icon: Building2 }] },
   seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace-এ পণ্য, স্টক ও ক্রেতার অর্ডার পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store }, { label: "আমার পণ্য", href: "/seller/products", icon: Package }, { label: "অর্ডার ম্যানেজমেন্ট", href: "/seller/orders", icon: ClipboardList }, { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }] },
@@ -62,10 +62,10 @@ export default async function DashboardPage() {
       ])
     : [null, null, null];
 
-  const roles = allRoles.filter((role) => role !== "organization");
+  const roles = allRoles;
   if (!roles.length && !organizationRead.allowed) roles.push("farmer");
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
-  if (allRoles.includes("organization") || organizationRead.allowed) {
+  if (organizationRead.allowed) {
     const organizationLinks = [
       { label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store },
       { label: "প্রতিষ্ঠানের পণ্য", href: "/seller/products", icon: Package },
