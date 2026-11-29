@@ -53,14 +53,19 @@ async function createUser(label, role, fullName) {
 }
 
 async function submitPlantApplication(user, { category, nurseryName, nurseryAddress }) {
-  const objectPath = `${user.id}/${randomUUID()}.pdf`;
-  const uploaded = await request(`/storage/v1/object/identity-verification/${objectPath}`, {
-    method: "POST", key: serviceKey, token: serviceKey,
-    rawBody: Buffer.from("%PDF-1.4\nAGRIVA synthetic private seller evidence\n%%EOF\n"),
-    contentType: "application/pdf",
-    headers: { "x-upsert": "false" },
-  });
-  assert.ok([200, 201].includes(uploaded.response.status), `Could not upload synthetic private evidence: ${uploaded.text}`);
+  const evidenceTypes = ["nid_front", "nid_back", "nursery_photos"];
+  const evidencePaths = [];
+  for (const type of evidenceTypes) {
+    const objectPath = `${user.id}/${randomUUID()}-${type}.pdf`;
+    const uploaded = await request(`/storage/v1/object/identity-verification/${objectPath}`, {
+      method: "POST", key: serviceKey, token: serviceKey,
+      rawBody: Buffer.from("%PDF-1.4\\nAGRIVA synthetic private " + type + "\\n%%EOF\\n"),
+      contentType: "application/pdf",
+      headers: { "x-upsert": "false" },
+    });
+    assert.ok([200, 201].includes(uploaded.response.status), `Could not upload synthetic ${type} evidence: ${uploaded.text}`);
+    evidencePaths.push(objectPath);
+  }
 
   const now = new Date().toISOString();
   const submitted = await request("/rest/v1/module_access_applications?select=id,user_id,module,status", {
@@ -76,19 +81,21 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
         seller_category: category,
         contact_name: user.fullName,
         contact_phone: "01700000000",
-        district: "Dinajpur",
+        district: "দিনাজপুর",
+        upazila: "দিনাজপুর সদর",
+        full_address: "দিনাজপুর সদর, দিনাজপুর — CI synthetic address",
+        identity_document_type: "nid",
         gardening_types: ["fruit_saplings", "outdoor"],
         experience_note: "Synthetic CI applicant grows and sells healthy plants and fruit saplings.",
         operating_model: "own_grown",
         nursery_name: nurseryName,
         nursery_address: nurseryAddress,
         source_declaration: "Plants are grown in our own nursery using verified seeds and cuttings.",
-        delivery_coverage: "Dinajpur and nearby districts",
         policy_accepted: true,
         policy_version: "seller-v1",
         policy_accepted_at: now,
-        evidence_paths: [objectPath],
-        evidence_types: ["nursery_photos"],
+        evidence_paths: evidencePaths,
+        evidence_types: evidenceTypes,
       },
     },
   });
@@ -96,7 +103,7 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
   const application = submitted.data?.[0];
   assert.ok(application?.id, "Plant Market application did not return an id");
   assert.equal(application.status, "pending");
-  return { id: application.id, userId: user.id, evidencePath: objectPath };
+  return { id: application.id, userId: user.id, evidencePaths };
 }
 
 const admin = await createUser("admin", "admin", "Synthetic Plant Market Admin");
