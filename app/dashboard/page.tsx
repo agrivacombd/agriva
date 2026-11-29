@@ -37,6 +37,7 @@ const commonLinks: { label: string; href: string; icon: LucideIcon; description:
   { label: "Green Impact", href: "/impact", icon: Sprout, description: "যাচাইযোগ্য সবুজ কার্যক্রমের প্রভাব দেখুন" },
   { label: "চাকরি", href: "/jobs", icon: Briefcase, description: "কৃষি খাতের কাজের সুযোগ" },
   { label: "প্রোফাইল সেটিংস", href: "/profile", icon: Settings, description: "আপনার তথ্য ও পছন্দ আপডেট করুন" },
+  { label: "মোবাইল নম্বর Verify", href: "/account/phone", icon: ShieldCheck, description: "Order SMS ও Seller Notification-এর জন্য নম্বর নিশ্চিত করুন" },
 ];
 
 export default async function DashboardPage() {
@@ -44,9 +45,11 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, { data: sellerApplications }] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+    supabase.from("module_access_applications").select("module,status").eq("user_id", user.id)
+      .in("module", ["marketplace", "plant_market"]).in("status", ["pending", "under_review", "approved"]).limit(1),
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
@@ -54,7 +57,7 @@ export default async function DashboardPage() {
   const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
   const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
-  const sellerNeedsPhoneVerification = !getVerifiedAuthPhone(user) && roles.some((role) => ["seller", "organization", "rooftop_gardener"].includes(role));
+  const sellerNeedsPhoneVerification = !getVerifiedAuthPhone(user) && (roles.some((role) => ["seller", "organization", "rooftop_gardener"].includes(role)) || Boolean(sellerApplications?.length));
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-24 text-[#173b2d] md:pb-0">
