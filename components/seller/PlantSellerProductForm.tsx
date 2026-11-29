@@ -1,5 +1,6 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -279,10 +280,11 @@ export default function PlantSellerProductForm() {
       if (image) {
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError || !user) throw new Error("ছবি আপলোড করতে আবার লগইন করুন।");
-        const ext = image.type === "image/png" ? "png" : image.type === "image/webp" ? "webp" : "jpg";
+        const optimizedImage = await optimizeImageForUpload(image);
+        const ext = optimizedImage.type === "image/png" ? "png" : optimizedImage.type === "image/webp" ? "webp" : "jpg";
         uploadedPath = user.id + "/" + crypto.randomUUID() + "." + ext;
-        const { error } = await supabase.storage.from("plant-product-images").upload(uploadedPath, image, {
-          contentType: image.type, cacheControl: "3600", upsert: false,
+        const { error } = await supabase.storage.from("plant-product-images").upload(uploadedPath, optimizedImage, {
+          contentType: optimizedImage.type, cacheControl: "31536000", upsert: false,
         });
         if (error) throw new Error("ছবি আপলোড করা যায়নি। আপনার Plant Seller অনুমোদন যাচাই করুন।");
         imageUrl = supabase.storage.from("plant-product-images").getPublicUrl(uploadedPath).data.publicUrl;
