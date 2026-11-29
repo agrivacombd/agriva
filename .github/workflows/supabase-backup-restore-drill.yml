@@ -96,12 +96,16 @@ jobs:
           PGPASSWORD: restore-drill-only
         run: |
           set -euo pipefail
+          # Roles are cluster-wide, so restore them while connected to the maintenance database.
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/roles.sql
           psql -h localhost -U postgres -d agriva_restore_drill -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/schema.sql
+          # Match Supabase's documented restore procedure: disable triggers while loading
+          # data-only COPY statements, avoiding trigger side effects during bulk import.
           psql -h localhost -U postgres -d agriva_restore_drill -v ON_ERROR_STOP=1 \
-            -f backup-artifact/extracted/backup/data.sql
+            --command 'SET session_replication_role = replica' \
+            --file backup-artifact/extracted/backup/data.sql
 
       - name: Verify restored database structure and data
         env:
@@ -112,14 +116,43 @@ jobs:
           DO $$
           DECLARE
             public_tables integer;
+            nonempty_tables integer := 0;
+            total_rows bigint := 0;
+            table_rows bigint;
+            table_record record;
           BEGIN
             SELECT count(*) INTO public_tables
             FROM information_schema.tables
             WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
+
             IF public_tables < 1 THEN
               RAISE EXCEPTION 'Restore drill found no public application tables';
             END IF;
-            RAISE NOTICE 'Restore drill verified % public application tables', public_tables;
+
+            FOR table_record IN
+              SELECT schemaname, tablename
+              FROM pg_tables
+              WHERE schemaname = 'public'
+              ORDER BY tablename
+            LOOP
+              EXECUTE format('SELECT count(*) FROM %I.%I',
+                table_record.schemaname, table_record.tablename)
+                INTO table_rows;
+              total_rows := total_rows + table_rows;
+              IF table_rows > 0 THEN
+                nonempty_tables := nonempty_tables + 1;
+              END IF;
+            END LOOP;
+
+            IF total_rows < 1 OR nonempty_tables < 1 THEN
+              RAISE EXCEPTION
+                'Restore drill found no restored application rows (tables %, non-empty %, rows %)',
+                public_tables, nonempty_tables, total_rows;
+            END IF;
+
+            RAISE NOTICE
+              'Restore drill verified % public tables, % non-empty tables and % total rows',
+              public_tables, nonempty_tables, total_rows;
           END $$;
           SQL
           echo "Restore drill completed against an isolated ephemeral Supabase PostgreSQL 17 service."
