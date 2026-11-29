@@ -26,7 +26,7 @@ export default function PhoneVerificationForm({ returnTo }: { returnTo: string }
         const supabase = createSupabaseBrowserClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError || !user) {
-          router.replace("/login?next=" + encodeURIComponent("/account/phone"));
+          router.replace("/login?next=" + encodeURIComponent("/account/phone?next=" + encodeURIComponent(returnTo)));
           return;
         }
         if (!active) return;
