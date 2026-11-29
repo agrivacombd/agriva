@@ -28,11 +28,12 @@ assert.match(component, /select\("id,crop_name,quantity,unit,price_type,target_p
 assert.doesNotMatch(component, /contact_phone|buyer_demand_responses|\.insert\(|\.update\(|\.delete\(/);
 assert.match(dashboard, /FarmerDemandMatches/);
 const farmerRoute = readFileSync("app/dashboard/farmer/page.tsx", "utf8");
+const personaDashboard = readFileSync("app/dashboard/page.tsx", "utf8");
 assert.match(farmerRoute, /user_role_memberships/, "multi-role farmers must be allowed into the farmer dashboard");
 assert.match(farmerRoute, /membership\.role === "farmer"/, "farmer membership must be checked independently from the primary profile role");
-assert.match(dashboard, /href: "\/dashboard\/farmer"/, "farmer role dashboard must link to its dedicated workspace");
-assert.match(dashboard, /href: "\/sell-harvest"/, "farmer role dashboard must link to harvest listing");
-assert.match(dashboard, /href: "\/buyer-demands"/, "farmer role dashboard must link to buyer demand matching");
+assert.match(personaDashboard, /href: "\/dashboard\/farmer"/, "farmer role dashboard must link to its dedicated workspace");
+assert.match(personaDashboard, /href: "\/sell-harvest"/, "farmer role dashboard must link to harvest listing");
+assert.match(personaDashboard, /href: "\/buyer-demands"/, "farmer role dashboard must link to buyer demand matching");
 assert.match(dashboard, /href: "\/dashboard\/farmer\/orders"/, "farmer workspace must link to farmer orders");
 assert.doesNotMatch(dashboard, /reseller_commission_percent/);
 assert.doesNotMatch(dashboard, /saveCommission|Commission %/, "farmer dashboard must not expose a database-blocked commission mutation");
