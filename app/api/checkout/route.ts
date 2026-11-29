@@ -42,9 +42,10 @@ export async function POST(request: NextRequest) {
   if (!shippingAddress.fullName || !shippingAddress.phone || !shippingAddress.district || !shippingAddress.upazila || !shippingAddress.address) {
     return NextResponse.json({ error: "নাম, মোবাইল, জেলা ও উপজেলা/থানা দিন।" }, { status: 400 });
   }
-  if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(shippingAddress.phone.replace(/[\s()-]/g, ""))) {
-    return NextResponse.json({ error: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" }, { status: 400 });
-  }
+  const normalizedPhone = normalizeBangladeshE164(shippingAddress.phone);
+  if (!normalizedPhone) return NextResponse.json({ error: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" }, { status: 400 });
+  if (normalizedPhone !== verifiedPhone) return NextResponse.json({ error: "ডেলিভারি নম্বরটি আপনার Verified Account নম্বরের সঙ্গে মিলছে না। Account Information থেকে নম্বর পরিবর্তন করে Verify করুন।", code: "PHONE_MISMATCH" }, { status: 409 });
+  shippingAddress.phone = normalizedPhone;
   const { data: order, error } = await supabase.rpc("finalize_marketplace_cod_order_safe", {
     p_product_id: productId,
     p_quantity: quantity,
