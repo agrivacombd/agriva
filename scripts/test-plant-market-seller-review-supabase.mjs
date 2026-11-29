@@ -122,7 +122,8 @@ const contactLookup = await request("/rest/v1/rpc/admin_get_seller_application_c
 assert.equal(contactLookup.response.status, 200, `Admin seller contact lookup failed: ${contactLookup.text}`);
 assert.equal(contactLookup.data.find((item) => item.user_id === nursery.id)?.email, nursery.email, "Admin contact lookup must return the applicant account email");
 assert.equal(contactLookup.data.find((item) => item.user_id === nursery.id)?.phone_verified, true, "Admin contact lookup must report the confirmed phone");
-assert.equal(contactLookup.data.find((item) => item.user_id === nursery.id)?.auth_phone, nursery.phone, "Admin contact lookup must return the verified Auth phone");
+const nurseryContact = contactLookup.data.find((item) => item.user_id === nursery.id);
+assert.equal(nurseryContact?.auth_phone, nursery.phone, `Admin contact lookup must return the verified Auth phone; actual=${JSON.stringify(nurseryContact)}`);
 
 const nurseryApplication = await submitPlantApplication(nursery, {
   category: "nursery_owner",
