@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
+import { enqueueMarketplaceOrderNotifications } from "@/lib/sms/order-sms-outbox";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
-import { notifyMarketplaceCartSellers } from "@/lib/sms/seller-order-notification";
 import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 function cleanText(value: unknown, maxLength: number): string {
@@ -117,11 +116,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।" }, { status: 400 });
   }
   if (!checkout.idempotentReplay) {
-    const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-    await Promise.allSettled([
-      sendOrderConfirmationSms(verifiedPhone, checkout.checkoutId, Number(checkout.total), smsTemplate),
-      notifyMarketplaceCartSellers(checkout.orderIds),
-    ]);
+    await enqueueMarketplaceOrderNotifications({
+      buyerId: user.id,
+      orderIds: checkout.orderIds,
+      checkoutId: String(checkout.checkoutId),
+      total: Number(checkout.total),
+    });
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,
