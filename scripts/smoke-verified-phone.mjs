@@ -20,7 +20,7 @@ for (const path of [
   const route = readFileSync(path, "utf8");
   assert.match(route, /getVerifiedAuthPhone\(user\)/, path + " must require a confirmed Auth phone");
   assert.match(route, /PHONE_VERIFICATION_REQUIRED/, path + " must return a stable verification-required error");
-  assert.match(route, /sendOrderConfirmationSms\(verifiedPhone/, path + " must send buyer confirmation to the verified account phone");
+  assert.match(route, /enqueue(?:Marketplace|PlantMarket)OrderNotifications/, path + " must enqueue the verified buyer and seller recipients");
 }
 
 for (const path of [
