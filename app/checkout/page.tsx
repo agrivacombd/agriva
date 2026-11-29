@@ -66,8 +66,6 @@ export default function Checkout() {
   const [needsLogin, setNeedsLogin] = useState(false);
   const [verifiedPhone, setVerifiedPhone] = useState("");
   const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
-  const [verifiedPhone, setVerifiedPhone] = useState("");
-  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [orderId, setOrderId] = useState("");
   const idempotencyKeyRef = useRef<string>("");
@@ -99,9 +97,6 @@ export default function Checkout() {
         return;
       }
       setIsGuest(Boolean(user.is_anonymous));
-      const accountPhone = getVerifiedAuthPhone(user);
-      setVerifiedPhone(accountPhone ?? "");
-      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
       const accountPhone = getVerifiedAuthPhone(user);
       setVerifiedPhone(accountPhone ?? "");
       if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
