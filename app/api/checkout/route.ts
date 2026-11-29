@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
+import { enqueueMarketplaceOrderNotifications } from "@/lib/sms/order-sms-outbox";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
-import { notifyMarketplaceSeller } from "@/lib/sms/seller-order-notification";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -57,10 +56,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "অর্ডার সম্পন্ন করা যায়নি। পণ্য ও স্টকের তথ্য যাচাই করে আবার চেষ্টা করুন।" }, { status: 409 });
   }
   if (!order) return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি।" }, { status: 400 });
-  const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-  await Promise.allSettled([
-    sendOrderConfirmationSms(verifiedPhone, order.id, Number(order.total_amount), smsTemplate),
-    notifyMarketplaceSeller(String(order.id)),
-  ]);
+  await enqueueMarketplaceOrderNotifications({
+    buyerId: user.id,
+    orderIds: [String(order.id)],
+    total: Number(order.total_amount),
+  });
   return NextResponse.json({ orderId: order.id, total: Number(order.total_amount), deliveryFee: Number(order.delivery_fee), commission: Number(order.commission_amount), resellerAttributed: Boolean(order.reseller_id), paymentMethod: "cod" });
 }
