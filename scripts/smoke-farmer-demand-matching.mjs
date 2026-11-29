@@ -22,6 +22,7 @@ assert.equal(rankFarmerDemandMatches([demand()], ["ধান"], "দিনাজ
 
 const component = readFileSync("components/dashboard/FarmerDemandMatches.tsx", "utf8");
 const dashboard = readFileSync("components/dashboard/FarmerDashboard.tsx", "utf8");
+const farmerOrders = readFileSync("components/dashboard/FarmerOrders.tsx", "utf8");
 assert.match(component, /from\("buyer_demands"\)/);
 assert.match(component, /response_deadline\.is\.null,response_deadline\.gte/);
 assert.match(component, /select\("id,crop_name,quantity,unit,price_type,target_price,district,upazila,need_mode/);
@@ -36,6 +37,11 @@ assert.match(farmerOrdersRoute, /auth\.getUser\(\)/, "farmer order workspace mus
 assert.match(farmerOrdersRoute, /user_role_memberships/, "farmer order workspace must check secondary role memberships");
 assert.match(farmerOrdersRoute, /membership\.role === "farmer"/, "farmer order workspace must verify farmer capability");
 assert.match(farmerOrdersRoute, /redirect\("\/dashboard"\)/, "non-farmers must not access the farmer order workspace");
+assert.match(farmerOrders, /Asia\/Dhaka/, "farmer order timestamps must use Bangladesh time");
+assert.match(farmerOrders, /role=\{loadFailed \? "alert" : "status"\}/, "farmer order loading errors must be announced accessibly");
+assert.match(farmerOrders, /"refunded"/, "farmer order filters must include refunded orders");
+assert.match(farmerOrders, /order\.status === "processing"/, "cancellation must only be offered before dispatch");
+assert.doesNotMatch(farmerOrders, /setNotice\(error\.message\)/, "database errors must not be exposed directly");
 assert.match(personaDashboard, /href: "\/dashboard\/farmer"/, "farmer role dashboard must link to its dedicated workspace");
 assert.match(personaDashboard, /href: "\/sell-harvest"/, "farmer role dashboard must link to harvest listing");
 assert.match(personaDashboard, /href: "\/buyer-demands"/, "farmer role dashboard must link to buyer demand matching");
