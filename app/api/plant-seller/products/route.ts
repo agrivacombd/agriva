@@ -7,7 +7,8 @@ import { BASOR_LOTA_SEO_SLUG, normalizeEnglishProductSlug } from "@/lib/plant-ma
 const CATEGORIES:Record<string,string>={"indoor-outdoor-plants":"ইনডোর ও আউটডোর গাছ","fruit-plants":"ফলের গাছ ও চারা","flower-plants":"ফুলের গাছ ও চারা","seeds-saplings":"বীজ ও চারা","cactus-succulents":"ক্যাকটাস ও সাকুলেন্ট","pots-planters":"টব ও প্ল্যান্টার","gardening-supplies":"বাগানের উপকরণ","soil-compost":"মাটি ও কম্পোস্ট"};
 export async function POST(request:NextRequest){
  const supabase=await createSupabaseServerClient();const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user)return NextResponse.json({error:"Login required"},{status:401});\n if(!getVerifiedAuthPhone(user))return NextResponse.json({error:"Plant Market-এ পণ্য বিক্রি শুরু করতে Account Phone OTP দিয়ে Verify করুন।",code:"PHONE_VERIFICATION_REQUIRED"},{status:428});
+ if(authError||!user)return NextResponse.json({error:"Login required"},{status:401});
+ if(!getVerifiedAuthPhone(user))return NextResponse.json({error:"Plant Market-এ পণ্য বিক্রি শুরু করতে Account Phone OTP দিয়ে Verify করুন।",code:"PHONE_VERIFICATION_REQUIRED"},{status:428});
  const [{data:profile,error:profileError},access]=await Promise.all([
   supabase.from("gardener_profiles").select("verification_status").eq("user_id",user.id).maybeSingle(),
   checkModuleAccess("plant_market","create",{type:"global"})
