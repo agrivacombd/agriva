@@ -11,6 +11,8 @@ function normalizeRecipient(input: string): string | null {
 }
 
 export async function sendOrderConfirmationSms(phone: string, orderId: string, total: number): Promise<boolean> {
+  // Fail closed: customer-facing SMS stays disabled until sender approval and an explicit rollout flag.
+  if (process.env.ONE9_ORDER_CONFIRMATION_SMS_ENABLED !== "true") return false;
   const apiKey = process.env.ONE9_SMS_API_KEY;
   const recipient = normalizeRecipient(phone);
   if (!apiKey || !recipient || !Number.isFinite(total)) return false;
