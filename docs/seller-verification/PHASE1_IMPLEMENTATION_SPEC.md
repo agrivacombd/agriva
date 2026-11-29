@@ -59,7 +59,7 @@
 | `agri_service_provider` | কৃষি সেবা প্রদানকারী | `other` | Service description |
 | `other_business` | অন্যান্য ব্যবসা | `other` | Explain business activity |
 
-All applicants provide business name, responsible contact name, contact phone, district, full business address, seller category, product/source declaration and policy consent. Website, trade-license/registration number, warehouse/shop photos and additional evidence are optional or conditional unless the activity/product law requires them. Do not reject an individual or small operator merely for not having a trade license unless legally required for that activity.
+All applicants provide business name, responsible contact name, contact phone, district, one full business address, seller category, product/source declaration and policy consent. Business description, website, trade-license/registration number and extra business photos are optional. Dealer authorization proof is required only for applicants claiming authorized-dealer status. Any separate registration or product-specific permit is requested only where applicable law requires it. Do not reject an individual or small operator merely for not having a trade license unless legally required for that activity.
 
 ### Plant Market
 
@@ -74,7 +74,7 @@ All applicants provide business name, responsible contact name, contact phone, d
 | `gardening_supplies` | বাগান ও গ্রোয়িং সামগ্রী | Business/shop details when applicable |
 | `hobby_gardener` | ব্যক্তিগত / শখের বাগানপ্রেমী | District, gardening types and experience |
 
-All Plant Market applicants provide district, seller category, gardening/product types, experience/operation note, source declaration and policy consent. Nursery name/location are required for `nursery_owner`; they are not required for a hobby gardener. Registration evidence is conditional on applicable law and business type.
+All Plant Market applicants provide district, seller category, at least one gardening/product type, operating model, source declaration and policy consent. Experience note and nursery photos are optional. Nursery name/location are required only for `nursery_owner`; they are not required for a hobby gardener. Registration evidence is conditional on applicable law and business type.
 
 ## 4. Payload contract (version 1)
 
@@ -94,7 +94,8 @@ The API stores the following additive keys in existing `applicant_data`. Existin
 - `evidence_types: string[]` (parallel metadata for newly submitted evidence, optional for legacy records)
 
 ### Marketplace
-- Preserve `organization_name`, `organization_type`, `trade_license`, `business_address`, `website`.
+- Preserve `organization_name`, `organization_type`, `trade_license`, `business_address`, `website`; trade license and website may be blank when not applicable.
+- Use the single validated full address for `business_address`; do not ask Marketplace sellers to re-enter the same address in a second field.
 - Add `business_description` and `seller_category`.
 - Map the category to the existing organization type enum exactly as specified above.
 - Do not add arbitrary category keys to the organizations table.
