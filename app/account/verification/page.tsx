@@ -131,7 +131,7 @@ export default function IdentityVerificationPage() {
 
   async function verifyPhoneOtp() {
     const phone = toBangladeshE164(contactPhone);
-    if (!phone || !/^\\d{6}$/.test(phoneOtp.trim())) {
+    if (!phone || !/^[0-9]{6}$/.test(phoneOtp.trim())) {
       setError(true);
       setMessage("৬ ডিজিটের সঠিক OTP লিখুন।");
       return;
