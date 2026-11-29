@@ -14,7 +14,7 @@ function normalizeRecipient(input: string): string | null {
 }
 
 function renderOrderConfirmationTemplate(template: string, orderId: string, total: number): string | null {
-  if (!Number.isFinite(total) || !orderId || typeof template !== "string") return null;
+  if (!Number.isFinite(total) || total < 0 || !/^[A-Za-z0-9_-]{1,64}$/.test(orderId) || typeof template !== "string") return null;
   const source = template.trim();
   if (!source || source.length > 320 || /[<>\u0000-\u001f]/.test(source)) return null;
 
@@ -32,18 +32,48 @@ function renderOrderConfirmationTemplate(template: string, orderId: string, tota
   return rendered.length <= 320 ? rendered : null;
 }
 
+// Bound message cost to at most two concatenated SMS segments.
+function withinSmsSegmentLimit(message: string): boolean {
+  const gsmBasic = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà]*$/;
+  const gsmExtended = /[\^{}\\[\]~|€]/g;
+  if (gsmBasic.test(message)) {
+    const septets = message.length + (message.match(gsmExtended)?.length ?? 0);
+    return septets <= 306;
+  }
+  return Array.from(message).length <= 134;
+}
+
+// The gateway's account-specific response contract is not published in the
+// supplied docs. Accept only an explicit, machine-readable positive response;
+// unknown or malformed bodies fail closed. "accepted" is not delivery proof.
+function providerAccepted(body: string): boolean {
+  if (!body || body.length > 8192) return false;
+  let payload: unknown;
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    return false;
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  const result = payload as Record<string, unknown>;
+  if (result.success === true) return true;
+  if (typeof result.status === "string" &&
+      ["accepted", "queued", "sent", "success"].includes(result.status.toLowerCase())) return true;
+  return false;
+}
+
 export async function sendOrderConfirmationSms(
   phone: string,
   orderId: string,
   total: number,
   template: string = DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE,
 ): Promise<boolean> {
-  // Fail closed: customer-facing SMS stays disabled until sender approval and an explicit rollout flag.
+  // Fail closed: customer-facing SMS stays disabled until an explicit rollout flag is enabled.
   if (process.env.ONE9_ORDER_CONFIRMATION_SMS_ENABLED !== "true") return false;
   const apiKey = process.env.ONE9_SMS_API_KEY;
   const recipient = normalizeRecipient(phone);
   const message = renderOrderConfirmationTemplate(template, orderId, total);
-  if (!apiKey || !recipient || !message) return false;
+  if (!apiKey || !recipient || !message || !withinSmsSegmentLimit(message)) return false;
 
   try {
     const form = new URLSearchParams({
@@ -64,8 +94,15 @@ export async function sendOrderConfirmationSms(
       signal: AbortSignal.timeout(10000),
       cache: "no-store",
     });
-    if (!response.ok) console.error("[sms] Order confirmation delivery failed", { status: response.status });
-    return response.ok;
+    const responseBody = await response.text();
+    if (!response.ok || !providerAccepted(responseBody)) {
+      console.error("[sms] Order confirmation provider rejected or returned an unrecognized response", {
+        status: response.status,
+      });
+      return false;
+    }
+    // True means the provider explicitly accepted the request, not that the handset received it.
+    return true;
   } catch {
     console.error("[sms] Order confirmation request failed");
     return false;
