@@ -274,7 +274,6 @@ export default function Checkout() {
             {confirmed && orderId && <p className="mt-2 break-all text-xs">Checkout reference: {orderId}</p>}
             {needsLogin && <Link href="/login?next=%2Fcheckout" className="ml-2 underline underline-offset-2">লগইন করুন</Link>}
             {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
-            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
           </div>
         )}
         {confirmed && <Link href="/orders" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">আমার অর্ডার দেখুন</Link>}
