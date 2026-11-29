@@ -7,6 +7,7 @@ import type { FormEvent } from "react";
 import { ArrowLeft, FileUp, LoaderCircle, ShieldCheck, Sprout, Store, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import BrandLogo from "@/components/BrandLogo";
+import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
   MARKETPLACE_SELLER_CATEGORIES,
   PLANT_MARKET_SELLER_CATEGORIES,
@@ -36,6 +37,9 @@ export default function IdentityVerificationPage() {
   const [sellerCategory, setSellerCategory] = useState<string>("hobby_gardener");
   const [applications, setApplications] = useState<Application[]>([]);
   const [files, setFiles] = useState<EvidenceFile[]>([]);
+  const [identityDocumentType, setIdentityDocumentType] = useState("nid");
+  const [district, setDistrict] = useState("");
+  const [upazila, setUpazila] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -109,6 +113,12 @@ export default function IdentityVerificationPage() {
       return;
     }
 
+    const requiredIdentityEvidence = identityDocumentType === "nid" ? ["nid_front", "nid_back"] : ["alternate_identity"];
+    if (!requiredIdentityEvidence.every((type) => files.some((item) => item.type === type))) {
+      setError(true);
+      setMessage(identityDocumentType === "nid" ? "NID-এর সামনের ও পেছনের অংশ আলাদা করে নির্বাচন করুন।" : "বিকল্প পরিচয়পত্রের অন্তত একটি পরিষ্কার ছবি বা PDF নির্বাচন করুন।");
+      return;
+    }
     setBusy(true);
     setError(false);
     setMessage("");
@@ -152,7 +162,9 @@ export default function IdentityVerificationPage() {
         contactName: form.get("contactName"),
         contactPhone: form.get("contactPhone"),
         district: form.get("district"),
-        deliveryCoverage: form.get("deliveryCoverage"),
+        upazila: form.get("upazila"),
+        fullAddress: form.get("fullAddress"),
+        identityDocumentType,
         sourceDeclaration: form.get("sourceDeclaration"),
         policyAccepted: form.get("policyAccepted") === "on",
         evidencePaths,
@@ -184,6 +196,9 @@ export default function IdentityVerificationPage() {
       uploadedPaths.length = 0;
       setFiles([]);
       formElement.reset();
+      setDistrict("");
+      setUpazila("");
+      setIdentityDocumentType("nid");
       setSellerCategory(defaultCategory(module));
       setMessage("আপনার আবেদন জমা হয়েছে। Admin review সম্পন্ন না হওয়া পর্যন্ত সংশ্লিষ্ট মার্কেটে বিক্রির অনুমতি সক্রিয় হবে না।");
       await load();
@@ -302,16 +317,29 @@ export default function IdentityVerificationPage() {
                         <input name="contactPhone" type="tel" required maxLength={30} placeholder="01XXXXXXXXX" autoComplete="tel" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
                       <label className="block text-sm font-semibold">জেলা <span className="text-rose-600">*</span>
-                        <input name="district" required maxLength={80} className="mt-2 w-full rounded-xl border p-3"/>
+                        <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
+                          <option value="">জেলা নির্বাচন করুন</option>
+                          {BANGLADESH_LOCATIONS.divisions.flatMap((division) => division.districts).map((item) => (
+                            <option key={item.nameEn} value={item.name}>{item.name} ({item.nameEn})</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block text-sm font-semibold">থানা / উপজেলা <span className="text-rose-600">*</span>
+                        <select name="upazila" required value={upazila} onChange={(event) => setUpazila(event.target.value)} disabled={!district} className="mt-2 w-full rounded-xl border bg-white p-3 disabled:bg-slate-100">
+                          <option value="">{district ? "থানা / উপজেলা নির্বাচন করুন" : "আগে জেলা নির্বাচন করুন"}</option>
+                          {BANGLADESH_LOCATIONS.divisions.flatMap((division) => division.districts).find((item) => item.name === district)?.upazilas.map((item) => (
+                            <option key={item.nameEn} value={item.name}>{item.name} ({item.nameEn})</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block text-sm font-semibold sm:col-span-2">বিস্তারিত ঠিকানা <span className="text-rose-600">*</span>
+                        <textarea name="fullAddress" required minLength={5} maxLength={500} rows={2} placeholder="গ্রাম / মহল্লা, ইউনিয়ন / ওয়ার্ড, রোড ও বাড়ির নম্বর লিখুন" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
                       {module === "marketplace" && (
-                        <label className="block text-sm font-semibold">ব্যবসার পূর্ণ ঠিকানা <span className="text-rose-600">*</span>
+                        <label className="block text-sm font-semibold sm:col-span-2">ব্যবসার পূর্ণ ঠিকানা <span className="text-rose-600">*</span>
                           <input name="businessAddress" required maxLength={300} className="mt-2 w-full rounded-xl border p-3"/>
                         </label>
                       )}
-                      <label className="block text-sm font-semibold sm:col-span-2">কোন কোন এলাকায় ডেলিভারি / সেবা দিতে পারবেন? <span className="text-rose-600">*</span>
-                        <input name="deliveryCoverage" required minLength={3} maxLength={240} placeholder="যেমন: ঢাকা, গাজীপুর ও আশেপাশের এলাকা" className="mt-2 w-full rounded-xl border p-3"/>
-                      </label>
                     </div>
                   </section>
 
@@ -378,11 +406,20 @@ export default function IdentityVerificationPage() {
                       <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder="নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..." className="mt-2 w-full rounded-xl border p-3"/>
                     </label>
                     <div className="mt-4 rounded-xl border border-dashed border-[#b8cbb7] bg-[#f8faf6] p-4">
-                      <label className="block text-sm font-semibold">
-                        <span className="flex items-center gap-2"><FileUp size={18}/> সহায়ক নথি আপলোড করুন (১–৫টি, প্রতিটি সর্বোচ্চ ৫ MB) <span className="text-rose-600">*</span></span>
+                      <label className="block text-sm font-semibold">পরিচয়পত্রের ধরন <span className="text-rose-600">*</span>
+                        <select value={identityDocumentType} onChange={(event) => { setIdentityDocumentType(event.target.value); setFiles([]); }} className="mt-2 w-full rounded-xl border bg-white p-3">
+                          <option value="nid">জাতীয় পরিচয়পত্র (NID)</option>
+                          <option value="passport">পাসপোর্ট</option>
+                          <option value="driving_license">ড্রাইভিং লাইসেন্স</option>
+                          <option value="birth_registration">জন্ম নিবন্ধন সনদ</option>
+                        </select>
+                      </label>
+                      <p className="mt-2 text-xs text-slate-600">{identityDocumentType === "nid" ? "NID-এর সামনের ও পেছনের অংশ—দুটি আলাদা ফাইল হিসেবে আপলোড করুন।" : "বিকল্প পরিচয়পত্রের সব তথ্য স্পষ্ট দেখা যায় এমন ছবি বা PDF দিন।"}</p>
+                      <label className="mt-4 block text-sm font-semibold">
+                        <span className="flex items-center gap-2"><FileUp size={18}/> পরিচয়পত্র ও ঐচ্ছিক সহায়ক নথি (সর্বোচ্চ ৫টি, প্রতিটি ৫ MB) <span className="text-rose-600">*</span></span>
                         <input type="file" required multiple accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-3 block w-full text-xs"/>
                       </label>
-                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG বা PDF। নথি private storage-এ থাকবে; public URL তৈরি হবে না। কোন নথি দিচ্ছেন তা প্রতিটির পাশে নির্বাচন করুন।</p>
+                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG বা PDF। NID-এর প্রয়োজনীয় দুই অংশ অথবা বিকল্প পরিচয়পত্রের পাশাপাশি ট্রেড লাইসেন্স, কৃষক কার্ড, কৃষি অফিসের প্রত্যয়নপত্র বা নার্সারির প্রমাণ ঐচ্ছিকভাবে যুক্ত করতে পারেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (
