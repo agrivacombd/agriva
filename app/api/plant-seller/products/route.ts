@@ -26,9 +26,17 @@ export async function POST(request:NextRequest){
  const scientificName=typeof body.scientific_name==="string"?body.scientific_name:"";
  // Bengali names must never lose vowel marks and become unreadable URLs.
  const slugBase=productNameToSlug(name)||normalizeEnglishProductSlug(scientificName)||"plant";
- const slug=requestedSlug||`${slugBase.slice(0,80)}-${crypto.randomUUID().slice(0,8)}`;
- const {data,error}=await supabase.from("plant_market_products").insert({seller_id:user.id,name,slug,scientific_name:String(body.scientific_name||"").trim().slice(0,160)||null,category_slug:categorySlug,category:CATEGORIES[categorySlug],plant_size:String(body.plant_size||"").trim().slice(0,80)||null,pot_size:String(body.pot_size||"").trim().slice(0,80)||null,plant_age:String(body.plant_age||"").trim().slice(0,80)||null,sunlight:String(body.sunlight||"").trim().slice(0,300)||null,watering:String(body.watering||"").trim().slice(0,300)||null,flowering_season:String(body.flowering_season||"").trim().slice(0,120)||null,delivery_area:String(body.delivery_area||"").trim().slice(0,160)||null,description,seo_title:seoTitle||null,seo_description:seoDescription||null,focus_keyword:focusKeyword||null,seo_keywords:relatedKeywords,brand:brand||null,origin:origin||null,highlights,usage_instructions:usageInstructions||null,image_alt:imageAlt||null,price,stock,unit,image_url:imageUrl,status:"draft"}).select("id,name,slug,category,category_slug,image_url,status").single();
- if(error?.code==="23505")return NextResponse.json({error:"এই SEO URL আগে থেকেই আছে। অন্য slug দিন।"},{status:409});
+ let data: Record<string, unknown> | null = null;
+ let error: { code?: string } | null = null;
+ for(let attempt=1;attempt<=(requestedSlug?1:25);attempt+=1){
+  const suffix=attempt===1?"":`-${attempt}`;
+  const slug=requestedSlug||`${slugBase.slice(0,90-suffix.length)}${suffix}`;
+  const result=await supabase.from("plant_market_products").insert({seller_id:user.id,name,slug,scientific_name:String(body.scientific_name||"").trim().slice(0,160)||null,category_slug:categorySlug,category:CATEGORIES[categorySlug],plant_size:String(body.plant_size||"").trim().slice(0,80)||null,pot_size:String(body.pot_size||"").trim().slice(0,80)||null,plant_age:String(body.plant_age||"").trim().slice(0,80)||null,sunlight:String(body.sunlight||"").trim().slice(0,300)||null,watering:String(body.watering||"").trim().slice(0,300)||null,flowering_season:String(body.flowering_season||"").trim().slice(0,120)||null,delivery_area:String(body.delivery_area||"").trim().slice(0,160)||null,description,seo_title:seoTitle||null,seo_description:seoDescription||null,focus_keyword:focusKeyword||null,seo_keywords:relatedKeywords,brand:brand||null,origin:origin||null,highlights,usage_instructions:usageInstructions||null,image_alt:imageAlt||null,price,stock,unit,image_url:imageUrl,status:"draft"}).select("id,name,slug,category,category_slug,image_url,status").single();
+  if(!result.error){data=result.data as Record<string,unknown>;error=null;break;}
+  error=result.error;
+  if(result.error.code!=="23505"||requestedSlug)break;
+ }
+ if(error?.code==="23505")return NextResponse.json({error:"এই SEO URL আগে থেকেই ব্যবহৃত বা সংরক্ষিত। অন্য slug দিন।"},{status:409});
  if(error){console.error("Plant Market product creation failed",{code:error.code||"unknown"});return NextResponse.json({error:"Plant Market পণ্য সংরক্ষণ করা যায়নি। Database migration ও তথ্য যাচাই করুন।"},{status:400});}
  return NextResponse.json({product:data},{status:201});
 }
