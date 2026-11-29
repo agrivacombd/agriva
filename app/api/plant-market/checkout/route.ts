@@ -1,7 +1,6 @@
 import { NextRequest,NextResponse } from "next/server";
-import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
+import { enqueuePlantMarketOrderNotifications } from "@/lib/sms/order-sms-outbox";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { notifyPlantMarketSeller } from "@/lib/sms/seller-order-notification";
 import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
 const clean=(v:unknown,n:number)=>typeof v==="string"?v.trim().slice(0,n):"";
 export async function POST(request:NextRequest){
@@ -25,6 +24,6 @@ export async function POST(request:NextRequest){
  const shippingAddress={...address,phone:normalized,address:[address.upazila,address.unionOrArea,address.villageRoadHouse].filter(Boolean).join(", ")};
  const {data,error}=await supabase.rpc("plant_market_finalize_checkout",{p_shipping_address:shippingAddress,p_idempotency_key:key});
  if(error){console.error("Plant Market checkout failed",{code:error.code||"unknown"});return NextResponse.json({error:"Plant Market checkout সম্পন্ন হয়নি। কার্ট ও স্টক যাচাই করে আবার চেষ্টা করুন।"},{status:409});}
- if(!data.replayed){const smsTemplate=String((settings??[]).find((setting:{key:string;value:string})=>setting.key==="order_confirmation_sms_template")?.value??DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);await Promise.allSettled([sendOrderConfirmationSms(verifiedPhone,String(data.checkoutId),Number(data.total),smsTemplate),...(Array.isArray(data.orderIds)?data.orderIds.map((id:unknown)=>notifyPlantMarketSeller(String(id))):[])]);}
+ if(!data.replayed){await enqueuePlantMarketOrderNotifications({buyerId:user.id,orderIds:data.orderIds,checkoutId:String(data.checkoutId),total:Number(data.total)});}
  return NextResponse.json({checkoutId:data.checkoutId,orderIds:data.orderIds,total:Number(data.total),replayed:Boolean(data.replayed)});
 }
