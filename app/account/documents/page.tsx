@@ -56,7 +56,7 @@ export default async function TradeDocumentsPage() {
                     <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">{labels[doc.document_type] ?? doc.document_type}</p>
                     <h2 className="mt-1 break-all text-base font-black">{doc.document_number}</h2>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">{doc.payment_status}</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">Issue-time: {doc.payment_status}</span>
                 </div>
                 <p className="mt-4 text-2xl font-black">{money(Number(doc.total_amount))}</p>
                 <p className="mt-1 text-xs text-slate-500">{new Date(doc.issued_at).toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })} · {doc.source_type.replaceAll("_", " ")}</p>
