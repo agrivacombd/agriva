@@ -13,6 +13,7 @@ const signup = read("components/auth/SignupExperience.tsx");
 assert.match(signupPage, /SignupExperience/, "Signup route must render the actual shared signup form");
 const login = read("app/login/page.tsx");
 const dashboard = read("app/dashboard/page.tsx");
+const moduleAccess = read("lib/authz/module-access.ts");
 const profile = read("app/profile/page.tsx");
 const callback = read("app/auth/callback/route.ts");
 const enumMigration = read("supabase/migrations/20261027212516_expand_public_user_roles.sql");
@@ -61,6 +62,9 @@ assert.match(profilePrivilegeMigration, /REVOKE UPDATE \(id, full_name, phone, r
 assert.match(profilePrivilegeMigration, /GRANT UPDATE \(full_name, phone\) ON TABLE public\.profiles TO authenticated/i);
 assert.match(dashboard, /from\("profiles"\)\.select\("full_name, role"\)/);
 assert.match(dashboard, /user_role_memberships/);
+assert.match(moduleAccess, /from\("organization_members"\)/, "Marketplace workspace discovery must include active organization staff");
+assert.match(moduleAccess, /\.eq\("user_id", user\.id\)\.eq\("status", "active"\)/, "only the authenticated user’s active organization memberships may be discovered");
+assert.match(moduleAccess, /\.in\("id", organizationIds\)/, "organization staff access must still be restricted to verified organizations");
 assert.match(dashboard, /label: "আমার কার্ট", href: "\/cart"/, "buyer workspace must link to the cart");
 assert.match(dashboard, /label: "আমার অর্ডার", href: "\/orders"/, "buyer workspace must link to buyer order tracking");
 assert.match(dashboard, /label: "ক্রেতার চাহিদা ও RFQ", href: "\/buyer-demands"/, "buyer workspace must link to demand/RFQ");
