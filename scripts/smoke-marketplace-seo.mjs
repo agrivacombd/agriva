@@ -17,7 +17,7 @@ const siteChrome = readFileSync("components/site/SiteChrome.tsx", "utf8");
 
 assert.match(product, /export async function generateMetadata/, "Product page needs unique metadata");
 assert.match(product, /alternates:\s*\{\s*canonical:\s*`\/marketplace\/\$\{product\.slug\}`\s*\}/, "Product page needs a slug-based canonical");
-assert.match(product, /redirect\(`\/marketplace\/\$\{product\.slug\}`\)/, "Product ID aliases must redirect to the canonical slug URL");
+assert.match(product, /permanentRedirect\(`\/marketplace\/\$\{product\.slug\}`\)/, "Product ID and legacy slug aliases must permanently redirect to the canonical slug URL");
 assert.match(product, /"@type": "Product"/, "Product detail needs Product structured data");
 assert.match(product, /priceCurrency: "BDT"/, "Offer schema must use BDT");
 assert.match(product, /product\.image_url/, "Product image should be exposed in the page and metadata");
@@ -28,7 +28,7 @@ for (const [label, source] of [["marketplace", marketplace], ["category", catego
   assert.match(source, /\.eq\("status", "active"\)/, `${label} must only list active products`);
   assert.doesNotMatch(source, /moderation_status/, `${label} must use the deployed products schema`);
 }
-assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,category,category_slug,subcategory_slug"\)\.eq\("status", "active"\)/, "Product sitemap must use the deployed products schema and exclude non-active products");
+assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,image_url,image_urls,category,category_slug,subcategory_slug"\)\.eq\("status", "active"\)/, "Product sitemap must use the deployed products schema, include image URLs and exclude non-active products");\nassert.match(sitemap, /images: \[\.\.\.new Set\(/, "Product image URLs should be included in the image sitemap");
 assert.match(sitemap, /from\("green_exchange_listings"\)\.select\("slug,updated_at"\)\.eq\("status", "active"\)\.eq\("moderation_status", "approved"\)/, "Green Exchange sitemap must only expose approved active listings");
 assert.match(indexability, /\.eq\("status", "active"\)/, "Category indexability must use public active inventory");
 assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
