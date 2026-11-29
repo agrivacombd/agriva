@@ -23,9 +23,12 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        # Same Supabase PostgreSQL image/version observed from the Production dump operation.
         image: ghcr.io/supabase/postgres:17.12.0.002
         env:
+          # The Supabase image defaults to supabase_admin. Set the bootstrap
+          # owner explicitly so the disposable restore database is owned by
+          # the same postgres role used by every psql restore command.
+          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: restore-drill-only
           POSTGRES_DB: agriva_restore_drill
         ports:
@@ -74,9 +77,10 @@ jobs:
       - name: Prepare minimal Supabase Auth compatibility objects
         env:
           PGPASSWORD: restore-drill-only
+          PGUSER: postgres
         run: |
           set -euo pipefail
-          psql -h localhost -U postgres -d agriva_restore_drill -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA IF NOT EXISTS auth;
           CREATE TABLE IF NOT EXISTS auth.users (
             id uuid PRIMARY KEY,
@@ -94,25 +98,24 @@ jobs:
       - name: Restore roles, schema and data
         env:
           PGPASSWORD: restore-drill-only
+          PGUSER: postgres
         run: |
           set -euo pipefail
-          # Roles are cluster-wide, so restore them while connected to the maintenance database.
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/roles.sql
-          psql -h localhost -U postgres -d agriva_restore_drill -v ON_ERROR_STOP=1 \
+          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/schema.sql
-          # Match Supabase's documented restore procedure: disable triggers while loading
-          # data-only COPY statements, avoiding trigger side effects during bulk import.
-          psql -h localhost -U postgres -d agriva_restore_drill -v ON_ERROR_STOP=1 \
+          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 \
             --command 'SET session_replication_role = replica' \
             --file backup-artifact/extracted/backup/data.sql
 
       - name: Verify restored database structure and data
         env:
           PGPASSWORD: restore-drill-only
+          PGUSER: postgres
         run: |
           set -euo pipefail
-          psql -h localhost -U postgres -d agriva_restore_drill -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE
             public_tables integer;
