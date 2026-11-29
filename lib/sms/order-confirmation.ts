@@ -35,8 +35,9 @@ function renderOrderConfirmationTemplate(template: string, orderId: string, tota
 // Bound message cost to at most two concatenated SMS segments.
 function withinSmsSegmentLimit(message: string): boolean {
   const gsmBasic = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà]*$/;
-  const gsmExtendedChars = "^{}\\[~]|€";
-  if (gsmBasic.test(message)) {
+  const gsmExtendedChars = "^{}\\[\\]~|€";
+  const gsmOnly = Array.from(message).every((character) => gsmBasic.test(character) || gsmExtendedChars.includes(character));
+  if (gsmOnly) {
     const septets = Array.from(message).reduce((count, character) => count + (gsmExtendedChars.includes(character) ? 2 : 1), 0);
     return septets <= 306;
   }
