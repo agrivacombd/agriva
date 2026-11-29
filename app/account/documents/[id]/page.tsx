@@ -51,6 +51,10 @@ export default async function TradeDocumentDetail({ params }: { params: Promise<
   const seller = snapshot.seller ?? {};
   const amounts = snapshot.amounts ?? {};
   const items = Array.isArray(snapshot.items) ? snapshot.items : [];
+  const buyerAddress = buyer.address && typeof buyer.address === "object"
+    ? Object.values(buyer.address as Record<string, unknown>).map(value).filter(Boolean).join(", ")
+    : "";
+  const quotationDetails = value(snapshot.quotation?.details);
   const isInvoice = document.document_type === "invoice";
 
   return (
@@ -81,7 +85,7 @@ export default async function TradeDocumentDetail({ params }: { params: Promise<
               <h2 className="mt-2 font-bold">{value(buyer.name) || "Buyer"}</h2>
               {value(buyer.business_name) && <p className="text-sm">{value(buyer.business_name)}</p>}
               {value(buyer.phone) && <p className="text-sm">{value(buyer.phone)}</p>}
-              {buyer.address && typeof buyer.address === "object" && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{Object.values(buyer.address as Record<string, unknown>).map(value).filter(Boolean).join(", ")}</p>}
+              {buyerAddress && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{buyerAddress}</p>}
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Seller</p>
@@ -129,7 +133,7 @@ export default async function TradeDocumentDetail({ params }: { params: Promise<
           <footer className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500">
             <p>Payment method: {value(snapshot.payment?.method) || document.payment_method}</p>
             {value(snapshot.quotation?.lead_days) && <p className="mt-1">Estimated lead time: {value(snapshot.quotation?.lead_days)} days</p>}
-            {value(snapshot.quotation?.details) && <p className="mt-1 whitespace-pre-line">{value(snapshot.quotation.details)}</p>}
+            {quotationDetails && <p className="mt-1 whitespace-pre-line">{quotationDetails}</p>}
             <p className="mt-3">This document reflects the agreed order snapshot recorded by AGRIVA. It does not add tax or represent a tax invoice unless applicable tax details are separately verified and included.</p>
           </footer>
         </article>
