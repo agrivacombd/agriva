@@ -36,7 +36,6 @@ export async function POST(request: NextRequest) {
   if (!phone) {
     return NextResponse.json({ error: "বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।" }, { status: 400 });
   }
-  if (phone !== verifiedPhone) return NextResponse.json({ error: "ডেলিভারি নম্বরটি আপনার Verified Account নম্বরের সঙ্গে মিলছে না। Account Information থেকে নম্বর পরিবর্তন করে Verify করুন।", code: "PHONE_MISMATCH" }, { status: 409 });
 
   // New checkout asks for one full address. Map only user-provided details to
   // the legacy required RPC keys; no additional location is fabricated.
