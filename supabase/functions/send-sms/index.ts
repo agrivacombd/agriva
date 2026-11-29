@@ -1,4 +1,3 @@
-// @ts-nocheck -- This file runs in the Supabase Deno Edge Runtime, not the Next.js Node.js type environment.
 import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 
 type SendSmsEvent = {
@@ -7,6 +6,16 @@ type SendSmsEvent = {
 };
 
 const ONE9_ENDPOINT = "https://sms.one9.one/api/v3/sms/send";
+
+function jsonResponse(status: number, body: Record<string, unknown> = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
 
 function normalizeRecipient(phone: string): string | null {
   const digits = phone.replace(/[^0-9]/g, "");
@@ -19,13 +28,13 @@ function normalizeRecipient(phone: string): string | null {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (req.method !== "POST") return jsonResponse(405, { error: "Method not allowed" });
 
   const secret = Deno.env.get("SEND_SMS_HOOK_SECRET")?.replace(/^v1,whsec_/, "");
   const apiKey = Deno.env.get("ONE9_SMS_API_KEY");
   if (!secret || !apiKey) {
     console.error("SMS hook configuration missing");
-    return new Response("SMS provider is not configured", { status: 500 });
+    return jsonResponse(500, { error: "SMS provider is not configured" });
   }
 
   let event: SendSmsEvent;
@@ -34,14 +43,14 @@ Deno.serve(async (req: Request) => {
     const webhook = new Webhook(secret);
     event = webhook.verify(rawBody, Object.fromEntries(req.headers)) as SendSmsEvent;
   } catch {
-    return new Response("Invalid webhook signature", { status: 401 });
+    return jsonResponse(401, { error: "Invalid webhook signature" });
   }
 
   const phone = typeof event.user?.phone === "string" ? normalizeRecipient(event.user.phone) : null;
   const otp = typeof event.sms?.otp === "string" ? event.sms.otp : "";
   if (!phone || !/^\d{6}$/.test(otp)) {
     console.error("SMS hook payload rejected");
-    return new Response("Invalid SMS payload", { status: 400 });
+    return jsonResponse(400, { error: "Invalid SMS payload" });
   }
 
   const message = `Your AGRIVA verification code is ${otp}. Do not share this code with anyone.`;
@@ -50,15 +59,16 @@ Deno.serve(async (req: Request) => {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ recipient: phone, sender_id: "AGRIVA", message, type: "plain" }),
-      signal: AbortSignal.timeout(12000),
+      // Supabase Auth HTTP hooks have a 5-second execution budget.
+      signal: AbortSignal.timeout(4500),
     });
     if (!response.ok) {
       console.error("One9 SMS delivery failed", { status: response.status });
-      return new Response("SMS delivery failed", { status: 502 });
+      return jsonResponse(502, { error: "SMS delivery failed" });
     }
-    return new Response(null, { status: 200 });
+    return jsonResponse(200, {});
   } catch {
     console.error("One9 SMS request failed");
-    return new Response("SMS delivery failed", { status: 502 });
+    return jsonResponse(502, { error: "SMS delivery failed" });
   }
 });
