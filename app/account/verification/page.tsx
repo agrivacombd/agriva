@@ -320,7 +320,7 @@ export default function IdentityVerificationPage() {
                         <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
                           <option value="">জেলা নির্বাচন করুন</option>
                           {BANGLADESH_LOCATIONS.divisions.flatMap((division) => division.districts).map((item) => (
-                            <option key={item.nameEn} value={item.name}>{item.name} ({item.type === "thana" ? "থানা" : "উপজেলা"} · {item.nameEn})</option>
+                            <option key={item.nameEn} value={item.name}>{item.name} ({item.nameEn})</option>
                           ))}
                         </select>
                       </label>
@@ -328,7 +328,7 @@ export default function IdentityVerificationPage() {
                         <select name="upazila" required value={upazila} onChange={(event) => setUpazila(event.target.value)} disabled={!district} className="mt-2 w-full rounded-xl border bg-white p-3 disabled:bg-slate-100">
                           <option value="">{district ? "থানা / উপজেলা নির্বাচন করুন" : "আগে জেলা নির্বাচন করুন"}</option>
                           {BANGLADESH_LOCATIONS.divisions.flatMap((division) => division.districts).find((item) => item.name === district)?.upazilas.map((item) => (
-                            <option key={item.nameEn} value={item.name}>{item.name} ({item.nameEn})</option>
+                            <option key={item.nameEn} value={item.name}>{item.name} ({item.type === "thana" ? "থানা" : "উপজেলা"} · {item.nameEn})</option>
                           ))}
                         </select>
                       </label>
