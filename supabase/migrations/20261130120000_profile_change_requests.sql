@@ -106,7 +106,7 @@ begin
     if jsonb_typeof(v_value) <> 'string' then
       raise exception 'Profile values must be strings' using errcode = '22023';
     end if;
-    if char_length(btrim(v_value #>> '{}')) > case v_key
+    if char_length(btrim(v_value #>> '{}')) > (case v_key
       when 'full_name' then 120
       when 'business_name' then 180
       when 'business_address' then 500
@@ -114,7 +114,7 @@ begin
       when 'trade_license_number' then 100
       when 'seed_registration_number' then 100
       when 'other_registration_details' then 1000
-      else 0 end then
+      else 0 end) then
       raise exception 'Profile field exceeds its maximum length' using errcode = '22023';
     end if;
     if v_key = 'full_name' and char_length(btrim(v_value #>> '{}')) < 2 then
