@@ -334,7 +334,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                 </ol>
               </details>}
 
-              {canReview && <div className="mt-5 space-y-4 border-t border-[#edf1ea] pt-4">
+              {canReview && (app.module === "plant_market" || app.module === "marketplace") && <div className="mt-5 space-y-4 border-t border-[#edf1ea] pt-4">
                 <form action={appointSellerFromApplication} className="space-y-3 rounded-2xl border border-[#cfe2d0] bg-[#f6fbf4] p-4">
                   <input type="hidden" name="applicationId" value={app.id}/>
                   <input type="hidden" name="expectedModule" value={app.module}/>
@@ -364,6 +364,12 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                   <AdminConfirmSubmitButton name="decision" value="rejected" requiredFieldName="reviewNote" requiredWhenValue="rejected" confirmMessage="এই application প্রত্যাখ্যান করবেন? Rejection note যাচাই করুন।" className="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-700 hover:bg-rose-50">Reject application</AdminConfirmSubmitButton>
                 </form>
               </div>}
+              {canReview && app.module !== "plant_market" && app.module !== "marketplace" && <form action={reviewModuleApplication} className="mt-5 grid gap-3 border-t border-[#edf1ea] pt-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+                <input type="hidden" name="applicationId" value={app.id}/>
+                <input name="reviewNote" maxLength={1000} placeholder="Review note (required when rejecting)" aria-label="Review note" className="min-h-11 rounded-xl border border-slate-200 px-3 text-sm"/>
+                <AdminConfirmSubmitButton name="decision" value="rejected" requiredFieldName="reviewNote" requiredWhenValue="rejected" confirmMessage="এই application প্রত্যাখ্যান করবেন? Rejection note যাচাই করুন।" className="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-700 hover:bg-rose-50">Reject</AdminConfirmSubmitButton>
+                <AdminConfirmSubmitButton name="decision" value="approved" confirmMessage="এই application approve করবেন?" className="min-h-11 rounded-xl bg-[#126b4f] px-4 text-sm font-bold text-white hover:bg-[#0f5942]">Approve & grant access</AdminConfirmSubmitButton>
+              </form>}
             </article>
           );
         })}
