@@ -82,11 +82,13 @@ async function updateOrganizationMember(formData: FormData) {
     redirect("/seller/team?notice=invalid_update");
   }
   const { supabase, access } = await requireOrganizationOwner();
-  const { error } = await supabase.from("organization_members")
+  const { data, error } = await supabase.from("organization_members")
     .update({ member_role: role })
     .eq("id", memberId)
-    .eq("organization_id", access.organizationId);
-  if (error) redirect("/seller/team?notice=update_failed");
+    .eq("organization_id", access.organizationId)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) redirect("/seller/team?notice=update_failed");
   revalidatePath("/seller/team");
   redirect("/seller/team?notice=member_updated");
 }
@@ -99,11 +101,13 @@ async function setOrganizationMemberStatus(formData: FormData) {
     redirect("/seller/team?notice=invalid_update");
   }
   const { supabase, access } = await requireOrganizationOwner();
-  const { error } = await supabase.from("organization_members")
+  const { data, error } = await supabase.from("organization_members")
     .update({ status })
     .eq("id", memberId)
-    .eq("organization_id", access.organizationId);
-  if (error) redirect("/seller/team?notice=update_failed");
+    .eq("organization_id", access.organizationId)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) redirect("/seller/team?notice=update_failed");
   revalidatePath("/seller/team");
   redirect("/seller/team?notice=member_updated");
 }
