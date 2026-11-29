@@ -1,5 +1,8 @@
 const ONE9_ENDPOINT = "https://sms.one9.one/api/v3/sms/send";
 
+export const DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE =
+  "AGRIVA: Your order #{{order_id}} is confirmed. মোট: ৳{{total_amount}}. ধন্যবাদ!";
+
 function normalizeRecipient(input: string): string | null {
   const digits = input.trim().replace(/[^0-9]/g, "");
   const recipient = digits.startsWith("00880") ? digits.slice(2)
@@ -10,13 +13,38 @@ function normalizeRecipient(input: string): string | null {
   return /^8801[3-9]\d{8}$/.test(recipient) ? recipient : null;
 }
 
-export async function sendOrderConfirmationSms(phone: string, orderId: string, total: number): Promise<boolean> {
+function renderOrderConfirmationTemplate(template: string, orderId: string, total: number): string | null {
+  if (!Number.isFinite(total) || !orderId || typeof template !== "string") return null;
+  const source = template.trim();
+  if (!source || source.length > 320 || /[<>\u0000-\u001f]/.test(source)) return null;
+
+  const tokens = [...source.matchAll(/\{\{([a-z_]+)\}\}/g)].map((match) => match[1]);
+  if (tokens.some((token) => token !== "order_id" && token !== "total_amount")) return null;
+  if (!tokens.includes("order_id") || !tokens.includes("total_amount")) return null;
+  const withoutTokens = source.replace(/\{\{(?:order_id|total_amount)\}\}/g, "");
+  if (/[{}]/.test(withoutTokens)) return null;
+
+  const rendered = source
+    .replaceAll("{{order_id}}", orderId.slice(0, 8))
+    .replaceAll("{{total_amount}}", new Intl.NumberFormat("en-BD", {
+      maximumFractionDigits: 0,
+    }).format(Math.round(total)));
+  return rendered.length <= 320 ? rendered : null;
+}
+
+export async function sendOrderConfirmationSms(
+  phone: string,
+  orderId: string,
+  total: number,
+  template: string = DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE,
+): Promise<boolean> {
   // Fail closed: customer-facing SMS stays disabled until sender approval and an explicit rollout flag.
   if (process.env.ONE9_ORDER_CONFIRMATION_SMS_ENABLED !== "true") return false;
   const apiKey = process.env.ONE9_SMS_API_KEY;
   const recipient = normalizeRecipient(phone);
-  if (!apiKey || !recipient || !Number.isFinite(total)) return false;
-  const message = `AGRIVA: Order #${orderId.slice(0, 8)} confirmed. COD total BDT ${Math.round(total)}. Track: agriva.com.bd/orders`;
+  const message = renderOrderConfirmationTemplate(template, orderId, total);
+  if (!apiKey || !recipient || !message) return false;
+
   try {
     const response = await fetch(ONE9_ENDPOINT, {
       method: "POST",
