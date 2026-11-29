@@ -1,5 +1,127 @@
 "use client";
-import {useEffect,useState} from "react";
-import {supabase} from "@/lib/supabase/client";
-type Status="processing"|"shipped"|"delivered"|"completed"|"cancelled"|"refunded";type Order={id:string;items:string;total:number;status:Status;referral:string;date:string};
-export default function FarmerOrders(){const [orders,setOrders]=useState<Order[]>([]);const [filter,setFilter]=useState<"all"|Status>("all");const [notice,setNotice]=useState("");async function load(){const {data:{user}}=await supabase.auth.getUser();if(!user){setNotice("Please sign in as a farmer.");return}const {data,error}=await supabase.from("marketplace_orders").select("id,total_amount,status,created_at,reseller_id,attribution_code,quantity,products(name)").eq("farmer_id",user.id).order("created_at",{ascending:false});if(error){setNotice(error.message);return}setOrders((data||[]).map((o:any)=>({id:o.id,items:`${o.products?.name||"Farm product"} × ${o.quantity}`,total:Number(o.total_amount),status:o.status,referral:o.reseller_id?"Reseller referral":"Direct order",date:new Date(o.created_at).toLocaleString()})))}useEffect(()=>{load()},[]);async function update(id:string,status:Status){const {error}=await supabase.rpc("set_marketplace_order_status",{p_order_id:id,p_status:status});setNotice(error?error.message:`Order updated to ${status}.`);if(!error)load()}const visible=orders.filter(o=>filter==="all"||o.status===filter);return <div className="mt-8"><div className="flex flex-wrap gap-2">{(["all","processing","shipped","delivered","completed","cancelled"] as const).map(f=><button key={f} onClick={()=>setFilter(f)} className={`rounded-xl px-4 py-2 text-sm font-bold capitalize ${filter===f?"bg-[#17351f] text-white":"bg-white"}`}>{f}</button>)}</div>{notice&&<div className="mt-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}</div>}<div className="mt-5 space-y-4">{visible.map(o=><article key={o.id} className="rounded-3xl bg-white p-6 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-[#b58b28]">#{o.id.slice(0,8)}</p><h2 className="mt-1 text-xl font-black">{o.items}</h2><p className="mt-1 text-sm text-[#647468]">{o.date} · {o.referral} · ৳{o.total.toFixed(2)}</p></div><span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold capitalize">{o.status}</span></div><div className="mt-5 flex flex-wrap gap-2">{o.status==="processing"&&<button onClick={()=>update(o.id,"shipped")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white">Mark shipped</button>}{o.status==="shipped"&&<button onClick={()=>update(o.id,"delivered")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white">Mark delivered</button>}{o.status!=="delivered"&&o.status!=="completed"&&o.status!=="cancelled"&&<button onClick={()=>update(o.id,"cancelled")} className="rounded-xl border px-4 py-2 text-sm font-bold">Cancel order</button>}</div>{o.referral!=="Direct order"&&<p className="mt-4 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5">Reseller attribution is recorded server-side. Commission is reversed automatically if this order is cancelled or refunded.</p>}</article>)}{!visible.length&&<p className="rounded-3xl bg-white p-8 text-sm text-[#647468]">No orders found.</p>}</div></div>}
+
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+
+type Status = "processing" | "shipped" | "delivered" | "completed" | "cancelled" | "refunded";
+type Order = {
+  id: string;
+  items: string;
+  total: number;
+  status: Status;
+  referral: string;
+  date: string;
+};
+
+const filters: Array<"all" | Status> = ["all", "processing", "shipped", "delivered", "completed", "cancelled", "refunded"];
+
+export default function FarmerOrders() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [filter, setFilter] = useState<"all" | Status>("all");
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [savingOrder, setSavingOrder] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setNotice("");
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      setLoadFailed(true);
+      setNotice("অর্ডার দেখতে আবার লগইন করুন।");
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("marketplace_orders")
+      .select("id,total_amount,status,created_at,reseller_id,quantity,products(name)")
+      .eq("farmer_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      setLoadFailed(true);
+      setNotice("কৃষকের অর্ডার লোড করা যায়নি। আবার চেষ্টা করুন।");
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
+
+    setOrders((data ?? []).map((order: any) => ({
+      id: order.id,
+      items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
+      total: Number(order.total_amount),
+      status: order.status as Status,
+      referral: order.reseller_id ? "Reseller referral" : "Direct order",
+      date: new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" }),
+    })));
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function update(id: string, status: "shipped" | "delivered" | "cancelled") {
+    if (savingOrder) return;
+    setSavingOrder(id);
+    setNotice("");
+    const { error } = await supabase.rpc("set_marketplace_order_status", {
+      p_order_id: id,
+      p_status: status,
+    });
+    if (error) {
+      setNotice("অর্ডারের অবস্থা পরিবর্তন করা যায়নি। আপনার অনুমতি ও অর্ডারের বর্তমান অবস্থা যাচাই করুন।");
+    } else {
+      setNotice("অর্ডারের অবস্থা আপডেট হয়েছে।");
+      await load();
+    }
+    setSavingOrder(null);
+  }
+
+  const visible = orders.filter((order) => filter === "all" || order.status === filter);
+
+  if (loading) return <div role="status" className="mt-8 rounded-3xl bg-white p-8 shadow-sm">অর্ডার লোড হচ্ছে…</div>;
+
+  return (
+    <div className="mt-8">
+      {notice && <p role={loadFailed ? "alert" : "status"} className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}</p>}
+      {loadFailed && <button type="button" onClick={() => void load()} className="mb-4 rounded-xl border border-[#17351f] px-4 py-2 text-sm font-bold">আবার চেষ্টা করুন</button>}
+      <div className="flex flex-wrap gap-2" aria-label="অর্ডার ফিল্টার">
+        {filters.map((value) => (
+          <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+            className={`rounded-xl px-4 py-2 text-sm font-bold capitalize ${filter === value ? "bg-[#17351f] text-white" : "bg-white"}`}>
+            {value}
+          </button>
+        ))}
+      </div>
+      <div className="mt-5 space-y-4">
+        {visible.map((order) => (
+          <article key={order.id} className="rounded-3xl bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#b58b28]">#{order.id.slice(0, 8)}</p>
+                <h2 className="mt-1 text-xl font-black">{order.items}</h2>
+                <p className="mt-1 text-sm text-[#647468]">{order.date} · {order.referral} · ৳{order.total.toLocaleString("bn-BD", { maximumFractionDigits: 2 })}</p>
+              </div>
+              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold capitalize">{order.status}</span>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {order.status === "processing" && <>
+                <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "shipped")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                  {savingOrder === order.id ? "আপডেট হচ্ছে…" : "পণ্য পাঠানো হয়েছে"}
+                </button>
+                <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "cancelled")} className="rounded-xl border px-4 py-2 text-sm font-bold disabled:opacity-50">অর্ডার বাতিল</button>
+              </>}
+              {order.status === "shipped" && <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "delivered")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ডেলিভারি সম্পন্ন</button>}
+            </div>
+            {order.referral !== "Direct order" && <p className="mt-4 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5">রিসেলার attribution সার্ভারে সংরক্ষিত। অর্ডার বাতিল বা রিফান্ড হলে কমিশন স্বয়ংক্রিয়ভাবে সমন্বয় হয়।</p>}
+          </article>
+        ))}
+        {!visible.length && <p className="rounded-3xl bg-white p-8 text-sm text-[#647468]">{orders.length ? "এই ফিল্টারে কোনো অর্ডার নেই।" : "এখনো কোনো অর্ডার পাওয়া যায়নি।"}</p>}
+      </div>
+    </div>
+  );
+}
