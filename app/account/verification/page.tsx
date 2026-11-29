@@ -320,7 +320,7 @@ export default function IdentityVerificationPage() {
                         <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
                           <option value="">জেলা নির্বাচন করুন</option>
                           {BANGLADESH_LOCATIONS.divisions.flatMap((division) => division.districts).map((item) => (
-                            <option key={item.nameEn} value={item.name}>{item.name} ({item.nameEn})</option>
+                            <option key={item.nameEn} value={item.name}>{item.name} ({item.type === "thana" ? "থানা" : "উপজেলা"} · {item.nameEn})</option>
                           ))}
                         </select>
                       </label>
@@ -417,7 +417,7 @@ export default function IdentityVerificationPage() {
                       <p className="mt-2 text-xs text-slate-600">{identityDocumentType === "nid" ? "NID-এর সামনের ও পেছনের অংশ—দুটি আলাদা ফাইল হিসেবে আপলোড করুন।" : "বিকল্প পরিচয়পত্রের সব তথ্য স্পষ্ট দেখা যায় এমন ছবি বা PDF দিন।"}</p>
                       <label className="mt-4 block text-sm font-semibold">
                         <span className="flex items-center gap-2"><FileUp size={18}/> পরিচয়পত্র ও ঐচ্ছিক সহায়ক নথি (সর্বোচ্চ ৫টি, প্রতিটি ৫ MB) <span className="text-rose-600">*</span></span>
-                        <input type="file" required multiple accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-3 block w-full text-xs"/>
+                        <input key={identityDocumentType} type="file" required multiple accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-3 block w-full text-xs"/>
                       </label>
                       <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG বা PDF। NID-এর প্রয়োজনীয় দুই অংশ অথবা বিকল্প পরিচয়পত্রের পাশাপাশি ট্রেড লাইসেন্স, কৃষক কার্ড, কৃষি অফিসের প্রত্যয়নপত্র বা নার্সারির প্রমাণ ঐচ্ছিকভাবে যুক্ত করতে পারেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
                       {files.length > 0 && (
