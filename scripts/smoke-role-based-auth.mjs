@@ -105,6 +105,19 @@ assert.match(sellerOrdersPage, /findMarketplaceOrganizationWithAccess\("manage_o
 assert.match(sellerOrdersPage, /\.eq\("organization_id", access\.organizationId\)/);
 assert.doesNotMatch(sellerOrdersPage, /value="cancelled"/, "seller staff must not cancel/refund buyer orders through the fulfillment UI");
 
+const sellerTeamPage = read("app/seller/team/page.tsx");
+const supabaseAdmin = read("lib/supabase/admin.ts");
+assert.match(sellerTeamPage, /findMarketplaceOrganizationWithAccess\("manage_members"\)/, "only the verified organization owner may manage staff");
+assert.match(sellerTeamPage, /inviteUserByEmail/, "team workflow must invite new accounts by email");
+assert.match(sellerTeamPage, /organization_members/);
+assert.match(sellerTeamPage, /member_role/);
+assert.match(sellerTeamPage, /status: "suspended"/, "owners must be able to revoke staff access without deleting audit history");
+assert.match(sellerTeamPage, /"use server"/, "invitation and permission mutations must remain server actions");
+assert.match(supabaseAdmin, /import "server-only"/, "service-role client must never enter the browser bundle");
+assert.match(supabaseAdmin, /SUPABASE_SERVICE_ROLE_KEY/, "Auth invitations must use a server-only admin credential");
+assert.match(sellerProductsPage, /href="\/seller\/team"/, "catalog workspace must link to team permissions");
+assert.match(sellerOrdersPage, /href="\/seller\/team"/, "order workspace must link to team permissions");
+
 const orderTracking = read("components/orders/OrderTracking.tsx");
 assert.match(orderTracking, /order\.status === "completed" \? steps\.length - 1/, "completed buyer orders must show all fulfilment steps complete");
 assert.match(orderTracking, /const terminal = order\.status === "cancelled" \|\| order\.status === "refunded"/, "cancelled/refunded orders must not show an active fulfilment timeline");
