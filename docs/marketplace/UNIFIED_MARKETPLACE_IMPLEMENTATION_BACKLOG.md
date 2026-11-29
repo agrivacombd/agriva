@@ -83,3 +83,29 @@
 - CI artifacts and failure logs are retained.
 - No paid resource is provisioned; no Production data, schema, secrets, Auth, Storage, Vercel environment or deployment is changed.
 - All hosted, human-review and release blockers remain explicitly documented until evidence closes them.
+
+
+## P2.1 Agricultural Commerce Ecosystem persona contracts
+
+See [AGRIVA Agricultural Commerce Ecosystem Blueprint](../AGRIVA_AGRICULTURAL_COMMERCE_ECOSYSTEM_BLUEPRINT.md).
+
+- Buyer: discovery, comparison, retail checkout, demand/RFQ, order tracking, invoice, return/dispute.
+- Retail Seller: organization-scoped onboarding, store/team, catalogue, stock, order fulfilment, COD and payout reconciliation.
+- Farmer/Producer: farm profile, harvest supply (crop/grade/quantity/window), buyer matching, collection and settlement.
+- Wholesaler: verified supply capability, private RFQ quoting, procurement/fulfilment and B2B reporting.
+- Admin: capability-scoped verification, moderation, commerce exceptions, disputes, audit and analytics.
+- One account; explicit, scoped, revocable capabilities. Never collapse distinct seller permissions into a generic seller flag.
+- Preserve Marketplace vs Plant Market product/order/RLS boundaries; preserve farmer demand responses vs wholesaler RFQ quotes.
+- Shared commerce contracts must be proven compatible before any schema/table consolidation.
+
+## P2.2 Ecosystem implementation sequence
+
+1. Route/schema/API/RPC/permission inventory for all five personas.
+2. Role-aware navigation and seller capability foundation.
+3. Farmer supply + buyer demand + wholesaler RFQ end-to-end lifecycle.
+4. Unified buyer discovery and safe cross-domain checkout/order orchestration.
+5. Delivery, COD/payment ledger, refund/payout reconciliation.
+6. Trust, support, analytics and privacy-safe matching.
+7. Persona-specific synthetic authenticated E2E, negative authorization tests and accessibility sign-off.
+
+Acceptance criteria are in the ecosystem blueprint. Blueprint is an architecture contract, not a claim that every feature is already shipped.
