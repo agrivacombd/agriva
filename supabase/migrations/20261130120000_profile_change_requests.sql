@@ -39,6 +39,15 @@ create table if not exists public.profile_change_request_events (
 create index if not exists profile_change_request_events_request_created_idx
   on public.profile_change_request_events(request_id, created_at);
 
+-- All profile edits now go through the validated request/review workflow.
+-- Role membership changes continue through the existing allow-listed RPC.
+revoke update on public.profiles from authenticated;
+revoke update (
+  business_address, business_district, business_name, full_name,
+  other_registration_details, phone, seed_registration_number,
+  trade_license_expiry, trade_license_number, updated_at
+) on public.profiles from authenticated;
+
 alter table public.profile_change_requests enable row level security;
 alter table public.profile_change_request_events enable row level security;
 
