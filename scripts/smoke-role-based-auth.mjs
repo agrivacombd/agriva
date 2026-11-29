@@ -93,6 +93,8 @@ assert.match(orgMigration, /m\.member_role IN \('manager', 'order_manager'\)/, "
 assert.match(orgMigration, /m\.member_role IN \('manager', 'accountant'\)/, "financial scope must be limited to finance-capable staff");
 assert.match(orgMigration, /NEW\.organization_id := v_organization_id/, "order organization scope must be derived from the purchased product");
 assert.match(orgMigration, /Marketplace order product and organization scope are immutable/);
+assert.match(orgMigration, /NEW\.created_by IS DISTINCT FROM OLD\.created_by/, "product creator attribution must be immutable after insertion");
+assert.match(orgMigration, /o\.status = 'verified'/, "suspended organizations must not keep publishing active listings");
 assert.match(orgMigration, /DROP POLICY IF EXISTS "products_seller_insert"/);
 assert.match(orgMigration, /CREATE POLICY "marketplace_orders_parties_read"/);
 assert.match(orgMigration, /can_manage_organization_marketplace\(v_order\.organization_id, 'manage_orders'\)/);
