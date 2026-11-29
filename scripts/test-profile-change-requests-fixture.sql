@@ -22,6 +22,8 @@ create table if not exists public.user_module_grants (
   scope_id uuid
 );
 
+alter table public.user_module_grants add column if not exists expires_at timestamptz;
+
 create or replace function private.is_admin()
 returns boolean
 language sql
