@@ -37,7 +37,7 @@ function withinSmsSegmentLimit(message: string): boolean {
   const gsmBasic = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà]*$/;
   const gsmExtended = /[\\^{}\\\\[\\]~|€]/;
   if (gsmBasic.test(message)) {
-    const septets = Array.from(message).reduce((count, character) => count + (gsmExtended.test(character) ? 2 : 1), 0);
+    const septets = Array.from(message).reduce((count, character) => count + (gsmExtendedChars.includes(character) ? 2 : 1), 0);
     return septets <= 306;
   }
   return Array.from(message).length <= 134;
