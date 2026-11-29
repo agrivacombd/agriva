@@ -165,10 +165,10 @@ export async function enqueuePlantMarketOrderNotifications(input: {
   await persistEvents(events);
 }
 
-export async function processOrderSmsOutboxBatch(limit = 20) {
+export async function processOrderSmsOutboxBatch(limit = 2) {
   const supabase = serviceClient();
   if (!supabase) return { claimed: 0, sent: 0, retried: 0, dead: 0, error: "service_role_unavailable" };
-  const { data: events, error } = await supabase.rpc("claim_order_sms_outbox", { p_limit: limit });
+  const { data: events, error } = await supabase.rpc("claim_order_sms_outbox", { p_limit: Math.min(Math.max(limit, 1), 2) });
   if (error) {
     console.error("[sms-outbox] Claim failed", { code: error.code ?? "unknown" });
     return { claimed: 0, sent: 0, retried: 0, dead: 0, error: "claim_failed" };
@@ -177,9 +177,16 @@ export async function processOrderSmsOutboxBatch(limit = 20) {
   const { data: settings } = await supabase.rpc("get_public_site_settings");
   const template = String((settings ?? []).find((setting: { key: string; value: string }) =>
     setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-  let sent = 0, retried = 0, dead = 0;
 
-  for (const event of events ?? []) {
+  const results = await Promise.all((events ?? []).map(async (event: {
+    id: string;
+    recipient_user_id: string;
+    event_type: SmsEventType;
+    display_order_id: string;
+    total_amount: number | string;
+    product_summary: string | null;
+    attempts: number;
+  }) => {
     let accepted = false;
     let failure = "provider_not_accepted";
     try {
@@ -214,11 +221,17 @@ export async function processOrderSmsOutboxBatch(limit = 20) {
       .update(update).eq("id", event.id).eq("status", "processing");
     if (updateError) {
       console.error("[sms-outbox] Event state update failed", { code: updateError.code ?? "unknown" });
-      continue;
+      return "update_failed" as const;
     }
-    if (accepted) sent++;
-    else if (isDead) dead++;
-    else retried++;
-  }
-  return { claimed: (events ?? []).length, sent, retried, dead };
+    if (accepted) return "sent" as const;
+    if (isDead) return "dead" as const;
+    return "retried" as const;
+  }));
+
+  return {
+    claimed: (events ?? []).length,
+    sent: results.filter((result) => result === "sent").length,
+    retried: results.filter((result) => result === "retried").length,
+    dead: results.filter((result) => result === "dead").length,
+  };
 }
