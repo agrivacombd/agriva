@@ -12,7 +12,9 @@ const dashboard = read("app/dashboard/page.tsx");
 
 assert.match(migration, /create table if not exists public\.profile_change_requests/i);
 assert.match(migration, /create table if not exists public\.profile_change_request_events/i);
-assert.match(migration, /revoke update on public\.profiles from authenticated/i);\nassert.match(migration, /revoke update \([\s\S]*?\) on public\.profiles from authenticated/i);\nassert.match(migration, /alter table public\.profile_change_requests enable row level security/i);
+assert.match(migration, /revoke update on public\.profiles from authenticated/i);
+assert.match(migration, /revoke update\s*\([\s\S]*?\)\s*on public\.profiles from authenticated/i);
+assert.match(migration, /alter table public\.profile_change_requests enable row level security/i);
 assert.match(migration, /alter table public\.profile_change_request_events enable row level security/i);
 assert.match(migration, /revoke all on public\.profile_change_requests from public, anon, authenticated/i);
 assert.match(migration, /function public\.submit_profile_change_request\(p_changes jsonb\)/i);
