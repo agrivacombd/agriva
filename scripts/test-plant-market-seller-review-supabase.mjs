@@ -133,6 +133,7 @@ assert.equal(history.data.filter((event) => event.event_type === "submitted").le
 
 if (process.env.GITHUB_ENV) {
   process.stdout.write("::add-mask::" + admin.password + "\n");
+  process.stdout.write("::add-mask::" + seller.password + "\n");
   await appendFile(process.env.GITHUB_ENV, [
     `AGRIVA_QA_ADMIN_EMAIL=${admin.email}`,
     `AGRIVA_QA_ADMIN_PASSWORD=${admin.password}`,
