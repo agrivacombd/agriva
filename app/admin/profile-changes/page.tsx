@@ -6,7 +6,7 @@ export default async function AdminProfileChangeRequestsPage() {
   const { supabase } = await requireAdminPage("identity.review");
   const { data, error } = await supabase.from("profile_change_requests")
     .select("id,user_id,requested_changes,status,admin_note,created_at")
-    .in("status", ["pending","under_review","needs_info"])
+    .in("status", ["pending","under_review"])
     .order("created_at", { ascending: true })
     .limit(100);
 
