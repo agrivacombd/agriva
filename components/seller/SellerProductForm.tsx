@@ -3,6 +3,7 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { useEffect, useState } from "react";
 import { MARKETPLACE_CATEGORIES } from "@/lib/marketplace/taxonomy";
+import { productNameToSlug } from "@/lib/marketplace/product-slug";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import ProductSeoEditor from "@/components/seller/ProductSeoEditor";
 import CategoryProductDetails from "@/components/marketplace/CategoryProductDetails";
@@ -14,7 +15,7 @@ const UNIT_OPTIONS=[{value:"kg",label:"কেজি (kg)"},{value:"g",label:"গ
 export default function ProductForm(){
  const [form,setForm]=useState(INITIAL_FORM),[images,setImages]=useState<File[]>([]),[previews,setPreviews]=useState<string[]>([]),[message,setMessage]=useState(""),[loading,setLoading]=useState(false),[detailsHtml,setDetailsHtml]=useState("");
  const [slugEdited,setSlugEdited]=useState(false);
- const slugify=(value:string)=>value.normalize("NFKD").toLowerCase().trim().replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
+ const slugify=(value:string)=>productNameToSlug(value);
  const selectedCategory=MARKETPLACE_CATEGORIES.find(category=>category.slug===form.category_slug);
  const set=(key:keyof typeof INITIAL_FORM,value:string)=>setForm(current=>({...current,[key]:value}));
  useEffect(()=>{const urls=images.map(file=>URL.createObjectURL(file));setPreviews(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[images]);
@@ -27,7 +28,7 @@ export default function ProductForm(){
   }catch(error){if(uploadedPaths.length){const {error:cleanupError}=await supabase.storage.from("product-images").remove(uploadedPaths);if(cleanupError)console.warn("Could not clean up rejected product images",cleanupError.message);}setMessage(error instanceof Error?error.message:"নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।");}finally{setLoading(false);}
  }
  return <form onSubmit={submit} className="mt-8 space-y-5 rounded-3xl bg-white p-7 shadow-sm">
-  <div className="space-y-4"><label className="block text-sm font-bold">পণ্যের নাম<input required maxLength={160} value={form.name} onChange={e=>{const name=e.target.value;setForm(current=>({...current,name,...(!slugEdited?{slug:slugify(name)}:{})}));}} className="mt-2 w-full rounded-xl border px-4 py-3" placeholder="যেমন: Premium Basmati Rice / Chia Seed 250g"/></label><label className="block text-sm font-bold">Product URL Slug<input required maxLength={100} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={form.slug} onChange={e=>{setSlugEdited(true);set("slug",e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"").replace(/--+/g,"-").replace(/^-|-$/g,""));}} className="mt-2 w-full rounded-xl border px-4 py-3 font-normal" placeholder="product-name"/><span className="mt-1 block text-xs font-normal text-[#748074]">পণ্যের লিংক: /marketplace/{form.slug||"product-slug"} — ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন ব্যবহার করুন। বাংলা নাম থেকে অটো-Slug তৈরি না হলে এখানে নিজে লিখুন।</span></label></div>
+  <div className="space-y-4"><label className="block text-sm font-bold">পণ্যের নাম<input required maxLength={160} value={form.name} onChange={e=>{const name=e.target.value;setForm(current=>({...current,name,...(!slugEdited?{slug:slugify(name)}:{})}));}} className="mt-2 w-full rounded-xl border px-4 py-3" placeholder="যেমন: Premium Basmati Rice / Chia Seed 250g"/></label><label className="block text-sm font-bold">Product URL Slug<input required maxLength={100} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={form.slug} onChange={e=>{setSlugEdited(true);set("slug",e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"").replace(/--+/g,"-").replace(/^-|-$/g,""));}} className="mt-2 w-full rounded-xl border px-4 py-3 font-normal" placeholder="product-name"/><span className="mt-1 block text-xs font-normal text-[#748074]">পণ্যের লিংক: /marketplace/{form.slug||"product-slug"} — ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন ব্যবহার করুন। বাংলা নাম থেকেও অটো-Slug তৈরি হবে; চাইলে এখানে নিজে সম্পাদনা করুন।</span></label></div>
   <div className="grid gap-5 md:grid-cols-2">
    <label className="text-sm font-bold">ক্যাটাগরি<select required value={form.category_slug} onChange={e=>{const next=MARKETPLACE_CATEGORIES.find(c=>c.slug===e.target.value);setForm(current=>({...current,category_slug:e.target.value,subcategory_slug:next?.subcategories[0]?.slug||""}));}} className="mt-2 w-full rounded-xl border bg-white px-4 py-3">{MARKETPLACE_CATEGORIES.map(category=><option key={category.slug} value={category.slug}>{category.name}</option>)}</select></label>
    <label className="text-sm font-bold">সাব-ক্যাটাগরি<select required value={form.subcategory_slug} onChange={e=>set("subcategory_slug",e.target.value)} className="mt-2 w-full rounded-xl border bg-white px-4 py-3">{(selectedCategory?.subcategories??[]).map(sub=><option key={sub.slug} value={sub.slug}>{sub.name}</option>)}</select></label>
