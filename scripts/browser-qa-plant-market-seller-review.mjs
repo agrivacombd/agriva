@@ -142,15 +142,11 @@ try {
   assert.ok(growerEvents.some((event) => event.event_type === "rejected" && /supplier provenance/.test(event.note || "")), "Rejection must create a note-bearing lifecycle event");
   results.push({ test: "rejected grower receives rejected profile, no seller grant and note-bearing audit event", status: "passed" });
 
-  // Exercise the real seller-facing form and API using a separately authenticated synthetic seller.
-  const sellerPage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  // Use the same browser context so the accepted consent preference is shared with the seller session.
+  const sellerPage = await page.context().newPage();
+  await sellerPage.setViewportSize({ width: 390, height: 844 });
   sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
   await sellerPage.goto(`${baseUrl}/login?next=%2Faccount%2Fverification%3Fmodule%3Dplant_market`, { waitUntil: "domcontentloaded" });
-  const sellerConsent = sellerPage.getByRole("dialog", { name: "কুকি ও গোপনীয়তা পছন্দ" });
-  if (await sellerConsent.isVisible().catch(() => false)) {
-    await sellerConsent.getByRole("button", { name: "শুধু প্রয়োজনীয়", exact: true }).click();
-    await sellerConsent.waitFor({ state: "hidden" });
-  }
   await sellerPage.getByLabel("ইমেইল ঠিকানা").fill(sellerEmail);
   await sellerPage.locator('input[autocomplete="current-password"]').fill(sellerPassword);
   await sellerPage.getByRole("button", { name: "লগইন করুন", exact: true }).click();
