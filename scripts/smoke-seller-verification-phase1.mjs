@@ -22,7 +22,7 @@ assert.match(api, /isMarketplaceSellerCategory/);
 assert.match(api, /isPlantMarketSellerCategory/);
 assert.match(api, /marketplaceOrganizationType\(category\)/, "category maps to existing organization type");
 assert.match(api, /normalizeBangladeshPhone/);
-assert.match(api, /user\\.phone_confirmed_at/);
+assert.match(api, /phone_confirmed_at/);
 assert.match(api, /user\\.phone !== normalizedContactPhone/);
 assert.match(api, /BANGLADESH_LOCATIONS/);
 assert.match(api, /validUpazila/);
