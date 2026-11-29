@@ -27,12 +27,12 @@ async function request(path, { method = "GET", key = anonKey, token = key, body,
   return { response, data, text };
 }
 
-async function createUser(label, role, fullName) {
+async function createUser(label, role, fullName, verifiedPhone = null) {
   const email = `agriva-plant-review-${label}-${randomUUID()}@example.test`;
   const password = `Local-Plant-Review-${randomUUID()}!aA9`;
   const created = await request("/auth/v1/admin/users", {
     method: "POST", key: serviceKey, token: serviceKey,
-    body: { email, password, email_confirm: true },
+    body: { email, password, email_confirm: true, ...(verifiedPhone ? { phone: verifiedPhone, phone_confirm: true } : {}) },
   });
   assert.ok([200, 201].includes(created.response.status), `Could not create ${label} Auth user: ${created.text}`);
   const id = created.data?.id;
@@ -49,7 +49,7 @@ async function createUser(label, role, fullName) {
     method: "POST", body: { email, password },
   });
   assert.equal(signedIn.response.status, 200, `Could not sign in ${label}: ${signedIn.text}`);
-  return { id, email, password, token: signedIn.data.access_token };
+  return { id, email, password, token: signedIn.data.access_token, phone: verifiedPhone };
 }
 
 async function submitPlantApplication(user, { category, nurseryName, nurseryAddress }) {
@@ -80,7 +80,7 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
         schema_version: 1,
         seller_category: category,
         contact_name: user.fullName,
-        contact_phone: "01700000000",
+        contact_phone: user.phone ? user.phone.replace("+88", "") : "",
         district: "দিনাজপুর",
         upazila: "দিনাজপুর সদর",
         full_address: "দিনাজপুর সদর, দিনাজপুর — CI synthetic address",
@@ -107,9 +107,9 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
 }
 
 const admin = await createUser("admin", "admin", "Synthetic Plant Market Admin");
-const nursery = await createUser("nursery", "user", "Synthetic Nursery Owner");
+const nursery = await createUser("nursery", "user", "Synthetic Nursery Owner", "+8801711111111");
 nursery.fullName = "Synthetic Nursery Owner";
-const grower = await createUser("grower", "user", "Synthetic Plant Grower");
+const grower = await createUser("grower", "user", "Synthetic Plant Grower", "+8801722222222");
 grower.fullName = "Synthetic Plant Grower";
 const seller = await createUser("seller", "user", "Synthetic Authenticated Seller");
 seller.fullName = "Synthetic Authenticated Seller";
