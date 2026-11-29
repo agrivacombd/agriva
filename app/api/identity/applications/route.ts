@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
 import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
   isMarketplaceSellerCategory,
@@ -101,7 +102,7 @@ export async function POST(request: NextRequest) {
   }
 
   const contactName = clean(input.contactName, 120);
-  const contactPhone = clean(input.contactPhone, 30);
+  const contactPhone = clean(input.contactPhone, 30);\n  if (normalizeBangladeshE164(contactPhone) !== verifiedPhone) return NextResponse.json({ error: "Seller Contact Phone অবশ্যই আপনার Verified Account Phone-এর সঙ্গে মিলতে হবে।", code: "PHONE_MISMATCH" }, { status: 409 });
   const district = clean(input.district, 80);
   const upazila = clean(input.upazila, 80);
   const fullAddress = clean(input.fullAddress, 500);
