@@ -86,6 +86,6 @@ export async function PATCH(request: NextRequest) {
   if (!Object.keys(patch).length) return NextResponse.json({ error: "পরিবর্তন করার তথ্য পাওয়া যায়নি।" }, { status: 400 });
   const { data, error } = await supabase.from("plant_market_products").update({ ...patch, updated_at: new Date().toISOString() })
     .eq("id", id).eq("status", current.status).select("id,name,slug,status,updated_at").maybeSingle();
-  if (error || !data) return NextResponse.json({ error: "পণ্য আপডেট করা যায়নি। অন্য কেউ পরিবর্তন করে থাকলে রিফ্রেশ করুন।" }, { status: 409 });
+  if (error || !data) return NextResponse.json({ error: error?.code === "23505" ? "এই URL Slug আগে থেকেই ব্যবহৃত হচ্ছে। অন্য Slug দিন।" : "পণ্য আপডেট করা যায়নি। অন্য কেউ পরিবর্তন করে থাকলে রিফ্রেশ করুন।" }, { status: 409 });
   return NextResponse.json({ product: data });
 }
