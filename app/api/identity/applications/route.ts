@@ -139,9 +139,8 @@ export async function POST(request: NextRequest) {
       ? input.gardeningTypes.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean).slice(0, 8)
       : [];
     const allowedGardeningTypes = new Set<string>(PLANT_GARDENING_TYPES.map((item) => item.value));
-    if (!experience || experience.length < 20 || !gardeningTypes.length ||
-      gardeningTypes.some((item) => !allowedGardeningTypes.has(item))) {
-      return NextResponse.json({ error: "Select at least one plant/product type and describe your growing or selling experience (at least 20 characters)." }, { status: 400 });
+    if (!gardeningTypes.length || gardeningTypes.some((item) => !allowedGardeningTypes.has(item))) {
+      return NextResponse.json({ error: "Select at least one valid plant or product type." }, { status: 400 });
     }
 
     const operatingModel = clean(input.operatingModel, 40);
@@ -166,7 +165,7 @@ export async function POST(request: NextRequest) {
       full_address: fullAddress,
       identity_document_type: identityDocumentType,
       gardening_types: gardeningTypes,
-      experience_note: experience,
+      experience_note: experience || null,
       operating_model: operatingModel,
       nursery_name: nurseryName || null,
       nursery_address: nurseryAddress || null,
@@ -184,12 +183,12 @@ export async function POST(request: NextRequest) {
     }
 
     const name = clean(input.organizationName, 180);
-    const address = clean(input.businessAddress, 300);
+    const address = clean(input.businessAddress || input.fullAddress, 300);
     const businessDescription = clean(input.businessDescription, 2000);
     const tradeLicense = clean(input.tradeLicense, 100);
     const website = clean(input.website, 300);
-    if (!name || !address || businessDescription.length < 20 || !isHttpsUrl(website)) {
-      return NextResponse.json({ error: "Business name, address, business description (at least 20 characters) and a valid HTTPS website (if provided) are required." }, { status: 400 });
+    if (!name || !address || !isHttpsUrl(website)) {
+      return NextResponse.json({ error: "Business name and address are required; website must be a valid HTTPS URL when provided." }, { status: 400 });
     }
 
     const organizationType = marketplaceOrganizationType(category);

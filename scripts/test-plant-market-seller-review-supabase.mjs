@@ -111,6 +111,8 @@ const nursery = await createUser("nursery", "user", "Synthetic Nursery Owner");
 nursery.fullName = "Synthetic Nursery Owner";
 const grower = await createUser("grower", "user", "Synthetic Plant Grower");
 grower.fullName = "Synthetic Plant Grower";
+const seller = await createUser("seller", "user", "Synthetic Authenticated Seller");
+seller.fullName = "Synthetic Authenticated Seller";
 
 const nurseryApplication = await submitPlantApplication(nursery, {
   category: "nursery_owner",
@@ -131,6 +133,7 @@ assert.equal(history.data.filter((event) => event.event_type === "submitted").le
 
 if (process.env.GITHUB_ENV) {
   process.stdout.write("::add-mask::" + admin.password + "\n");
+  process.stdout.write("::add-mask::" + seller.password + "\n");
   await appendFile(process.env.GITHUB_ENV, [
     `AGRIVA_QA_ADMIN_EMAIL=${admin.email}`,
     `AGRIVA_QA_ADMIN_PASSWORD=${admin.password}`,
@@ -139,6 +142,9 @@ if (process.env.GITHUB_ENV) {
     `AGRIVA_QA_PLANT_NURSERY_USER_ID=${nurseryApplication.userId}`,
     `AGRIVA_QA_PLANT_GROWER_APP_ID=${growerApplication.id}`,
     `AGRIVA_QA_PLANT_GROWER_USER_ID=${growerApplication.userId}`,
+    `AGRIVA_QA_PLANT_SELLER_EMAIL=${seller.email}`,
+    `AGRIVA_QA_PLANT_SELLER_PASSWORD=${seller.password}`,
+    `AGRIVA_QA_PLANT_SELLER_USER_ID=${seller.id}`,
     "",
   ].join("\n"));
 }
