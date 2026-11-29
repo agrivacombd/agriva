@@ -32,13 +32,48 @@ jobs:
             *) echo "::error::SUPABASE_DB_URL must be a PostgreSQL connection URI"; exit 1 ;;
           esac
 
+      - name: Normalize and validate Session Pooler username
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import unquote
+
+          uri = os.environ["SUPABASE_DB_URL"]
+          if "://" not in uri:
+              raise SystemExit("::error::Invalid PostgreSQL connection URI")
+          scheme, rest = uri.split("://", 1)
+          if "@" not in rest:
+              raise SystemExit("::error::Connection URI must include username and password")
+          userinfo, host_and_path = rest.rsplit("@", 1)
+          raw_user, separator, raw_password = userinfo.partition(":")
+          host = host_and_path.split("/", 1)[0].split(":", 1)[0].lower()
+          if host != "aws-0-us-east-1.pooler.supabase.com":
+              raise SystemExit("::error::Unexpected Session Pooler host; compare with Supabase Dashboard > Connect")
+          username = unquote(raw_user)
+          expected = "postgres.dhqaepsbuwhbynagfxpf"
+          if username == "postgres":
+              raw_user += ".dhqaepsbuwhbynagfxpf"
+              print("Detected bare postgres username; applying this project's Session Pooler username.")
+          elif username == expected:
+              print("Session Pooler username validated.")
+          else:
+              raise SystemExit("::error::Unexpected database username. Use the Session Pooler username shown by Supabase Dashboard > Connect.")
+          if not separator or not raw_password:
+              raise SystemExit("::error::Database password is missing from SUPABASE_DB_URL")
+          normalized = f"{scheme}://{raw_user}:{raw_password}@{host_and_path}"
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write(f"SUPABASE_DB_URL={normalized}\n")
+          PY
+
       - name: Check Supabase CLI
         run: npx --yes supabase@latest --version
 
       - name: Export roles, application schema and data
         shell: bash
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
           mkdir -p backup
@@ -64,9 +99,9 @@ jobs:
         run: |
           set -euo pipefail
           tar -czf agriva-supabase-backup.tar.gz backup/
-          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
-            -in agriva-supabase-backup.tar.gz \
-            -out agriva-supabase-backup.tar.gz.enc \
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \\
+            -in agriva-supabase-backup.tar.gz \\
+            -out agriva-supabase-backup.tar.gz.enc \\
             -pass env:BACKUP_ENCRYPTION_PASSPHRASE
           sha256sum agriva-supabase-backup.tar.gz.enc > agriva-supabase-backup.tar.gz.enc.sha256
           rm -rf backup agriva-supabase-backup.tar.gz
