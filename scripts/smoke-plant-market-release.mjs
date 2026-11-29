@@ -25,7 +25,7 @@ function check(ok, reason) {
 check(slugs.includes('basor-lota-flower-plant') && slugs.includes('fc254719'), "Known Basor Lota URL alias preserves existing product");
 check(productPage.includes("permanentRedirect("), "Legacy product URL issues permanent redirect");
 check((productPage.match(/\.eq\("slug",lookupSlug\)/g) || []).length === 2, "Metadata and product body resolve alias");
-check(productPage.includes("canonicalPlantProductSlug(lookupSlug)"), "SEO metadata emits canonical slug");
+check(productPage.includes("canonicalPlantProductSlug(data.slug||lookupSlug)"), "SEO metadata emits the current canonical slug after legacy URL resolution");
 check(productPage.includes("canonicalPlantProductSlug(product.slug)"), "Product body emits canonical slug");
 check(siteMap.includes("canonicalPlantProductSlug(product.slug)"), "Sitemap emits canonical slug");
 check(plantCatalog.includes("canonicalPlantProductSlug(product.slug)"), "Plant catalog card URLs emit canonical slug");
