@@ -25,21 +25,22 @@ export async function notifyMarketplaceSeller(orderId: string) {
     .from("marketplace_orders")
     .select("id,farmer_id,product_id,quantity,total_amount")
     .eq("id", orderId)
-    .maybeSingle<MarketplaceOrder>();
-  if (error || !order?.farmer_id) {
+    .maybeSingle();
+  const marketplaceOrder = order as MarketplaceOrder | null;
+  if (error || !marketplaceOrder?.farmer_id) {
     console.error("[sms] Marketplace seller notification lookup failed", { code: error?.code ?? "missing_order" });
     return;
   }
   const [{ data: profile }, { data: product }] = await Promise.all([
-    supabase.from("profiles").select("phone").eq("id", order.farmer_id).maybeSingle(),
-    supabase.from("products").select("name").eq("id", order.product_id).maybeSingle(),
+    supabase.from("profiles").select("phone").eq("id", marketplaceOrder.farmer_id).maybeSingle(),
+    supabase.from("products").select("name").eq("id", marketplaceOrder.product_id).maybeSingle(),
   ]);
   if (!profile?.phone) return;
   await sendSellerOrderSms(
     profile.phone,
-    order.id,
-    Number(order.total_amount),
-    `${product?.name || "আপনার পণ্য"} × ${order.quantity}`,
+    marketplaceOrder.id,
+    Number(marketplaceOrder.total_amount),
+    `${product?.name || "আপনার পণ্য"} × ${marketplaceOrder.quantity}`,
   );
 }
 
