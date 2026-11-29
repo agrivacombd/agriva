@@ -41,13 +41,13 @@ export async function notifyMarketplaceSeller(orderId: string) {
     console.error("[sms] Marketplace seller notification lookup failed", { code: error?.code ?? "missing_order" });
     return;
   }
-  const [{ data: profile }, { data: product }] = await Promise.all([
-    supabase.from("profiles").select("phone").eq("id", marketplaceOrder.farmer_id).maybeSingle(),
+  const [sellerPhone, { data: product }] = await Promise.all([
+    getVerifiedSellerPhone(supabase, marketplaceOrder.farmer_id),
     supabase.from("products").select("name").eq("id", marketplaceOrder.product_id).maybeSingle(),
   ]);
-  if (!profile?.phone) return;
+  if (!sellerPhone) return;
   await sendSellerOrderSms(
-    profile.phone,
+    sellerPhone,
     marketplaceOrder.id,
     Number(marketplaceOrder.total_amount),
     `${product?.name || "আপনার পণ্য"} × ${marketplaceOrder.quantity}`,
@@ -80,8 +80,8 @@ export async function notifyMarketplaceCartSellers(orderIds: unknown) {
     sellerGroups.set(order.farmer_id, group);
   }
   for (const [sellerId, group] of sellerGroups) {
-    const { data: profile } = await supabase.from("profiles").select("phone").eq("id", sellerId).maybeSingle();
-    if (profile?.phone) await sendSellerOrderSms(profile.phone, group.orderId, group.total, group.lines.join(", "));
+    const sellerPhone = await getVerifiedSellerPhone(supabase, sellerId);
+    if (sellerPhone) await sendSellerOrderSms(sellerPhone, group.orderId, group.total, group.lines.join(", "));
   }
 }
 
@@ -97,11 +97,11 @@ export async function notifyPlantMarketSeller(orderId: string) {
     console.error("[sms] Plant Market seller notification lookup failed", { code: error?.code ?? "missing_order" });
     return;
   }
-  const [{ data: profile }, { data: items }] = await Promise.all([
-    supabase.from("profiles").select("phone").eq("id", order.seller_id).maybeSingle(),
+  const [sellerPhone, { data: items }] = await Promise.all([
+    getVerifiedSellerPhone(supabase, order.seller_id),
     supabase.from("plant_market_order_items").select("product_name,quantity").eq("order_id", order.id),
   ]);
-  if (!profile?.phone) return;
+  if (!sellerPhone) return;
   const summary = (items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join(", ");
-  await sendSellerOrderSms(profile.phone, order.id, Number(order.total_amount), summary || "Plant Market order");
+  await sendSellerOrderSms(sellerPhone, order.id, Number(order.total_amount), summary || "Plant Market order");
 }
