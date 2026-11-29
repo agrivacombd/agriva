@@ -9,6 +9,7 @@ import { CheckCircle2, ChevronDown, Minus, Phone, Plus, ShoppingBag, ShoppingCar
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 
 type Props = {
@@ -110,13 +111,28 @@ export default function CheckoutButton({
     return () => observer.disconnect();
   }, []);
 
-  function openDirectOrder() {
+  async function openDirectOrder() {
     if (unavailable || loading || Boolean(orderId)) return;
-    setFormOpen(true);
+    setLoading(true);
     setMessage("");
-    window.requestAnimationFrame(() => {
-      document.getElementById("product-direct-cod")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    try {
+      const { user } = await resolveMarketplaceCartUser();
+      const verifiedPhone = getVerifiedAuthPhone(user);
+      if (!verifiedPhone) {
+        const returnTo = productHref + "#product-direct-cod";
+        window.location.assign("/account/phone?next=" + encodeURIComponent(returnTo));
+        return;
+      }
+      setPhone(verifiedPhone);
+      setFormOpen(true);
+      window.requestAnimationFrame(() => {
+        document.getElementById("product-direct-cod")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    } catch {
+      setMessage("Checkout Session তৈরি করা যায়নি। আবার চেষ্টা করুন।");
+    } finally {
+      setLoading(false);
+    }
   }
 
   function selectQuantity(value: number) {
@@ -360,7 +376,7 @@ export default function CheckoutButton({
                 <input value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" maxLength={100} required placeholder="পূর্ণ নাম" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
               </label>
               <label className="text-sm font-bold text-[#17351f]">মোবাইল নম্বর *
-                <input value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" type="tel" inputMode="tel" maxLength={16} required placeholder="01XXXXXXXXX" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+                <input value={phone} onChange={e => setPhone(e.target.value)}  autoComplete="tel" type="tel" inputMode="tel" maxLength={16} required placeholder="01XXXXXXXXX" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
               </label>
               <label className="text-sm font-bold text-[#17351f] sm:col-span-2">জেলা *
                 <select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); }} autoComplete="address-level1" required className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
@@ -390,7 +406,7 @@ export default function CheckoutButton({
         )}
       </div>
       {message && <p role="status" aria-live="polite" className="break-words rounded-xl bg-[#eef5ed] p-3 text-sm text-[#17351f]">{message}</p>}
-      {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent(productHref)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-800">মোবাইল নম্বর Verify করে অর্ডার চালিয়ে যান</Link>}
+      {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent(productHref + "#product-direct-cod")} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-800">মোবাইল নম্বর Verify করে অর্ডার চালিয়ে যান</Link>}
       {loginRequired && <Link href={loginHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">লগইন করে অর্ডার করুন</Link>}
       {orderId && <Link href="/orders" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900 hover:bg-emerald-50">আমার অর্ডার দেখুন</Link>}
 
