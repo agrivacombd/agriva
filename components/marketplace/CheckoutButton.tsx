@@ -50,7 +50,7 @@ export default function CheckoutButton({
   const directCheckoutInFlightRef = useRef(false);
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [loginRequired, setLoginRequired] = useState(false);
+  const [loginRequired, setLoginRequired] = useState(false);\n  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [cartAdded, setCartAdded] = useState(false);
   const [authPopupOpen, setAuthPopupOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -352,7 +352,7 @@ export default function CheckoutButton({
         </button>
         {formOpen && (
           <form id="direct-cod-form" onSubmit={checkout} className="space-y-4 border-t border-emerald-950/10 px-4 py-5 sm:px-5">
-            <p className="text-sm leading-6 text-slate-600">নির্বাচিত {numberBN(quantity)} {unitLabel} সরাসরি অর্ডার করুন। লগইন ছাড়াই অর্ডার করতে পারবেন—পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
+            <p className="text-sm leading-6 text-slate-600">নির্বাচিত {numberBN(quantity)} {unitLabel} সরাসরি অর্ডার করুন। Guest Checkout করা যাবে; Order Confirmation-এর জন্য মোবাইল নম্বর OTP দিয়ে Verify করতে হবে।</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-bold text-[#17351f]">আপনার নাম *
                 <input value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" maxLength={100} required placeholder="পূর্ণ নাম" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
@@ -388,7 +388,7 @@ export default function CheckoutButton({
         )}
       </div>
       {message && <p role="status" aria-live="polite" className="break-words rounded-xl bg-[#eef5ed] p-3 text-sm text-[#17351f]">{message}</p>}
-      {loginRequired && <Link href={loginHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">লগইন করে অর্ডার করুন</Link>}
+      {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent(productHref)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-800">মোবাইল নম্বর Verify করে অর্ডার চালিয়ে যান</Link>}\n      {loginRequired && <Link href={loginHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">লগইন করে অর্ডার করুন</Link>}
       {orderId && <Link href="/orders" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900 hover:bg-emerald-50">আমার অর্ডার দেখুন</Link>}
 
       {authPopupOpen && (
