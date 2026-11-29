@@ -144,11 +144,14 @@ const takeover = await request(`/rest/v1/products?id=eq.${product.id}`, {
 });
 assert.ok(takeover.response.status >= 400, "staff must not transfer product ownership");
 
-const forbiddenUpdate = await request(`/rest/v1/products?id=eq.${product.id}`, {
+const forbiddenUpdate = await request(`/rest/v1/products?id=eq.${product.id}&select=id,name`, {
   method: "PATCH", token: staff.token,
-  headers: { Prefer: "return=minimal" }, body: { name: "Unauthorized edit" },
+  headers: { Prefer: "return=representation" }, body: { name: "Unauthorized edit" },
 });
-assert.ok(forbiddenUpdate.response.status >= 400, "read-only staff must not update products");
+assert.equal(forbiddenUpdate.response.status, 200, `RLS should safely hide unauthorized update target: ${forbiddenUpdate.raw}`);
+assert.equal(forbiddenUpdate.data.length, 0, "read-only staff update must affect zero rows");
+const unchangedProduct = await request(`/rest/v1/products?id=eq.${product.id}&select=name`, { key: serviceKey, token: serviceKey });
+assert.equal(unchangedProduct.data[0].name, "Synthetic Organic Rice Updated", "read-only staff update must not mutate the product");
 
 const seededOrder = await request("/rest/v1/marketplace_orders?select=id,organization_id", {
   method: "POST", key: serviceKey, token: serviceKey,
