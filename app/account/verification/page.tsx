@@ -179,7 +179,7 @@ export default function IdentityVerificationPage() {
         payload.nurseryAddress = form.get("nurseryAddress");
       } else {
         payload.organizationName = form.get("organizationName");
-        payload.businessAddress = form.get("businessAddress");
+        payload.businessAddress = form.get("fullAddress");
         payload.businessDescription = form.get("businessDescription");
         payload.tradeLicense = form.get("tradeLicense");
         payload.website = form.get("website");
@@ -332,14 +332,10 @@ export default function IdentityVerificationPage() {
                           ))}
                         </select>
                       </label>
-                      <label className="block text-sm font-semibold sm:col-span-2">বিস্তারিত ঠিকানা <span className="text-rose-600">*</span>
+                      <label className="block text-sm font-semibold sm:col-span-2">
+                        {module === "marketplace" ? "ব্যবসা / দোকানের পূর্ণ ঠিকানা" : "বাড়ি / নার্সারি / কার্যক্রমের পূর্ণ ঠিকানা"} <span className="text-rose-600">*</span>
                         <textarea name="fullAddress" required minLength={5} maxLength={500} rows={2} placeholder="গ্রাম / মহল্লা, ইউনিয়ন / ওয়ার্ড, রোড ও বাড়ির নম্বর লিখুন" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
-                      {module === "marketplace" && (
-                        <label className="block text-sm font-semibold sm:col-span-2">ব্যবসার পূর্ণ ঠিকানা <span className="text-rose-600">*</span>
-                          <input name="businessAddress" required maxLength={300} className="mt-2 w-full rounded-xl border p-3"/>
-                        </label>
-                      )}
                     </div>
                   </section>
 
@@ -357,8 +353,8 @@ export default function IdentityVerificationPage() {
                         <label className="block text-sm font-semibold">Website / ব্যবসায়িক পেজ (ঐচ্ছিক)
                           <input name="website" type="url" maxLength={300} placeholder="https://example.com" className="mt-2 w-full rounded-xl border p-3"/>
                         </label>
-                        <label className="block text-sm font-semibold sm:col-span-2">আপনার ব্যবসা সম্পর্কে সংক্ষেপে লিখুন <span className="text-rose-600">*</span>
-                          <textarea name="businessDescription" required minLength={20} maxLength={2000} rows={3} className="mt-2 w-full rounded-xl border p-3"/>
+                        <label className="block text-sm font-semibold sm:col-span-2">আপনার ব্যবসা সম্পর্কে সংক্ষেপে লিখুন <span className="text-xs font-normal text-slate-500">(ঐচ্ছিক)</span>
+                          <textarea name="businessDescription" maxLength={2000} rows={3} placeholder="আপনার পণ্য, সেবা বা ব্যবসার ধরন সম্পর্কে লিখতে পারেন" className="mt-2 w-full rounded-xl border p-3"/>
                         </label>
                       </div>
                     </section>
@@ -393,8 +389,8 @@ export default function IdentityVerificationPage() {
                           {OPERATING_MODELS.map((model) => <option key={model.value} value={model.value}>{model.label}</option>)}
                         </select>
                       </label>
-                      <label className="mt-4 block text-sm font-semibold">আপনার অভিজ্ঞতা ও কাজের বিবরণ <span className="text-rose-600">*</span>
-                        <textarea name="experienceNote" required minLength={20} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border p-3"/>
+                      <label className="mt-4 block text-sm font-semibold">আপনার অভিজ্ঞতা ও কাজের বিবরণ <span className="text-xs font-normal text-slate-500">(ঐচ্ছিক)</span>
+                        <textarea name="experienceNote" maxLength={2000} rows={3} placeholder="কতদিন ধরে কাজ করছেন বা কীভাবে গাছ উৎপাদন/সংগ্রহ করেন—ইচ্ছা হলে লিখুন" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
                     </section>
                   )}
