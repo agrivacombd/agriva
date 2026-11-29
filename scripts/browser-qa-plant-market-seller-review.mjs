@@ -142,9 +142,20 @@ try {
   assert.ok(growerEvents.some((event) => event.event_type === "rejected" && /supplier provenance/.test(event.note || "")), "Rejection must create a note-bearing lifecycle event");
   results.push({ test: "rejected grower receives rejected profile, no seller grant and note-bearing audit event", status: "passed" });
 
-  // Use the same browser context so the accepted consent preference is shared with the seller session.
-  const sellerPage = await page.context().newPage();
-  await sellerPage.setViewportSize({ width: 390, height: 844 });
+  // Copy only the persisted consent preference into a fresh context; do not share the Admin auth session.
+  const consentStorage = await page.evaluate(() =>
+    Object.entries(window.localStorage).filter(([key]) => /consent|cookie/i.test(key))
+  );
+  const consentCookies = (await page.context().cookies()).filter((cookie) => /consent|cookie/i.test(cookie.name));
+  const sellerContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    storageState: { cookies: consentCookies, origins: [] },
+  });
+  await sellerContext.addInitScript((entries) => {
+    for (const [key, value] of entries) window.localStorage.setItem(key, value);
+  }, consentStorage);
+  const sellerPage = await sellerContext.newPage();
   sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
   await sellerPage.goto(`${baseUrl}/login?next=%2Faccount%2Fverification%3Fmodule%3Dplant_market`, { waitUntil: "domcontentloaded" });
   await sellerPage.getByLabel("ইমেইল ঠিকানা").fill(sellerEmail);
@@ -214,7 +225,7 @@ try {
   assert.equal(orgRows[0].name, "Synthetic AGRIVA Retail Shop");
   assert.equal(orgRows[0].status, "pending");
   results.push({ test: "authenticated seller independently submits Marketplace application with optional business description, trade licence and website blank", status: "passed" });
-  await sellerPage.close();
+  await sellerContext.close();
 
   assert.deepEqual(pageErrors, [], `Uncaught browser runtime errors: ${pageErrors.join("; ")}`);
   results.push({ test: "no uncaught browser runtime errors", status: "passed" });
