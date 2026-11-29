@@ -43,6 +43,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Bulk order agricultural product autocomplete regression
         run: node scripts/smoke-bulk-crop-suggestions.mjs
+      - name: Digital trade document schema and UI smoke test
+        run: npm run test:trade-documents
       - name: Invalid Supabase refresh-token cookie regression test
         run: npm run test:auth-refresh-token
       - name: Persisted privacy consent regression test
