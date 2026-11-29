@@ -354,7 +354,7 @@ export default function CheckoutButton({
         </button>
         {formOpen && (
           <form id="direct-cod-form" onSubmit={checkout} className="space-y-4 border-t border-emerald-950/10 px-4 py-5 sm:px-5">
-            <p className="text-sm leading-6 text-slate-600">নির্বাচিত {numberBN(quantity)} {unitLabel} সরাসরি অর্ডার করুন। Guest Checkout করা যাবে; Order Confirmation-এর জন্য মোবাইল নম্বর OTP দিয়ে Verify করতে হবে।</p>
+            <p className="text-sm leading-6 text-slate-600">নির্বাচিত {numberBN(quantity)} {unitLabel} সরাসরি অর্ডার করুন। Quick Checkout করা যাবে; Order Confirmation-এর জন্য মোবাইল OTP Verify করতে হবে। Anonymous Checkout Session Phone-based AGRIVA Account-এ upgrade হতে পারে।</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-bold text-[#17351f]">আপনার নাম *
                 <input value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" maxLength={100} required placeholder="পূর্ণ নাম" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
