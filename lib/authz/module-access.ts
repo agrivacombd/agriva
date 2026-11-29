@@ -29,21 +29,37 @@ export async function requireModuleAccess(module: AgrivaModule, permission: Modu
   return { ok: true as const, userId: result.userId };
 }
 
-/** Find an organization for which this authenticated user has the requested Marketplace grant. */
+/** Find a verified organization for which this authenticated user has the requested Marketplace grant. */
 export async function findMarketplaceOrganizationWithAccess(permission: Extract<ModulePermission,"read"|"create"|"update"|"delete">) {
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { allowed: false as const, reason: "unauthenticated" as const };
-  const { data: organizations, error } = await supabase
+
+  // Organization staff are first-class workspace users; do not restrict discovery to owners.
+  const [ownedResult, memberResult] = await Promise.all([
+    supabase.from("organizations").select("id").eq("owner_id", user.id).eq("status", "verified").limit(20),
+    supabase.from("organization_members").select("organization_id").eq("user_id", user.id).eq("status", "active").limit(100),
+  ]);
+  if (ownedResult.error || memberResult.error) {
+    return { allowed: false as const, reason: "authorization_unavailable" as const };
+  }
+
+  const organizationIds = [...new Set([
+    ...(ownedResult.data ?? []).map((organization) => organization.id),
+    ...(memberResult.data ?? []).map((membership) => membership.organization_id),
+  ])];
+  if (!organizationIds.length) return { allowed: false as const, reason: "forbidden" as const };
+
+  const { data: verifiedOrganizations, error: verifiedError } = await supabase
     .from("organizations")
     .select("id")
-    .eq("owner_id", user.id)
+    .in("id", organizationIds)
     .eq("status", "verified")
-    .limit(20);
-  if (error) return { allowed: false as const, reason: "authorization_unavailable" as const };
-  if (!organizations?.length) return { allowed: false as const, reason: "forbidden" as const };
+    .limit(100);
+  if (verifiedError) return { allowed: false as const, reason: "authorization_unavailable" as const };
+
   let unavailable = false;
-  for (const organization of organizations) {
+  for (const organization of verifiedOrganizations ?? []) {
     const access = await checkModuleAccess("marketplace", permission, { type: "organization", id: organization.id });
     if (access.allowed) return { allowed: true as const, userId: user.id, organizationId: organization.id };
     if (access.reason === "authorization_unavailable") unavailable = true;

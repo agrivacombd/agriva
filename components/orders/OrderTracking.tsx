@@ -14,7 +14,16 @@ type Order = {
   paymentStatus: string;
 };
 
-const steps = ["processing", "shipped", "delivered"];
+const steps = ["processing", "shipped", "delivered"] as const;
+const statusLabels: Record<string, string> = {
+  processing: "প্রসেসিং",
+  shipped: "পাঠানো হয়েছে",
+  delivered: "ডেলিভারি হয়েছে",
+  completed: "সম্পন্ন",
+  cancelled: "বাতিল",
+  refunded: "রিফান্ড",
+  pending: "অপেক্ষমাণ",
+};
 
 export default function OrderTracking() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -37,8 +46,6 @@ export default function OrderTracking() {
     let active = true;
     (async () => {
       try {
-        // Reuse the browser's guest identity created during checkout, or the
-        // regular signed-in identity. Never create a second identity for a guest.
         const { supabase, user } = await resolveMarketplaceCartUser();
         const { data, error } = await supabase
           .from("marketplace_orders")
@@ -47,15 +54,15 @@ export default function OrderTracking() {
           .order("created_at", { ascending: false });
         if (error) throw error;
         if (!active) return;
-        setOrders((data || []).map((o: any) => ({
-          id: o.id,
-          items: `${o.products?.name || "Farm product"} × ${o.quantity}`,
-          total: Number(o.total_amount),
-          status: o.status,
-          date: new Date(o.created_at).toLocaleString(),
-          reseller: o.attribution_code ? "Referral attributed" : "Direct order",
-          payment: o.payment_method === "cod" ? "Cash on Delivery" : "Online",
-          paymentStatus: String(o.payment_status || "pending"),
+        setOrders((data || []).map((order: any) => ({
+          id: order.id,
+          items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
+          total: Number(order.total_amount),
+          status: order.status,
+          date: new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" }),
+          reseller: order.attribution_code ? "Referral attributed" : "Direct order",
+          payment: order.payment_method === "cod" ? "Cash on Delivery" : "Online",
+          paymentStatus: String(order.payment_status || "pending"),
         })));
       } catch {
         if (active) setNotice("অর্ডারের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।");
@@ -78,46 +85,53 @@ export default function OrderTracking() {
         </div>
       )}
       <div className="space-y-4">
-        {orders.map((o) => {
-          const current = Math.max(0, steps.indexOf(o.status));
+        {orders.map((order) => {
+          const terminal = order.status === "cancelled" || order.status === "refunded";
+          const current = order.status === "completed" ? steps.length - 1 : Math.max(0, steps.indexOf(order.status as typeof steps[number]));
           return (
-            <article key={o.id} className="rounded-3xl bg-white p-6 shadow-sm">
+            <article key={order.id} className="rounded-3xl bg-white p-6 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#b58b28]">#{o.id.slice(0, 8)}</p>
-                  <h2 className="mt-1 text-xl font-black">{o.items}</h2>
-                  <p className="mt-1 text-sm text-[#647468]">{o.date} · ৳{o.total.toFixed(2)} · {o.reseller} · {o.payment}</p>
-                  <p className="mt-2 text-sm font-semibold">Payment status: <span className="capitalize">{o.paymentStatus}</span></p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#b58b28]">#{order.id.slice(0, 8)}</p>
+                  <h2 className="mt-1 text-xl font-black">{order.items}</h2>
+                  <p className="mt-1 text-sm text-[#647468]">{order.date} · ৳{order.total.toFixed(2)} · {order.reseller} · {order.payment}</p>
+                  <p className="mt-2 text-sm font-semibold">Payment status: <span className="capitalize">{order.paymentStatus}</span></p>
                 </div>
-                <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold capitalize">{o.status}</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${terminal ? "bg-rose-50 text-rose-800" : "bg-[#eef5ed]"}`}>{statusLabels[order.status] ?? order.status}</span>
               </div>
-              <div className="mt-6 grid grid-cols-3 gap-2">
-                {steps.map((s, i) => (
-                  <div key={s}>
-                    <div className={`h-2 rounded-full ${o.status === "cancelled" || o.status === "refunded" ? "bg-red-200" : current >= i ? "bg-[#17351f]" : "bg-[#dce5da]"}`} />
-                    <p className="mt-2 text-xs font-semibold capitalize">{s}</p>
-                  </div>
-                ))}
-              </div>
-              <button onClick={() => setSelected(o)} className="mt-5 rounded-xl border px-4 py-2 text-sm font-bold">View details</button>
+              {terminal ? (
+                <p className="mt-5 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+                  {order.status === "refunded" ? "এই অর্ডারটি রিফান্ড করা হয়েছে।" : "এই অর্ডারটি বাতিল করা হয়েছে।"} অর্ডারের বিস্তারিত থেকে পেমেন্টের অবস্থা যাচাই করুন।
+                </p>
+              ) : (
+                <div className="mt-6 grid grid-cols-3 gap-2">
+                  {steps.map((step, index) => (
+                    <div key={step}>
+                      <div className={`h-2 rounded-full ${current >= index ? "bg-[#17351f]" : "bg-[#dce5da]"}`} />
+                      <p className="mt-2 text-xs font-semibold">{({ processing: "প্রসেসিং", shipped: "পাঠানো", delivered: "ডেলিভারি" } as const)[step]}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <button type="button" onClick={() => setSelected(order)} className="mt-5 rounded-xl border px-4 py-2 text-sm font-bold">বিস্তারিত দেখুন</button>
             </article>
           );
         })}
       </div>
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" role="presentation" onClick={() => setSelected(null)}>
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6" role="dialog" aria-modal="true" aria-labelledby="order-detail-title" onClick={(event) => event.stopPropagation()}>
             <div className="flex justify-between gap-4">
-              <h2 className="text-2xl font-black">Order #{selected.id.slice(0, 8)}</h2>
-              <button onClick={() => setSelected(null)} className="text-xl" aria-label="Close order details">×</button>
+              <h2 id="order-detail-title" className="text-2xl font-black">অর্ডার #{selected.id.slice(0, 8)}</h2>
+              <button type="button" onClick={() => setSelected(null)} className="text-xl" aria-label="বিস্তারিত বন্ধ করুন">×</button>
             </div>
             <div className="mt-5 space-y-3 text-sm">
-              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>Items:</b> {selected.items}</p>
-              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>Total:</b> ৳{selected.total.toFixed(2)}</p>
-              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>Payment:</b> {selected.payment}</p>
-              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>Payment status:</b> {selected.paymentStatus}</p>
-              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>Referral:</b> {selected.reseller}</p>
-              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>Status:</b> {selected.status}</p>
+              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>পণ্য:</b> {selected.items}</p>
+              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>মোট:</b> ৳{selected.total.toFixed(2)}</p>
+              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>পেমেন্ট:</b> {selected.payment}</p>
+              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>পেমেন্ট অবস্থা:</b> {selected.paymentStatus}</p>
+              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>রেফারেল:</b> {selected.reseller}</p>
+              <p className="rounded-xl bg-[#f5f7f2] p-4"><b>অর্ডার অবস্থা:</b> {statusLabels[selected.status] ?? selected.status}</p>
             </div>
           </div>
         </div>

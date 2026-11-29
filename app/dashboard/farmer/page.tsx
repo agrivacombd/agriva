@@ -13,8 +13,13 @@ export default async function FarmerDashboardPage() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (profile?.role !== "farmer") redirect("/dashboard");
+  const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+  ]);
+  if (profileError || membershipError) redirect("/dashboard?notice=role_unavailable");
+  const hasFarmerRole = profile?.role === "farmer" || (memberships ?? []).some((membership) => membership.role === "farmer");
+  if (!hasFarmerRole) redirect("/dashboard");
 
   return (
     <main className="min-h-screen bg-[#f5f7f2] text-[#17351f]">

@@ -13,6 +13,7 @@ const signup = read("components/auth/SignupExperience.tsx");
 assert.match(signupPage, /SignupExperience/, "Signup route must render the actual shared signup form");
 const login = read("app/login/page.tsx");
 const dashboard = read("app/dashboard/page.tsx");
+const moduleAccess = read("lib/authz/module-access.ts");
 const profile = read("app/profile/page.tsx");
 const callback = read("app/auth/callback/route.ts");
 const enumMigration = read("supabase/migrations/20261027212516_expand_public_user_roles.sql");
@@ -61,6 +62,15 @@ assert.match(profilePrivilegeMigration, /REVOKE UPDATE \(id, full_name, phone, r
 assert.match(profilePrivilegeMigration, /GRANT UPDATE \(full_name, phone\) ON TABLE public\.profiles TO authenticated/i);
 assert.match(dashboard, /from\("profiles"\)\.select\("full_name, role"\)/);
 assert.match(dashboard, /user_role_memberships/);
+assert.match(moduleAccess, /from\("organization_members"\)/, "Marketplace workspace discovery must include active organization staff");
+assert.match(moduleAccess, /\.eq\("user_id", user\.id\)\.eq\("status", "active"\)/, "only the authenticated user’s active organization memberships may be discovered");
+assert.match(moduleAccess, /\.in\("id", organizationIds\)/, "organization staff access must still be restricted to verified organizations");
+assert.match(dashboard, /label: "আমার কার্ট", href: "\/cart"/, "buyer workspace must link to the cart");
+assert.match(dashboard, /label: "আমার অর্ডার", href: "\/orders"/, "buyer workspace must link to buyer order tracking");
+assert.match(dashboard, /label: "ক্রেতার চাহিদা ও RFQ", href: "\/buyer-demands"/, "buyer workspace must link to demand/RFQ");
+assert.match(dashboard, /label: "পাইকারি অর্ডার", href: "\/bulk-orders"/, "buyer workspace must link to bulk procurement");
+assert.match(dashboard, /label: "অর্ডার ম্যানেজমেন্ট", href: "\/seller\/orders"/, "retail seller workspace must link to order management");
+assert.match(dashboard, /label: "আমার পণ্য", href: "\/seller\/products"/, "retail seller workspace must link to catalogue management");
 assert.match(dashboard, /\n  transport: \{ bn: "পরিবহন সেবাদাতা"/, "dashboard must render the signup transport role");
 assert.match(profile, /update_my_role_memberships/);
 assert.match(profile, /Profile role update failed/, "role-save failures should be diagnosable in browser console");
@@ -72,4 +82,8 @@ assert.match(roleMembershipFix, /role = ANY\(v_allowed\)/, "role updates should 
 assert.doesNotMatch(roleMembershipFix, /role <> 'admin'/, "role updates must not delete every non-admin membership");
 assert.doesNotMatch(multiRoleMigration, /'admin',\s*'buyer'/, "admin must not be in the self-service allow-list");
 
-console.log("Role-based auth and dashboard regression checks passed.");
+const orderTracking = read("components/orders/OrderTracking.tsx");
+assert.match(orderTracking, /order\.status === "completed" \? steps\.length - 1/, "completed buyer orders must show all fulfilment steps complete");
+assert.match(orderTracking, /const terminal = order\.status === "cancelled" \|\| order\.status === "refunded"/, "cancelled/refunded orders must not show an active fulfilment timeline");
+assert.match(orderTracking, /toLocaleString\("bn-BD", \{ timeZone: "Asia\/Dhaka" \}\)/, "buyer order timestamps must use Bangladesh locale/timezone");
+console.log("Role-based auth, persona dashboard and buyer order tracking regression checks passed.");
