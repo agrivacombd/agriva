@@ -5,7 +5,7 @@ import { strict as assert } from "node:assert";
 const phone = readFileSync("lib/auth/verified-phone.ts", "utf8");
 assert.match(phone, /phone_confirmed_at/, "phone is verified only from Supabase Auth confirmation");
 assert.match(phone, /normalizeBangladeshE164/, "phone numbers use one shared E.164 normalizer");
-assert.match(phone, /verifiedPhone === candidatePhone/, "checkout phone must match the verified Auth phone");
+assert.match(phone, /return normalizeBangladeshE164\(user.phone\)/, "canonical verified Auth phone must be normalized before notification");
 
 const phoneUi = readFileSync("components/account/PhoneVerificationForm.tsx", "utf8");
 assert.match(phoneUi, /auth\.updateUser\(\{ phone: normalized \}\)/, "social and email users add phone to their existing Auth identity");
