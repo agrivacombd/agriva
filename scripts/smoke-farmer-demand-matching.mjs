@@ -34,7 +34,7 @@ assert.match(farmerRoute, /membership\.role === "farmer"/, "farmer membership mu
 assert.match(personaDashboard, /href: "\/dashboard\/farmer"/, "farmer role dashboard must link to its dedicated workspace");
 assert.match(personaDashboard, /href: "\/sell-harvest"/, "farmer role dashboard must link to harvest listing");
 assert.match(personaDashboard, /href: "\/buyer-demands"/, "farmer role dashboard must link to buyer demand matching");
-assert.match(dashboard, /href: "\/dashboard\/farmer\/orders"/, "farmer workspace must link to farmer orders");
+assert.match(dashboard, /href="\/dashboard\/farmer\/orders"/, "farmer workspace must link to farmer orders");
 assert.doesNotMatch(dashboard, /reseller_commission_percent/);
 assert.doesNotMatch(dashboard, /saveCommission|Commission %/, "farmer dashboard must not expose a database-blocked commission mutation");
 assert.match(dashboard, /অর্ডার মূল্য\*/, "farmer metric must identify order value separately from payout");
