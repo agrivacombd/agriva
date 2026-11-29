@@ -7,7 +7,7 @@ function normalizeRecipient(input: string): string | null {
     : digits.startsWith("0") ? "88" + digits
     : digits.startsWith("1") ? "880" + digits
     : "";
-  return /^8801[3-9]\\d{8}$/.test(recipient) ? recipient : null;
+  return /^8801[3-9]\d{8}$/.test(recipient) ? recipient : null;
 }
 
 export async function sendOrderConfirmationSms(phone: string, orderId: string, total: number): Promise<boolean> {
