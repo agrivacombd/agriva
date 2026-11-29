@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { notifyMarketplaceSeller } from "@/lib/sms/seller-order-notification";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -54,6 +55,9 @@ export async function POST(request: NextRequest) {
   }
   if (!order) return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি।" }, { status: 400 });
   const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-  await sendOrderConfirmationSms(shippingAddress.phone, order.id, Number(order.total_amount), smsTemplate);
+  await Promise.allSettled([
+    sendOrderConfirmationSms(shippingAddress.phone, order.id, Number(order.total_amount), smsTemplate),
+    notifyMarketplaceSeller(String(order.id)),
+  ]);
   return NextResponse.json({ orderId: order.id, total: Number(order.total_amount), deliveryFee: Number(order.delivery_fee), commission: Number(order.commission_amount), resellerAttributed: Boolean(order.reseller_id), paymentMethod: "cod" });
 }
