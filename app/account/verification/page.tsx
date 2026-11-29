@@ -31,6 +31,14 @@ const statusLabel: Record<string, string> = {
 const defaultCategory = (selectedModule: Module) =>
   selectedModule === "plant_market" ? "hobby_gardener" : "retailer";
 
+function toBangladeshE164(value: string): string | null {
+  const compact = value.trim().replace(/[\s()-]/g, "");
+  if (/^\+8801[3-9]\d{8}$/.test(compact)) return compact;
+  if (/^8801[3-9]\d{8}$/.test(compact)) return "+" + compact;
+  if (/^01[3-9]\d{8}$/.test(compact)) return "+88" + compact;
+  return null;
+}
+
 export default function IdentityVerificationPage() {
   const router = useRouter();
   const [module, setModule] = useState<Module>("plant_market");
@@ -44,8 +52,17 @@ export default function IdentityVerificationPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
+  const [contactPhone, setContactPhone] = useState("");
+  const [phoneOtp, setPhoneOtp] = useState("");
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneBusy, setPhoneBusy] = useState(false);
 
   const load = useCallback(async () => {
+    const supabase = createSupabaseBrowserClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.phone) setContactPhone(user.phone);
+    if (user?.phone_confirmed_at) setPhoneVerified(true);
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
     if (response.status === 401) {
       router.push("/login?next=/account/verification");
@@ -70,6 +87,74 @@ export default function IdentityVerificationPage() {
       setSellerCategory(defaultCategory(requested));
     }
   }, []);
+
+  async function sendPhoneOtp() {
+    const phone = toBangladeshE164(contactPhone);
+    if (!phone) {
+      setError(true);
+      setMessage("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+      return;
+    }
+    setPhoneBusy(true);
+    setError(false);
+    setMessage("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) throw new Error("আবার লগইন করে ফোন নম্বর যাচাই করুন।");
+      if (user.phone === phone && user.phone_confirmed_at) {
+        setPhoneVerified(true);
+        setPhoneOtpSent(false);
+        setMessage("এই ফোন নম্বরটি আগে থেকেই যাচাইকৃত।");
+        return;
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ phone });
+      if (updateError) throw updateError;
+      setPhoneOtpSent(true);
+      setPhoneVerified(false);
+      setPhoneOtp("");
+      setMessage("আপনার নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে।");
+    } catch (cause) {
+      setError(true);
+      setMessage(cause instanceof Error ? cause.message : "OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
+    } finally {
+      setPhoneBusy(false);
+    }
+  }
+
+  async function verifyPhoneOtp() {
+    const phone = toBangladeshE164(contactPhone);
+    if (!phone || !/^\d{6}$/.test(phoneOtp.trim())) {
+      setError(true);
+      setMessage("৬ ডিজিটের সঠিক OTP লিখুন।");
+      return;
+    }
+    setPhoneBusy(true);
+    setError(false);
+    setMessage("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        phone,
+        token: phoneOtp.trim(),
+        type: "phone_change",
+      });
+      if (verifyError) throw verifyError;
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user || user.phone !== phone || !user.phone_confirmed_at) {
+        throw new Error("ফোন নম্বর যাচাই নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
+      }
+      setPhoneVerified(true);
+      setPhoneOtpSent(false);
+      setPhoneOtp("");
+      setMessage("ফোন নম্বর যাচাই সম্পন্ন হয়েছে।");
+    } catch (cause) {
+      setError(true);
+      setMessage(cause instanceof Error ? cause.message : "OTP যাচাই হয়নি। সঠিক কোড দিয়ে আবার চেষ্টা করুন।");
+    } finally {
+      setPhoneBusy(false);
+    }
+  }
 
   function changeModule(next: "marketplace" | "plant_market") {
     setModule(next);
@@ -118,6 +203,11 @@ export default function IdentityVerificationPage() {
     event.preventDefault();
     const formElement = event.currentTarget;
     if (busy) return;
+    if (!phoneVerified) {
+      setError(true);
+      setMessage("আবেদন জমা দেওয়ার আগে মোবাইল নম্বর OTP দিয়ে যাচাই করুন।");
+      return;
+    }
     if (files.length < 1 || files.length > 5) {
       setError(true);
       setMessage("কমপক্ষে ১টি এবং সর্বোচ্চ ৫টি সহায়ক নথি নির্বাচন করুন।");
@@ -325,7 +415,36 @@ export default function IdentityVerificationPage() {
                         <input name="contactName" required maxLength={120} autoComplete="name" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
                       <label className="block text-sm font-semibold">মোবাইল নম্বর <span className="text-rose-600">*</span>
-                        <input name="contactPhone" type="tel" required maxLength={30} placeholder="01XXXXXXXXX" autoComplete="tel" className="mt-2 w-full rounded-xl border p-3"/>
+                        <input name="contactPhone" type="tel" required maxLength={30} value={contactPhone}
+                          onChange={(event) => {
+                            setContactPhone(event.target.value);
+                            setPhoneVerified(false);
+                            setPhoneOtpSent(false);
+                            setPhoneOtp("");
+                          }}
+                          placeholder="01XXXXXXXXX" autoComplete="tel" className="mt-2 w-full rounded-xl border p-3"/>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {phoneVerified ? (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700"><ShieldCheck size={15}/> ফোন নম্বর যাচাই সম্পন্ন</span>
+                          ) : (
+                            <button type="button" onClick={sendPhoneOtp} disabled={phoneBusy || !contactPhone.trim()}
+                              className="rounded-lg bg-[#eaf4eb] px-3 py-2 text-xs font-bold text-[#126b4f] disabled:opacity-50">
+                              {phoneBusy ? "অপেক্ষা করুন…" : phoneOtpSent ? "OTP আবার পাঠান" : "SMS OTP পাঠান"}
+                            </button>
+                          )}
+                        </div>
+                        {phoneOtpSent && !phoneVerified && (
+                          <div className="mt-3 flex gap-2">
+                            <input aria-label="৬ ডিজিটের OTP" inputMode="numeric" autoComplete="one-time-code"
+                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                              placeholder="৬ ডিজিটের OTP" className="min-w-0 flex-1 rounded-xl border p-3 text-sm tracking-[0.25em]"/>
+                            <button type="button" onClick={verifyPhoneOtp} disabled={phoneBusy || phoneOtp.length !== 6}
+                              className="rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
+                              Verify
+                            </button>
+                          </div>
+                        )}
+                        <p className="mt-2 text-xs font-normal text-slate-500">আবেদন জমা দেওয়ার আগে এই নম্বরে SMS OTP যাচাই বাধ্যতামূলক।</p>
                       </label>
                       <label className="block text-sm font-semibold">জেলা <span className="text-rose-600">*</span>
                         <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
