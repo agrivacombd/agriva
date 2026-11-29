@@ -4,7 +4,7 @@ import { sanitizeProductDescription } from "@/lib/marketplace/product-descriptio
 
 const STATUSES = ["draft", "active", "paused", "rejected", "suspended"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const editableFields = ["name", "scientific_name", "description", "price", "stock", "plant_size", "pot_size", "plant_age", "sunlight", "watering", "flowering_season", "delivery_area", "seo_title", "seo_description", "focus_keyword", "image_alt", "usage_instructions"] as const;
+const editableFields = ["slug", "name", "scientific_name", "description", "price", "stock", "plant_size", "pot_size", "plant_age", "sunlight", "watering", "flowering_season", "delivery_area", "seo_title", "seo_description", "focus_keyword", "image_alt", "usage_instructions"] as const;
 
 export async function GET(request: NextRequest) {
   const access = await requireAdminApi("catalog.read");
@@ -62,12 +62,15 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ product: data });
   }
 
-  if (body.status !== undefined || body.slug !== undefined || body.seller_id !== undefined || body.image_url !== undefined)
+  if (body.status !== undefined || body.seller_id !== undefined || body.image_url !== undefined)
     return NextResponse.json({ error: "Owner, image, slug ও status পরিবর্তনের জন্য নির্দিষ্ট আলাদা workflow ব্যবহার করুন।" }, { status: 400 });
   const patch: Record<string, string | number | null> = {};
   for (const field of editableFields) {
     if (!(field in body)) continue;
-    if (field === "price" || field === "stock") {
+    if (field === "slug") {
+      if (typeof body.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug) || body.slug.length > 90) return NextResponse.json({ error: "SEO URL Slug ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন দিয়ে ৩–৯০ অক্ষরে লিখুন।" }, { status: 400 });
+      patch.slug = body.slug;
+    } else if (field === "price" || field === "stock") {
       const n = Number(body[field]);
       if (!Number.isFinite(n) || (field === "price" && n <= 0) || (field === "stock" && (!Number.isInteger(n) || n < 0)))
         return NextResponse.json({ error: "মূল্য বা স্টক সঠিক নয়।" }, { status: 400 });
@@ -82,7 +85,7 @@ export async function PATCH(request: NextRequest) {
   }
   if (!Object.keys(patch).length) return NextResponse.json({ error: "পরিবর্তন করার তথ্য পাওয়া যায়নি।" }, { status: 400 });
   const { data, error } = await supabase.from("plant_market_products").update({ ...patch, updated_at: new Date().toISOString() })
-    .eq("id", id).eq("status", current.status).select("id,name,status,updated_at").maybeSingle();
+    .eq("id", id).eq("status", current.status).select("id,name,slug,status,updated_at").maybeSingle();
   if (error || !data) return NextResponse.json({ error: "পণ্য আপডেট করা যায়নি। অন্য কেউ পরিবর্তন করে থাকলে রিফ্রেশ করুন।" }, { status: 409 });
   return NextResponse.json({ product: data });
 }
