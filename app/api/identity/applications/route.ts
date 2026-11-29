@@ -59,7 +59,7 @@ export async function GET() {
     .eq("user_id", user.id).in("module", [...MODULES]).order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: "Application status unavailable" }, { status: 503 });
-  return NextResponse.json({ applications: data || [] });
+  return NextResponse.json({ applications: data || [], phoneVerified: Boolean(getVerifiedAuthPhone(user)) });
 }
 
 export async function POST(request: NextRequest) {
