@@ -114,6 +114,16 @@ grower.fullName = "Synthetic Plant Grower";
 const seller = await createUser("seller", "user", "Synthetic Authenticated Seller");
 seller.fullName = "Synthetic Authenticated Seller";
 
+const contactLookup = await request("/rest/v1/rpc/admin_get_seller_application_contacts", {
+  method: "POST",
+  token: admin.token,
+  body: { p_user_ids: [nursery.id, grower.id] },
+});
+assert.equal(contactLookup.response.status, 200, `Admin seller contact lookup failed: ${contactLookup.text}`);
+assert.equal(contactLookup.data.find((item) => item.user_id === nursery.id)?.email, nursery.email, "Admin contact lookup must return the applicant account email");
+assert.equal(contactLookup.data.find((item) => item.user_id === nursery.id)?.phone_verified, true, "Admin contact lookup must report the confirmed phone");
+assert.equal(contactLookup.data.find((item) => item.user_id === nursery.id)?.auth_phone, nursery.phone, "Admin contact lookup must return the verified Auth phone");
+
 const nurseryApplication = await submitPlantApplication(nursery, {
   category: "nursery_owner",
   nurseryName: "Synthetic Green Nursery",
