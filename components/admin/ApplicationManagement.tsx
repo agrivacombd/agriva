@@ -112,7 +112,6 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   const applications = data || [];
   const ids = applications.map((item) => item.id);
   const userIds = [...new Set(applications.map((item) => item.user_id))];
-  const contactUserIds = [...new Set(applications.filter((item) => item.module === "plant_market" || item.module === "marketplace").map((item) => item.user_id))];
 
   const [pendingCount, approvedCount, rejectedCount, allCount, eventsResult, sellerGrantsResult] = await Promise.all([
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
