@@ -167,7 +167,9 @@ try {
   await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
   await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
   await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
-  await sellerPage.locator('select[name="upazila"]').selectOption({ label: "দিনাজপুর সদর" });
+  const plantUpazila = sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]');
+  await plantUpazila.waitFor({ state: "attached", timeout: 10000 });
+  await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
   await sellerPage.locator('textarea[name="fullAddress"]').fill("দিনাজপুর সদর, দিনাজপুর — authenticated UI submission test");
   await sellerPage.locator('input[name="gardeningTypes"][value="fruit_saplings"]').check();
   await sellerPage.locator('select[name="operatingModel"]').selectOption("own_grown");
@@ -199,7 +201,8 @@ try {
   await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
   await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
   await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
-  await sellerPage.locator('select[name="upazila"]').selectOption({ label: /দিনাজপুর সদর/ });
+  await sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]').waitFor({ state: "attached", timeout: 10000 });
+  await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
   await sellerPage.locator('textarea[name="fullAddress"]').fill("দিনাজপুর সদর, দিনাজপুর — Marketplace authenticated UI submission test");
   await sellerPage.locator('input[name="organizationName"]').fill("Synthetic AGRIVA Retail Shop");
   // Business description, trade licence and website are intentionally left blank.
