@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { sendSellerOrderSms } from "@/lib/sms/order-confirmation";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 type MarketplaceOrder = {
   id: string;
@@ -18,7 +19,7 @@ function createServiceClient() {
   });
 }
 
-export async function notifyMarketplaceSeller(orderId: string) {
+async function getVerifiedSellerPhone(supabase: NonNullable<ReturnType<typeof createServiceClient>>, sellerId: string): Promise<string | null> {\n  const { data, error } = await supabase.auth.admin.getUserById(sellerId);\n  if (error || !data.user) {\n    console.error("[sms] Verified seller phone lookup failed", { code: error?.code ?? "missing_user" });\n    return null;\n  }\n  return getVerifiedAuthPhone(data.user);\n}\n\nexport async function notifyMarketplaceSeller(orderId: string) {
   const supabase = createServiceClient();
   if (!supabase) return;
   const { data: order, error } = await supabase
