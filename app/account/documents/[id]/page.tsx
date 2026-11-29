@@ -75,7 +75,7 @@ export default async function TradeDocumentDetail({ params }: { params: Promise<
             <div className="text-right text-sm">
               <p className="font-bold">{new Date(document.issued_at).toLocaleDateString("en-BD", { timeZone: "Asia/Dhaka" })}</p>
               <p className="mt-1 text-slate-500">Currency: {document.currency}</p>
-              <p className="mt-1 capitalize text-slate-600">Payment: {document.payment_status}</p>
+              <p className="mt-1 capitalize text-slate-600">Payment status at issue: {document.payment_status}</p>
             </div>
           </header>
 
