@@ -210,13 +210,13 @@ export default function Checkout() {
       setMessage("অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।");
       return;
     }
+    if (!normalizedPhone) {
+      setMessage("বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।");
+      return;
+    }
     if (normalizedPhone !== verifiedPhone) {
       setPhoneVerificationRequired(true);
       setMessage("ডেলিভারি নম্বরটি Verified Account নম্বরের সঙ্গে মিলছে না। Account Information থেকে নম্বর পরিবর্তন করে Verify করুন।");
-      return;
-    }
-    if (!normalizedPhone) {
-      setMessage("বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।");
       return;
     }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: subtotal, content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits });
