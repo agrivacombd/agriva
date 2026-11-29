@@ -133,6 +133,11 @@ assert.match(supabaseAdmin, /import "server-only"/, "service-role client must ne
 assert.match(supabaseAdmin, /SUPABASE_SERVICE_ROLE_KEY/, "Auth invitations must use a server-only admin credential");
 assert.match(sellerProductsPage, /href="\/seller\/team"/, "catalog workspace must link to team permissions");
 assert.match(sellerOrdersPage, /href="\/seller\/team"/, "order workspace must link to team permissions");
+assert.match(dashboard, /findMarketplaceOrganizationWithAccess\("read"\)/, "active organization staff must receive a seller workspace even without a seller profile role");
+assert.match(dashboard, /organizationOrders\?\.allowed/, "order navigation must only appear for order-capable organization roles");
+assert.match(dashboard, /organizationCreate\?\.allowed/, "product creation navigation must only appear for catalog-capable organization roles");
+assert.match(dashboard, /organizationTeam\?\.allowed/, "team management navigation must only appear for organization owners");
+
 
 const orderTracking = read("components/orders/OrderTracking.tsx");
 assert.match(orderTracking, /order\.status === "completed" \? steps\.length - 1/, "completed buyer orders must show all fulfilment steps complete");
