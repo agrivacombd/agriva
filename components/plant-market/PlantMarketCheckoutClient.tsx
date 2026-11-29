@@ -87,7 +87,7 @@ export default function PlantMarketCheckoutClient() {
       });
       const data = await response.json();
       if (!response.ok) {
-        if (response.status === 428 || data.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);
+        if (response.status === 428) setPhoneVerificationRequired(true);
         throw new Error(data.error || "Checkout failed");
       }
       setTotal(Number(data.total));
