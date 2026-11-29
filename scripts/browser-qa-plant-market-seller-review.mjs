@@ -12,10 +12,14 @@ const nurseryAppId = process.env.AGRIVA_QA_PLANT_NURSERY_APP_ID;
 const nurseryUserId = process.env.AGRIVA_QA_PLANT_NURSERY_USER_ID;
 const growerAppId = process.env.AGRIVA_QA_PLANT_GROWER_APP_ID;
 const growerUserId = process.env.AGRIVA_QA_PLANT_GROWER_USER_ID;
+const sellerEmail = process.env.AGRIVA_QA_PLANT_SELLER_EMAIL;
+const sellerPassword = process.env.AGRIVA_QA_PLANT_SELLER_PASSWORD;
+const sellerUserId = process.env.AGRIVA_QA_PLANT_SELLER_USER_ID;
 
 for (const [name, value] of Object.entries({
   supabaseUrl, serviceKey, adminEmail, adminPassword, adminId,
   nurseryAppId, nurseryUserId, growerAppId, growerUserId,
+  sellerEmail, sellerPassword, sellerUserId,
 })) assert.ok(value, `${name} is required for authenticated seller-review browser QA`);
 
 async function serviceRead(path) {
@@ -137,6 +141,51 @@ try {
   const growerEvents = await serviceRead(`/rest/v1/module_access_application_events?application_id=eq.${growerAppId}&select=event_type,note`);
   assert.ok(growerEvents.some((event) => event.event_type === "rejected" && /supplier provenance/.test(event.note || "")), "Rejection must create a note-bearing lifecycle event");
   results.push({ test: "rejected grower receives rejected profile, no seller grant and note-bearing audit event", status: "passed" });
+
+  // Exercise the real seller-facing form and API using a separately authenticated synthetic seller.
+  const sellerPage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
+  await sellerPage.goto(`${baseUrl}/login?next=%2Faccount%2Fverification%3Fmodule%3Dplant_market`, { waitUntil: "domcontentloaded" });
+  const sellerConsent = sellerPage.getByRole("dialog", { name: "কুকি ও গোপনীয়তা পছন্দ" });
+  if (await sellerConsent.isVisible().catch(() => false)) {
+    await sellerConsent.getByRole("button", { name: "শুধু প্রয়োজনীয়", exact: true }).click();
+    await sellerConsent.waitFor({ state: "hidden" });
+  }
+  await sellerPage.getByLabel("ইমেইল ঠিকানা").fill(sellerEmail);
+  await sellerPage.locator('input[autocomplete="current-password"]').fill(sellerPassword);
+  await sellerPage.getByRole("button", { name: "লগইন করুন", exact: true }).click();
+  await sellerPage.waitForURL((url) => url.pathname === "/account/verification", { timeout: 15000 });
+  await sellerPage.getByRole("heading", { name: "বিক্রেতা আবেদন ও যাচাই" }).waitFor();
+  await sellerPage.locator('select[name="sellerCategory"]').selectOption("hobby_gardener");
+  await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
+  await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
+  await sellerPage.locator('select[name="district"]').selectOption({ label: /দিনাজপুর \(Dinajpur\)/ });
+  await sellerPage.locator('select[name="upazila"]').selectOption({ label: /দিনাজপুর সদর/ });
+  await sellerPage.locator('textarea[name="fullAddress"]').fill("দিনাজপুর সদর, দিনাজপুর — authenticated UI submission test");
+  await sellerPage.locator('input[name="gardeningTypes"][value="fruit_saplings"]').check();
+  await sellerPage.locator('select[name="operatingModel"]').selectOption("own_grown");
+  await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।");
+  // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
+  await sellerPage.locator('input[type="file"]').setInputFiles([
+    { name: "synthetic-nid-front.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic NID front\\n%%EOF\\n") },
+    { name: "synthetic-nid-back.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic NID back\\n%%EOF\\n") },
+  ]);
+  await sellerPage.getByLabel("synthetic-nid-front.pdf document type").selectOption("nid_front");
+  await sellerPage.getByLabel("synthetic-nid-back.pdf document type").selectOption("nid_back");
+  await sellerPage.locator('input[name="policyAccepted"]').check();
+  await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
+  await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+  const submittedRows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.plant_market&select=id,user_id,module,status,applicant_data`);
+  assert.equal(submittedRows.length, 1, "Authenticated seller form must create exactly one Plant Market application");
+  assert.equal(submittedRows[0].status, "pending");
+  assert.equal(submittedRows[0].applicant_data.seller_category, "hobby_gardener");
+  assert.equal(submittedRows[0].applicant_data.experience_note, null, "Optional experience note must be accepted blank");
+  assert.equal(submittedRows[0].applicant_data.nursery_name, null, "Non-nursery seller must not need nursery details");
+  assert.deepEqual(new Set(submittedRows[0].applicant_data.evidence_types), new Set(["nid_front", "nid_back"]));
+  const sellerEvents = await serviceRead(`/rest/v1/module_access_application_events?application_id=eq.${submittedRows[0].id}&select=event_type`);
+  assert.ok(sellerEvents.some((event) => event.event_type === "submitted"), "Seller submission must write a lifecycle event");
+  results.push({ test: "authenticated seller submits the real Plant Market form with private NID evidence and optional experience/nursery fields blank", status: "passed" });
+  await sellerPage.close();
 
   assert.deepEqual(pageErrors, [], `Uncaught browser runtime errors: ${pageErrors.join("; ")}`);
   results.push({ test: "no uncaught browser runtime errors", status: "passed" });
