@@ -9,7 +9,7 @@ function SignupContent() {
   const next = params.get("next");
   const isMarketplaceReturn = Boolean(next && next.startsWith("/marketplace/"));
   const isCustomOrderReturn = Boolean(next && (next === "/custom-order" || next.startsWith("/custom-order?")));
-  const returnTo = next && (isMarketplaceReturn || isCustomOrderReturn) && !next.startsWith("//") && !next.includes("\\\\")
+  const returnTo = next && (isMarketplaceReturn || isCustomOrderReturn) && !next.startsWith("//") && !next.includes("\\")
     ? next
     : undefined;
   return <SignupExperience returnTo={returnTo} />;
