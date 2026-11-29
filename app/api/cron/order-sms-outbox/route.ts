@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 function authorized(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
   const supplied = request.headers.get("authorization") || "";
-  if (!secret || !supplied.startsWith("Bearer ")) return false;
+  if (!secret || secret.length < 32 || !supplied.startsWith("Bearer ")) return false;
   const token = supplied.slice(7);
   const expected = Buffer.from(secret);
   const actual = Buffer.from(token);
