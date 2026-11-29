@@ -24,6 +24,7 @@
     "test:plant-science-catalog": "node scripts/smoke-plant-science-catalog.mjs",
     "test:cv-builder-migration": "node scripts/smoke-cv-builder-migration.mjs",
     "test:checkout-error-safety": "node scripts/smoke-checkout-error-safety.mjs",
+    "test:order-confirmation-sms": "node scripts/smoke-order-confirmation-sms.mjs",
     "test:api-role-hardening": "node scripts/smoke-api-role-hardening.mjs",
     "test:admin-authorization": "node scripts/smoke-admin-authorization.mjs",
     "test:admin-p0-hardening": "node scripts/smoke-admin-p0-permission-hardening.mjs",
