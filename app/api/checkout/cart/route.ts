@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
 
@@ -111,6 +112,9 @@ export async function POST(request: NextRequest) {
   }
   if (!checkout?.checkoutId) {
     return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।" }, { status: 400 });
+  }
+  if (!checkout.idempotentReplay) {
+    await sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total));
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,
