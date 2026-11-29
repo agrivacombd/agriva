@@ -69,7 +69,8 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">\n        {sellerNeedsPhoneVerification && <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-black text-amber-950">Seller Account-এর মোবাইল নম্বর Verify করা হয়নি</p><p className="mt-1 text-sm leading-6 text-amber-900">নতুন অর্ডার ও Seller Notification পেতে Account Information-এ ফোন নম্বর যোগ করে OTP Verify করুন।</p></div><Link href="/account/phone?next=%2Fdashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-amber-900 px-4 py-2 text-sm font-bold text-white">মোবাইল Verify করুন</Link></div>}
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+        {sellerNeedsPhoneVerification && <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-black text-amber-950">Seller Account-এর মোবাইল নম্বর Verify করা হয়নি</p><p className="mt-1 text-sm leading-6 text-amber-900">নতুন অর্ডার ও Seller Notification পেতে Account Information-এ ফোন নম্বর যোগ করে OTP Verify করুন।</p></div><Link href="/account/phone?next=%2Fdashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-amber-900 px-4 py-2 text-sm font-bold text-white">মোবাইল Verify করুন</Link></div>}
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#a67f25]">AGRIVA • PERSONAL DASHBOARD</p>
