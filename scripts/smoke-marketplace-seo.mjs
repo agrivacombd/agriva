@@ -61,8 +61,7 @@ assert.match(englishLayout, /twitter:\s*\{[\s\S]*title: "AGRIVA \| Digital Agric
 
 // Shared root Open Graph metadata must not force every route to advertise the homepage URL.
 assert.match(rootLayout, /openGraph:\s*\{[\s\S]*siteName: "AGRIVA"/, "Root layout should keep shared Open Graph defaults");
-const sharedOgBlock = rootLayout.split("  openGraph: {")[1]?.split("
-  twitter: {")[0] || "";
+const sharedOgBlock = rootLayout.split("  openGraph: {")[1]?.split("\n  twitter: {")[0] || "";
 assert.ok(sharedOgBlock, "Shared OG defaults must be present");
 assert.doesNotMatch(sharedOgBlock, /^ {4}url:/m, "Root Open Graph URL must not be inherited as homepage URL on every route");
 // Nested image.url is valid metadata and must not be mistaken for openGraph.url.
