@@ -64,7 +64,7 @@ export default async function DashboardPage() {
 
   const roles = allRoles;
   if (!roles.length && !organizationRead.allowed) roles.push("farmer");
-  const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
+  const roleCards: { role: Role | "organization"; info: (typeof roleInfo)[Role | "organization"] }[] = roles.map((role) => ({ role, info: roleInfo[role] }));
   if (organizationRead.allowed) {
     const organizationLinks = [
       { label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store },
