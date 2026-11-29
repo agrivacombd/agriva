@@ -11,7 +11,7 @@ assert.doesNotMatch(sender, /console\.(?:log|error).*apiKey/i, "API key must nev
 assert.match(sender, /providerAccepted\(responseBody\)/, "HTTP 2xx alone must not count as provider acceptance");
 assert.match(sender, /septets <= 306/, "GSM messages must be capped at two segments");
 assert.match(sender, /Array\.from\(message\)\.length <= 134/, "Unicode messages must be capped at two segments");
-assert.match(sender, /AbortSignal\.timeout\(10000\)/, "provider request must have a bounded timeout");
+assert.match(sender, /AbortSignal\.timeout\(8000\)/, "provider request must have a bounded timeout");
 assert.match(sender, /cache: "no-store"/, "provider request must not be cached");
 
 for (const [path, helper] of [
