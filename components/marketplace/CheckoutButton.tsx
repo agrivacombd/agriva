@@ -50,7 +50,8 @@ export default function CheckoutButton({
   const directCheckoutInFlightRef = useRef(false);
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [loginRequired, setLoginRequired] = useState(false);\n  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
+  const [loginRequired, setLoginRequired] = useState(false);
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [cartAdded, setCartAdded] = useState(false);
   const [authPopupOpen, setAuthPopupOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -388,7 +389,8 @@ export default function CheckoutButton({
         )}
       </div>
       {message && <p role="status" aria-live="polite" className="break-words rounded-xl bg-[#eef5ed] p-3 text-sm text-[#17351f]">{message}</p>}
-      {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent(productHref)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-800">মোবাইল নম্বর Verify করে অর্ডার চালিয়ে যান</Link>}\n      {loginRequired && <Link href={loginHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">লগইন করে অর্ডার করুন</Link>}
+      {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent(productHref)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-800">মোবাইল নম্বর Verify করে অর্ডার চালিয়ে যান</Link>}
+      {loginRequired && <Link href={loginHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">লগইন করে অর্ডার করুন</Link>}
       {orderId && <Link href="/orders" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900 hover:bg-emerald-50">আমার অর্ডার দেখুন</Link>}
 
       {authPopupOpen && (
