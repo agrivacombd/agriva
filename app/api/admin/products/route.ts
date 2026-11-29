@@ -1,17 +1,9 @@
-import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { getCategory, getSubcategory } from "@/lib/marketplace/taxonomy";
 import { MAX_PRODUCT_DESCRIPTION_HTML_LENGTH, sanitizeProductDescription } from "@/lib/marketplace/product-description";
+import { productNameToSlug } from "@/lib/marketplace/product-slug";
 
-function nameToSlug(value: string) {
-  return value.normalize("NFKD").toLowerCase().trim()
-    .replace(/[’']/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80)
-    .replace(/-$/g, "");
-}
 
 export async function POST(request: NextRequest) {
   const access = await requireAdminApi("catalog.create");
@@ -20,8 +12,8 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const name = String(body.name || "").trim();
   const requestedSlug = String(body.slug || "").trim().toLowerCase();
-  const slugBase = requestedSlug || nameToSlug(name);
-  const slug = requestedSlug || `${slugBase || "product"}-${randomUUID().replace(/-/g, "").slice(0, 8)}`;
+  const slugBase = (requestedSlug || productNameToSlug(name) || "product").slice(0, 90).replace(/-+$/g, "");
+  const slug = requestedSlug || slugBase;
   const description = sanitizeProductDescription(String(body.description || ""));
   if (description.length > MAX_PRODUCT_DESCRIPTION_HTML_LENGTH) {
     return NextResponse.json({ error: "পণ্যের বিবরণ অনেক বড় হয়েছে। সর্বোচ্চ ২,৫০,০০০ অক্ষরের মধ্যে ভাগ করে লিখুন; কোনো লেখা কেটে সংরক্ষণ করা হবে না।" }, { status: 413 });
@@ -39,7 +31,7 @@ export async function POST(request: NextRequest) {
   if (imageUrls.length > 4 || imageUrls.length !== submittedImages.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি সঠিক product image URL জমা দিন।" }, { status: 400 });
   }
-  if (!name || name.length > 160 || (requestedSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug)) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
+  if (!name || name.length > 160 || (requestedSlug && (requestedSlug.length < 3 || requestedSlug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug))) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
       !Number.isFinite(commission) || commission < 0 || commission > 100 || !category || !subcategory) {
     return NextResponse.json({ error: "পণ্যের নাম, ক্যাটাগরি, মূল্য, স্টক ও কমিশনের তথ্য যাচাই করুন।" }, { status: 400 });
   }
@@ -63,25 +55,39 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { data, error } = await supabase.rpc("admin_create_marketplace_product", {
-    p_name: name,
-    p_slug: slug,
-    p_description: description || null,
-    p_price: price,
-    p_stock: stock,
-    p_commission_percent: commission,
-    p_category_slug: category.slug,
-    p_subcategory_slug: subcategory.slug,
-  });
-  if (error) {
-    console.error("Admin product creation failed", { code: error.code || "unknown" });
-    const message = error.code === "23505"
-      ? "এই URL slug-টি আগে থেকেই ব্যবহৃত হয়েছে। অন্য slug দিন।"
-      : error.code === "42501"
+  let data: { id: string; [key: string]: unknown } | null = null;
+  let error: { code?: string } | null = null;
+  // Try the clean product-name slug first; only add -2, -3... when a real collision occurs.
+  for (let attempt = 1; attempt <= (requestedSlug ? 1 : 25); attempt += 1) {
+    const suffix = attempt === 1 ? "" : `-${attempt}`;
+    const candidate = requestedSlug || `${slugBase.slice(0, 90 - suffix.length)}${suffix}`;
+    const result = await supabase.rpc("admin_create_marketplace_product", {
+      p_name: name,
+      p_slug: candidate,
+      p_description: description || null,
+      p_price: price,
+      p_stock: stock,
+      p_commission_percent: commission,
+      p_category_slug: category.slug,
+      p_subcategory_slug: subcategory.slug,
+    });
+    if (!result.error) {
+      data = result.data as { id: string; [key: string]: unknown };
+      error = null;
+      break;
+    }
+    error = result.error;
+    if (result.error.code !== "23505" || requestedSlug) break;
+  }
+  if (error || !data) {
+    console.error("Admin product creation failed", { code: error?.code || "unknown" });
+    const message = error?.code === "23505"
+      ? "এই URL slug-টি আগে থেকেই ব্যবহৃত বা সংরক্ষিত। অন্য slug দিন।"
+      : error?.code === "42501"
         ? "আপনার Admin permission যাচাই করা যায়নি। আবার লগইন করুন।"
-        : error.code === "23503" || error.code === "23514"
+        : error?.code === "23503" || error?.code === "23514"
           ? "ক্যাটাগরি, সাব-ক্যাটাগরি বা পণ্যের কোনো তথ্য database validation-এ আটকে গেছে।"
-          : `পণ্য সংরক্ষণ করা যায়নি (কোড: ${error.code || "unknown"}). আবার চেষ্টা করুন।`;
+          : `পণ্য সংরক্ষণ করা যায়নি (কোড: ${error?.code || "unknown"}). আবার চেষ্টা করুন।`;
     return NextResponse.json({ error: message }, { status: 400 });
   }
 

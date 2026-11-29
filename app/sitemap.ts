@@ -5,8 +5,8 @@ import { LESSONS } from "@/lib/learn/lessons";
 import { ENGLISH_BLOG_ARTICLES } from "@/lib/content/english-blog";
 import { MARKETPLACE_CATEGORIES, matchesProductCategory, matchesSubcategory } from "@/lib/marketplace/taxonomy";
 
-type SitemapProduct = { slug: string; updated_at?: string | null; category?: string | null; category_slug?: string | null; subcategory_slug?: string | null };
-type SitemapPlantProduct = { slug: string; updated_at?: string | null };
+type SitemapProduct = { slug: string; updated_at?: string | null; image_url?: string | null; image_urls?: string[] | null; category?: string | null; category_slug?: string | null; subcategory_slug?: string | null };
+type SitemapPlantProduct = { slug: string; updated_at?: string | null; image_url?: string | null };
 type SitemapJob = { slug: string; updated_at: string | null };
 type SitemapExchangeListing = { slug: string; updated_at: string | null };
 type SitemapLandingPage = { slug: string; updated_at: string | null };
@@ -70,10 +70,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // A failing optional section must not turn /sitemap.xml into an HTTP 500.
     const results = await Promise.allSettled([
       fetchAllSitemapRows<SitemapProduct>(async (from, to) =>
-        supabase.from("products").select("slug,updated_at,category,category_slug,subcategory_slug").eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
+        supabase.from("products").select("slug,updated_at,image_url,image_urls,category,category_slug,subcategory_slug").eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapPlantProduct>(async (from, to) =>
-        supabase.from("plant_market_products").select("slug,updated_at").eq("status", "active").not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
+        supabase.from("plant_market_products").select("slug,updated_at,image_url").eq("status", "active").not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapJob>(async (from, to) =>
         supabase.from("job_posts").select("slug,updated_at").eq("status", "published").or("application_deadline.is.null,application_deadline.gt." + now.toISOString()).order("slug", { ascending: true }).range(from, to),
@@ -183,12 +183,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(product.updated_at ? { lastModified: new Date(product.updated_at) } : {}),
       changeFrequency: "weekly" as const,
       priority: 0.7,
+      ...(Array.isArray(product.image_urls) || product.image_url ? { images: [...new Set([...(product.image_urls || []), product.image_url].filter((image): image is string => typeof image === "string" && /^https:\/\//i.test(image)))].slice(0, 10) } : {}),
     })),
     ...plantProducts.map((product) => ({
       url: `${base}/plant-market/${canonicalPlantProductSlug(product.slug)}`,
       ...(product.updated_at ? { lastModified: new Date(product.updated_at) } : {}),
       changeFrequency: "weekly" as const,
       priority: 0.7,
+      ...(product.image_url && /^https:\/\//i.test(product.image_url) ? { images: [product.image_url] } : {}),
     })),
     ...exchangeListings.map((listing) => ({
       url: `${base}/green-exchange/${encodeURIComponent(listing.slug)}`,

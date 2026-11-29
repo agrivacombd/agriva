@@ -18,7 +18,7 @@ const STATUSES = [
   ["rejected","Rejected"],["suspended","Suspended"]
 ] as const;
 const EDIT_FIELDS = [
-  ["name","পণ্যের নাম"],["scientific_name","বৈজ্ঞানিক নাম"],["plant_size","গাছের উচ্চতা"],
+  ["slug","Product URL Slug"],["name","পণ্যের নাম"],["scientific_name","বৈজ্ঞানিক নাম"],["plant_size","গাছের উচ্চতা"],
   ["pot_size","টবের আকার"],["plant_age","গাছের বয়স"],["sunlight","সূর্যালোক"],
   ["watering","পানি দেওয়ার নিয়ম"],["flowering_season","ফুলের মৌসুম"],
   ["delivery_area","সরবরাহ এলাকা"],["seo_title","SEO Title"],["seo_description","SEO Meta Description"],
@@ -99,9 +99,9 @@ export default function PlantMarketProductReview() {
       </div>
       {selected===product.id&&<div className="mt-5 border-t pt-5">
         <form onSubmit={e=>void save(e,product)} className="space-y-4">
-          <p className="text-sm font-bold text-amber-800">Slug ও Seller পরিবর্তন এখানে বন্ধ রাখা হয়েছে, যাতে পুরোনো URL বা অর্ডার ক্ষতিগ্রস্ত না হয়।</p>
+          <p className="text-sm font-bold text-amber-800">Slug পরিবর্তন করলে পুরোনো Product URL স্বয়ংক্রিয়ভাবে স্থায়ী Redirect পাবে। Seller ও Product ID অপরিবর্তিত থাকবে।</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {EDIT_FIELDS.map(([key,label])=><label key={key} className="text-xs font-bold">{label}<input name={key} defaultValue={product[key]??""} required={key==="name"} maxLength={key==="seo_title"?70:key==="seo_description"?200:300} className="mt-1 block min-h-11 w-full rounded-xl border px-3 text-sm font-normal"/></label>)}
+            {EDIT_FIELDS.map(([key,label])=><label key={key} className="text-xs font-bold">{label}<input name={key} defaultValue={product[key]??""} required={key==="name"||key==="slug"} minLength={key==="slug"?3:undefined} maxLength={key==="slug"?90:key==="seo_title"?70:key==="seo_description"?200:300} className="mt-1 block min-h-11 w-full rounded-xl border px-3 text-sm font-normal"/></label>)}
             <label className="text-xs font-bold">মূল্য (৳)<input name="price" type="number" min="0.01" step="0.01" required defaultValue={product.price} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
             <label className="text-xs font-bold">স্টক<input name="stock" type="number" min="0" step="1" required defaultValue={product.stock} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
           </div>

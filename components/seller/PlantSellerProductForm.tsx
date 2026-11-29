@@ -12,6 +12,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import ProductSeoEditor from "@/components/seller/ProductSeoEditor";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 import { productDescriptionToText } from "@/lib/marketplace/product-description";
+import { productNameToSlug } from "@/lib/marketplace/product-slug";
 import { appendFiveFaq } from "@/lib/plant-market/faq-from-description";
 
 const CATEGORIES = [
@@ -245,7 +246,7 @@ export default function PlantSellerProductForm() {
   const suggestions = suggestSeo(form);
   const effectiveTitle = form.seo_title.trim() || suggestions.seo_title || "আপনার পণ্যের নাম | AGRIVA";
   const effectiveMeta = form.seo_description.trim() || suggestions.seo_description;
-  const slugHint = form.seo_slug.trim() || (form.scientific_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "plant") + "-xxxxxxxx";
+  const slugHint = form.seo_slug.trim() || productNameToSlug(form.name) || form.scientific_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "plant";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -374,7 +375,7 @@ export default function PlantSellerProductForm() {
                 variant="plant"
                 productName={form.name}
                 focusKeyword={form.focus_keyword}
-                previewPath={"/plant-market/" + (form.name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 70) || "your-plant") + "-xxxxxxxx"}
+                previewPath={"/plant-market/" + (productNameToSlug(form.name) || "your-plant")}
                 maxHtmlLength={5000}
                 value={form.description}
                 onChange={(html) => set("description", html)}
