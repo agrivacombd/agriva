@@ -1,5 +1,6 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { useId, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -34,10 +35,11 @@ export default function AdminProductImageField({ initialImages = [] }: { initial
       if (authError || !user) throw new Error("ছবি আপলোড করতে Admin account-এ আবার লগইন করুন।");
       const uploadedUrls: string[] = [];
       for (const file of selected) {
-        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const optimizedFile = await optimizeImageForUpload(file);
+        const extension = optimizedFile.type === "image/png" ? "png" : optimizedFile.type === "image/webp" ? "webp" : "jpg";
         const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
-        const { error } = await supabase.storage.from("product-images").upload(path, file, {
-          contentType: file.type, cacheControl: "3600", upsert: false,
+        const { error } = await supabase.storage.from("product-images").upload(path, optimizedFile, {
+          contentType: optimizedFile.type, cacheControl: "31536000", upsert: false,
         });
         if (error) throw new Error("ছবি আপলোড করা যায়নি। Storage policy ও project upload limit যাচাই করুন।");
         uploadedPaths.push(path);
