@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       backup_run_id:
-        description: "GitHub Actions run ID that contains the encrypted backup artifact"
+        description: "GitHub Actions run ID that contains the encrypted backup artifact (paste the numeric ID only; backup_run_id=... is also accepted)"
         required: true
         type: string
 
@@ -39,22 +39,30 @@ jobs:
           --health-retries 10
     steps:
       - name: Validate inputs and secret
+        id: validate
         env:
-          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+          BACKUP_RUN_ID_INPUT: ${{ inputs.backup_run_id }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
         run: |
           set -euo pipefail
-          [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::backup_run_id must be numeric"; exit 1; }
+          BACKUP_RUN_ID="$(printf '%s' "$BACKUP_RUN_ID_INPUT" | tr -d '[:space:]')"
+          # Accept both the documented numeric value and a copied key=value form.
+          BACKUP_RUN_ID="${BACKUP_RUN_ID#backup_run_id=}"
+          [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || {
+            echo "::error::backup_run_id must be a numeric GitHub Actions run ID (for example: 46296661821)"
+            exit 1
+          }
           test -n "$BACKUP_ENCRYPTION_PASSPHRASE" || { echo "::error::Missing BACKUP_ENCRYPTION_PASSPHRASE"; exit 1; }
+          echo "backup_run_id=$BACKUP_RUN_ID" >> "$GITHUB_OUTPUT"
 
       - name: Download encrypted backup artifact
         uses: actions/download-artifact@v4
         with:
-          name: agriva-supabase-backup-${{ inputs.backup_run_id }}
+          name: agriva-supabase-backup-${{ steps.validate.outputs.backup_run_id }}
           path: backup-artifact
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.backup_run_id }}
+          run-id: ${{ steps.validate.outputs.backup_run_id }}
 
       - name: Verify checksum and decrypt
         env:
@@ -63,9 +71,9 @@ jobs:
           set -euo pipefail
           cd backup-artifact
           sha256sum -c agriva-supabase-backup.tar.gz.enc.sha256
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
-            -in agriva-supabase-backup.tar.gz.enc \
-            -out agriva-supabase-backup.tar.gz \
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \\
+            -in agriva-supabase-backup.tar.gz.enc \\
+            -out agriva-supabase-backup.tar.gz \\
             -pass env:BACKUP_ENCRYPTION_PASSPHRASE
           mkdir extracted
           tar -xzf agriva-supabase-backup.tar.gz -C extracted
@@ -110,12 +118,12 @@ jobs:
           PGUSER: supabase_admin
         run: |
           set -euo pipefail
-          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \\
             -f backup-artifact/extracted/backup/roles.sql
-          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \\
             -f backup-artifact/extracted/backup/schema.sql
-          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
-            --command 'SET session_replication_role = replica' \
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \\
+            --command 'SET session_replication_role = replica' \\
             --file backup-artifact/extracted/backup/data.sql
 
       - name: Verify restored database structure and data
