@@ -375,7 +375,7 @@ export default function PlantSellerProductForm() {
                 variant="plant"
                 productName={form.name}
                 focusKeyword={form.focus_keyword}
-                previewPath={"/plant-market/" + (form.name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 70) || "your-plant") + "-xxxxxxxx"}
+                previewPath={"/plant-market/" + (productNameToSlug(form.name) || "your-plant")}
                 maxHtmlLength={5000}
                 value={form.description}
                 onChange={(html) => set("description", html)}
