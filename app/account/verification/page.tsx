@@ -408,8 +408,9 @@ export default function IdentityVerificationPage() {
                       <label className="block text-sm font-semibold">যোগাযোগকারীর নাম <span className="text-rose-600">*</span>
                         <input name="contactName" required maxLength={120} autoComplete="name" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
-                      <label className="block text-sm font-semibold">মোবাইল নম্বর <span className="text-rose-600">*</span>
-                        <input name="contactPhone" type="tel" required maxLength={30} value={contactPhone}
+                      <div className="block text-sm font-semibold">
+                        <label htmlFor="seller-contact-phone">মোবাইল নম্বর <span className="text-rose-600">*</span></label>
+                        <input id="seller-contact-phone" name="contactPhone" type="tel" required maxLength={30} value={contactPhone}
                           onChange={(event) => {
                             setContactPhone(event.target.value);
                             setPhoneVerified(false);
@@ -439,7 +440,7 @@ export default function IdentityVerificationPage() {
                           </div>
                         )}
                         <p className="mt-2 text-xs font-normal text-slate-500">আবেদন জমা দেওয়ার আগে এই নম্বরে SMS OTP যাচাই বাধ্যতামূলক।</p>
-                      </label>
+                      </div>
                       <label className="block text-sm font-semibold">জেলা <span className="text-rose-600">*</span>
                         <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
                           <option value="">জেলা নির্বাচন করুন</option>
