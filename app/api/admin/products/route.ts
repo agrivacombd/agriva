@@ -3,15 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { getCategory, getSubcategory } from "@/lib/marketplace/taxonomy";
 import { MAX_PRODUCT_DESCRIPTION_HTML_LENGTH, sanitizeProductDescription } from "@/lib/marketplace/product-description";
+import { productNameToSlug } from "@/lib/marketplace/product-slug";
 
-function nameToSlug(value: string) {
-  return value.normalize("NFKD").toLowerCase().trim()
-    .replace(/[’']/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80)
-    .replace(/-$/g, "");
-}
 
 export async function POST(request: NextRequest) {
   const access = await requireAdminApi("catalog.create");
@@ -20,7 +13,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const name = String(body.name || "").trim();
   const requestedSlug = String(body.slug || "").trim().toLowerCase();
-  const slugBase = requestedSlug || nameToSlug(name);
+  const slugBase = requestedSlug || productNameToSlug(name);
   const slug = requestedSlug || `${slugBase || "product"}-${randomUUID().replace(/-/g, "").slice(0, 8)}`;
   const description = sanitizeProductDescription(String(body.description || ""));
   if (description.length > MAX_PRODUCT_DESCRIPTION_HTML_LENGTH) {
