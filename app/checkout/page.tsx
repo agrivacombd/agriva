@@ -10,6 +10,7 @@ import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 type Item = {
   id: string;
@@ -61,7 +62,7 @@ export default function Checkout() {
   const [codEnabled, setCodEnabled] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
   const [message, setMessage] = useState("");
-  const [needsLogin, setNeedsLogin] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);\n  const [verifiedPhone, setVerifiedPhone] = useState("");\n  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [orderId, setOrderId] = useState("");
   const idempotencyKeyRef = useRef<string>("");
@@ -76,7 +77,7 @@ export default function Checkout() {
     !item.available || !Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
     item.quantity > Math.min(item.stock, 100) || !Number.isFinite(item.unit_price) || item.unit_price < 0
   );
-  const checkoutDisabled = busy || Boolean(busyItem) || !codEnabled || invalidCart || !delivery || !items.length;
+  const checkoutDisabled = busy || Boolean(busyItem) || !codEnabled || invalidCart || !delivery || !items.length || !verifiedPhone;
 
   const loadCart = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -91,7 +92,7 @@ export default function Checkout() {
         setMessage("আপনার কার্ট খালি। আগে পণ্য কার্টে যোগ করুন।");
         return;
       }
-      setIsGuest(Boolean(user.is_anonymous));
+      setIsGuest(Boolean(user.is_anonymous));\n      const accountPhone = getVerifiedAuthPhone(user);\n      setVerifiedPhone(accountPhone ?? "");\n      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
 
       const [{ data: settings, error: settingsError }, { data: cart, error: cartError }] = await Promise.all([
         supabase.rpc("get_public_site_settings"),
@@ -220,7 +221,7 @@ export default function Checkout() {
         body: JSON.stringify({ shippingAddress: address, idempotencyKey: idempotencyKeyRef.current }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      if (!response.ok) {\n        if (response.status === 428 || result.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);\n        throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");\n      }
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
       setOrderId(String(result.orderId ?? ""));
@@ -257,7 +258,7 @@ export default function Checkout() {
             (confirmed ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900")}>
             {message}
             {confirmed && orderId && <p className="mt-2 break-all text-xs">Checkout reference: {orderId}</p>}
-            {needsLogin && <Link href="/login?next=%2Fcheckout" className="ml-2 underline underline-offset-2">লগইন করুন</Link>}
+            {needsLogin && <Link href="/login?next=%2Fcheckout" className="ml-2 underline underline-offset-2">লগইন করুন</Link>}\n            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
           </div>
         )}
         {confirmed && <Link href="/orders" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">আমার অর্ডার দেখুন</Link>}
