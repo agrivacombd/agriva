@@ -15,7 +15,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   let {data}=await supabase.from("plant_market_products").select("name,slug,description,image_url,seo_title,seo_description").eq("slug",lookupSlug).eq("status","active").maybeSingle();
   if(!data){
     const {data:alias}=await supabase.from("product_slug_history").select("product_id").eq("market","plant_market").eq("old_slug",lookupSlug).maybeSingle();
-    if(alias?.product_id){const result=await supabase.from("plant_market_products").select("name,description,image_url,seo_title,seo_description").eq("id",alias.product_id).eq("status","active").maybeSingle();data=result.data;}
+    if(alias?.product_id){const result=await supabase.from("plant_market_products").select("name,slug,description,image_url,seo_title,seo_description").eq("id",alias.product_id).eq("status","active").maybeSingle();data=result.data;}
   }
   if(!data)return {title:"Plant Market পণ্য পাওয়া যায়নি | AGRIVA",robots:{index:false,follow:false}};
   const title=(data.seo_title||`${data.name} | AGRIVA Plant Market`).slice(0,70),description=(data.seo_description||productDescriptionToText(sanitizeProductDescription(data.description||""))||`${data.name} — AGRIVA Plant Market-এ গাছ ও বাগান সামগ্রী।`).slice(0,160);
