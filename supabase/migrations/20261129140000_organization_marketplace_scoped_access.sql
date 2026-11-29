@@ -122,7 +122,7 @@ $function$;
 REVOKE ALL ON FUNCTION public.can_manage_organization_marketplace(uuid, text)
   FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_manage_organization_marketplace(uuid, text)
-  TO authenticated;
+  TO anon, authenticated;
 
 -- Organization identity is assigned from the product at checkout, not trusted
 -- from client input, and cannot be changed after the order is created.
@@ -387,6 +387,30 @@ USING (
   (organization_id IS NOT NULL AND public.can_manage_organization_marketplace(organization_id, 'delete'))
   OR (organization_id IS NULL AND farmer_id = (SELECT auth.uid()))
   OR public.is_admin()
+);
+
+-- Staff image uploads remain actor-scoped: each member may upload only into
+-- their own UUID folder, and only active catalog-capable organization members
+-- gain the organization pathway.
+DROP POLICY IF EXISTS "Sellers can upload own product images" ON storage.objects;
+CREATE POLICY "Sellers can upload own product images"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (
+  bucket_id = 'product-images'
+  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+  AND (
+    EXISTS (
+      SELECT 1 FROM public.user_role_memberships m
+      WHERE m.user_id = (SELECT auth.uid())
+        AND m.role IN ('farmer', 'seller', 'organization')
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.organization_members m
+      WHERE m.user_id = (SELECT auth.uid())
+        AND m.status = 'active'
+        AND public.can_manage_organization_marketplace(m.organization_id, 'manage_catalog')
+    )
+  )
 );
 
 -- Buyer, farmer, reseller and Admin access is preserved. Organization orders
