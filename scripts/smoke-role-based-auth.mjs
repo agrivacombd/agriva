@@ -120,6 +120,8 @@ assert.match(sellerProductsPage, /\/seller\/products\/\$\{product\.id\}\/edit/);
 assert.match(sellerOrdersPage, /findMarketplaceOrganizationWithAccess\("manage_orders"\)/);
 assert.match(sellerOrdersPage, /\.eq\("organization_id", access\.organizationId\)/);
 assert.doesNotMatch(sellerOrdersPage, /value="cancelled"/, "seller staff must not cancel/refund buyer orders through the fulfillment UI");
+assert.match(sellerOrdersPage, /value="processing" disabled=\{order\.status !== "pending"\}/, "pending organization orders must be receivable before shipping");
+
 
 const sellerTeamPage = read("app/seller/team/page.tsx");
 const supabaseAdmin = read("lib/supabase/admin.ts");
