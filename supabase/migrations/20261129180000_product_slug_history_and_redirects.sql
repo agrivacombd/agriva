@@ -1,0 +1,60 @@
+-- Durable slug history for Marketplace and Plant Market.
+-- Existing product IDs, orders, carts and current slugs remain untouched.
+CREATE TABLE IF NOT EXISTS public.product_slug_history (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  market text NOT NULL CHECK (market IN ('marketplace','plant_market')),
+  product_id uuid NOT NULL,
+  old_slug text NOT NULL,
+  new_slug text NOT NULL,
+  changed_at timestamptz NOT NULL DEFAULT now(),
+  changed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  CONSTRAINT product_slug_history_old_slug_unique UNIQUE (market, old_slug),
+  CONSTRAINT product_slug_history_slug_format CHECK (
+    old_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND new_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+  ),
+  CONSTRAINT product_slug_history_not_same CHECK (old_slug <> new_slug)
+);
+CREATE INDEX IF NOT EXISTS product_slug_history_product_idx
+  ON public.product_slug_history(market, product_id, changed_at DESC);
+
+ALTER TABLE public.product_slug_history ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can resolve product slug history" ON public.product_slug_history;
+CREATE POLICY "Public can resolve product slug history"
+  ON public.product_slug_history FOR SELECT TO anon, authenticated USING (true);
+REVOKE ALL ON public.product_slug_history FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.product_slug_history TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.record_product_slug_change()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  market_name text := TG_ARGV[0];
+  actor uuid := auth.uid();
+BEGIN
+  IF OLD.slug IS DISTINCT FROM NEW.slug THEN
+    INSERT INTO public.product_slug_history(market, product_id, old_slug, new_slug, changed_by)
+    VALUES (market_name, NEW.id, OLD.slug, NEW.slug, actor)
+    ON CONFLICT (market, old_slug) DO UPDATE
+      SET product_id = EXCLUDED.product_id, new_slug = EXCLUDED.new_slug,
+          changed_at = now(), changed_by = EXCLUDED.changed_by;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.record_product_slug_change() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS products_record_slug_change ON public.products;
+CREATE TRIGGER products_record_slug_change
+AFTER UPDATE OF slug ON public.products
+FOR EACH ROW EXECUTE FUNCTION public.record_product_slug_change('marketplace');
+
+DROP TRIGGER IF EXISTS plant_market_products_record_slug_change ON public.plant_market_products;
+CREATE TRIGGER plant_market_products_record_slug_change
+AFTER UPDATE OF slug ON public.plant_market_products
+FOR EACH ROW EXECUTE FUNCTION public.record_product_slug_change('plant_market');
+
+COMMENT ON TABLE public.product_slug_history IS
+  'Publicly readable slug aliases used only to issue permanent redirects; writes are trigger-only.';
