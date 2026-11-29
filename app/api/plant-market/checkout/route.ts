@@ -2,10 +2,11 @@ import { NextRequest,NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { notifyPlantMarketSeller } from "@/lib/sms/seller-order-notification";
+import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
 const clean=(v:unknown,n:number)=>typeof v==="string"?v.trim().slice(0,n):"";
 export async function POST(request:NextRequest){
  const supabase=await createSupabaseServerClient();const {data:{user},error:authError}=await supabase.auth.getUser();
- if(authError||!user)return NextResponse.json({error:"লগইন করে Plant Market অর্ডার করুন।"},{status:401});
+ if(authError||!user)return NextResponse.json({error:"লগইন করে Plant Market অর্ডার করুন।"},{status:401});\n const verifiedPhone=getVerifiedAuthPhone(user);\n if(!verifiedPhone)return NextResponse.json({error:"অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।",code:"PHONE_VERIFICATION_REQUIRED"},{status:428});
  const body=await request.json().catch(()=>null);
  if(!body||typeof body!=="object")return NextResponse.json({error:"Checkout তথ্য সঠিক নয়।"},{status:400});
  const key=clean(body.idempotencyKey,100);
