@@ -32,10 +32,8 @@ jobs:
             *) echo "::error::SUPABASE_DB_URL must be a PostgreSQL connection URI"; exit 1 ;;
           esac
 
-      - name: Install Supabase CLI
-        run: |
-          npm install --global supabase@latest
-          supabase --version
+      - name: Check Supabase CLI
+        run: npx --yes supabase@latest --version
 
       - name: Export roles, application schema and data
         shell: bash
@@ -45,9 +43,9 @@ jobs:
           set -euo pipefail
           mkdir -p backup
           # Supabase CLI excludes managed schemas such as auth and storage.
-          supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
-          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
-          supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
           test -s backup/roles.sql
           test -s backup/schema.sql
           test -s backup/data.sql
