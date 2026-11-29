@@ -116,7 +116,7 @@ begin
    end if;
   else
    if char_length(btrim(coalesce(p_marketplace_organization_name,''))) not between 2 and 180
-      or p_marketplace_organization_type not in ('company','shop','dealer','cooperative','farm_business','other') then
+      or coalesce(p_marketplace_organization_type,'') not in ('company','shop','dealer','cooperative','farm_business','other') then
     raise exception 'Provide a valid Marketplace business name and organization type' using errcode = '22023';
    end if;
    select o.id into v_org_id
