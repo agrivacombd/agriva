@@ -71,9 +71,9 @@ jobs:
           set -euo pipefail
           cd backup-artifact
           sha256sum -c agriva-supabase-backup.tar.gz.enc.sha256
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \\
-            -in agriva-supabase-backup.tar.gz.enc \\
-            -out agriva-supabase-backup.tar.gz \\
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
+            -in agriva-supabase-backup.tar.gz.enc \
+            -out agriva-supabase-backup.tar.gz \
             -pass env:BACKUP_ENCRYPTION_PASSPHRASE
           mkdir extracted
           tar -xzf agriva-supabase-backup.tar.gz -C extracted
@@ -118,12 +118,12 @@ jobs:
           PGUSER: supabase_admin
         run: |
           set -euo pipefail
-          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \\
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/roles.sql
-          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \\
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/schema.sql
-          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \\
-            --command 'SET session_replication_role = replica' \\
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
+            --command 'SET session_replication_role = replica' \
             --file backup-artifact/extracted/backup/data.sql
 
       - name: Verify restored database structure and data
