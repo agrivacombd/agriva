@@ -14,7 +14,7 @@ export default async function AccountSettingsPage() {
     supabase.from("profile_change_requests")
       .select("id,requested_changes,status,admin_note,created_at,reviewed_at")
       .eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
-    supabase.from("user_module_grants").select("module").eq("user_id", user.id).eq("status", "active").in("module", ["marketplace","plant_market"]),
+    supabase.from("user_module_grants").select("module").eq("user_id", user.id).eq("status", "active").or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).in("module", ["marketplace","plant_market"]),
   ]);
 
   if (profileError || requestsError) {
