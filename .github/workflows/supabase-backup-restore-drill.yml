@@ -25,15 +25,15 @@ jobs:
       postgres:
         image: ghcr.io/supabase/postgres:17.12.0.002
         env:
-          # Keep the Supabase image's required bootstrap role. Its init scripts
-          # connect as supabase_admin and expect this role to own the database.
+          # Keep the Supabase image's required bootstrap role and its default postgres
+          # database: pg_cron is configured to create its extension there.
           POSTGRES_USER: supabase_admin
           POSTGRES_PASSWORD: restore-drill-only
-          POSTGRES_DB: agriva_restore_drill
+          POSTGRES_DB: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U supabase_admin -d agriva_restore_drill"
+          --health-cmd "pg_isready -U supabase_admin -d postgres"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
@@ -79,7 +79,7 @@ jobs:
           PGUSER: supabase_admin
         run: |
           set -euo pipefail
-          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           CREATE SCHEMA IF NOT EXISTS auth;
           CREATE TABLE IF NOT EXISTS auth.users (
             id uuid PRIMARY KEY,
@@ -102,9 +102,9 @@ jobs:
           set -euo pipefail
           psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/roles.sql
-          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 \
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
             -f backup-artifact/extracted/backup/schema.sql
-          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 \
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 \
             --command 'SET session_replication_role = replica' \
             --file backup-artifact/extracted/backup/data.sql
 
@@ -114,7 +114,7 @@ jobs:
           PGUSER: supabase_admin
         run: |
           set -euo pipefail
-          psql -h localhost -d agriva_restore_drill -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h localhost -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE
             public_tables integer;
