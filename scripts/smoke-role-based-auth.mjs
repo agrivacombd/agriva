@@ -97,6 +97,8 @@ assert.match(orgMigration, /NEW\.created_by IS DISTINCT FROM OLD\.created_by/, "
 assert.match(orgMigration, /o\.status = 'verified'/, "suspended organizations must not keep publishing active listings");
 assert.match(orgMigration, /DROP POLICY IF EXISTS "products_seller_insert"/);
 assert.match(orgMigration, /CREATE POLICY "marketplace_orders_parties_read"/);
+assert.match(orgMigration, /CREATE OR REPLACE FUNCTION public\.get_ranked_marketplace_products/);
+assert.match(orgMigration, /p\.organization_id IS NULL[\s\S]*?o\.status = 'verified'/, "SECURITY DEFINER catalogue ranking must enforce organization visibility independently of RLS");
 assert.match(orgMigration, /can_manage_organization_marketplace\(v_order\.organization_id, 'manage_orders'\)/);
 assert.match(orgMigration, /v_order\.organization_id IS NULL AND v_order\.farmer_id = v_uid/, "organization orders must never fall back to legacy farmer ownership after staff grants are revoked");
 assert.match(orgMigration, /CREATE POLICY "Sellers can upload own product images"/, "organization catalog staff must be able to upload only to their own actor folder");
