@@ -47,6 +47,12 @@ assert.match(workerRoute, /secret\.length < 32/, "worker secret must have at lea
 assert.match(workerRoute, /timingSafeEqual/, "worker authorization must use timing-safe comparison");
 assert.match(workerRoute, /processOrderSmsOutboxBatch/, "worker endpoint must process the outbox");
 
+const adminQueue = read("app/admin/order-sms/page.tsx");
+assert.match(adminQueue, /requireAdminPage\("dashboard.read"\)/, "SMS queue must be protected by the admin authorization boundary");
+assert.match(adminQueue, /SUPABASE_SERVICE_ROLE_KEY/, "admin queue must read private outbox server-side");
+assert.doesNotMatch(adminQueue, /recipient_user_id|phone_number|recipient_phone/i, "admin queue must not display recipient identity or phone fields");
+assert.match(read("app/admin/page.tsx"), /\/admin\/order-sms/, "SMS queue must be discoverable from the admin control center");
+
 const schedule = read(".github/workflows/order-sms-outbox.yml");
 assert.match(schedule, /cron: "\*\/5 \* \* \* \*"/, "outbox worker must be scheduled every five minutes");
 assert.match(schedule, /secrets\.CRON_SECRET/, "worker schedule must use a repository secret");
