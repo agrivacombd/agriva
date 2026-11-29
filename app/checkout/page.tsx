@@ -65,7 +65,9 @@ export default function Checkout() {
   const [message, setMessage] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
   const [verifiedPhone, setVerifiedPhone] = useState("");
-  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);\n  const [verifiedPhone, setVerifiedPhone] = useState("");\n  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
+  const [verifiedPhone, setVerifiedPhone] = useState("");
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [orderId, setOrderId] = useState("");
   const idempotencyKeyRef = useRef<string>("");
@@ -99,7 +101,10 @@ export default function Checkout() {
       setIsGuest(Boolean(user.is_anonymous));
       const accountPhone = getVerifiedAuthPhone(user);
       setVerifiedPhone(accountPhone ?? "");
-      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));\n      const accountPhone = getVerifiedAuthPhone(user);\n      setVerifiedPhone(accountPhone ?? "");\n      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
+      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
+      const accountPhone = getVerifiedAuthPhone(user);
+      setVerifiedPhone(accountPhone ?? "");
+      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
 
       const [{ data: settings, error: settingsError }, { data: cart, error: cartError }] = await Promise.all([
         supabase.rpc("get_public_site_settings"),
@@ -238,7 +243,10 @@ export default function Checkout() {
         body: JSON.stringify({ shippingAddress: address, idempotencyKey: idempotencyKeyRef.current }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) {\n        if (response.status === 428 || result.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);\n        throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");\n      }
+      if (!response.ok) {
+        if (response.status === 428 || result.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);
+        throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      }
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
       setOrderId(String(result.orderId ?? ""));
@@ -276,7 +284,8 @@ export default function Checkout() {
             {message}
             {confirmed && orderId && <p className="mt-2 break-all text-xs">Checkout reference: {orderId}</p>}
             {needsLogin && <Link href="/login?next=%2Fcheckout" className="ml-2 underline underline-offset-2">লগইন করুন</Link>}
-            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}\n            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
+            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
+            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
           </div>
         )}
         {confirmed && <Link href="/orders" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">আমার অর্ডার দেখুন</Link>}
