@@ -106,6 +106,17 @@ assert.match(sellerProductApi, /farmer_id: access\.organizationOwnerId/);
 assert.match(sellerProductApi, /organization_id: access\.organizationId/);
 assert.match(sellerProductApi, /created_by: user\.id/);
 assert.match(sellerProductsPage, /\.eq\("organization_id", access\.organizationId\)/);
+const sellerProductPatch = read("app/api/seller/products/[productId]/route.ts");
+const sellerProductEditPage = read("app/seller/products/[productId]/edit/page.tsx");
+const sellerProductEditForm = read("components/seller/SellerProductEditForm.tsx");
+assert.match(sellerProductPatch, /export async function PATCH/);
+assert.match(sellerProductPatch, /\.eq\("organization_id", access\.organizationId\)/, "product update API must scope the target to the authorized organization");
+assert.match(sellerProductPatch, /findMarketplaceOrganizationWithAccess\("update"\)/);
+assert.match(sellerProductEditPage, /\.eq\("organization_id", access\.organizationId\)/, "edit page must not expose another organization's draft product");
+assert.match(sellerProductEditForm, /method: "PATCH"/);
+assert.doesNotMatch(sellerProductEditForm, /organization_id:|farmer_id:|created_by:|moderation_status:|reseller_commission_percent:/, "edit form must not submit ownership, moderation or commission fields");
+assert.match(sellerProductsPage, /\/seller\/products\/\$\{product\.id\}\/edit/);
+
 assert.match(sellerOrdersPage, /findMarketplaceOrganizationWithAccess\("manage_orders"\)/);
 assert.match(sellerOrdersPage, /\.eq\("organization_id", access\.organizationId\)/);
 assert.doesNotMatch(sellerOrdersPage, /value="cancelled"/, "seller staff must not cancel/refund buyer orders through the fulfillment UI");
