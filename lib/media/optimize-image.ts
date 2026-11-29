@@ -35,7 +35,7 @@ export async function optimizeImageForUpload(file: File): Promise<File> {
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, "image/webp", 0.82);
     });
-    if (!blob || blob.size >= file.size) return file;
+    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
 
     const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
     return new File([blob], baseName + ".webp", {
