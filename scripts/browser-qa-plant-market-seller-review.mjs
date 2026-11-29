@@ -191,7 +191,7 @@ try {
   await sellerPage.locator('select[name="sellerCategory"]').selectOption("retailer");
   await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
   await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
-  await sellerPage.locator('select[name="district"]').selectOption({ label: /দিনাজপুর \\(Dinajpur\\)/ });
+  await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
   await sellerPage.locator('select[name="upazila"]').selectOption({ label: /দিনাজপুর সদর/ });
   await sellerPage.locator('textarea[name="fullAddress"]').fill("দিনাজপুর সদর, দিনাজপুর — Marketplace authenticated UI submission test");
   await sellerPage.locator('input[name="organizationName"]').fill("Synthetic AGRIVA Retail Shop");
