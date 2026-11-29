@@ -295,7 +295,7 @@ export default function Checkout() {
                   <Field label="প্রাপকের সম্পূর্ণ নাম *" value={form.name} onChange={value => setField("name", value)} autoComplete="name" />
                   <Field label="মোবাইল নম্বর *" value={form.phone} onChange={value => setField("phone", value)} placeholder="01XXXXXXXXX" type="tel" autoComplete="tel" />
                 </div>
-                {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Guest Checkout: Password বা স্থায়ী Account ছাড়াই অর্ডার করতে পারবেন। Order Confirmation-এর জন্য মোবাইল নম্বর OTP দিয়ে Verify করতে হবে।</p>}
+                {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Quick Checkout: Google/Facebook বা Password দিয়ে Registration লাগবে না। মোবাইল OTP Verify করলে এই Checkout Session আপনার Phone-based AGRIVA Account-এ upgrade হতে পারে; পরে একই নম্বর দিয়ে Login করতে পারবেন।</p>}
                 {!verifiedPhone && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">Order Confirmation SMS পেতে আপনার মোবাইল নম্বর Verify করুন। <Link href="/account/phone?next=%2Fcheckout" className="font-black underline">এখন Verify করুন</Link></p>}
                 {verifiedPhone && <p className="mt-2 text-xs font-semibold text-emerald-800">আপনার Verified নম্বর: {verifiedPhone} · <Link href="/account/phone?next=%2Fcheckout" className="underline">নম্বর পরিবর্তন</Link></p>}
               </section>
