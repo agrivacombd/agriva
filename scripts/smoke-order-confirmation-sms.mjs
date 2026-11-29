@@ -25,3 +25,23 @@ for (const path of [
   assert.match(route, /sendOrderConfirmationSms/, path + " must use the shared sender");
 }
 console.log("Order confirmation SMS gateway safety checks passed.");
+
+const sellerSender = readFileSync("lib/sms/order-confirmation.ts", "utf8");
+assert.match(sellerSender, /ONE9_SELLER_ORDER_NOTIFICATION_SMS_ENABLED !== "true"/, "seller SMS must remain independently fail-closed");
+assert.match(sellerSender, /export async function sendSellerOrderSms/, "seller SMS must use the shared One9 gateway module");
+assert.match(sellerSender, /AbortSignal\.timeout\(10000\)/, "seller SMS request must have a bounded timeout");
+assert.match(sellerSender, /providerAccepted\(responseBody\)/, "seller SMS must validate provider acceptance");
+const sellerLookup = readFileSync("lib/sms/seller-order-notification.ts", "utf8");
+assert.match(sellerLookup, /SUPABASE_SERVICE_ROLE_KEY/, "seller phone lookup must remain server-side");
+assert.match(sellerLookup, /\.from\("profiles"\)\.select\("phone"\)/, "seller phone must come from the private profile lookup");
+assert.match(sellerLookup, /\.from\("marketplace_orders"\)/, "Marketplace seller ownership must come from persisted orders");
+assert.match(sellerLookup, /\.from\("plant_market_orders"\)/, "Plant Market seller ownership must come from persisted orders");
+assert.match(sellerLookup, /sellerGroups\.set\(order\.farmer_id/, "Marketplace cart notifications must be grouped by seller");
+assert.doesNotMatch(sellerLookup, /return\s+\{[^}]*phone/i, "seller phone must not be returned to API callers");
+for (const [path, expected] of [
+  ["app/api/checkout/route.ts", /notifyMarketplaceSeller/],
+  ["app/api/checkout/cart/route.ts", /notifyMarketplaceCartSellers/],
+  ["app/api/plant-market/checkout/route.ts", /notifyPlantMarketSeller/],
+]) {
+  assert.match(readFileSync(path, "utf8"), expected, path + " must notify only persisted order sellers");
+}
