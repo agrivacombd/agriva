@@ -214,11 +214,6 @@ export default function Checkout() {
       setMessage("বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।");
       return;
     }
-    if (normalizedPhone !== verifiedPhone) {
-      setPhoneVerificationRequired(true);
-      setMessage("ডেলিভারি নম্বরটি Verified Account নম্বরের সঙ্গে মিলছে না। Account Information থেকে নম্বর পরিবর্তন করে Verify করুন।");
-      return;
-    }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: subtotal, content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits });
     setBusy(true);
     setMessage("");
@@ -297,7 +292,7 @@ export default function Checkout() {
                 </div>
                 {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Quick Checkout: Google/Facebook বা Password দিয়ে Registration লাগবে না। মোবাইল OTP Verify করলে এই Checkout Session আপনার Phone-based AGRIVA Account-এ upgrade হতে পারে; পরে একই নম্বর দিয়ে Login করতে পারবেন।</p>}
                 {!verifiedPhone && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">Order Confirmation SMS পেতে আপনার মোবাইল নম্বর Verify করুন। <Link href="/account/phone?next=%2Fcheckout" className="font-black underline">এখন Verify করুন</Link></p>}
-                {verifiedPhone && <p className="mt-2 text-xs font-semibold text-emerald-800">আপনার Verified নম্বর: {verifiedPhone} · <Link href="/account/phone?next=%2Fcheckout" className="underline">নম্বর পরিবর্তন</Link></p>}
+                {verifiedPhone && <p className="mt-2 text-xs font-semibold text-emerald-800">Order Confirmation SMS যাবে আপনার Verified নম্বরে: {verifiedPhone}। ডেলিভারি নম্বর আলাদা হতে পারে।</p>}
               </section>
 
               <section aria-labelledby="delivery-address-heading" className="border-t border-slate-100 pt-5">
