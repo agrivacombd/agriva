@@ -17,7 +17,7 @@ function authorized(request: NextRequest) {
 
 async function run(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const result = await processOrderSmsOutboxBatch(20);
+  const result = await processOrderSmsOutboxBatch(2);
   if (result.error) return NextResponse.json(result, { status: 503 });
   return NextResponse.json(result, { status: 200 });
 }
