@@ -24,7 +24,8 @@ assert.doesNotMatch(form, /রিসেলার কমিশন \(%\)/, "seller
 assert.match(route, /findMarketplaceOrganizationWithAccess/, "product API must verify existing Marketplace module access");
 assert.match(moduleAccess, /from\("organizations"\)/, "Marketplace module helper must resolve a verified organization scope");
 assert.match(moduleAccess, /\.eq\("status", "verified"\)/, "Marketplace module helper must reject unverified organizations");
-assert.match(moduleAccess, /checkModuleAccess\("marketplace", permission/, "Marketplace module helper must verify the requested permission");
+assert.match(moduleAccess, /\.rpc\("can_manage_organization_marketplace"/, "Marketplace helper must verify the requested organization permission through the database authorization RPC");
+assert.match(moduleAccess, /p_permission: permission/, "Marketplace helper must pass the requested permission without caller-supplied identity");
 assert.match(route, /const slug = String\(body\.slug \|\| ""\)/, "seller API must read the submitted custom slug");
 assert.match(route, /test\(slug\)/, "seller API must validate the submitted slug");
 assert.match(route, /error\.code === "23505"/, "duplicate seller slugs must return a clear error");
