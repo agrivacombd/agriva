@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
   isMarketplaceSellerCategory,
   isPlantMarketSellerCategory,
@@ -102,10 +103,22 @@ export async function POST(request: NextRequest) {
   const contactName = clean(input.contactName, 120);
   const contactPhone = clean(input.contactPhone, 30);
   const district = clean(input.district, 80);
-  const deliveryCoverage = clean(input.deliveryCoverage, 240);
+  const upazila = clean(input.upazila, 80);
+  const fullAddress = clean(input.fullAddress, 500);
+  const districtRecord = BANGLADESH_LOCATIONS.divisions.flatMap((division) => division.districts).find((item) => item.name === district);
+  const validUpazila = districtRecord?.upazilas.some((item) => item.name === upazila) === true;
   const sourceDeclaration = clean(input.sourceDeclaration, 2000);
-  if (!contactName || !isBangladeshPhone(contactPhone) || !district || deliveryCoverage.length < 3 || sourceDeclaration.length < 20) {
-    return NextResponse.json({ error: "Contact name, valid Bangladesh phone, district, delivery coverage and a source declaration (at least 20 characters) are required." }, { status: 400 });
+  const identityDocumentType = clean(input.identityDocumentType, 40);
+  if (!contactName || !isBangladeshPhone(contactPhone) || !districtRecord || !validUpazila || fullAddress.length < 5 || sourceDeclaration.length < 20) {
+    return NextResponse.json({ error: "Contact name, valid Bangladesh phone, district, upazila, detailed address and a source declaration (at least 20 characters) are required." }, { status: 400 });
+  }
+  const validIdentityTypes = ["nid", "passport", "driving_license", "birth_registration"];
+  if (!validIdentityTypes.includes(identityDocumentType)) return NextResponse.json({ error: "Select a valid identity document type." }, { status: 400 });
+  if (identityDocumentType === "nid" && (!types.includes("nid_front") || !types.includes("nid_back"))) {
+    return NextResponse.json({ error: "Both front and back images of the NID are required." }, { status: 400 });
+  }
+  if (identityDocumentType !== "nid" && !types.includes("alternate_identity")) {
+    return NextResponse.json({ error: "An alternative identity document is required." }, { status: 400 });
   }
   if (input.policyAccepted !== true) {
     return NextResponse.json({ error: "Please accept the seller declaration and marketplace policies before submitting." }, { status: 400 });
@@ -149,13 +162,15 @@ export async function POST(request: NextRequest) {
       contact_name: contactName,
       contact_phone: contactPhone.replace(/[\s()-]/g, ""),
       district,
+      upazila,
+      full_address: fullAddress,
+      identity_document_type: identityDocumentType,
       gardening_types: gardeningTypes,
       experience_note: experience,
       operating_model: operatingModel,
       nursery_name: nurseryName || null,
       nursery_address: nurseryAddress || null,
       source_declaration: sourceDeclaration,
-      delivery_coverage: deliveryCoverage,
       policy_accepted: true,
       policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(),
@@ -221,8 +236,10 @@ export async function POST(request: NextRequest) {
       contact_name: contactName,
       contact_phone: contactPhone.replace(/[\s()-]/g, ""),
       district,
+      upazila,
+      full_address: fullAddress,
+      identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration,
-      delivery_coverage: deliveryCoverage,
       policy_accepted: true,
       policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(),
