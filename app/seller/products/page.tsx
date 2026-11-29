@@ -32,7 +32,7 @@ export default async function SellerProductsPage() {
   const { data, error } = await supabase
     .from("products")
     .select("id,name,slug,category,price,stock,status,created_at")
-    .eq("farmer_id", user.id)
+    .eq("organization_id", access.organizationId)
     .eq("marketplace_channel", "marketplace")
     .order("created_at", { ascending: false })
     .limit(100);
