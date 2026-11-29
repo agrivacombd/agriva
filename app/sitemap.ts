@@ -73,7 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         supabase.from("products").select("slug,updated_at,image_url,image_urls,category,category_slug,subcategory_slug").eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapPlantProduct>(async (from, to) =>
-        supabase.from("plant_market_products").select("slug,updated_at").eq("status", "active").not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
+        supabase.from("plant_market_products").select("slug,updated_at,image_url").eq("status", "active").not("slug", "is", null).order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapJob>(async (from, to) =>
         supabase.from("job_posts").select("slug,updated_at").eq("status", "published").or("application_deadline.is.null,application_deadline.gt." + now.toISOString()).order("slug", { ascending: true }).range(from, to),
