@@ -23,7 +23,7 @@ Implementation is staged in PR #435 on top of seller SMS PR #433 and buyer SMS P
 - A phone is trusted only when Auth returns both `phone` and `phone_confirmed_at`.
 - Bangladesh phone values are normalized to E.164 (`+8801XXXXXXXXX`) at the application boundary.
 - If a phone is already attached to another Auth user, linking fails safely; the user must sign into that existing account. AGRIVA does not merge accounts automatically.
-- Anonymous Quick Checkout can be upgraded to a phone-based Auth identity by phone verification. The UI must explain this; no password or social provider is required.
+- Anonymous Quick Checkout can be upgraded to a phone-linked Auth identity by phone verification. The user can set a password later if they want to use Phone + Password login; Google/Facebook login remains available when linked.
 
 ## Buyer flow
 
@@ -54,12 +54,13 @@ Implementation is staged in PR #435 on top of seller SMS PR #433 and buyer SMS P
 
 ## Security
 
+- Cost-conscious authentication policy: OTP is used for phone signup/initial phone linking and password reset. Routine phone login uses Phone + Password; Email/Password, Google and Facebook login remain available. Changing a linked phone requires a fresh phone-change OTP.
 - OTP lifecycle, expiry and provider rate limits are delegated to Supabase Auth; client-side cooldown is only a usability layer.
 - OTP values are never stored or logged by AGRIVA application code.
 - Server routes use `auth.getUser()` and check `phone_confirmed_at`; they do not trust client-supplied verification flags.
 - Seller recipient lookup uses the server-only service role and Auth Admin. The editable `profiles.phone` field is not a verification source.
 - Service-role credentials and SMS API credentials remain server-only.
-- Account linking requires an authenticated session and Supabase Auth verification; no email/phone-only account merge.
+- Account linking requires an authenticated session and Supabase Auth verification; no email/phone-only account merge. Phone + Password login is available through the existing PhonePasswordAuth flow.
 - Phone number change keeps the old confirmed number active until the new phone-change challenge succeeds.
 
 ## Provider boundary
