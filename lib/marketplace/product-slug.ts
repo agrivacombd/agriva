@@ -36,6 +36,7 @@ export function transliterateProductName(value: string): string {
       output += "-";
     }
   }
+  if (chars.length && /^[ক-হড়ঢ়য়]$/.test(chars[chars.length - 1])) output = output.replace(/a$/, "");
   return output.replace(/-+/g, "-").replace(/^-|-$/g, "").replace(/[^a-z0-9-]/g, "");
 }
 
