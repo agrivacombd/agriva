@@ -175,7 +175,7 @@ try {
   await sellerPage.locator('select[name="operatingModel"]').selectOption("own_grown");
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।");
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
-  await sellerPage.locator('input[type="file"]').setInputFiles([
+  await sellerPage.locator('input[type="file"][multiple]').setInputFiles([
     { name: "synthetic-nid-front.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic NID front\\n%%EOF\\n") },
     { name: "synthetic-nid-back.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic NID back\\n%%EOF\\n") },
   ]);
@@ -207,7 +207,7 @@ try {
   await sellerPage.locator('input[name="organizationName"]').fill("Synthetic AGRIVA Retail Shop");
   // Business description, trade licence and website are intentionally left blank.
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("কৃষি উপকরণ ও বাগান সামগ্রী নির্ভরযোগ্য স্থানীয় সরবরাহকারীর কাছ থেকে সংগ্রহ করে বিক্রি করি।");
-  await sellerPage.locator('input[type="file"]').setInputFiles([
+  await sellerPage.locator('input[type="file"][multiple]').setInputFiles([
     { name: "marketplace-nid-front.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic Marketplace NID front\\n%%EOF\\n") },
     { name: "marketplace-nid-back.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic Marketplace NID back\\n%%EOF\\n") },
   ]);
