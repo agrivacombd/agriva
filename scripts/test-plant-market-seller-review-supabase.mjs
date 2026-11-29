@@ -140,6 +140,7 @@ if (process.env.GITHUB_ENV) {
     `AGRIVA_QA_ADMIN_USER_ID=${admin.id}`,
     `AGRIVA_QA_PLANT_NURSERY_APP_ID=${nurseryApplication.id}`,
     `AGRIVA_QA_PLANT_NURSERY_USER_ID=${nurseryApplication.userId}`,
+    `AGRIVA_QA_PLANT_NURSERY_EMAIL=${nursery.email}`,
     `AGRIVA_QA_PLANT_GROWER_APP_ID=${growerApplication.id}`,
     `AGRIVA_QA_PLANT_GROWER_USER_ID=${growerApplication.userId}`,
     `AGRIVA_QA_PLANT_SELLER_EMAIL=${seller.email}`,
