@@ -109,6 +109,8 @@ jobs:
         run: npm run test:checkout-error-safety
       - name: Order confirmation SMS safety regression
         run: npm run test:order-confirmation-sms
+      - name: Verified phone identity and checkout regression
+        run: npm run test:verified-phone
       - name: API role and error disclosure regression test
         run: npm run test:api-role-hardening
       - name: Order notifications and admin click-through regression test
