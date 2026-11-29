@@ -31,11 +31,3 @@ export function getVerifiedAuthPhone(user: AuthPhoneIdentity | null | undefined)
   return normalizeBangladeshE164(user.phone);
 }
 
-export function matchesVerifiedAuthPhone(
-  user: AuthPhoneIdentity | null | undefined,
-  candidate: unknown,
-): boolean {
-  const verifiedPhone = getVerifiedAuthPhone(user);
-  const candidatePhone = normalizeBangladeshE164(candidate);
-  return Boolean(verifiedPhone && candidatePhone && verifiedPhone === candidatePhone);
-}
