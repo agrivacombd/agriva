@@ -1,0 +1,82 @@
+name: Supabase Free-tier logical backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 20 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-free-tier-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Export and encrypt production database
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Missing SUPABASE_DB_URL secret"; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_PASSPHRASE" || { echo "::error::Missing BACKUP_ENCRYPTION_PASSPHRASE secret"; exit 1; }
+          case "$SUPABASE_DB_URL" in
+            postgresql://*|postgres://*) ;;
+            *) echo "::error::SUPABASE_DB_URL must be a PostgreSQL connection URI"; exit 1 ;;
+          esac
+
+      - name: Check Supabase CLI
+        run: npx --yes supabase@latest --version
+
+      - name: Export roles, application schema and data
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          # Supabase CLI excludes managed schemas such as auth and storage.
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          test -s backup/roles.sql
+          test -s backup/schema.sql
+          test -s backup/data.sql
+          {
+            echo "Backup created (UTC): $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Project ref: dhqaepsbuwhbynagfxpf"
+            echo "Scope: custom roles, non-managed schema, application data"
+            echo "Excluded: managed auth/storage schemas, Storage object bytes, project settings, Edge Functions, secrets"
+            echo "Restore: follow docs/operations/supabase-free-backup.md; restore into a separate project first"
+          } > backup/README.txt
+
+      - name: Encrypt backup bundle
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          tar -czf agriva-supabase-backup.tar.gz backup/
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
+            -in agriva-supabase-backup.tar.gz \
+            -out agriva-supabase-backup.tar.gz.enc \
+            -pass env:BACKUP_ENCRYPTION_PASSPHRASE
+          sha256sum agriva-supabase-backup.tar.gz.enc > agriva-supabase-backup.tar.gz.enc.sha256
+          rm -rf backup agriva-supabase-backup.tar.gz
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agriva-supabase-backup-${{ github.run_id }}
+          path: |
+            agriva-supabase-backup.tar.gz.enc
+            agriva-supabase-backup.tar.gz.enc.sha256
+          if-no-files-found: error
+          retention-days: 30
