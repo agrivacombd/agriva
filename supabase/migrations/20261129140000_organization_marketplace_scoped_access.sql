@@ -558,6 +558,83 @@ $function$;
 REVOKE ALL ON FUNCTION public.set_marketplace_order_status(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_marketplace_order_status(uuid, text) TO authenticated, service_role;
 
+
+-- SECURITY DEFINER catalogue RPC bypasses table RLS, so apply the same
+-- verified-organization visibility boundary inside the RPC itself.
+create or replace function public.get_ranked_marketplace_products(
+  p_limit integer default 500,
+  p_category_slug text default null,
+  p_subcategory_slug text default null
+) returns table (
+  id uuid, name text, slug text, category text, category_slug text,
+  subcategory_slug text, description text, price numeric,
+  stock numeric, unit text, image_url text, created_at timestamptz
+)
+language sql stable security definer
+set search_path = 'pg_catalog', 'public', 'pg_temp'
+as $fn$
+  with events_by_product as (
+    select product_id, impressions, listing_clicks, detail_views
+    from public.product_rank_daily_metrics
+    where market = 'marketplace'
+      and metric_date >= current_date - 29
+      and metric_date < current_date
+    union all
+    select product_id,
+      count(*) filter (where event_type = 'impression')::bigint,
+      count(*) filter (where event_type = 'listing_click')::bigint,
+      count(*) filter (where event_type = 'click')::bigint
+    from public.product_rank_events
+    where market = 'marketplace' and occurred_on = current_date
+    group by product_id
+  ), engagement as (
+    select product_id,
+      sum(impressions) as impressions, sum(listing_clicks) as listing_clicks,
+      sum(detail_views) as detail_views
+    from events_by_product group by product_id
+  ), sales as (
+    select product_id, sum(quantity) as units
+    from public.marketplace_orders
+    where coalesce(delivered_at, updated_at, created_at) >= now() - interval '30 days'
+      and status in ('delivered', 'completed')
+      and payment_status not in ('failed', 'refunded')
+    group by product_id
+  )
+  select p.id, p.name::text, p.slug::text, p.category::text,
+         p.category_slug::text, p.subcategory_slug::text,
+         p.description::text, p.price::numeric, p.stock::numeric,
+         p.unit::text, p.image_url::text, p.created_at
+  from public.products p
+  left join engagement e on e.product_id = p.id
+  left join sales s on s.product_id = p.id
+  where p.status = 'active' and p.marketplace_channel = 'marketplace'
+    and p.deleted_at is null
+    and (
+      p.organization_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.organizations o
+        WHERE o.id = p.organization_id AND o.status = 'verified'
+      )
+    )
+    and (p_category_slug is null or p.category_slug = p_category_slug
+         or p.category_slug is null)
+    and (p_subcategory_slug is null or p.subcategory_slug = p_subcategory_slug
+         or p.subcategory_slug is null)
+  order by (case when coalesce(p.stock, 0) > 0 then 1 else 0 end) desc,
+    (42 * ln((1 + greatest(0, coalesce(s.units, 0)))::numeric)
+      + 12 * least(1::numeric,
+          coalesce(e.listing_clicks, 0)::numeric /
+          greatest(coalesce(e.impressions, 0), 20))
+      + 2 * ln((1 + coalesce(e.listing_clicks, 0))::numeric)
+      + 1 * ln((1 + coalesce(e.detail_views, 0))::numeric)
+      + greatest(0::numeric, least(8::numeric,
+          8 - extract(epoch from (now() - p.created_at))::numeric / 151200))
+    ) desc, p.created_at desc, p.id
+  limit least(1000, greatest(1, coalesce(p_limit, 500)));
+$fn$;
+REVOKE ALL ON FUNCTION public.get_ranked_marketplace_products(integer, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_ranked_marketplace_products(integer, text, text) TO anon, authenticated;
+
 COMMENT ON COLUMN public.products.organization_id IS
   'Verified organization that owns this Marketplace listing; NULL preserves legacy individual Farmer/Seller listings.';
 COMMENT ON COLUMN public.products.created_by IS
