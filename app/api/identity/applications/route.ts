@@ -29,10 +29,10 @@ function evidencePaths(value: unknown, userId: string): string[] | null {
 }
 
 function normalizeBangladeshPhone(value: string): string | null {
-  const compact = value.trim().replace(/[\\s()-]/g, "");
-  if (/^\\+8801[3-9]\\d{8}$/.test(compact)) return compact;
-  if (/^8801[3-9]\\d{8}$/.test(compact)) return "+" + compact;
-  if (/^01[3-9]\\d{8}$/.test(compact)) return "+88" + compact;
+  const compact = value.trim().replace(/[\s()-]/g, "");
+  if (/^\+8801[3-9]\d{8}$/.test(compact)) return compact;
+  if (/^8801[3-9]\d{8}$/.test(compact)) return "+" + compact;
+  if (/^01[3-9]\d{8}$/.test(compact)) return "+88" + compact;
   return null;
 }
 
