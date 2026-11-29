@@ -108,8 +108,13 @@ export default function IdentityVerificationPage() {
         setMessage("এই ফোন নম্বরটি আগে থেকেই যাচাইকৃত।");
         return;
       }
-      const { error: updateError } = await supabase.auth.updateUser({ phone });
-      if (updateError) throw updateError;
+      if (phoneOtpSent) {
+        const { error: resendError } = await supabase.auth.resend({ type: "phone_change", phone });
+        if (resendError) throw resendError;
+      } else {
+        const { error: updateError } = await supabase.auth.updateUser({ phone });
+        if (updateError) throw updateError;
+      }
       setPhoneOtpSent(true);
       setPhoneVerified(false);
       setPhoneOtp("");
