@@ -127,6 +127,8 @@ jobs:
         run: npm run test:sell-harvest-publication
       - name: Admin product RPC contract regression test
         run: npm run test:admin-product-rpc-contract
+      - name: Product SEO slug generation, Admin editing and legacy redirect regression test
+        run: npm run test:product-slug-management
       - name: Super Admin operational queue regression test
         run: npm run test:super-admin-operations
       - name: Seller marketplace separation regression test
