@@ -49,7 +49,7 @@ async function createUser(label, role, fullName, verifiedPhone = null) {
     method: "POST", body: { email, password },
   });
   assert.equal(signedIn.response.status, 200, `Could not sign in ${label}: ${signedIn.text}`);
-  return { id, email, password, token: signedIn.data.access_token, phone: verifiedPhone };
+  return { id, email, password, token: signedIn.data.access_token, phone: created.data?.phone || verifiedPhone };
 }
 
 async function submitPlantApplication(user, { category, nurseryName, nurseryAddress }) {
