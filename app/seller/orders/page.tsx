@@ -31,7 +31,10 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams?
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login?next=/seller/orders");
-  const access = await findMarketplaceOrganizationWithAccess("manage_orders");
+  const [access, teamAccess] = await Promise.all([
+    findMarketplaceOrganizationWithAccess("manage_orders"),
+    findMarketplaceOrganizationWithAccess("manage_members"),
+  ]);
   if (!access.allowed) redirect("/account/verification?module=marketplace");
   const { data: orders, error } = await supabase.from("marketplace_orders")
     .select("id,checkout_id,total_amount,quantity,unit_price,status,payment_status,payment_method,created_at,shipping_address,products(name)")
