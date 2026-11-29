@@ -43,6 +43,7 @@ assert.match(migration, /grant execute on function public\.claim_order_sms_outbo
 
 const workerRoute = read("app/api/cron/order-sms-outbox/route.ts");
 assert.match(workerRoute, /CRON_SECRET/, "worker endpoint must require a secret");
+assert.match(workerRoute, /secret\.length < 32/, "worker secret must have at least 256 bits of text entropy");
 assert.match(workerRoute, /timingSafeEqual/, "worker authorization must use timing-safe comparison");
 assert.match(workerRoute, /processOrderSmsOutboxBatch/, "worker endpoint must process the outbox");
 
