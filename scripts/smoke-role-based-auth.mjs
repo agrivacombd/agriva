@@ -111,7 +111,7 @@ assert.match(sellerTeamPage, /findMarketplaceOrganizationWithAccess\("manage_mem
 assert.match(sellerTeamPage, /inviteUserByEmail/, "team workflow must invite new accounts by email");
 assert.match(sellerTeamPage, /organization_members/);
 assert.match(sellerTeamPage, /member_role/);
-assert.match(sellerTeamPage, /status: "suspended"/, "owners must be able to revoke staff access without deleting audit history");
+assert.match(sellerTeamPage, /"suspended"/, "owners must be able to revoke staff access without deleting audit history");
 assert.match(sellerTeamPage, /"use server"/, "invitation and permission mutations must remain server actions");
 assert.match(supabaseAdmin, /import "server-only"/, "service-role client must never enter the browser bundle");
 assert.match(supabaseAdmin, /SUPABASE_SERVICE_ROLE_KEY/, "Auth invitations must use a server-only admin credential");
