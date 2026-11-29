@@ -19,6 +19,8 @@ assert.match(hook, /SEND_SMS_HOOK_SECRET/);
 assert.match(hook, /ONE9_SMS_API_KEY/);
 assert.match(hook, /sender_id: "AGRIVA"/);
 assert.match(hook, /event\.sms\?\.otp/);
+assert.match(hook, /AbortSignal\.timeout\(4500\)/);
+assert.match(hook, /application\\/json; charset=utf-8/);
 assert.doesNotMatch(hook, /console\.(log|info)\([^\n]*(otp|phone|apiKey)/i);
 assert.match(sms, /process\.env\.ONE9_SMS_API_KEY/);
 assert.doesNotMatch(sms, /NEXT_PUBLIC_ONE9/);
