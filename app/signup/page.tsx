@@ -7,7 +7,9 @@ import SignupExperience from "@/components/auth/SignupExperience";
 function SignupContent() {
   const params = useSearchParams();
   const next = params.get("next");
-  const returnTo = next && next.startsWith("/marketplace/") && !next.startsWith("//") && !next.includes("\\")
+  const isMarketplaceReturn = Boolean(next && next.startsWith("/marketplace/"));
+  const isCustomOrderReturn = Boolean(next && (next === "/custom-order" || next.startsWith("/custom-order?")));
+  const returnTo = next && (isMarketplaceReturn || isCustomOrderReturn) && !next.startsWith("//") && !next.includes("\\\\")
     ? next
     : undefined;
   return <SignupExperience returnTo={returnTo} />;
