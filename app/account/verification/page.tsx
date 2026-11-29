@@ -62,7 +62,9 @@ export default function IdentityVerificationPage() {
     const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (user?.phone) setContactPhone(user.phone);
-    if (user?.phone_confirmed_at) setPhoneVerified(true);
+    if (user?.phone_confirmed_at && user.phone && toBangladeshE164(user.phone) === user.phone) {
+      setPhoneVerified(true);
+    }
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
     if (response.status === 401) {
       router.push("/login?next=/account/verification");
