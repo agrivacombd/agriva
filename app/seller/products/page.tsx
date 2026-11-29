@@ -46,7 +46,7 @@ export default async function SellerProductsPage() {
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">আমার ব্যবসার পণ্য</h1></div>
           <Link href="/seller/products/new" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-lime-300 px-4 py-2.5 text-sm font-extrabold text-[#17351f]">+ নতুন পণ্য যোগ করুন</Link>
         </header>
-        <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold"><Link href="/seller/orders" className="rounded-xl border border-emerald-900/15 bg-white px-4 py-3 hover:bg-emerald-50">অর্ডার ম্যানেজ করুন</Link>
+        <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold"><Link href="/seller/orders" className="rounded-xl border border-emerald-900/15 bg-white px-4 py-3 hover:bg-emerald-50">অর্ডার ম্যানেজ করুন</Link><Link href="/seller/team" className="rounded-xl border border-emerald-900/15 bg-white px-4 py-3 hover:bg-emerald-50">টিম ও অনুমতি</Link>
           <Link href="/marketplace" className="rounded-xl border border-emerald-900/15 bg-white px-4 py-3 hover:bg-emerald-50">Marketplace দেখুন</Link>
           <Link href="/dashboard" className="rounded-xl border border-emerald-900/15 bg-white px-4 py-3 hover:bg-emerald-50">ড্যাশবোর্ড</Link>
         </div>
