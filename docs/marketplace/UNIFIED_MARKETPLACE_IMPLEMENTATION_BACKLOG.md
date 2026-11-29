@@ -198,3 +198,26 @@ Every release candidate must pass:
 ## Production authorization boundary
 
 This backlog does not authorize Production schema changes, data updates, Storage policy changes, Auth configuration changes, secret rotation, PR merges or deployments. Each such action needs a separately reviewed plan and explicit user approval.
+
+## P0.5 — Confirmed Preview isolation and migration drift gate
+
+**Current verified blockers:**
+- Generic Vercel Preview and Production targets both have Supabase connection variable families configured.
+- The seller-verification and unified-marketplace audit branches lack complete branch-scoped database overrides.
+- The full-schema candidate Supabase project has only its default branch; no isolated dev branch was found.
+- Its migration history does not include the latest repository hardening migrations dated 2026-11-29.
+- On that candidate, `rls_auto_enable()` remains callable by anon/authenticated despite being bound to a DDL event trigger; the current repository migration already contains the intended revoke.
+- Twelve authenticated-callable SECURITY DEFINER functions on that candidate still have public-first search paths. The existing repository hardening migration is designed to correct them.
+- Five RLS-enabled internal tables with zero policies have no anon/authenticated direct table grants; retain this isolation and do not add broad policies.
+
+**Tasks:**
+1. Verify Production Supabase project identity and Vercel target mapping without decrypting secrets.
+2. Select an existing complete isolated staging environment or request a user-approved cost quote for a full-schema Supabase branch/project.
+3. Set branch-scoped Preview values for every Supabase URL/key and direct-DB variable family; ensure elevated keys are staging-only.
+4. Add a Preview preflight check that fails closed if a branch is missing an explicit staging project reference or if its configured Supabase URL does not match that reference.
+5. Reconcile migration history with repository migrations on isolated staging; do not infer Production identity from project names.
+6. Run the existing hardening migration and regression SQL on isolated staging.
+7. Add catalog assertions for trigger-only function privileges, SECURITY DEFINER search_path, intended public RPC grants and internal table direct grants.
+8. Document exact staging project ref, branch, migration version and CI evidence (never secret values).
+
+**Acceptance:** A Preview build cannot be used for write-capable QA unless all backend connections are demonstrably isolated from Production. The hardening migration passes on isolated staging, all authorization regression tests pass, and the Production target is separately confirmed. Any branch/project provisioning cost must be quoted and explicitly approved first.
