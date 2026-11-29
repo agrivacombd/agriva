@@ -45,7 +45,7 @@ export default function PhoneVerificationForm({ returnTo }: { returnTo: string }
       }
     })();
     return () => { active = false; };
-  }, [router]);
+  }, [router, returnTo]);
 
   async function sendOtp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,7 +167,7 @@ export default function PhoneVerificationForm({ returnTo }: { returnTo: string }
     <section className="mx-auto w-full max-w-xl rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm sm:p-8">
       <p className="text-xs font-black uppercase tracking-[.18em] text-amber-700">AGRIVA · Account Security</p>
       <h1 className="mt-2 text-2xl font-black text-emerald-950 sm:text-3xl">মোবাইল নম্বর Verify করুন</h1>
-      <p className="mt-3 text-sm leading-6 text-slate-600">Buyer Order Confirmation এবং Seller Order Notification-এর জন্য আপনার নিজের মোবাইল নম্বর Verify করুন। Google বা Facebook Login থাকলেও ফোন নম্বর আলাদাভাবে Verify করতে হবে। Anonymous Quick Checkout ব্যবহার করলে OTP Verify করার মাধ্যমে সেই Session একটি Phone-based AGRIVA Account-এ upgrade হতে পারে; আলাদা Password প্রয়োজন নেই।</p>
+      <p className="mt-3 text-sm leading-6 text-slate-600">Buyer Order Confirmation এবং Seller Order Notification-এর জন্য আপনার নিজের মোবাইল নম্বর Verify করুন। Google বা Facebook Login থাকলেও ফোন নম্বর আলাদাভাবে Verify করতে হবে। Anonymous Quick Checkout ব্যবহার করলে OTP Verify করে Session-টি Account-এর সঙ্গে যুক্ত করা হবে। পরে Phone + Password দিয়ে লগইন করতে চাইলে Password সেট করতে পারবেন।</p>
 
       {verified && currentPhone && (
         <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
