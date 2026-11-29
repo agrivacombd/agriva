@@ -33,7 +33,9 @@ assert.match(sellerSender, /AbortSignal\.timeout\(10000\)/, "seller SMS request 
 assert.match(sellerSender, /providerAccepted\(responseBody\)/, "seller SMS must validate provider acceptance");
 const sellerLookup = readFileSync("lib/sms/seller-order-notification.ts", "utf8");
 assert.match(sellerLookup, /SUPABASE_SERVICE_ROLE_KEY/, "seller phone lookup must remain server-side");
-assert.match(sellerLookup, /\.from\("profiles"\)\.select\("phone"\)/, "seller phone must come from the private profile lookup");
+assert.match(sellerLookup, /auth\.admin\.getUserById/, "seller phone must come from canonical Supabase Auth identity");
+assert.match(sellerLookup, /getVerifiedAuthPhone/, "seller SMS must only use an Auth-confirmed phone");
+assert.doesNotMatch(sellerLookup, /\.from\("profiles"\)\.select\("phone"\)/, "editable profile phone must never be used for seller SMS");
 assert.match(sellerLookup, /\.from\("marketplace_orders"\)/, "Marketplace seller ownership must come from persisted orders");
 assert.match(sellerLookup, /\.from\("plant_market_orders"\)/, "Plant Market seller ownership must come from persisted orders");
 assert.match(sellerLookup, /sellerGroups\.set\(order\.farmer_id/, "Marketplace cart notifications must be grouped by seller");
