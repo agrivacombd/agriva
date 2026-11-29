@@ -43,7 +43,8 @@ export default function IdentityVerificationPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);\n  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
+  const [error, setError] = useState(false);
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
@@ -191,7 +192,10 @@ export default function IdentityVerificationPage() {
         body: JSON.stringify(payload),
       });
       const result = await response.json();
-      if (!response.ok) {\n        if (response.status === 428 || result.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);\n        throw new Error(result.error || "আবেদন জমা হয়নি");\n      }
+      if (!response.ok) {
+        if (response.status === 428 || result.code === "PHONE_MISMATCH") setPhoneVerificationRequired(true);
+        throw new Error(result.error || "আবেদন জমা হয়নি");
+      }
 
       uploadedPaths.length = 0;
       setFiles([]);
@@ -241,7 +245,8 @@ export default function IdentityVerificationPage() {
               <h1 className="mt-1 text-2xl font-black sm:text-3xl">বিক্রেতা আবেদন ও যাচাই</h1>
             </div>
           </div>
-          {phoneVerificationRequired && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4"><p className="text-sm font-bold text-amber-950">Seller আবেদন করার আগে Verified মোবাইল নম্বর প্রয়োজন।</p><Link href="/account/phone?next=%2Faccount%2Fverification" className="mt-2 inline-flex min-h-10 items-center rounded-lg bg-amber-900 px-4 py-2 text-sm font-bold text-white">মোবাইল নম্বর Verify করুন</Link></div>}\n          <p className="mt-4 text-sm leading-7 text-[#637568]">
+          {phoneVerificationRequired && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4"><p className="text-sm font-bold text-amber-950">Seller আবেদন করার আগে Verified মোবাইল নম্বর প্রয়োজন।</p><Link href="/account/phone?next=%2Faccount%2Fverification" className="mt-2 inline-flex min-h-10 items-center rounded-lg bg-amber-900 px-4 py-2 text-sm font-bold text-white">মোবাইল নম্বর Verify করুন</Link></div>}
+          <p className="mt-4 text-sm leading-7 text-[#637568]">
             একটি account থেকে Marketplace এবং Plant Market-এর জন্য আলাদা আবেদন করা যাবে।
             পরিচয়-সহায়ক নথি, ব্যবসা বা নার্সারির তথ্য Admin review করবেন।
             আবেদন জমা দিলেই বিক্রির অনুমতি পাওয়া যায় না।
