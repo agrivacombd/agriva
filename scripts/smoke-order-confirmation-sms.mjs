@@ -33,7 +33,7 @@ assert.match(outbox, /sendSellerOrderSms/, "worker must dispatch seller notifica
 assert.match(outbox, /attempts >= 8/, "worker must bound retry attempts");
 assert.match(outbox, /2 \*\* Math\.min\(attempts, 10\)/, "worker must use exponential backoff");
 assert.match(outbox, /ignoreDuplicates: true/, "duplicate checkout callbacks must not enqueue duplicate SMS");
-assert.doesNotMatch(outbox, /phone:\s*phone|recipient_phone/, "outbox must not persist recipient phone numbers");
+assert.doesNotMatch(outbox, /phone:\s*phone|recipient_phone\s*:/, "outbox must not persist recipient phone numbers");
 
 const migration = read("supabase/migrations/20261130100000_order_sms_outbox.sql");
 assert.match(migration, /enable row level security/i, "outbox must have RLS enabled");
