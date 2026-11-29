@@ -12,8 +12,8 @@ begin
  if auth.uid() is null or not public.is_admin() then
   raise exception 'Administrator access required' using errcode = '42501';
  end if;
- if coalesce(cardinality(p_user_ids),0) > 500 then
-  raise exception 'Too many applicant references' using errcode = '22023';
+ if coalesce(cardinality(p_user_ids),0) > 1000 then
+  raise exception 'Too many seller applicant references' using errcode = '22023';
  end if;
  return query
  select u.id,u.email,u.phone,(u.phone is not null and u.phone_confirmed_at is not null)
