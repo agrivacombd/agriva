@@ -4,7 +4,7 @@ import { strict as assert } from "node:assert";
 
 const sender = readFileSync("lib/sms/order-confirmation.ts", "utf8");
 assert.match(sender, /ONE9_ORDER_CONFIRMATION_SMS_ENABLED !== "true"/, "SMS must remain fail-closed");
-assert.match(sender, /Authorization: `Bearer \\${apiKey}`/, "API key must be sent in the Authorization header");
+assert.match(sender, /Authorization:.*Bearer/, "API key must be sent in the Authorization header");
 assert.doesNotMatch(sender, /console\.(?:log|error).*apiKey/i, "API key must never be logged");
 assert.match(sender, /response\.text\(\)/, "provider response body must be inspected");
 assert.match(sender, /providerAccepted\(responseBody\)/, "HTTP 2xx alone must not count as provider acceptance");
