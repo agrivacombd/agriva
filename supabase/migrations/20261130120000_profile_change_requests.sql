@@ -135,6 +135,7 @@ begin
         where g.user_id = v_user_id
           and g.module in ('marketplace','plant_market')
           and g.status = 'active'
+          and (g.expires_at is null or g.expires_at > now())
       ) then
       raise exception 'Business profile changes are available to approved sellers' using errcode = '42501';
     end if;
