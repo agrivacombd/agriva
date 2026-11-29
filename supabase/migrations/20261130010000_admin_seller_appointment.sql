@@ -86,6 +86,12 @@ begin
  where u.id = v_application.user_id;
 
  v_submitted_phone := regexp_replace(coalesce(v_application.applicant_data->>'contact_phone',''),'[[:space:]()-]','','g');
+ v_auth_phone := regexp_replace(coalesce(v_auth_phone,''),'[[:space:]()-]','','g');
+ if left(v_auth_phone,3) = '880' then
+  v_auth_phone := '+' || v_auth_phone;
+ elsif left(v_auth_phone,2) = '01' then
+  v_auth_phone := '+88' || v_auth_phone;
+ end if;
  if left(v_submitted_phone,3) = '880' then
   v_submitted_phone := '+' || v_submitted_phone;
  elsif left(v_submitted_phone,2) = '01' then
