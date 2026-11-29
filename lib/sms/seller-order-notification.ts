@@ -61,10 +61,10 @@ export async function notifyMarketplaceCartSellers(orderIds: unknown) {
   const sellerGroups = new Map<string, { total: number; lines: string[]; orderId: string }>();
   const productIds = [...new Set(orders.map((order) => order.product_id))];
   const { data: products } = await supabase.from("products").select("id,name").in("id", productIds);
-  const names = new Map((products ?? []).map((product) => [product.id, product.name]));
+  const names = new Map<string, string>((products ?? []).map((product) => [product.id, product.name] as [string, string]));
   for (const order of orders) {
     if (!order.farmer_id) continue;
-    const group = sellerGroups.get(order.farmer_id) ?? { total: 0, lines: [], orderId: order.id };
+    const group: { total: number; lines: string[]; orderId: string } = sellerGroups.get(order.farmer_id) ?? { total: 0, lines: [], orderId: order.id };
     group.total += Number(order.total_amount || 0);
     group.lines.push(`${names.get(order.product_id) || "পণ্য"} × ${order.quantity}`);
     sellerGroups.set(order.farmer_id, group);
