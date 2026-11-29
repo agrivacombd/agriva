@@ -66,6 +66,8 @@ export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+  const verifiedPhone = getVerifiedAuthPhone(user);
+  if (!verifiedPhone) return NextResponse.json({ error: "Seller আবেদন জমা দেওয়ার আগে Account Phone OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
 
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) {
