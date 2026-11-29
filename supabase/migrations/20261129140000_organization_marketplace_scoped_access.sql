@@ -197,6 +197,15 @@ DECLARE
   );
   v_organization_owner uuid;
 BEGIN
+  -- Permit only the FK's automatic SET NULL when a former creator account is
+  -- deleted. Normal authenticated updates cannot rewrite creator attribution.
+  IF TG_OP = 'UPDATE'
+     AND NEW.created_by IS NULL
+     AND OLD.created_by IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = OLD.created_by) THEN
+    RETURN NEW;
+  END IF;
+
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
   END IF;
