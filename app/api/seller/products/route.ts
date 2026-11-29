@@ -9,7 +9,8 @@ const ALLOWED_UNITS = ["kg", "g", "piece", "pack", "liter", "bag"] as const;
 export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });\n  if (!getVerifiedAuthPhone(user)) return NextResponse.json({ error: "পণ্য বিক্রি শুরু করতে Account Phone OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
+  if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!getVerifiedAuthPhone(user)) return NextResponse.json({ error: "পণ্য বিক্রি শুরু করতে Account Phone OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
 
   const access = await findMarketplaceOrganizationWithAccess("create");
   if (!access.allowed) {
