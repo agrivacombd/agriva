@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Clock3, FileCheck2, Info, X } from "lucide-react";
+import { Check, Clock3, Info, X } from "lucide-react";
 
 export type ProfileChangeRequestItem = {
   id: string;
