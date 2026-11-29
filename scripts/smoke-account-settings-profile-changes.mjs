@@ -12,13 +12,13 @@ const dashboard = read("app/dashboard/page.tsx");
 
 assert.match(migration, /create table if not exists public\.profile_change_requests/i);
 assert.match(migration, /create table if not exists public\.profile_change_request_events/i);
-assert.match(migration, /alter table public\.profile_change_requests enable row level security/i);
+assert.match(migration, /revoke update on public\.profiles from authenticated/i);\nassert.match(migration, /revoke update \([\s\S]*?\) on public\.profiles from authenticated/i);\nassert.match(migration, /alter table public\.profile_change_requests enable row level security/i);
 assert.match(migration, /alter table public\.profile_change_request_events enable row level security/i);
 assert.match(migration, /revoke all on public\.profile_change_requests from public, anon, authenticated/i);
 assert.match(migration, /function public\.submit_profile_change_request\(p_changes jsonb\)/i);
 assert.match(migration, /function public\.admin_review_profile_change_request/i);
 assert.match(migration, /auth\.uid\(\) is null or not private\.is_admin\(\)/i);
-assert.match(migration, /requested_changes - array\[/i);
+assert.match(migration, /p_changes - array\[/i);
 assert.doesNotMatch(migration, /'role'\s*,\s*'selected_roles'|selected_roles.*requested_changes/i);
 
 assert.match(settingsPage, /profile_change_requests/);
