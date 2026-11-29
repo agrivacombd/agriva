@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
   if (!checkout.idempotentReplay) {
     const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
     await Promise.allSettled([
-      sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate),
+      sendOrderConfirmationSms(verifiedPhone, checkout.checkoutId, Number(checkout.total), smsTemplate),
       notifyMarketplaceCartSellers(checkout.orderIds),
     ]);
   }
