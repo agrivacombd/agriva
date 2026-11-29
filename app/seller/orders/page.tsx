@@ -43,7 +43,7 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams?
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#123b27] p-5 text-white">
         <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-100">AGRIVA Seller Centre · Marketplace</p><h1 className="mt-2 text-2xl font-black">অর্ডার ম্যানেজমেন্ট</h1></div>
-        <div className="flex flex-wrap gap-2"><Link href="/seller/products" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">আমার পণ্য</Link><Link href="/seller/team" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">টিম ও অনুমতি</Link></div>
+        <div className="flex flex-wrap gap-2"><Link href="/seller/products" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">আমার পণ্য</Link>{teamAccess.allowed && <Link href="/seller/team" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">টিম ও অনুমতি</Link>}</div>
       </header>
       <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["সব অর্ডার", (orders ?? []).length], ["প্রসেসিং", counts.processing ?? 0], ["পাঠানো", counts.shipped ?? 0], ["ডেলিভারি", (counts.delivered ?? 0) + (counts.completed ?? 0)]].map(([label, count]) => <div key={label} className="rounded-xl bg-white p-4 shadow-sm"><p className="text-xs font-bold text-slate-600">{label}</p><p className="mt-1 text-2xl font-black">{count}</p></div>)}
