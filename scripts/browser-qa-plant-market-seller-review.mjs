@@ -10,6 +10,7 @@ const adminPassword = process.env.AGRIVA_QA_ADMIN_PASSWORD;
 const adminId = process.env.AGRIVA_QA_ADMIN_USER_ID;
 const nurseryAppId = process.env.AGRIVA_QA_PLANT_NURSERY_APP_ID;
 const nurseryUserId = process.env.AGRIVA_QA_PLANT_NURSERY_USER_ID;
+const nurseryEmail = process.env.AGRIVA_QA_PLANT_NURSERY_EMAIL;
 const growerAppId = process.env.AGRIVA_QA_PLANT_GROWER_APP_ID;
 const growerUserId = process.env.AGRIVA_QA_PLANT_GROWER_USER_ID;
 const sellerEmail = process.env.AGRIVA_QA_PLANT_SELLER_EMAIL;
@@ -18,7 +19,7 @@ const sellerUserId = process.env.AGRIVA_QA_PLANT_SELLER_USER_ID;
 
 for (const [name, value] of Object.entries({
   supabaseUrl, serviceKey, adminEmail, adminPassword, adminId,
-  nurseryAppId, nurseryUserId, growerAppId, growerUserId,
+  nurseryAppId, nurseryUserId, nurseryEmail, growerAppId, growerUserId,
   sellerEmail, sellerPassword, sellerUserId,
 })) assert.ok(value, `${name} is required for authenticated seller-review browser QA`);
 
@@ -58,9 +59,12 @@ try {
   assert.equal(await page.getByText("Synthetic Plant Grower", { exact: true }).count(), 0, "Nursery category filter must exclude plant growers");
   await page.getByText("Nursery name & location").waitFor();
   await page.getByText("Seller policy consent").waitFor();
+  await page.getByText("Applicant contact & verification").waitFor();
+  await page.getByText(nurseryEmail, { exact: true }).waitFor();
+  await page.getByText("SMS phone verified", { exact: true }).waitFor();
   await page.getByText("Application history (1 events)").waitFor();
   await page.getByRole("link", { name: /Nursery \/ plant photos/ }).waitFor();
-  results.push({ test: "authenticated Plant Market queue renders nursery application, checklist, lifecycle history and private evidence link", status: "passed" });
+  results.push({ test: "authenticated Plant Market queue renders organized applicant contact, verified phone, checklist, lifecycle history and private evidence link", status: "passed" });
 
   await page.goto(`${baseUrl}${route}?status=pending&category=plant_grower`, { waitUntil: "domcontentloaded" });
   await page.getByText("Synthetic Plant Grower", { exact: true }).first().waitFor();
@@ -95,14 +99,17 @@ try {
 
   await page.goto(`${baseUrl}${route}?status=pending&category=nursery_owner`, { waitUntil: "domcontentloaded" });
   const nurseryCard = page.locator("article").filter({ hasText: "Synthetic Green Nursery" });
-  await nurseryCard.getByRole("button", { name: "Approve & grant access" }).waitFor();
+  await nurseryCard.getByRole("heading", { name: "Seller appointment" }).waitFor();
+  await nurseryCard.getByRole("checkbox", { name: /Also appoint as Marketplace Seller/ }).check();
+  await nurseryCard.getByLabel("Marketplace organization name").fill("Synthetic Green Nursery Marketplace");
+  await nurseryCard.getByLabel("Marketplace organization type").selectOption("shop");
   page.once("dialog", (dialog) => dialog.accept());
-  await nurseryCard.getByRole("button", { name: "Approve & grant access" }).click();
+  await nurseryCard.getByRole("button", { name: "Approve & appoint seller" }).click();
   await nurseryCard.waitFor({ state: "detached", timeout: 15000 });
   await page.goto(`${baseUrl}${route}?status=approved&category=nursery_owner`, { waitUntil: "domcontentloaded" });
   await page.getByText("Synthetic Green Nursery", { exact: true }).first().waitFor();
   await page.getByText("approved", { exact: true }).first().waitFor();
-  results.push({ test: "Admin confirms and approves a Plant Market nursery application", status: "passed" });
+  results.push({ test: "Admin approves a Plant Market nursery application and appoints the same user to Marketplace", status: "passed" });
 
   const nurseryRows = await serviceRead(`/rest/v1/module_access_applications?id=eq.${nurseryAppId}&select=id,user_id,module,status,reviewed_by,review_note`);
   assert.equal(nurseryRows.length, 1);
@@ -115,14 +122,23 @@ try {
   const nurseryProfile = await serviceRead(`/rest/v1/gardener_profiles?user_id=eq.${nurseryUserId}&select=verification_status,district`);
   assert.equal(nurseryProfile[0]?.verification_status, "verified");
   const nurseryEvents = await serviceRead(`/rest/v1/module_access_application_events?application_id=eq.${nurseryAppId}&select=event_type,note`);
-  assert.ok(nurseryEvents.some((event) => event.event_type === "approved"), "Approval must create a lifecycle event");
-  results.push({ test: "approved nursery receives verified gardener profile, global read/create grants and approval audit event", status: "passed" });
+  assert.ok(nurseryEvents.some((event) => event.event_type === "approved" && /Plant Market Seller/.test(event.note || "") && /Marketplace Seller/.test(event.note || "")), "Appointment must create an audit event listing both seller modules");
+  const marketplaceGrants = await serviceRead(`/rest/v1/user_module_grants?user_id=eq.${nurseryUserId}&module=eq.marketplace&select=permission,status,scope_type,scope_id`);
+  const activeMarketplaceGrants = marketplaceGrants.filter((grant) => grant.status === "active");
+  assert.deepEqual(new Set(activeMarketplaceGrants.map((grant) => grant.permission)), new Set(["read", "create", "update"]));
+  assert.ok(activeMarketplaceGrants.every((grant) => grant.scope_type === "organization" && grant.scope_id), "Marketplace grants must be organization scoped");
+  const organizationId = activeMarketplaceGrants[0]?.scope_id;
+  const organizations = await serviceRead(`/rest/v1/organizations?id=eq.${organizationId}&select=id,name,status,organization_type,owner_id`);
+  assert.equal(organizations[0]?.status, "verified");
+  assert.equal(organizations[0]?.owner_id, nurseryUserId);
+  assert.equal(organizations[0]?.name, "Synthetic Green Nursery Marketplace");
+  results.push({ test: "dual-appointed nursery receives separate global Plant Market and verified organization-scoped Marketplace grants with an audit event", status: "passed" });
 
   await page.goto(`${baseUrl}${route}?status=pending&category=plant_grower`, { waitUntil: "domcontentloaded" });
   const growerCard = page.locator("article").filter({ hasText: "Synthetic Plant Grower" });
-  await growerCard.getByRole("textbox", { name: "Review note" }).fill("Synthetic review rejected: supplier provenance evidence is incomplete.");
+  await growerCard.getByRole("textbox", { name: "Rejection reason" }).fill("Synthetic review rejected: supplier provenance evidence is incomplete.");
   page.once("dialog", (dialog) => dialog.accept());
-  await growerCard.getByRole("button", { name: "Reject" }).click();
+  await growerCard.getByRole("button", { name: "Reject application" }).click();
   await growerCard.waitFor({ state: "detached", timeout: 15000 });
   await page.goto(`${baseUrl}${route}?status=rejected&category=plant_grower`, { waitUntil: "domcontentloaded" });
   await page.getByText("Synthetic Plant Grower", { exact: true }).first().waitFor();
