@@ -246,7 +246,7 @@ export default function PlantSellerProductForm() {
   const suggestions = suggestSeo(form);
   const effectiveTitle = form.seo_title.trim() || suggestions.seo_title || "আপনার পণ্যের নাম | AGRIVA";
   const effectiveMeta = form.seo_description.trim() || suggestions.seo_description;
-  const slugHint = form.seo_slug.trim() || productNameToSlug(form.name) || (form.scientific_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "plant") + "-xxxxxxxx";
+  const slugHint = form.seo_slug.trim() || productNameToSlug(form.name) || form.scientific_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "plant";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
