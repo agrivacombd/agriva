@@ -41,7 +41,7 @@ jobs:
       - name: Validate inputs and secret
         id: validate
         env:
-          BACKUP_RUN_ID_INPUT: ${{ steps.validate.outputs.backup_run_id }}
+          BACKUP_RUN_ID_INPUT: ${{ github.event.inputs.backup_run_id }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
         run: |
           set -euo pipefail
