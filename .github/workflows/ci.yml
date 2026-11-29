@@ -474,3 +474,35 @@ jobs:
         run: |
           if [ -f "$RUNNER_TEMP/plant-market-seller-review-next.pid" ]; then kill "$(cat "$RUNNER_TEMP/plant-market-seller-review-next.pid")" || true; fi
           supabase stop || true
+
+  trade-documents-postgres:
+    name: Trade Documents PostgreSQL + RLS integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agriva_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d agriva_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Apply isolated fixture, migration, and authenticated RLS assertions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d agriva_test -v ON_ERROR_STOP=1 -f scripts/test-trade-documents-fixture.sql
+          psql -h 127.0.0.1 -U postgres -d agriva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261129161000_digital_trade_documents.sql
+          psql -h 127.0.0.1 -U postgres -d agriva_test -v ON_ERROR_STOP=1 -f scripts/test-trade-documents-assertions.sql
