@@ -1,15 +1,181 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import FarmerDemandMatches from "@/components/dashboard/FarmerDemandMatches";
 
-type Product={id:string;name:string;price:number;stock:number;reseller_commission_percent:number;status:string};
-type Diary={id:string;activity:string;entry_date:string};
-export default function FarmerDashboard(){
-  const [tab,setTab]=useState("overview"); const [userId,setUserId]=useState<string|null>(null); const [farm,setFarm]=useState<{id:string;name:string;district:string|null}|null>(null); const [products,setProducts]=useState<Product[]>([]); const [diary,setDiary]=useState<Diary[]>([]); const [ordersCount,setOrdersCount]=useState(0); const [sales,setSales]=useState(0); const [selectedProduct,setSelectedProduct]=useState(""); const [commission,setCommission]=useState("0"); const [activity,setActivity]=useState(""); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [message,setMessage]=useState("");
-  async function load(){setLoading(true);setMessage("");const {data:{user}}=await supabase.auth.getUser();if(!user){setUserId(null);setLoading(false);setMessage("Please sign in to view your farmer dashboard.");return}setUserId(user.id);const [{data:farmData},{data:productData},{data:diaryData},{data:marketOrders}]=await Promise.all([supabase.from("farms").select("id,name,district").eq("owner_id",user.id).order("created_at",{ascending:true}).limit(1).maybeSingle(),supabase.from("products").select("id,name,price,stock,reseller_commission_percent,status").eq("farmer_id",user.id).order("created_at",{ascending:false}),supabase.from("farm_diary").select("id,activity,entry_date").eq("owner_id",user.id).order("entry_date",{ascending:false}).order("created_at",{ascending:false}).limit(20),supabase.from("marketplace_orders").select("id,total_amount,status").eq("farmer_id",user.id)]);const legacyIds=(productData??[]).map(p=>p.id);const {count}=legacyIds.length?await supabase.from("orders").select("id",{count:"exact",head:true}).in("product_id",legacyIds):{count:0};setOrdersCount((count??0)+(marketOrders??[]).length);setSales((marketOrders??[]).filter(o=>!['cancelled','refunded'].includes(o.status)).reduce((s,o)=>s+Number(o.total_amount||0),0));setFarm(farmData??null);setProducts((productData??[]) as Product[]);setDiary((diaryData??[]) as Diary[]);const first=(productData??[])[0];if(first){setSelectedProduct(first.id);setCommission(String(first.reseller_commission_percent))}setLoading(false)}useEffect(()=>{load()},[]);
-  async function saveCommission(){if(!selectedProduct)return;setSaving(true);setMessage("");const value=Number(commission);if(value<0||value>100){setMessage("Commission must be between 0 and 100%.");setSaving(false);return}const {error}=await supabase.from("products").update({reseller_commission_percent:value}).eq("id",selectedProduct).eq("farmer_id",userId);setMessage(error?error.message:"Commission saved successfully.");setSaving(false);if(!error)load()}
-  async function addDiary(){if(!activity.trim()||!farm||!userId)return;setSaving(true);const {error}=await supabase.from("farm_diary").insert({farm_id:farm.id,owner_id:userId,activity:activity.trim()});setMessage(error?error.message:"Farm diary entry saved.");setActivity("");setSaving(false);if(!error)load()}
-  const totalStock=products.reduce((s,p)=>s+Number(p.stock||0),0); if(loading)return <div className="mt-8 rounded-3xl bg-white p-8 shadow-sm">Loading your farmer data…</div>; if(!userId)return <div className="mt-8 rounded-3xl bg-white p-8 shadow-sm">{message}</div>;
-  return <div className="mt-8">{message&&<div className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{message}</div>}<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Card label="Products" value={products.length}/><Card label="Stock units" value={totalStock}/><Card label="Orders" value={ordersCount}/><Card label="Sales" value={sales}/></div><div className="mt-6 flex flex-wrap gap-2">{[["overview","Overview"],["products","Products"],["commission","Commission"],["diary","Farm Diary"]].map(([k,l])=><button key={k} onClick={()=>setTab(k)} className={`rounded-xl px-4 py-2 text-sm font-bold ${tab===k?"bg-[#17351f] text-white":"bg-white"}`}>{l}</button>)}</div>{tab==="overview"&&<><div className="mt-6 grid gap-6 lg:grid-cols-2"><section className="rounded-3xl bg-white p-6 shadow-sm"><h2 className="text-xl font-black">Farm overview</h2><div className="mt-5 space-y-3 text-sm"><p className="rounded-xl bg-[#eef5ed] p-4"><b>Farm:</b> {farm?.name??"No farm profile yet"}</p><p className="rounded-xl bg-[#eef5ed] p-4"><b>Location:</b> {farm?.district??"Not set"}</p><p className="rounded-xl bg-[#eef5ed] p-4"><b>Marketplace:</b> {products.filter(p=>p.status==="active").length} active listings</p></div></section><section className="rounded-3xl bg-[#17351f] p-6 text-white"><p className="text-xs uppercase tracking-wider text-white/50">AGRIVA Intelligence</p><h2 className="mt-2 text-2xl font-black">Farmer workspace</h2><p className="mt-3 text-sm leading-6 text-white/65">Manage products, stock, reseller commission and farm records from one authenticated dashboard.</p></section></div><FarmerDemandMatches productNames={products.filter(p=>p.status==="active").map(p=>p.name)} district={farm?.district??null}/></>}{tab==="products"&&<section className="mt-6 rounded-3xl bg-white p-6 shadow-sm"><h2 className="text-xl font-black">Your products</h2><div className="mt-5 space-y-3">{products.length?products.map(p=><div key={p.id} className="flex flex-wrap justify-between gap-3 rounded-2xl border p-4"><div><b>{p.name}</b><p className="text-sm text-[#647468]">৳{Number(p.price).toFixed(2)} · Stock {p.stock} · Reseller {p.reseller_commission_percent}%</p></div><span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold">{p.status}</span></div>):<p className="rounded-2xl bg-[#eef5ed] p-4 text-sm">No products found.</p>}</div></section>}{tab==="commission"&&<section className="mt-6 max-w-2xl rounded-3xl bg-white p-6 shadow-sm"><h2 className="text-xl font-black">Product reseller commission</h2><p className="mt-2 text-sm text-[#647468]">Choose how much of each eligible sale should be paid to a reseller.</p><label className="mt-5 block text-sm font-bold">Product<select value={selectedProduct} onChange={e=>{setSelectedProduct(e.target.value);const p=products.find(x=>x.id===e.target.value);if(p)setCommission(String(p.reseller_commission_percent))}} className="mt-2 w-full rounded-xl border px-4 py-3 font-normal">{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label className="mt-4 block text-sm font-bold">Commission %<input type="number" min="0" max="100" value={commission} onChange={e=>setCommission(e.target.value)} className="mt-2 w-full rounded-xl border px-4 py-3 font-normal"/></label><button disabled={saving||!selectedProduct} onClick={saveCommission} className="mt-4 rounded-xl bg-[#17351f] px-5 py-3 font-bold text-white disabled:opacity-50">{saving?"Saving…":"Save commission"}</button></section>}{tab==="diary"&&<section className="mt-6 rounded-3xl bg-white p-6 shadow-sm"><h2 className="text-xl font-black">Farm Diary</h2><div className="mt-5 flex gap-2"><input value={activity} onChange={e=>setActivity(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addDiary()} placeholder="e.g. Irrigated rice field" className="min-w-0 flex-1 rounded-xl border px-4 py-3"/><button disabled={saving||!farm} onClick={addDiary} className="rounded-xl bg-[#17351f] px-5 py-3 font-bold text-white disabled:opacity-50">Add</button></div><div className="mt-5 space-y-3">{diary.length?diary.map(d=><div key={d.id} className="rounded-2xl border p-4"><b>{d.activity}</b><p className="mt-1 text-xs text-[#647468]">{d.entry_date}</p></div>):<p className="rounded-2xl bg-[#eef5ed] p-4 text-sm text-[#647468]">No diary entries yet.</p>}</div></section>}</div>}
-function Card({label,value}:{label:string;value:number}){return <div className="rounded-3xl bg-white p-5 shadow-sm"><p className="text-sm text-[#647468]">{label}</p><p className="mt-2 text-3xl font-black">{label==="Sales"?`৳${value.toFixed(2)}`:value}</p></div>}
+type Product = {
+  id: string;
+  name: string;
+  price: number;
+  stock: number;
+  status: string;
+};
+type Diary = { id: string; activity: string; entry_date: string };
+type Farm = { id: string; name: string; district: string | null };
+type MarketplaceOrder = { id: string; total_amount: number | string; status: string };
+
+export default function FarmerDashboard() {
+  const [tab, setTab] = useState<"overview" | "products" | "diary">("overview");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [farm, setFarm] = useState<Farm | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [diary, setDiary] = useState<Diary[]>([]);
+  const [orders, setOrders] = useState<MarketplaceOrder[]>([]);
+  const [activity, setActivity] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setMessage("");
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      setUserId(null);
+      setLoading(false);
+      setMessage("কৃষক ড্যাশবোর্ড দেখতে আবার লগইন করুন।");
+      return;
+    }
+    setUserId(user.id);
+
+    const [farmResult, productResult, diaryResult, orderResult] = await Promise.all([
+      supabase.from("farms").select("id,name,district").eq("owner_id", user.id)
+        .order("created_at", { ascending: true }).limit(1).maybeSingle(),
+      supabase.from("products").select("id,name,price,stock,status").eq("farmer_id", user.id)
+        .order("created_at", { ascending: false }).limit(100),
+      supabase.from("farm_diary").select("id,activity,entry_date").eq("owner_id", user.id)
+        .order("entry_date", { ascending: false }).order("created_at", { ascending: false }).limit(20),
+      supabase.from("marketplace_orders").select("id,total_amount,status").eq("farmer_id", user.id)
+        .order("created_at", { ascending: false }).limit(100),
+    ]);
+
+    if (farmResult.error || productResult.error || diaryResult.error || orderResult.error) {
+      setLoadFailed(true);
+      setMessage("কিছু কৃষক-তথ্য লোড করা যায়নি। আবার চেষ্টা করুন; অসম্পূর্ণ তথ্যকে শূন্য হিসেবে দেখানো হচ্ছে না।");
+    }
+
+    setFarm(farmResult.data ?? null);
+    setProducts((productResult.data ?? []) as Product[]);
+    setDiary((diaryResult.data ?? []) as Diary[]);
+    setOrders((orderResult.data ?? []) as MarketplaceOrder[]);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function addDiary() {
+    if (!activity.trim() || !farm || !userId || saving) return;
+    setSaving(true);
+    setMessage("");
+    const { error } = await supabase.from("farm_diary").insert({
+      farm_id: farm.id,
+      owner_id: userId,
+      activity: activity.trim(),
+    });
+    if (error) {
+      setMessage("খামারের ডায়েরি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।");
+    } else {
+      setActivity("");
+      setMessage("খামারের ডায়েরি সংরক্ষণ হয়েছে।");
+      await load();
+    }
+    setSaving(false);
+  }
+
+  const totalStock = products.reduce((sum, product) => sum + Number(product.stock || 0), 0);
+  const orderValue = orders
+    .filter((order) => !["cancelled", "refunded"].includes(order.status))
+    .reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+
+  if (loading) return <div role="status" className="mt-8 rounded-3xl bg-white p-8 shadow-sm">কৃষক-তথ্য লোড হচ্ছে…</div>;
+  if (!userId) return <div role="alert" className="mt-8 rounded-3xl bg-white p-8 shadow-sm">{message}</div>;
+
+  return (
+    <div className="mt-8">
+      {message && <div role={loadFailed ? "alert" : "status"} className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{message}</div>}
+      {loadFailed && <button type="button" onClick={() => void load()} className="mb-4 rounded-xl border border-[#17351f] px-4 py-2 text-sm font-bold">আবার চেষ্টা করুন</button>}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card label="পণ্য" value={products.length} />
+        <Card label="মজুত (একক)" value={totalStock} />
+        <Card label="Marketplace অর্ডার" value={orders.length} />
+        <Card label="অর্ডার মূল্য*" value={orderValue} currency />
+      </div>
+      <p className="mt-2 text-xs text-[#647468]">* বাতিল ও রিফান্ড হওয়া অর্ডার বাদে অর্ডারের মোট মূল্য; এটি নিশ্চিত পেমেন্ট, কৃষকের পাওনা বা payout নয়।</p>
+
+      <nav aria-label="কৃষক ড্যাশবোর্ড বিভাগ" className="mt-6 flex flex-wrap gap-2">
+        {([["overview", "সারসংক্ষেপ"], ["products", "আমার পণ্য"], ["diary", "খামারের ডায়েরি"]] as const).map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
+            className={`rounded-xl px-4 py-2 text-sm font-bold ${tab === key ? "bg-[#17351f] text-white" : "bg-white"}`}>{label}</button>
+        ))}
+      </nav>
+
+      {tab === "overview" && <>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-black">খামারের সারসংক্ষেপ</h2>
+            <div className="mt-5 space-y-3 text-sm">
+              <p className="rounded-xl bg-[#eef5ed] p-4"><b>খামার:</b> {farm?.name ?? "এখনো খামারের প্রোফাইল যোগ করা হয়নি"}</p>
+              <p className="rounded-xl bg-[#eef5ed] p-4"><b>জেলা:</b> {farm?.district ?? "তথ্য দেওয়া হয়নি"}</p>
+              <p className="rounded-xl bg-[#eef5ed] p-4"><b>সক্রিয় Marketplace তালিকা:</b> {products.filter((product) => product.status === "active").length}</p>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href="/sell-harvest" className="rounded-xl bg-[#17351f] px-4 py-3 text-sm font-bold text-white">ফসল বিক্রি করুন</Link>
+              <Link href="/dashboard/farmer/orders" className="rounded-xl border px-4 py-3 text-sm font-bold">আমার অর্ডার</Link>
+              <Link href="/farms" className="rounded-xl border px-4 py-3 text-sm font-bold">খামার পরিচালনা</Link>
+            </div>
+          </section>
+          <section className="rounded-3xl bg-[#17351f] p-6 text-white">
+            <p className="text-xs uppercase tracking-wider text-white/60">AGRIVA Supply & Demand</p>
+            <h2 className="mt-2 text-2xl font-black">আপনার ফসলের বাজার খুঁজুন</h2>
+            <p className="mt-3 text-sm leading-6 text-white/80">ফসলের সরবরাহ প্রকাশ করুন, ক্রেতার চাহিদার সঙ্গে মিল খুঁজুন এবং প্রস্তাবের শর্ত যাচাই করে লেনদেন এগিয়ে নিন।</p>
+            <Link href="/buyer-demands" className="mt-4 inline-flex rounded-xl bg-lime-300 px-4 py-3 text-sm font-bold text-[#17351f]">ক্রেতার চাহিদা দেখুন</Link>
+          </section>
+        </div>
+        <FarmerDemandMatches productNames={products.filter((product) => product.status === "active").map((product) => product.name)} district={farm?.district ?? null} />
+      </>}
+
+      {tab === "products" && <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-black">আপনার Marketplace পণ্য</h2>
+          <Link href="/sell-harvest" className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white">নতুন ফসলের পোস্ট</Link>
+        </div>
+        <div className="mt-5 space-y-3">
+          {products.length ? products.map((product) => (
+            <article key={product.id} className="flex flex-wrap justify-between gap-3 rounded-2xl border p-4">
+              <div><b>{product.name}</b><p className="text-sm text-[#647468]">৳{Number(product.price).toFixed(2)} · মজুত {product.stock}</p></div>
+              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold">{product.status}</span>
+            </article>
+          )) : <p className="rounded-2xl bg-[#eef5ed] p-4 text-sm">কোনো Marketplace পণ্য পাওয়া যায়নি। কৃষকের ফসলের পোস্ট আলাদাভাবে Sell Harvest-এ পরিচালনা করুন।</p>}
+        </div>
+      </section>}
+
+      {tab === "diary" && <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-black">খামারের ডায়েরি</h2>
+        {!farm && <p className="mt-3 rounded-xl bg-amber-50 p-4 text-sm">ডায়েরি যোগ করার আগে <Link href="/farms" className="font-bold underline">খামারের প্রোফাইল তৈরি করুন</Link>।</p>}
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <input value={activity} onChange={(event) => setActivity(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void addDiary(); }}
+            maxLength={1000} aria-label="খামারের কাজের বিবরণ" placeholder="যেমন: ধানের জমিতে সেচ দেওয়া হয়েছে" className="min-w-0 flex-1 rounded-xl border px-4 py-3" />
+          <button type="button" disabled={saving || !farm || !activity.trim()} onClick={() => void addDiary()}
+            className="rounded-xl bg-[#17351f] px-5 py-3 font-bold text-white disabled:opacity-50">{saving ? "সংরক্ষণ হচ্ছে…" : "যোগ করুন"}</button>
+        </div>
+        <div className="mt-5 space-y-3">
+          {diary.length ? diary.map((entry) => <article key={entry.id} className="rounded-2xl border p-4"><b>{entry.activity}</b><p className="mt-1 text-xs text-[#647468]">{entry.entry_date}</p></article>)
+            : <p className="rounded-2xl bg-[#eef5ed] p-4 text-sm text-[#647468]">এখনো কোনো ডায়েরি এন্ট্রি নেই।</p>}
+        </div>
+      </section>}
+    </div>
+  );
+}
+
+function Card({ label, value, currency = false }: { label: string; value: number; currency?: boolean }) {
+  return <div className="rounded-3xl bg-white p-5 shadow-sm">
+    <p className="text-sm text-[#647468]">{label}</p>
+    <p className="mt-2 text-3xl font-black">{currency ? `৳${value.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : value.toLocaleString("bn-BD")}</p>
+  </div>;
+}
