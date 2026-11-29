@@ -30,6 +30,12 @@ export const PLANT_GARDENING_TYPES = [
 ] as const;
 
 export const SELLER_EVIDENCE_TYPES = [
+  { value: "nid_front", label: "NID — সামনের অংশ" },
+  { value: "nid_back", label: "NID — পেছনের অংশ" },
+  { value: "alternate_identity", label: "বিকল্প পরিচয়পত্র (পাসপোর্ট / ড্রাইভিং লাইসেন্স / জন্ম নিবন্ধন)" },
+  { value: "trade_license", label: "ট্রেড লাইসেন্স" },
+  { value: "farmer_card", label: "কৃষক কার্ড" },
+  { value: "agriculture_certificate", label: "কৃষি অফিস / স্থানীয় কর্তৃপক্ষের প্রত্যয়নপত্র" },
   { value: "identity_support", label: "পরিচয়ের সহায়ক প্রমাণ" },
   { value: "business_registration", label: "ব্যবসা / নিবন্ধন সংক্রান্ত" },
   { value: "dealer_authorization", label: "ডিলার অনুমোদন" },

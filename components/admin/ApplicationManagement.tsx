@@ -49,6 +49,12 @@ const SELLER_CATEGORY_LABELS: Record<string, string> = {
 };
 const PLANT_CATEGORY_KEYS = new Set(["nursery_owner","plant_grower","fruit_sapling_grower","ornamental_plant_seller","seed_cutting_seller","plant_reseller","gardening_supplies","hobby_gardener"]);
 const EVIDENCE_TYPE_LABELS: Record<string, string> = {
+  nid_front: "NID — front side",
+  nid_back: "NID — back side",
+  alternate_identity: "Alternative identity document",
+  trade_license: "Trade license",
+  farmer_card: "Farmer card",
+  agriculture_certificate: "Agriculture / local authority certificate",
   identity_support: "Identity supporting document",
   business_registration: "Business registration",
   dealer_authorization: "Dealer authorization",
@@ -145,7 +151,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
   const needle = q.trim().toLocaleLowerCase();
   const searchedItems = needle ? items.filter((app) => [
     app.id, app.user_id, app.applicantName, app.module, app.applicant_type,
-    textValue(app.details.seller_category), textValue(app.details.district),
+    textValue(app.details.seller_category), textValue(app.details.district), textValue(app.details.upazila), textValue(app.details.full_address),
     textValue(app.details.business_address), textValue(app.details.nursery_name),
     textValue(app.details.nursery_address), textValue(app.details.gardening_types),
   ].join(" ").toLocaleLowerCase().includes(needle)) : items;
@@ -259,7 +265,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                   {[["Nursery name",app.details.nursery_name],["Nursery location",app.details.nursery_address],["Operating model",app.details.operating_model],["Product / plant types",app.details.gardening_types],["Growing / selling experience",app.details.experience_note],["Product source declaration",app.details.source_declaration]].map(([label,value]) => <div key={String(label)} className="min-w-0 rounded-xl border border-[#e6eee3] bg-white p-3"><p className="text-[10px] font-extrabold uppercase tracking-wide text-[#829084]">{String(label)}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-[#294d39]">{textValue(value)}</p></div>)}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 text-[11px]">{[
-                  ["Seller category",Boolean(app.details.seller_category)],["Contact & district",Boolean(app.details.contact_name && app.details.contact_phone && app.details.district)],["Delivery coverage",Boolean(app.details.delivery_coverage)],["Nursery name & location",app.details.seller_category !== "nursery_owner" || Boolean(app.details.nursery_name && app.details.nursery_address)],["Source declaration",String(app.details.source_declaration || "").trim().length >= 20],["Supporting evidence",app.evidence.length > 0],["Seller policy consent",app.details.policy_accepted === true],
+                  ["Seller category",Boolean(app.details.seller_category)],["Contact & selected location",Boolean(app.details.contact_name && app.details.contact_phone && app.details.district && app.details.upazila && app.details.full_address)],["Nursery name & location",app.details.seller_category !== "nursery_owner" || Boolean(app.details.nursery_name && app.details.nursery_address)],["Source declaration",String(app.details.source_declaration || "").trim().length >= 20],["Supporting evidence",app.evidence.length > 0],["Seller policy consent",app.details.policy_accepted === true],
                 ].map(([label,ok]) => <span key={String(label)} className={`rounded-full px-2.5 py-1 font-bold ${ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{ok ? "✓" : "!"} {String(label)}</span>)}</div>
               </section>}
 
