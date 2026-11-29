@@ -3,6 +3,7 @@ import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } fro
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
 import { notifyMarketplaceCartSellers } from "@/lib/sms/seller-order-notification";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
