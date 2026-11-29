@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin/authz";
 import { AdminPage as AdminPageLayout } from "@/components/admin/ui/AdminPrimitives";
 
@@ -36,7 +37,7 @@ export default async function AdminOrderSmsPage() {
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">Order SMS Queue</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Buyer ও সংশ্লিষ্ট Seller-এর transactional SMS queue, retry এবং dead-letter অবস্থা দেখুন। এখানে কোনো ফোন নম্বর বা ব্যক্তিগত contact তথ্য দেখানো হয় না।</p>
       </div>
-      <a href="/admin" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold">Admin Dashboard</a>
+      <Link href="/admin" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold">Admin Dashboard</Link>
     </div>
 
     {unavailable ? <p role="alert" className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Outbox migration প্রয়োগ করা হয়নি অথবা queue পড়া যাচ্ছে না। Migration status ও server-side permission যাচাই করুন।</p> : <>
