@@ -32,10 +32,10 @@ const defaultCategory = (selectedModule: Module) =>
   selectedModule === "plant_market" ? "hobby_gardener" : "retailer";
 
 function toBangladeshE164(value: string): string | null {
-  const compact = value.trim().replace(/[\\s()-]/g, "");
-  if (/^\\+8801[3-9]\\d{8}$/.test(compact)) return compact;
-  if (/^8801[3-9]\\d{8}$/.test(compact)) return "+" + compact;
-  if (/^01[3-9]\\d{8}$/.test(compact)) return "+88" + compact;
+  const compact = value.trim().replace(/[\s()-]/g, "");
+  if (/^\+8801[3-9]\d{8}$/.test(compact)) return compact;
+  if (/^8801[3-9]\d{8}$/.test(compact)) return "+" + compact;
+  if (/^01[3-9]\d{8}$/.test(compact)) return "+88" + compact;
   return null;
 }
 
@@ -431,7 +431,7 @@ export default function IdentityVerificationPage() {
                         {phoneOtpSent && !phoneVerified && (
                           <div className="mt-3 flex gap-2">
                             <input aria-label="৬ ডিজিটের OTP" inputMode="numeric" autoComplete="one-time-code"
-                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))}
+                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
                               placeholder="৬ ডিজিটের OTP" className="min-w-0 flex-1 rounded-xl border p-3 text-sm tracking-[0.25em]"/>
                             <button type="button" onClick={verifyPhoneOtp} disabled={phoneBusy || phoneOtp.length !== 6}
                               className="rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
