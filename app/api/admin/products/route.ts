@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   if (imageUrls.length > 4 || imageUrls.length !== submittedImages.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি সঠিক product image URL জমা দিন।" }, { status: 400 });
   }
-  if (!name || name.length > 160 || (requestedSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug)) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
+  if (!name || name.length > 160 || (requestedSlug && (requestedSlug.length < 3 || requestedSlug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug))) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
       !Number.isFinite(commission) || commission < 0 || commission > 100 || !category || !subcategory) {
     return NextResponse.json({ error: "পণ্যের নাম, ক্যাটাগরি, মূল্য, স্টক ও কমিশনের তথ্য যাচাই করুন।" }, { status: 400 });
   }
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       p_subcategory_slug: subcategory.slug,
     });
     if (!result.error) {
-      data = result.data as typeof data;
+      data = result.data as { id: string; [key: string]: unknown };
       error = null;
       break;
     }
