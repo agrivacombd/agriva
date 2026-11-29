@@ -28,7 +28,8 @@ for (const [label, source] of [["marketplace", marketplace], ["category", catego
   assert.match(source, /\.eq\("status", "active"\)/, `${label} must only list active products`);
   assert.doesNotMatch(source, /moderation_status/, `${label} must use the deployed products schema`);
 }
-assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,image_url,image_urls,category,category_slug,subcategory_slug"\)\.eq\("status", "active"\)/, "Product sitemap must use the deployed products schema, include image URLs and exclude non-active products");\nassert.match(sitemap, /images: \[\.\.\.new Set\(/, "Product image URLs should be included in the image sitemap");
+assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,image_url,image_urls,category,category_slug,subcategory_slug"\)\.eq\("status", "active"\)/, "Product sitemap must use the deployed products schema, include image URLs and exclude non-active products");
+assert.match(sitemap, /images: \[\.\.\.new Set\(/, "Product image URLs should be included in the image sitemap");
 assert.match(sitemap, /from\("green_exchange_listings"\)\.select\("slug,updated_at"\)\.eq\("status", "active"\)\.eq\("moderation_status", "approved"\)/, "Green Exchange sitemap must only expose approved active listings");
 assert.match(indexability, /\.eq\("status", "active"\)/, "Category indexability must use public active inventory");
 assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
@@ -60,7 +61,8 @@ assert.match(englishLayout, /twitter:\s*\{[\s\S]*title: "AGRIVA \| Digital Agric
 
 // Shared root Open Graph metadata must not force every route to advertise the homepage URL.
 assert.match(rootLayout, /openGraph:\s*\{[\s\S]*siteName: "AGRIVA"/, "Root layout should keep shared Open Graph defaults");
-const sharedOgBlock = rootLayout.split("  openGraph: {")[1]?.split("\n  twitter: {")[0] || "";
+const sharedOgBlock = rootLayout.split("  openGraph: {")[1]?.split("
+  twitter: {")[0] || "";
 assert.ok(sharedOgBlock, "Shared OG defaults must be present");
 assert.doesNotMatch(sharedOgBlock, /^ {4}url:/m, "Root Open Graph URL must not be inherited as homepage URL on every route");
 // Nested image.url is valid metadata and must not be mistaken for openGraph.url.
