@@ -79,20 +79,31 @@ export default function IdentityVerificationPage() {
     setError(false);
   }
 
-  function changeFiles(selected: FileList | null) {
-    const chosen = Array.from(selected || []);
-    if (chosen.length > 5) {
-      setFiles([]);
-      setError(true);
-      setMessage("সর্বোচ্চ ৫টি সহায়ক নথি আপলোড করতে পারবেন।");
-      return;
-    }
-    const next = chosen.map((file) => ({ file, type: "other" }));
-    setFiles(next);
-    if (chosen.length <= 5) {
+  function changeIdentityFile(selected: File | null, type: "nid_front" | "nid_back" | "alternate_identity") {
+    setFiles((current) => {
+      const withoutPrevious = current.filter((item) => item.type !== type);
+      if (!selected) return withoutPrevious;
+      if (withoutPrevious.length >= 5) {
+        setError(true);
+        setMessage("সর্বোচ্চ ৫টি নথি আপলোড করতে পারবেন।");
+        return current;
+      }
       setError(false);
       setMessage("");
+      return [...withoutPrevious, { file: selected, type }];
+    });
+  }
+
+  function changeFiles(selected: FileList | null) {
+    const chosen = Array.from(selected || []);
+    if (files.length + chosen.length > 5) {
+      setError(true);
+      setMessage("পরিচয়পত্রসহ সর্বোচ্চ ৫টি নথি আপলোড করতে পারবেন।");
+      return;
     }
+    setFiles((current) => [...current, ...chosen.map((file) => ({ file, type: "other" }))]);
+    setError(false);
+    setMessage("");
   }
 
   function changeEvidenceType(index: number, type: string) {
@@ -410,12 +421,30 @@ export default function IdentityVerificationPage() {
                           <option value="birth_registration">জন্ম নিবন্ধন সনদ</option>
                         </select>
                       </label>
-                      <p className="mt-2 text-xs text-slate-600">{identityDocumentType === "nid" ? "NID-এর সামনের ও পেছনের অংশ—দুটি আলাদা ফাইল হিসেবে আপলোড করুন।" : "বিকল্প পরিচয়পত্রের সব তথ্য স্পষ্ট দেখা যায় এমন ছবি বা PDF দিন।"}</p>
+                      {identityDocumentType === "nid" ? (
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                            <span className="flex items-center gap-2"><FileUp size={17}/> NID — সামনের অংশ <span className="text-rose-600">*</span></span>
+                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full text-xs"/>
+                            <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_front") ? "ফাইল নির্বাচন করা হয়েছে" : "সামনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
+                          </label>
+                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                            <span className="flex items-center gap-2"><FileUp size={17}/> NID — পেছনের অংশ <span className="text-rose-600">*</span></span>
+                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-3 block w-full text-xs"/>
+                            <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_back") ? "ফাইল নির্বাচন করা হয়েছে" : "পেছনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
+                          </label>
+                        </div>
+                      ) : (
+                        <label className="mt-4 block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                          <span className="flex items-center gap-2"><FileUp size={17}/> বিকল্প পরিচয়পত্রের ফাইল <span className="text-rose-600">*</span></span>
+                          <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "alternate_identity")} className="mt-3 block w-full text-xs"/>
+                        </label>
+                      )}
                       <label className="mt-4 block text-sm font-semibold">
-                        <span className="flex items-center gap-2"><FileUp size={18}/> পরিচয়পত্র ও ঐচ্ছিক সহায়ক নথি (সর্বোচ্চ ৫টি, প্রতিটি ৫ MB) <span className="text-rose-600">*</span></span>
-                        <input key={identityDocumentType} type="file" required multiple accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-3 block w-full text-xs"/>
+                        <span className="flex items-center gap-2"><FileUp size={18}/> ঐচ্ছিক সহায়ক নথি (সর্বোচ্চ ৫টি মোট, প্রতিটি ৫ MB)</span>
+                        <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-3 block w-full text-xs"/>
                       </label>
-                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG বা PDF। NID-এর প্রয়োজনীয় দুই অংশ অথবা বিকল্প পরিচয়পত্রের পাশাপাশি ট্রেড লাইসেন্স, কৃষক কার্ড, কৃষি অফিসের প্রত্যয়নপত্র বা নার্সারির প্রমাণ ঐচ্ছিকভাবে যুক্ত করতে পারেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
+                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG বা PDF। NID-এর দুই অংশ বা বিকল্প পরিচয়পত্র আলাদা ইনপুটে দিন। পাশাপাশি ট্রেড লাইসেন্স, কৃষক কার্ড, কৃষি অফিসের প্রত্যয়নপত্র বা নার্সারির প্রমাণ ঐচ্ছিকভাবে যুক্ত করতে পারেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (
