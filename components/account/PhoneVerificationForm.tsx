@@ -138,7 +138,12 @@ export default function PhoneVerificationForm({ returnTo }: { returnTo: string }
   }
 
   async function resendOtp() {
-    if (!pendingPhone || busy || Date.now() - lastSentAt < 60000) return;
+    if (!pendingPhone || busy) return;
+    if (Date.now() - lastSentAt < 60000) {
+      setError(true);
+      setMessage("নিরাপত্তার জন্য ৬০ সেকেন্ড পর আবার OTP পাঠাতে পারবেন।");
+      return;
+    }
     setBusy(true);
     setError(false);
     setMessage("");
