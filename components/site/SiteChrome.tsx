@@ -24,6 +24,7 @@ const bnPrimaryLinks = [
   { href: "/marketplace", label: "মার্কেটপ্লেস" },
   { href: "/sell-harvest", label: "ফসল বিক্রি" },
   { href: "/buyer-demands", label: "চাহিদা বোর্ড" },
+  { href: "/custom-order", label: "বাল্ক ও কাস্টম অর্ডার" },
   { href: "/tools", label: "কৃষি টুলস" },
   { href: "/farms", label: "খামার ব্যবস্থাপনা" },
   { href: "/plant-market", label: "গাছ ও বাগান" },
@@ -36,6 +37,7 @@ const enPrimaryLinks = [
   { href: "/en", label: "Home" },
   { href: "/en/tools", label: "Tools" },
   { href: "/en/agriculture-calculators", label: "Calculators" },
+  { href: "/custom-order", label: "Custom orders" },
   { href: "/en/crop-calendar", label: "Crop calendar" },
 ];
 
