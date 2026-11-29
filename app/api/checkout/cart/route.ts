@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
+import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
 
@@ -114,7 +114,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।" }, { status: 400 });
   }
   if (!checkout.idempotentReplay) {
-    await sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total));
+    const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
+    await sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate);
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,
