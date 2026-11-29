@@ -75,11 +75,6 @@ export default function PlantMarketCheckoutClient() {
       setMessage("Order নিশ্চিত করতে আগে Account Phone OTP দিয়ে Verify করুন।");
       return;
     }
-    if (form.phone !== verifiedPhone) {
-      setPhoneVerificationRequired(true);
-      setMessage("ডেলিভারি নম্বরটি Verified Account নম্বরের সঙ্গে মিলছে না। Account Information থেকে নম্বর পরিবর্তন করে Verify করুন।");
-      return;
-    }
 
     setBusy(true);
     setMessage("");
@@ -144,7 +139,7 @@ export default function PlantMarketCheckoutClient() {
               <label key={key} className="block text-sm font-bold">
                 {label}
                 <input className={input} required={!["landmark", "postalCode", "deliveryInstructions"].includes(key)}
-                  value={form[key]} readOnly={key === "phone" && Boolean(verifiedPhone)}
+                  value={form[key]} 
                   onChange={(event) => field(key, event.target.value)} maxLength={key === "villageRoadHouse" ? 200 : 160}/>
               </label>
             ))}
@@ -155,7 +150,7 @@ export default function PlantMarketCheckoutClient() {
               </div>
             ) : (
               <p className="text-xs text-emerald-800">
-                Verified নম্বর: {verifiedPhone} · <Link href="/account/phone?next=%2Fplant-market%2Fcheckout" className="font-bold underline">নম্বর পরিবর্তন</Link>
+                Order Confirmation SMS যাবে Verified নম্বরে: {verifiedPhone}। ডেলিভারি নম্বর আলাদা হতে পারে।
               </p>
             )}
             <button disabled={busy || !verifiedPhone || !items.length || items.some((item) => item.plant_market_products?.status !== "active")}
