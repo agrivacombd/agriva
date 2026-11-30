@@ -147,7 +147,7 @@ BEGIN
     GET DIAGNOSTICS v_changed = ROW_COUNT;
   END IF;
 
-  IF v_changed < 1 THEN
+  IF v_changed < 1 AND p_action <> 'update' THEN
     RAISE EXCEPTION 'No permission records were changed' USING ERRCODE = 'P0002';
   END IF;
 
