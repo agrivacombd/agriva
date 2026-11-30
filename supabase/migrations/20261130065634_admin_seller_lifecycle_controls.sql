@@ -264,9 +264,9 @@ $function$;
 REVOKE ALL ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) TO authenticated;
 
 COMMENT ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) IS
   'Admin-only seller module permission editor and lifecycle control; all changes are audited.';
-COMMENT ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text) IS
+COMMENT ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) IS
   'Admin-only seller profile and business organization editor; before/after changes are audited.';
