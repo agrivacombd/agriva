@@ -118,6 +118,13 @@ BEGIN
     WHERE user_id = p_user_id AND module = p_module
       AND scope_id IS NOT DISTINCT FROM p_scope_id AND status = 'active';
     GET DIAGNOSTICS v_changed = ROW_COUNT;
+    IF p_module = 'marketplace' THEN
+      UPDATE public.organizations SET status = 'suspended', updated_at = now()
+      WHERE id = p_scope_id AND owner_id = p_user_id;
+    ELSE
+      UPDATE public.gardener_profiles SET verification_status = 'suspended', updated_at = now()
+      WHERE user_id = p_user_id;
+    END IF;
   ELSIF p_action = 'reactivate' THEN
     UPDATE public.user_module_grants
     SET status = 'active', granted_by = v_actor, granted_at = now(),
@@ -125,6 +132,13 @@ BEGIN
     WHERE user_id = p_user_id AND module = p_module
       AND scope_id IS NOT DISTINCT FROM p_scope_id AND status = 'suspended';
     GET DIAGNOSTICS v_changed = ROW_COUNT;
+    IF p_module = 'marketplace' THEN
+      UPDATE public.organizations SET status = 'verified', updated_at = now()
+      WHERE id = p_scope_id AND owner_id = p_user_id;
+    ELSE
+      UPDATE public.gardener_profiles SET verification_status = 'verified', reviewed_by = v_actor, reviewed_at = now(), updated_at = now()
+      WHERE user_id = p_user_id;
+    END IF;
   ELSE
     UPDATE public.user_module_grants
     SET status = 'revoked', revoked_by = v_actor, revoked_at = now(), reason = v_reason
@@ -188,6 +202,8 @@ DECLARE
   v_after jsonb;
   v_org_before jsonb;
   v_org_after jsonb;
+  v_gardener_before jsonb;
+  v_gardener_after jsonb;
 BEGIN
   IF v_actor IS NULL OR NOT public.is_admin() THEN
     RAISE EXCEPTION 'Administrator access required' USING ERRCODE = '42501';
@@ -238,20 +254,22 @@ BEGIN
   END IF;
 
   IF p_gardener_district IS NOT NULL OR p_gardening_types IS NOT NULL OR p_experience_note IS NOT NULL THEN
+    SELECT to_jsonb(g) INTO v_gardener_before FROM public.gardener_profiles g WHERE g.user_id = p_user_id FOR UPDATE;
     UPDATE public.gardener_profiles
     SET district = nullif(btrim(coalesce(p_gardener_district, district)), ''),
         gardening_types = coalesce(p_gardening_types, gardening_types),
         experience_note = nullif(btrim(coalesce(p_experience_note, experience_note)), ''),
         updated_at = now()
-    WHERE user_id = p_user_id;
+    WHERE user_id = p_user_id
+    RETURNING to_jsonb(gardener_profiles) INTO v_gardener_after;
   END IF;
 
   INSERT INTO public.admin_audit_log(admin_id, action, entity_type, entity_id, metadata)
   VALUES (
     v_actor, 'seller_profile.updated', 'profile', p_user_id,
     jsonb_build_object(
-      'before', jsonb_build_object('profile', v_before, 'organization', v_org_before),
-      'after', jsonb_build_object('profile', v_after, 'organization', v_org_after),
+      'before', jsonb_build_object('profile', v_before, 'organization', v_org_before, 'gardener', v_gardener_before),
+      'after', jsonb_build_object('profile', v_after, 'organization', v_org_after, 'gardener', v_gardener_after),
       'reason', btrim(p_reason)
     )
   );
