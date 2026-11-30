@@ -413,12 +413,13 @@ jobs:
         run: |
           rm -rf supabase/migrations
           mv "$RUNNER_TEMP/agriva-seller-review-migrations" supabase/migrations
-          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
-          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; docker ps -a; exit 1; }
+          DB_CONTAINER="$(docker ps --format '{{.ID}} {{.Image}} {{.Names}}' | awk 'tolower($0) ~ /postgres/ {print $1; exit}')"
+          if [ -z "$DB_CONTAINER" ]; then echo "Supabase PostgreSQL container not found; Docker runtime inventory:"; docker ps -a --format '{{.ID}} {{.Image}} {{.Names}} {{.Status}}'; exit 1; fi
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-plant-market-seller-review-fixture.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030100000_module_access_foundation.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030110000_identity_verification_workflow.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261127190000_admin_application_history_indexes.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130010000_admin_seller_appointment.sql
           docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Install Node.js and locked application dependencies
