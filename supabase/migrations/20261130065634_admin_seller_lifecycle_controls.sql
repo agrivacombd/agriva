@@ -25,6 +25,7 @@ DECLARE
   v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
   v_permissions text[];
   v_changed integer := 0;
+  v_rows integer := 0;
   v_before text[];
 BEGIN
   IF v_actor IS NULL OR NOT public.is_admin() THEN
@@ -92,7 +93,8 @@ BEGIN
     WHERE g.user_id = p_user_id AND g.module = p_module
       AND g.scope_id IS NOT DISTINCT FROM p_scope_id
       AND g.permission = ANY(v_permissions) AND g.status IN ('revoked', 'expired');
-    GET DIAGNOSTICS v_changed = v_changed + ROW_COUNT;
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+    v_changed := v_changed + v_rows;
 
     INSERT INTO public.user_module_grants(
       user_id, module, permission, scope_type, scope_id, granted_by, reason
