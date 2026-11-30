@@ -197,11 +197,10 @@ begin
      updated_at=now()
  where id=p_application_id;
 
+ -- Ensure all three seller permissions exist for every selected module,
+ -- including the application module. The legacy application lifecycle trigger
+ -- may have created only a subset of grants, so do not rely on it for completeness.
  foreach v_module in array v_target_modules loop
-  if v_module = v_application.module then
-   continue;
-  end if;
-
   if v_module = 'marketplace' then
    v_grant_scope := 'organization';
    v_grant_scope_id := v_org_id;
