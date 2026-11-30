@@ -1,0 +1,36 @@
+DO $$
+DECLARE
+  v_private text;
+  v_public text;
+  v_fn regprocedure;
+BEGIN
+  SELECT pg_get_functiondef('private.has_module_access(text,text,text,uuid)'::regprocedure) INTO v_private;
+  SELECT pg_get_functiondef('public.has_module_access(text,text,text,uuid)'::regprocedure) INTO v_public;
+  IF position('admin_seller_access_controls' in v_private)=0 OR position('suspended' in v_private)=0 THEN
+    RAISE EXCEPTION 'Private module access function does not enforce seller suspension';
+  END IF;
+  IF position('private.has_module_access' in v_public)=0 THEN
+    RAISE EXCEPTION 'Public module access wrapper was not preserved';
+  END IF;
+  FOREACH v_fn IN ARRAY ARRAY[
+    'public.admin_manage_seller_access(uuid,text,uuid,text[],boolean,text)'::regprocedure,
+    'public.admin_update_seller_organization(uuid,text,text,text)'::regprocedure
+  ] LOOP
+    IF has_function_privilege('anon',v_fn,'EXECUTE') THEN
+      RAISE EXCEPTION 'anon unexpectedly can execute %',v_fn;
+    END IF;
+    IF NOT has_function_privilege('authenticated',v_fn,'EXECUTE') THEN
+      RAISE EXCEPTION 'authenticated cannot execute admin RPC %',v_fn;
+    END IF;
+    IF NOT (SELECT prosecdef FROM pg_proc WHERE oid=v_fn) THEN
+      RAISE EXCEPTION 'Admin RPC must be SECURITY DEFINER: %',v_fn;
+    END IF;
+  END LOOP;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='admin_seller_access_controls'
+      AND policyname='admin_seller_access_controls_admin_read'
+  ) THEN
+    RAISE EXCEPTION 'Admin-only seller access controls read policy missing';
+  END IF;
+END $$;
