@@ -1,4 +1,4 @@
-import SellerPermissionManager from "@/components/admin/SellerPermissionManager";
+import SellerManagementDashboard from "@/components/admin/SellerManagementDashboard";
 import { AdminPage, AdminPageHeader } from "@/components/admin/ui/AdminPrimitives";
 import { requireAdminPage } from "@/lib/admin/authz";
 
@@ -17,7 +17,7 @@ export default async function AdminSellerAccessPage() {
         title="Seller Management"
         description="Manage Plant Market and Marketplace seller access. Changes are restricted to administrators and recorded in the audit log."
       />
-      <SellerPermissionManager />
+      <SellerManagementDashboard />
     </AdminPage>
   );
 }
