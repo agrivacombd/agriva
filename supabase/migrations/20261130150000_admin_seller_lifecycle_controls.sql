@@ -18,7 +18,11 @@ create table if not exists public.admin_seller_access_controls (
 create unique index if not exists admin_seller_access_controls_scope_uidx
  on public.admin_seller_access_controls(user_id,module,scope_type,coalesce(scope_id,'00000000-0000-0000-0000-000000000000'::uuid));
 alter table public.admin_seller_access_controls enable row level security;
+drop policy if exists admin_seller_access_controls_admin_read on public.admin_seller_access_controls;
+create policy admin_seller_access_controls_admin_read on public.admin_seller_access_controls
+ for select to authenticated using (public.is_admin());
 revoke all on public.admin_seller_access_controls from public,anon,authenticated;
+grant select on public.admin_seller_access_controls to authenticated;
 
 create or replace function public.has_module_access(p_module text,p_permission text,p_scope_type text default 'global',p_scope_id uuid default null)
 returns boolean language sql stable security definer
