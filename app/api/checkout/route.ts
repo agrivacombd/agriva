@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
+import { enqueueMarketplaceOrderNotifications } from "@/lib/sms/order-sms-outbox";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { notifyMarketplaceSeller } from "@/lib/sms/seller-order-notification";
+import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -12,6 +12,8 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError) return NextResponse.json({ error: "লগইন করে অর্ডার করুন।" }, { status: 401 });
   if (!user) return NextResponse.json({ error: "লগইন করে অর্ডার করুন।" }, { status: 401 });
+  const verifiedPhone = getVerifiedAuthPhone(user);
+  if (!verifiedPhone) return NextResponse.json({ error: "অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ error: "অর্ডারের তথ্য সঠিক নয়।" }, { status: 400 });
   const productId = cleanText(body.productId, 64);
@@ -39,9 +41,9 @@ export async function POST(request: NextRequest) {
   if (!shippingAddress.fullName || !shippingAddress.phone || !shippingAddress.district || !shippingAddress.upazila || !shippingAddress.address) {
     return NextResponse.json({ error: "নাম, মোবাইল, জেলা ও উপজেলা/থানা দিন।" }, { status: 400 });
   }
-  if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(shippingAddress.phone.replace(/[\s()-]/g, ""))) {
-    return NextResponse.json({ error: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" }, { status: 400 });
-  }
+  const normalizedPhone = normalizeBangladeshE164(shippingAddress.phone);
+  if (!normalizedPhone) return NextResponse.json({ error: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" }, { status: 400 });
+  shippingAddress.phone = normalizedPhone;
   const { data: order, error } = await supabase.rpc("finalize_marketplace_cod_order_safe", {
     p_product_id: productId,
     p_quantity: quantity,
@@ -54,10 +56,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "অর্ডার সম্পন্ন করা যায়নি। পণ্য ও স্টকের তথ্য যাচাই করে আবার চেষ্টা করুন।" }, { status: 409 });
   }
   if (!order) return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি।" }, { status: 400 });
-  const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-  await Promise.allSettled([
-    sendOrderConfirmationSms(shippingAddress.phone, order.id, Number(order.total_amount), smsTemplate),
-    notifyMarketplaceSeller(String(order.id)),
-  ]);
+  await enqueueMarketplaceOrderNotifications({
+    buyerId: user.id,
+    orderIds: [String(order.id)],
+    total: Number(order.total_amount),
+  });
   return NextResponse.json({ orderId: order.id, total: Number(order.total_amount), deliveryFee: Number(order.delivery_fee), commission: Number(order.commission_amount), resellerAttributed: Boolean(order.reseller_id), paymentMethod: "cod" });
 }

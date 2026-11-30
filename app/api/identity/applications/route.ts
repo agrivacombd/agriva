@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedAuthPhone, normalizeBangladeshE164 } from "@/lib/auth/verified-phone";
 import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
   isMarketplaceSellerCategory,
@@ -58,13 +59,15 @@ export async function GET() {
     .eq("user_id", user.id).in("module", [...MODULES]).order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: "Application status unavailable" }, { status: 503 });
-  return NextResponse.json({ applications: data || [] });
+  return NextResponse.json({ applications: data || [], phoneVerified: Boolean(getVerifiedAuthPhone(user)) });
 }
 
 export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+  const verifiedPhone = getVerifiedAuthPhone(user);
+  if (!verifiedPhone) return NextResponse.json({ error: "Seller আবেদন জমা দেওয়ার আগে Account Phone OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
 
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -102,6 +105,7 @@ export async function POST(request: NextRequest) {
 
   const contactName = clean(input.contactName, 120);
   const contactPhone = clean(input.contactPhone, 30);
+  if (normalizeBangladeshE164(contactPhone) !== verifiedPhone) return NextResponse.json({ error: "Seller Contact Phone অবশ্যই আপনার Verified Account Phone-এর সঙ্গে মিলতে হবে।", code: "PHONE_MISMATCH" }, { status: 409 });
   const district = clean(input.district, 80);
   const upazila = clean(input.upazila, 80);
   const fullAddress = clean(input.fullAddress, 500);

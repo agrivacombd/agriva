@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
 
@@ -35,7 +36,9 @@ const commonLinks: { label: string; href: string; icon: LucideIcon; description:
   { label: "শেখার কেন্দ্র", href: "/learn", icon: GraduationCap, description: "গাইড ও শিক্ষামূলক কনটেন্ট" },
   { label: "Green Impact", href: "/impact", icon: Sprout, description: "যাচাইযোগ্য সবুজ কার্যক্রমের প্রভাব দেখুন" },
   { label: "চাকরি", href: "/jobs", icon: Briefcase, description: "কৃষি খাতের কাজের সুযোগ" },
-  { label: "প্রোফাইল সেটিংস", href: "/profile", icon: Settings, description: "আপনার তথ্য ও পছন্দ আপডেট করুন" },
+  { label: "Account Settings", href: "/account/settings", icon: Settings, description: "ব্যক্তিগত ও ব্যবসায়িক তথ্য আপডেট করুন" },
+  { label: "ভূমিকা সেটিংস", href: "/profile", icon: Settings, description: "আপনার account-এর ভূমিকা পরিচালনা করুন" },
+  { label: "মোবাইল নম্বর Verify", href: "/account/phone", icon: ShieldCheck, description: "Order SMS ও Seller Notification-এর জন্য নম্বর নিশ্চিত করুন" },
 ];
 
 export default async function DashboardPage() {
@@ -43,9 +46,11 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, { data: sellerApplications }] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+    supabase.from("module_access_applications").select("module,status").eq("user_id", user.id)
+      .in("module", ["marketplace", "plant_market"]).in("status", ["pending", "under_review", "approved"]).limit(1),
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
@@ -53,6 +58,7 @@ export default async function DashboardPage() {
   const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
   const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
+  const sellerNeedsPhoneVerification = !getVerifiedAuthPhone(user) && (roles.some((role) => ["seller", "organization", "rooftop_gardener"].includes(role)) || Boolean(sellerApplications?.length));
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-24 text-[#173b2d] md:pb-0">
@@ -60,7 +66,7 @@ export default async function DashboardPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <BrandLogo href="/" imageClassName="h-10 w-40 sm:w-48" priority />
           <div className="flex items-center gap-3">
-            <Link href="/profile" className="hidden rounded-full border border-[#dce6da] px-4 py-2 text-sm font-semibold sm:block">প্রোফাইল সেটিংস</Link>
+            <Link href="/account/settings" className="hidden rounded-full border border-[#dce6da] px-4 py-2 text-sm font-semibold sm:block">Account Settings</Link>
             <SignOutButton />
             <span className="max-w-[140px] truncate rounded-full bg-[#eaf4eb] px-4 py-2 text-sm font-bold text-[#126b4f] sm:max-w-[220px]">{name}</span>
           </div>
@@ -68,6 +74,7 @@ export default async function DashboardPage() {
       </header>
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+        {sellerNeedsPhoneVerification && <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-black text-amber-950">Seller Account-এর মোবাইল নম্বর Verify করা হয়নি</p><p className="mt-1 text-sm leading-6 text-amber-900">নতুন পণ্য প্রকাশ ও নিজের Order SMS Notification পেতে Account Information-এ ফোন নম্বর যোগ করে OTP Verify করুন। আপনার বিদ্যমান পণ্য বা অর্ডার এতে বন্ধ হচ্ছে না।</p></div><Link href="/account/phone?next=%2Fdashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-amber-900 px-4 py-2 text-sm font-bold text-white">মোবাইল Verify করুন</Link></div>}
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#a67f25]">AGRIVA • PERSONAL DASHBOARD</p>

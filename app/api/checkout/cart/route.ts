@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
+import { enqueueMarketplaceOrderNotifications } from "@/lib/sms/order-sms-outbox";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
-import { notifyMarketplaceCartSellers } from "@/lib/sms/seller-order-notification";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -23,6 +23,8 @@ export async function POST(request: NextRequest) {
   if (authError || !user) {
     return NextResponse.json({ error: "অর্ডার করতে আগে লগইন করুন।" }, { status: 401 });
   }
+  const verifiedPhone = getVerifiedAuthPhone(user);
+  if (!verifiedPhone) return NextResponse.json({ error: "অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
 
   const body = await request.json().catch(() => null);
   const rawAddress = body?.shippingAddress;
@@ -46,8 +48,7 @@ export async function POST(request: NextRequest) {
   const legacyArea = cleanText(rawAddress.unionOrArea, 120);
   const legacyStreet = cleanText(rawAddress.villageRoadHouse, 250);
 
-  // Guest checkout does not require SMS verification. The phone is collected
-  // for delivery coordination; anonymous users remain buyer-only at the DB layer.
+  // Anonymous guest sessions can verify a phone without creating a password-based account.
 
   const shippingAddress = {
     fullName: cleanText(rawAddress.fullName, 100),
@@ -115,11 +116,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।" }, { status: 400 });
   }
   if (!checkout.idempotentReplay) {
-    const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-    await Promise.allSettled([
-      sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate),
-      notifyMarketplaceCartSellers(checkout.orderIds),
-    ]);
+    await enqueueMarketplaceOrderNotifications({
+      buyerId: user.id,
+      orderIds: checkout.orderIds,
+      checkoutId: String(checkout.checkoutId),
+      total: Number(checkout.total),
+    });
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,

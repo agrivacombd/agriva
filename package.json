@@ -25,6 +25,8 @@
     "test:cv-builder-migration": "node scripts/smoke-cv-builder-migration.mjs",
     "test:checkout-error-safety": "node scripts/smoke-checkout-error-safety.mjs",
     "test:order-confirmation-sms": "node scripts/smoke-order-confirmation-sms.mjs",
+    "test:verified-phone": "node scripts/smoke-verified-phone.mjs",
+    "test:one9-auth-sms-hook": "node scripts/smoke-one9-auth-sms-hook.mjs",
     "test:api-role-hardening": "node scripts/smoke-api-role-hardening.mjs",
     "test:admin-authorization": "node scripts/smoke-admin-authorization.mjs",
     "test:admin-p0-hardening": "node scripts/smoke-admin-p0-permission-hardening.mjs",
@@ -91,7 +93,8 @@
     "test:plant-market-seller-review-supabase": "node scripts/test-plant-market-seller-review-supabase.mjs",
     "test:plant-market-seller-review-browser": "node scripts/browser-qa-plant-market-seller-review.mjs",
     "test:security-definer-api-grants": "node scripts/smoke-security-definer-api-grants.mjs",
-    "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs"
+    "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs",
+    "test:account-settings": "node scripts/smoke-account-settings-profile-changes.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

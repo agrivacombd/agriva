@@ -109,6 +109,8 @@ jobs:
         run: npm run test:checkout-error-safety
       - name: Order confirmation SMS safety regression
         run: npm run test:order-confirmation-sms
+      - name: Verified phone identity and checkout regression
+        run: npm run test:verified-phone
       - name: API role and error disclosure regression test
         run: npm run test:api-role-hardening
       - name: Order notifications and admin click-through regression test
@@ -167,6 +169,8 @@ jobs:
         run: npm run test:seller-verification-phase1
       - name: Admin application history and seller approval regression test
         run: npm run test:admin-application-management
+      - name: Account settings and profile-change request security regression test
+        run: npm run test:account-settings
       - name: Plant Market seller verification workspace regression test
         run: npm run test:plant-market-seller-review
       - name: Client TRUNCATE privilege regression test
@@ -284,6 +288,8 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-buyer-demand-rfq-supabase-fixture.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261128030000_buyer_demand_to_bulk_rfq_transaction.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261128040000_restrict_buyer_demand_phone_column_after_app_rollout.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130100000_order_sms_outbox.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-order-sms-outbox-security.sql
           docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Verify real Auth and PostgREST behavior
@@ -306,6 +312,18 @@ jobs:
           done
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-p0-migrations-assertions.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-delegated-permission-assertions.sql
+
+      - name: Prepare isolated profile change request fixture
+        run: |
+          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
+          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-profile-change-requests-fixture.sql
+
+      - name: Validate profile change request migration and security
+        run: |
+          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130120000_profile_change_requests.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-profile-change-requests-assertions.sql
 
       - name: Validate SECURITY DEFINER API grants and search_path hardening
         run: |

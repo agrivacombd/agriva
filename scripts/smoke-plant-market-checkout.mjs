@@ -72,7 +72,7 @@ must(cartPage.includes("PlantMarketCartClient"), "Plant Market cart page is miss
 must(checkoutPage.includes("PlantMarketCheckoutClient"), "Plant Market checkout page is missing its client");
 must(cartClient.includes("অর্ডারযোগ্য নয়") && cartClient.includes("PlantMarketCheckoutClient") === false,
   "Unavailable cart products must remain visible and removable");
-must(checkoutClient.includes("items.some(item=>item.plant_market_products?.status!==\"active\")"),
+must(checkoutClient.includes("items.some((item) => item.plant_market_products?.status !== \"active\")"),
   "Checkout must be blocked when an unavailable product remains in the cart");
 must(sellerOrders.includes("plant_market_set_order_status") && sellerOrders.includes("plant_market_orders"),
   "Plant Seller order management is not wired to Plant Market orders");

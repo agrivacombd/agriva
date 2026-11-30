@@ -22,6 +22,7 @@ const pageRoutes = [
   "app/admin/jobs/page.tsx",
   "app/admin/opportunities/page.tsx",
   "app/admin/orders/page.tsx",
+  "app/admin/order-sms/page.tsx",
   "app/admin/page.tsx",
   "app/admin/plant-market-products/page.tsx",
   "app/admin/plant-market-applications/page.tsx",
@@ -60,7 +61,7 @@ for (const route of pageRoutes) {
 const shell = readFileSync("components/admin/shell/AdminShell.tsx", "utf8");
 const requiredNavigation = [
   "/admin", "/admin/command-center", "/admin/products", "/admin/categories",
-  "/admin/seed-information", "/admin/orders", "/admin/harvest",
+  "/admin/seed-information", "/admin/orders", "/admin/order-sms", "/admin/harvest",
   "/admin/plant-market-products", "/admin/plant-market-applications", "/admin/green-exchange", "/admin/custom-orders",
   "/admin/users", "/admin/identity-verification", "/admin/seller-applications",
   "/admin/transport", "/admin/jobs", "/admin/finance", "/admin/reports",

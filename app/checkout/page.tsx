@@ -10,6 +10,7 @@ import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 
 type Item = {
   id: string;
@@ -62,6 +63,8 @@ export default function Checkout() {
   const [isGuest, setIsGuest] = useState(false);
   const [message, setMessage] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
+  const [verifiedPhone, setVerifiedPhone] = useState("");
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [orderId, setOrderId] = useState("");
   const idempotencyKeyRef = useRef<string>("");
@@ -76,7 +79,7 @@ export default function Checkout() {
     !item.available || !Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
     item.quantity > Math.min(item.stock, 100) || !Number.isFinite(item.unit_price) || item.unit_price < 0
   );
-  const checkoutDisabled = busy || Boolean(busyItem) || !codEnabled || invalidCart || !delivery || !items.length;
+  const checkoutDisabled = busy || Boolean(busyItem) || !codEnabled || invalidCart || !delivery || !items.length || !verifiedPhone;
 
   const loadCart = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -87,11 +90,15 @@ export default function Checkout() {
       if (!user) {
         // Visiting /checkout directly with no cart must not create a guest Auth user.
         setIsGuest(false);
+        setVerifiedPhone("");
         setItems([]);
         setMessage("আপনার কার্ট খালি। আগে পণ্য কার্টে যোগ করুন।");
         return;
       }
       setIsGuest(Boolean(user.is_anonymous));
+      const accountPhone = getVerifiedAuthPhone(user);
+      setVerifiedPhone(accountPhone ?? "");
+      if (accountPhone) setForm((current) => ({ ...current, phone: accountPhone }));
 
       const [{ data: settings, error: settingsError }, { data: cart, error: cartError }] = await Promise.all([
         supabase.rpc("get_public_site_settings"),
@@ -197,6 +204,11 @@ export default function Checkout() {
     event.preventDefault();
     if (checkoutDisabled || confirmed) return;
     const normalizedPhone = normalizeBangladeshPhone(form.phone);
+    if (!verifiedPhone) {
+      setPhoneVerificationRequired(true);
+      setMessage("অর্ডার নিশ্চিত করতে আগে আপনার মোবাইল নম্বর OTP দিয়ে Verify করুন।");
+      return;
+    }
     if (!normalizedPhone) {
       setMessage("বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।");
       return;
@@ -220,7 +232,10 @@ export default function Checkout() {
         body: JSON.stringify({ shippingAddress: address, idempotencyKey: idempotencyKeyRef.current }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      if (!response.ok) {
+        if (response.status === 428) setPhoneVerificationRequired(true);
+        throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      }
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
       setOrderId(String(result.orderId ?? ""));
@@ -258,6 +273,7 @@ export default function Checkout() {
             {message}
             {confirmed && orderId && <p className="mt-2 break-all text-xs">Checkout reference: {orderId}</p>}
             {needsLogin && <Link href="/login?next=%2Fcheckout" className="ml-2 underline underline-offset-2">লগইন করুন</Link>}
+            {phoneVerificationRequired && <Link href="/account/phone?next=%2Fcheckout" className="ml-2 inline-flex font-black underline underline-offset-2">মোবাইল Verify করুন</Link>}
           </div>
         )}
         {confirmed && <Link href="/orders" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">আমার অর্ডার দেখুন</Link>}
@@ -272,7 +288,9 @@ export default function Checkout() {
                   <Field label="প্রাপকের সম্পূর্ণ নাম *" value={form.name} onChange={value => setField("name", value)} autoComplete="name" />
                   <Field label="মোবাইল নম্বর *" value={form.phone} onChange={value => setField("phone", value)} placeholder="01XXXXXXXXX" type="tel" autoComplete="tel" />
                 </div>
-                {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Guest Checkout: SMS OTP ছাড়াই অর্ডার করতে পারবেন। সচল মোবাইল নম্বর দিন।</p>}
+                {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Quick Checkout: Google/Facebook বা Password দিয়ে Registration লাগবে না। মোবাইল OTP Verify করলে এই Checkout Session আপনার Phone-based AGRIVA Account-এ upgrade হতে পারে; পরে একই নম্বর দিয়ে Login করতে পারবেন।</p>}
+                {!verifiedPhone && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">Order Confirmation SMS পেতে আপনার মোবাইল নম্বর Verify করুন। <Link href="/account/phone?next=%2Fcheckout" className="font-black underline">এখন Verify করুন</Link></p>}
+                {verifiedPhone && <p className="mt-2 text-xs font-semibold text-emerald-800">Order Confirmation SMS যাবে আপনার Verified নম্বরে: {verifiedPhone}। ডেলিভারি নম্বর আলাদা হতে পারে।</p>}
               </section>
 
               <section aria-labelledby="delivery-address-heading" className="border-t border-slate-100 pt-5">
