@@ -54,13 +54,13 @@ assert.match(sellerRevoke, /authorizeSellerAccess\("seller_access\.revoke"\)/);
 assert.match(sellerRevoke, /admin_revoke_market_access/);
 
 const lifecycle = read("supabase/migrations/20261130150000_admin_seller_lifecycle_controls.sql");
-assert.match(lifecycle, /CREATE OR REPLACE FUNCTION private\.has_module_access\(/, "seller suspension must extend the private access-check implementation");
-assert.doesNotMatch(lifecycle, /CREATE OR REPLACE FUNCTION public\.has_module_access\(/, "the public module-access wrapper must remain intact");
-assert.match(lifecycle, /admin_seller_access_controls[\s\S]*?suspended=true/, "module access must deny suspended sellers");
-assert.match(lifecycle, /CREATE OR REPLACE FUNCTION public\.admin_manage_seller_access\(/, "admin seller access RPC must exist");
-assert.match(lifecycle, /CREATE OR REPLACE FUNCTION public\.admin_update_seller_organization\(/, "admin business profile RPC must exist");
-assert.match(lifecycle, /seller_access\.updated/, "seller access changes must be audited");
-assert.match(lifecycle, /seller_profile\.updated/, "business profile changes must be audited");
-assert.match(lifecycle, /public\.is_admin\(\)/, "seller lifecycle RPCs must enforce admin authorization");
+assert.match(lifecycle, /CREATE OR REPLACE FUNCTION private\.has_module_access\(/i, "seller suspension must extend the private access-check implementation");
+assert.doesNotMatch(lifecycle, /CREATE OR REPLACE FUNCTION public\.has_module_access\(/i, "the public module-access wrapper must remain intact");
+assert.match(lifecycle, /admin_seller_access_controls[\s\S]*?suspended=true/i, "module access must deny suspended sellers");
+assert.match(lifecycle, /CREATE OR REPLACE FUNCTION public\.admin_manage_seller_access\(/i, "admin seller access RPC must exist");
+assert.match(lifecycle, /CREATE OR REPLACE FUNCTION public\.admin_update_seller_organization\(/i, "admin business profile RPC must exist");
+assert.match(lifecycle, /seller_access\.updated/i, "seller access changes must be audited");
+assert.match(lifecycle, /seller_profile\.updated/i, "business profile changes must be audited");
+assert.match(lifecycle, /public\.is_admin\(\)/i, "seller lifecycle RPCs must enforce admin authorization");
 
 console.log("Admin security regression: delegated permission semantics, COD positive/negative paths, SECURITY DEFINER search_path and route-to-RPC authorization contracts passed.");
