@@ -110,7 +110,8 @@ BEGIN
         AND existing.scope_id IS NOT DISTINCT FROM p_scope_id
         AND existing.status = 'active'
     );
-    GET DIAGNOSTICS v_changed = v_changed + ROW_COUNT;
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+    v_changed := v_changed + v_rows;
   ELSIF p_action = 'suspend' THEN
     UPDATE public.user_module_grants
     SET status = 'suspended', reason = v_reason
