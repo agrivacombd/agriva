@@ -6,15 +6,15 @@ import { AdminPage, AdminPageHeader, AdminPanel, AdminSectionHeader, AdminTableF
 async function saveSellerAccess(formData: FormData) {
   "use server";
   const userId=String(formData.get("userId")||"");
-  const module=String(formData.get("module")||"");
+  const sellerModule=String(formData.get("module")||"");
   const scopeId=String(formData.get("scopeId")||"")||null;
   const permissions=formData.getAll("permissions").map(String);
   const suspended=formData.get("suspended")==="on";
   const reason=String(formData.get("reason")||"").trim();
-  if (!userId || !["plant_market","marketplace"].includes(module) || reason.length<5) redirect("/admin/seller-access?notice=invalid");
+  if (!userId || !["plant_market","marketplace"].includes(sellerModule) || reason.length<5) redirect("/admin/seller-access?notice=invalid");
   const {supabase}=await requireAdminPage("identity.review");
   const {error}=await supabase.rpc("admin_manage_seller_access",{
-    p_user_id:userId,p_module:module,p_scope_id:scopeId,p_permissions:permissions,p_suspended:suspended,p_reason:reason
+    p_user_id:userId,p_module:sellerModule,p_scope_id:scopeId,p_permissions:permissions,p_suspended:suspended,p_reason:reason
   });
   revalidatePath("/admin/seller-access"); revalidatePath("/admin/audit"); revalidatePath("/dashboard");
   redirect(error?"/admin/seller-access?notice=error":"/admin/seller-access?notice=saved");
