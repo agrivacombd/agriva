@@ -99,6 +99,7 @@ export async function PATCH(request: NextRequest) {
       p_gardener_district: text(body.gardener_district) || null,
       p_gardening_types: gardenerTypes,
       p_experience_note: text(body.experience_note) || null,
+      p_reason: text(body.reason),
     });
     if (error) return NextResponse.json({ error: error.message || "Seller profile could not be updated." }, { status: 400 });
     return NextResponse.json({ result: data });
