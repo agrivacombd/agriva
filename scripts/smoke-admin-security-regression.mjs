@@ -53,7 +53,7 @@ assert.match(sellerRead, /authorizeSellerAccess\("seller_access\.read"\)/);
 assert.match(sellerRevoke, /authorizeSellerAccess\("seller_access\.revoke"\)/);
 assert.match(sellerRevoke, /admin_revoke_market_access/);
 
-const lifecycle = read("supabase/migrations/20261130150000_admin_seller_lifecycle_controls.sql");
+const lifecycle = read("supabase/migrations/20261130072030_admin_seller_lifecycle_controls.sql");
 assert.match(lifecycle, /CREATE OR REPLACE FUNCTION private\.has_module_access\(/i, "seller suspension must extend the private access-check implementation");
 assert.doesNotMatch(lifecycle, /CREATE OR REPLACE FUNCTION public\.has_module_access\(/i, "the public module-access wrapper must remain intact");
 assert.match(lifecycle, /admin_seller_access_controls[\s\S]*?suspended=true/i, "module access must deny suspended sellers");
