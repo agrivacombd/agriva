@@ -41,7 +41,7 @@ export default async function AdminSellerAccessPage({searchParams}:{searchParams
   .in("module",["plant_market","marketplace"]).order("granted_at",{ascending:false}).limit(500);
  const userIds=[...new Set((grants||[]).map(x=>x.user_id))];
  const [{data:profiles},{data:organizations},{data:controls}] = await Promise.all([
-  userIds.length?supabase.from("profiles").select("id,full_name,phone").in("id",userIds):Promise.resolve({data:[] as any[]}),
+  userIds.length?supabase.from("profiles").select("id,full_name").in("id",userIds):Promise.resolve({data:[] as any[]}),
   supabase.from("organizations").select("id,owner_id,name,organization_type,status").in("owner_id",userIds.length?userIds:["00000000-0000-0000-0000-000000000000"]),
   userIds.length?supabase.from("admin_seller_access_controls").select("user_id,module,scope_id,suspended,reason").in("user_id",userIds):Promise.resolve({data:[] as any[]})
  ]);
@@ -60,7 +60,7 @@ export default async function AdminSellerAccessPage({searchParams}:{searchParams
     const current=(grants||[]).filter(g=>g.user_id===uid&&g.module===module&&(g.scope_id||"")===scope&&g.status==="active").map(g=>g.permission);
     return <form action={saveSellerAccess} key={key} className="grid gap-3 border-t border-[var(--admin-border)] p-4 md:grid-cols-[1fr_2fr]">
       <input type="hidden" name="userId" value={uid}/><input type="hidden" name="module" value={module}/><input type="hidden" name="scopeId" value={scope}/>
-      <div><p className="font-semibold">{user?.full_name||"Seller"}</p><p className="text-xs text-[var(--admin-ink-muted)]">{user?.phone||uid}</p><p className="mt-1 text-sm">{module==="plant_market"?"Plant Market":"Marketplace"}{org?" · "+org.name:""}</p><p className="text-xs">Current: {current.length?current.join(", "):"No active permissions"} · {control?.suspended?"Suspended":"Active"}</p></div>
+      <div><p className="font-semibold">{user?.full_name||"Seller"}</p><p className="text-xs text-[var(--admin-ink-muted)]">{uid}</p><p className="mt-1 text-sm">{module==="plant_market"?"Plant Market":"Marketplace"}{org?" · "+org.name:""}</p><p className="text-xs">Current: {current.length?current.join(", "):"No active permissions"} · {control?.suspended?"Suspended":"Active"}</p></div>
       <div className="grid gap-3">
        <div className="flex flex-wrap gap-4">{["read","create","update"].map(p=><label key={p} className="flex items-center gap-2 text-sm"><input type="checkbox" name="permissions" value={p} defaultChecked={current.includes(p)}/>{p}</label>)}</div>
        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="suspended" defaultChecked={!!control?.suspended}/> Suspend seller access (uncheck to reactivate)</label>
