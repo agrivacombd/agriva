@@ -187,8 +187,9 @@ begin
   v_note := v_note || E'\nAdmin note: ' || btrim(p_review_note);
  end if;
 
- -- The existing lifecycle trigger grants the submitted module and records the
- -- append-only approved event. The extra module is granted below.
+ -- The lifecycle trigger records the approved event and synchronizes the
+ -- submitted module's identity profile. The grant loop below explicitly ensures
+ -- complete read/create/update access for every selected module.
  update public.module_access_applications
  set status='approved',
      review_note=left(v_note,1000),
