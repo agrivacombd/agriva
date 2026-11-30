@@ -17,7 +17,7 @@ export async function GET() {
     .select("id,user_id,module,permission,scope_type,scope_id,status,granted_at,expires_at,reason")
     .in("module", ["plant_market", "marketplace"])
     .in("status", ["active", "suspended", "revoked", "expired"])
-    .order("granted_at", { ascending: false }).limit(1500);
+    .order("granted_at", { ascending: false }).limit(1000);
   if (error) return NextResponse.json({ error: "Seller access records could not be loaded." }, { status: 400 });
 
   const rows = grants || [];
@@ -68,7 +68,10 @@ export async function PATCH(request: NextRequest) {
     if (body.module === "marketplace" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(scopeId || "")) {
       return NextResponse.json({ error: "Marketplace organization scope is required." }, { status: 400 });
     }
-    const permissions = Array.isArray(body.permissions) ? body.permissions.filter((value: unknown): value is string => typeof value === "string") : null;
+    const permissions = Array.isArray(body.permissions) ? body.permissions : null;
+    if (action === "update" && (!permissions || permissions.length > 3 || permissions.some((value: unknown) => !["read", "create", "update"].includes(String(value))) || new Set(permissions).size !== permissions.length)) {
+      return NextResponse.json({ error: "Select only unique read, create and update permissions." }, { status: 400 });
+    }
     const { data, error } = await access.supabase.rpc("admin_manage_seller_access", {
       p_user_id: body.user_id,
       p_module: body.module,
@@ -82,6 +85,8 @@ export async function PATCH(request: NextRequest) {
   }
 
   if (body.kind === "profile") {
+    const profileReason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (profileReason.length < 10 || profileReason.length > 500) return NextResponse.json({ error: "Please provide a reason between 10 and 500 characters." }, { status: 400 });
     const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
     const organizationId = body.module === "marketplace" ? String(body.scope_id || "") : null;
     const gardenerTypes = Array.isArray(body.gardening_types) ? body.gardening_types.filter((value: unknown): value is string => typeof value === "string").slice(0, 30) : null;
