@@ -38,6 +38,7 @@ const groups: NavGroup[] = [
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Identity verification", href: "/admin/identity-verification", icon: ShieldCheck },
     { label: "Seller applications", href: "/admin/seller-applications", icon: ClipboardCheck },
+    { label: "Profile change requests", href: "/admin/profile-changes", icon: FileText },
     { label: "Transport", href: "/admin/transport", icon: Truck },
     { label: "Jobs", href: "/admin/jobs", icon: BriefcaseBusiness },
   ]},
