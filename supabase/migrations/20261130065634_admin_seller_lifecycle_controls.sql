@@ -174,7 +174,8 @@ CREATE OR REPLACE FUNCTION public.admin_update_seller_profile(
   p_organization_type text DEFAULT NULL,
   p_gardener_district text DEFAULT NULL,
   p_gardening_types text[] DEFAULT NULL,
-  p_experience_note text DEFAULT NULL
+  p_experience_note text DEFAULT NULL,
+  p_reason text DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -197,7 +198,8 @@ BEGIN
      OR char_length(coalesce(p_business_district, '')) > 100
      OR char_length(coalesce(p_trade_license_number, '')) > 100
      OR char_length(coalesce(p_experience_note, '')) > 2000
-     OR coalesce(cardinality(p_gardening_types), 0) > 30 THEN
+     OR coalesce(cardinality(p_gardening_types), 0) > 30
+     OR char_length(btrim(coalesce(p_reason, ''))) NOT BETWEEN 10 AND 500 THEN
     RAISE EXCEPTION 'Seller profile fields are invalid or exceed their limits' USING ERRCODE = '22023';
   END IF;
   IF NOT EXISTS (
@@ -249,7 +251,8 @@ BEGIN
     v_actor, 'seller_profile.updated', 'profile', p_user_id,
     jsonb_build_object(
       'before', jsonb_build_object('profile', v_before, 'organization', v_org_before),
-      'after', jsonb_build_object('profile', v_after, 'organization', v_org_after)
+      'after', jsonb_build_object('profile', v_after, 'organization', v_org_after),
+      'reason', btrim(p_reason)
     )
   );
 
@@ -260,7 +263,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) TO authenticated;
-REVOKE ALL ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text) TO authenticated;
 
 COMMENT ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) IS
