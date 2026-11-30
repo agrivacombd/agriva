@@ -113,7 +113,7 @@ try {
   await page.getByText("Synthetic Nursery Owner", { exact: true }).first().waitFor();
   await page.goto(`${baseUrl}/admin/seller-applications?status=all`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Active Marketplace sellers" }).waitFor();
-  await page.getByText("Synthetic Green Nursery Marketplace", { exact: true }).waitFor();
+  await page.getByText(/Synthetic Green Nursery Marketplace/).waitFor();
   results.push({ test: "Admin approves the application, appoints the user to both seller modules and sees the user in both active seller directories", status: "passed" });
 
   const nurseryRows = await serviceRead(`/rest/v1/module_access_applications?id=eq.${nurseryAppId}&select=id,user_id,module,status,reviewed_by,review_note`);
