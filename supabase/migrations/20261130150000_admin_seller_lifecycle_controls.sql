@@ -24,7 +24,7 @@ create policy admin_seller_access_controls_admin_read on public.admin_seller_acc
 revoke all on public.admin_seller_access_controls from public,anon,authenticated;
 grant select on public.admin_seller_access_controls to authenticated;
 
-create or replace function public.has_module_access(p_module text,p_permission text,p_scope_type text default 'global',p_scope_id uuid default null)
+create or replace function private.has_module_access(p_module text,p_permission text,p_scope_type text default 'global',p_scope_id uuid default null)
 returns boolean language sql stable security definer
 set search_path = pg_catalog, public, pg_temp
 as $function$
