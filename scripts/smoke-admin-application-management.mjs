@@ -5,7 +5,7 @@ const read = (path) => readFileSync(path, "utf8");
 const ui = read("components/admin/ApplicationManagement.tsx");
 const action = read("lib/admin/application-review.ts");
 const appointment = read("lib/admin/seller-appointment.ts");
-const appointmentMigration = read("supabase/migrations/20261130010000_admin_seller_appointment.sql");
+const appointmentMigration = read("supabase/migrations/20261130063211_admin_seller_appointment.sql");
 const identity = read("app/admin/identity-verification/page.tsx");
 const seller = read("app/admin/seller-applications/page.tsx");
 const migration = read("supabase/migrations/20261127190000_admin_application_history_indexes.sql");
