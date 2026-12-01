@@ -20,8 +20,8 @@
     "test:sslcommerz-payment": "node scripts/smoke-sslcommerz-payment.mjs",
     "test:marketplace-live-inventory": "node scripts/smoke-marketplace-live-inventory.mjs",
     "test:marketplace-seo": "node scripts/smoke-marketplace-seo.mjs",
-    "test:seo-phase1": "node scripts/smoke-seo-phase1.mjs",,
-    "test:sitemap-integrity": "node scripts/smoke-sitemap-integrity.mjs"
+    "test:seo-phase1": "node scripts/smoke-seo-phase1.mjs",
+    "test:sitemap-integrity": "node scripts/smoke-sitemap-integrity.mjs",
     "test:plant-science-catalog": "node scripts/smoke-plant-science-catalog.mjs",
     "test:cv-builder-migration": "node scripts/smoke-cv-builder-migration.mjs",
     "test:checkout-error-safety": "node scripts/smoke-checkout-error-safety.mjs",
