@@ -858,7 +858,7 @@ export default function IdentityVerificationPage() {
                         </div>
                       )}
                       <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3">
-                        <p className="flex items-center gap-2 text-sm font-semibold"><FileUp size={18}/> ঐচ্ছিক সহায়ক নথি</p>
+                        <p className="flex items-center gap-2 text-sm font-semibold"><FileUp size={18}/> সহায়ক নথি {sellerLevel === "verified_business" ? "(অন্তত ১টি আবশ্যক)" : "(ঐচ্ছিক)"}</p>
                         <label className="mt-3 block text-xs font-medium text-[#167453]">মোবাইল ক্যামেরা দিয়ে ছবি তুলুন
                           <input type="file" accept="image/*" capture="environment" onChange={(event) => changeFiles(event.target.files)} className="mt-1 block w-full text-xs"/>
                         </label>
