@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminPage as AdminPageLayout } from "@/components/admin/ui/AdminPrimitives";
+import { getLandingPageQualityChecks } from "@/lib/seo/landing-page-quality";
 import { useCallback, useEffect, useState } from "react";
 
 type Page = {
@@ -96,6 +97,9 @@ export default function SeoPagesClient() {
     setNotice("");
   }
 
+  const qualityChecks = getLandingPageQualityChecks(form);
+  const qualityReady = qualityChecks.every((check) => check.passed);
+
   const field = (key: string, label: string, wide = false) => (
     <label className={wide ? "block text-sm font-semibold md:col-span-2" : "block text-sm font-semibold"}>
       {label}
@@ -124,6 +128,21 @@ export default function SeoPagesClient() {
             <label className="block text-sm font-semibold md:col-span-2">Page content (Markdown)
               <textarea rows={12} value={form.body_markdown || ""} onChange={(event) => setForm({ ...form, body_markdown: event.target.value })} className="mt-1 w-full rounded-xl border p-3 font-mono text-sm font-normal" />
             </label>
+            <section aria-label="SEO content quality checklist" className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-black text-emerald-950">SEO / AEO Content Checklist</h3>
+                <span className={qualityReady ? "rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800" : "rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900"}>
+                  {qualityChecks.filter((check) => check.passed).length}/{qualityChecks.length} complete
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-5 text-slate-600">Indexable page Review / Publish করার আগে unique metadata, সরাসরি উত্তর, প্রয়োজনীয় লেখা, নির্ভরযোগ্য source ও AGRIVA internal link পূরণ করুন। Draft save করা যাবে; incomplete checklist থাকলে workflow এগোবে না।</p>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {qualityChecks.map((check) => <li key={check.key} className="flex items-start gap-2 text-xs">
+                  <span aria-hidden="true" className={check.passed ? "font-black text-emerald-700" : "font-black text-amber-700"}>{check.passed ? "✓" : "○"}</span>
+                  <span className={check.passed ? "text-emerald-900" : "text-slate-700"}>{check.label}</span>
+                </li>)}
+              </ul>
+            </section>
             <div className="md:col-span-2"><p className="text-sm font-bold">FAQ schema entries</p>
               {(form.faq || []).map((item: any, index: number) => <div key={index} className="mt-2 grid gap-2 md:grid-cols-2">
                 <input aria-label="FAQ question" value={item.question} onChange={(event) => setForm({ ...form, faq: form.faq.map((entry: any, i: number) => index === i ? { ...entry, question: event.target.value } : entry) })} placeholder="Question" className="rounded-xl border p-3" />
