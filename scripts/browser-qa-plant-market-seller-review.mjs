@@ -187,6 +187,8 @@ try {
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   assert.equal(await sellerPage.locator('textarea[name="sourceDeclaration"]').inputValue(), "নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।", "Draft must restore source declaration");
+  await sellerPage.getByRole("button", { name: "আগের ধাপ" }).click();
+  // Evidence inputs live on step 3; select files there before moving to the final consent step.
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
   const mobileCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
   await mobileCameraInputs.nth(0).setInputFiles({
@@ -212,6 +214,7 @@ try {
     await sellerPage.getByText(fileName, { exact: true }).waitFor();
   }
   await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
 
   await sellerPage.locator('input[name="policyAccepted"]').check();
   const plantSubmitResponsePromise = sellerPage.waitForResponse((response) =>
