@@ -2,6 +2,10 @@ name: Supabase Free-tier logical backup
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/supabase-free-tier-backup.yml"
   schedule:
     - cron: "0 20 * * 0"
 
@@ -80,7 +84,7 @@ jobs:
           # Supabase CLI excludes managed schemas such as auth and storage.
           npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --role-only -f backup/roles.sql
           npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
-          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" --schema public --data-only --use-copy -f backup/data.sql
           test -s backup/roles.sql
           test -s backup/schema.sql
           test -s backup/data.sql
