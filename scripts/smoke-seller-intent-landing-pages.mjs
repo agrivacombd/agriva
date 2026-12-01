@@ -21,7 +21,7 @@ assert.equal(new Set(titles).size, 7, "Each intent page must have a unique title
 assert.equal(new Set(descriptions).size, 7, "Each intent page must have a unique description");
 assert.equal(new Set(headings).size, 7, "Each intent page must have a unique H1");
 assert.match(data, /alternates: \{ canonical:/, "Every intent page must publish a canonical URL");
-assert.match(data, /robots: \{ index: true, follow: true \}/, "Public intent pages must be indexable");
+assert.match(data, /robots: \{ index: page\.indexable, follow: true \}/, "Each intent page must use its explicit indexability policy");
 assert.match(component, /"@type": "WebPage"/, "Pages must publish WebPage schema");
 assert.match(component, /"@type": "BreadcrumbList"/, "Pages must publish BreadcrumbList schema");
 assert.match(component, /"@type": "Service"/, "Pages must publish relevant Service schema");
