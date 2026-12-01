@@ -13,7 +13,7 @@ const safeLink = (value: unknown) => {
     return parsed.protocol === "https:" && !parsed.username && !parsed.password ? parsed.toString() : null;
   } catch { return null; }
 };
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\\/$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
 
 export async function GET() {
   const access = await requireAdminApi("content.read");
