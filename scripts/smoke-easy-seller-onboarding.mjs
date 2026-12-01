@@ -56,7 +56,7 @@ assert.match(adminQueue, /Request correction/, "Admin must have a correction act
 assert.match(adminQueue, /needs_correction/, "Admin must have a correction queue");
 assert.match(adminQueue, /slice\(0, 20\)/, "Admin must be able to inspect all submitted evidence");
 
-assert.match(mobileE2E, /select\(option\("marketplace"\)\)/, "mobile E2E must cover switching verification modules");
+assert.match(mobileE2E, /selectOption\("marketplace"\)/, "mobile E2E must cover switching verification modules");
 assert.match(mobileE2E, /পরবর্তী ধাপ/, "mobile E2E must use the four-step form");
 assert.match(mobileE2E, /input\[type="file"\]\[capture="environment"\]/, "mobile E2E must exercise camera uploads");
 assert.match(mobileE2E, /evidence_paths\.length, 6/, "mobile E2E must submit more than five files");
