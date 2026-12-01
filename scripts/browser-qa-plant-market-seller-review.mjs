@@ -225,7 +225,7 @@ try {
 
   // Admin requests a correction; the applicant edits and resubmits the same application.
   await page.goto(`${baseUrl}/admin/plant-market-applications?status=pending`, { waitUntil: "domcontentloaded" });
-  const applicantCard = page.locator("article").filter({ hasText: "Synthetic Authenticated Seller" });
+  const applicantCard = page.locator("article").filter({ hasText: submittedRows[0].id });
   await applicantCard.getByRole("textbox", { name: "Review note" }).fill("Please clarify the source declaration for this application.");
   page.once("dialog", (dialog) => dialog.accept());
   await applicantCard.getByRole("button", { name: "Request correction" }).click();
@@ -238,7 +238,7 @@ try {
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("সংশোধিত তথ্য: নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি এবং প্রতিটি চারার উৎসের রেকর্ড সংরক্ষণ করি।");
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
-  await sellerPage.getByText("সংশোধিত আবেদন জমা হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
+  await sellerPage.getByText("সংশোধিত আবেদন আবার জমা হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
   const correctedRows = await serviceRead(`/rest/v1/module_access_applications?id=eq.${submittedRows[0].id}&select=id,status,applicant_data`);
   assert.equal(correctedRows[0].status, "pending", "Correction resubmission must return the same application to pending");
   assert.match(correctedRows[0].applicant_data.source_declaration, /সংশোধিত তথ্য/);
