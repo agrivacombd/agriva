@@ -3,16 +3,18 @@ import { redirect } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Briefcase, Building2, CloudSun, FileText, Flower2, GraduationCap, Megaphone, Microscope, Package, Plus, Settings, ShieldCheck, ShoppingBasket, ShoppingCart, Sprout, Store, TrendingUp, Truck, Wheat, ClipboardList, Newspaper, Sparkles } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
 
-type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
+type Role = "farmer" | "buyer" | "seller" | "wholesaler" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "admin";
 
-const roleInfo: Record<Role, { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
+const roleInfo: Record<Role | "organization", { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
   farmer: { bn: "কৃষক", en: "Farmer", description: "খামার, ফসল, ক্রেতার চাহিদা ও অর্ডার এক জায়গায় পরিচালনা করুন।", links: [{ label: "কৃষক ড্যাশবোর্ড", href: "/dashboard/farmer", icon: Wheat }, { label: "আমার খামার", href: "/farms", icon: Building2 }, { label: "ফসল বিক্রি করুন", href: "/sell-harvest", icon: ShoppingBasket }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands", icon: ClipboardList }, { label: "ফসলের রোগ শনাক্ত", href: "/crop-disease", icon: Microscope }, { label: "আবহাওয়া", href: "/weather", icon: CloudSun }] },
   buyer: { bn: "ক্রেতা", en: "Buyer", description: "কৃষিপণ্য খুঁজুন, অর্ডার ট্র্যাক করুন এবং bulk demand প্রকাশ করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }, { label: "আমার কার্ট", href: "/cart", icon: ShoppingBasket }, { label: "আমার অর্ডার", href: "/orders", icon: Package }, { label: "ক্রেতার চাহিদা ও RFQ", href: "/buyer-demands", icon: ClipboardList }, { label: "পাইকারি অর্ডার", href: "/bulk-orders", icon: Building2 }] },
   seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace-এ পণ্য, স্টক ও ক্রেতার অর্ডার পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store }, { label: "আমার পণ্য", href: "/seller/products", icon: Package }, { label: "অর্ডার ম্যানেজমেন্ট", href: "/seller/orders", icon: ClipboardList }, { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }] },
+  wholesaler: { bn: "পাইকার / Wholesaler", en: "Verified Wholesaler", description: "যাচাইকৃত পাইকার হিসেবে bulk RFQ, কোটেশন ও নির্বাচিত অর্ডার পরিচালনা করুন।", links: [{ label: "কোটেশন ও RFQ", href: "/wholesaler/requests", icon: ClipboardList }, { label: "নির্বাচিত অর্ডার", href: "/wholesaler/orders", icon: Package }, { label: "কৃষকের ফসল", href: "/sell-harvest", icon: Wheat }] },
   reseller: { bn: "রিসেলার", en: "Reseller", description: "আপনার রেফারেল ও বিক্রয় কার্যক্রম পরিচালনা করুন।", links: [{ label: "রিসেলার ড্যাশবোর্ড", href: "/reseller/dashboard", icon: TrendingUp }, { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }] },
   transport: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
   transport_provider: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
@@ -43,16 +45,52 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, { data: wholesalerAccess }] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+    supabase.from("bulk_wholesalers").select("status").eq("user_id", user.id).maybeSingle(),
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
   const storedRoles = (memberships ?? []).map((item) => item.role).filter((role): role is Role => role in roleInfo);
   const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
-  const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
-  const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
+  const allRoles = Array.from(new Set([...(storedRoles.length ? storedRoles : legacyRole), ...(wholesalerAccess?.status === "verified" ? ["wholesaler" as Role] : [])]));
+  const organizationRead = await findMarketplaceOrganizationWithAccess("read");
+  const [organizationCreate, organizationOrders, organizationTeam] = organizationRead.allowed
+    ? await Promise.all([
+        findMarketplaceOrganizationWithAccess("create"),
+        findMarketplaceOrganizationWithAccess("manage_orders"),
+        findMarketplaceOrganizationWithAccess("manage_members"),
+      ])
+    : [null, null, null];
+
+  const roles = allRoles;
+  if (!roles.length && !organizationRead.allowed) roles.push("farmer");
+  const roleCards: { role: Role | "organization"; info: (typeof roleInfo)[Role | "organization"] }[] = roles.map((role) => ({ role, info: roleInfo[role] }));
+  if (organizationRead.allowed) {
+    const organizationLinks = [
+      { label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store },
+      { label: "প্রতিষ্ঠানের পণ্য", href: "/seller/products", icon: Package },
+      ...(organizationCreate?.allowed ? [{ label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }] : []),
+      ...(organizationOrders?.allowed ? [{ label: "অর্ডার ম্যানেজমেন্ট", href: "/seller/orders", icon: ClipboardList }] : []),
+      ...(organizationTeam?.allowed ? [{ label: "টিম ও অনুমতি", href: "/seller/team", icon: Building2 }] : []),
+    ];
+    roleCards.push({
+      role: "organization",
+      info: {
+        ...roleInfo.organization,
+        description: organizationRead.allowed
+          ? "আপনার প্রতিষ্ঠানের অনুমোদিত দায়িত্ব অনুযায়ী পণ্য ও অর্ডার পরিচালনা করুন।"
+          : "Marketplace অনুমোদন সম্পন্ন হলে প্রতিষ্ঠানের কর্মীরা নির্ধারিত দায়িত্ব অনুযায়ী কাজ করতে পারবেন।",
+        links: organizationRead.allowed
+          ? organizationLinks
+          : [
+              { label: "Marketplace", href: "/marketplace", icon: Store },
+              { label: "প্রতিষ্ঠানের যাচাই", href: "/account/verification?module=marketplace", icon: ShieldCheck },
+            ],
+      },
+    });
+  }
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-24 text-[#173b2d] md:pb-0">
