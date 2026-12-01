@@ -50,7 +50,7 @@ export function resolveLandingCanonical(
   }
 }
 
-export function isSafeLandingCtaUrl(value: string | null | undefined, siteUrl = "https://agriva.com.bd"): boolean {
+export function isSafeLandingCtaUrl(value: string | null | undefined): boolean {
   if (!value?.trim()) return false;
   if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return true;
   try {
