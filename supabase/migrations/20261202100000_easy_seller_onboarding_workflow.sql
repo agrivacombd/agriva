@@ -82,6 +82,10 @@ begin
       set status = 'needs_correction', review_note = v_note,
           reviewed_by = auth.uid(), reviewed_at = now(), updated_at = now()
       where id = p_application_id;
+    if v_application.module = 'transport' then
+      update public.transport_partners set verification_note = v_note, reviewed_by = auth.uid(), reviewed_at = now()
+      where user_id = v_application.user_id and verification_status = 'pending';
+    end if;
     return;
   end if;
 
@@ -89,6 +93,17 @@ begin
     set status = p_decision, review_note = v_note,
         reviewed_by = auth.uid(), reviewed_at = now(), updated_at = now()
     where id = p_application_id;
+
+  if v_application.module = 'transport' then
+    update public.transport_partners
+      set verification_status = p_decision,
+          verification_note = coalesce(v_note,''),
+          reviewed_by = auth.uid(), reviewed_at = now()
+      where user_id = v_application.user_id;
+    if not found then
+      raise exception 'Transport partner profile is missing' using errcode = 'P0002';
+    end if;
+  end if;
 
   if p_decision = 'approved' then
     if v_application.module = 'marketplace' then
@@ -166,6 +181,11 @@ begin
         reviewed_at = null,
         updated_at = now()
     where id = p_application_id;
+  if v_application.module = 'transport' then
+    update public.transport_partners
+      set verification_status = 'pending', verification_note = '', reviewed_by = null, reviewed_at = null
+      where user_id = auth.uid();
+  end if;
 end;
 $function$;
 
@@ -198,6 +218,60 @@ drop trigger if exists module_access_application_lifecycle_event on public.modul
 create trigger module_access_application_lifecycle_event
 after update of status on public.module_access_applications
 for each row execute function private.log_seller_application_lifecycle();
+
+-- Create/update the legacy transport-partner profile through an owner-checked RPC.
+-- The same four-step application and Admin review queue now drive transport verification.
+create or replace function public.upsert_transport_partner_identity(
+  p_full_name text,
+  p_phone text,
+  p_district text,
+  p_vehicle_type text,
+  p_capacity_kg numeric,
+  p_vehicle_registration text,
+  p_notes text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth, pg_temp
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'Login required' using errcode = '42501';
+  end if;
+  if char_length(btrim(coalesce(p_full_name,''))) not between 2 and 120
+    or char_length(btrim(coalesce(p_phone,''))) not between 6 and 30
+    or char_length(btrim(coalesce(p_district,''))) not between 1 and 100
+    or p_vehicle_type not in ('van','pickup','truck','covered','refrigerated')
+    or p_capacity_kg is null or p_capacity_kg <= 0
+    or char_length(btrim(coalesce(p_vehicle_registration,''))) not between 2 and 40
+    or char_length(coalesce(p_notes,'')) > 1000 then
+    raise exception 'Invalid transport partner details' using errcode = '22023';
+  end if;
+
+  insert into public.transport_partners(
+    user_id,full_name,phone,district,vehicle_type,capacity_kg,vehicle_registration,notes,verification_status
+  ) values (
+    v_user_id,btrim(p_full_name),btrim(p_phone),btrim(p_district),p_vehicle_type,p_capacity_kg,
+    btrim(p_vehicle_registration),btrim(coalesce(p_notes,'')),'pending'
+  )
+  on conflict(user_id) do update set
+    full_name=excluded.full_name,phone=excluded.phone,district=excluded.district,
+    vehicle_type=excluded.vehicle_type,capacity_kg=excluded.capacity_kg,
+    vehicle_registration=excluded.vehicle_registration,notes=excluded.notes,
+    verification_status='pending',verification_note='',reviewed_by=null,reviewed_at=null
+  where public.transport_partners.verification_status in ('pending','rejected');
+
+  if not found then
+    raise exception 'An already verified or suspended transport profile cannot be overwritten' using errcode = '42501';
+  end if;
+end;
+$function$;
+
+revoke all on function public.upsert_transport_partner_identity(text,text,text,text,numeric,text,text) from public, anon;
+grant execute on function public.upsert_transport_partner_identity(text,text,text,text,numeric,text,text) to authenticated;
 
 -- Applicants may attach additional evidence to an existing application without exposing Storage.
 create or replace function public.append_module_application_evidence(
