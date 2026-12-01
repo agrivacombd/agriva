@@ -14,6 +14,9 @@ assert.match(signupPage, /SignupExperience/, "Signup route must render the actua
 const login = read("app/login/page.tsx");
 const dashboard = read("app/dashboard/page.tsx");
 const moduleAccess = read("lib/authz/module-access.ts");
+const sellerProductsPage = read("app/seller/products/page.tsx");
+const sellerOrdersPage = read("app/seller/orders/page.tsx");
+const organizationMigration = read("supabase/migrations/20261129140000_organization_marketplace_scoped_access.sql");
 const profile = read("app/profile/page.tsx");
 const callback = read("app/auth/callback/route.ts");
 const enumMigration = read("supabase/migrations/20261027212516_expand_public_user_roles.sql");
@@ -27,6 +30,10 @@ for (const role of ["farmer", "buyer", "transport", "job_seeker", "employer", "s
   assert.match(dashboard, new RegExp("\\b" + role + "\\b"), "dashboard should support " + role);
 }
 assert.match(dashboard, /\bseller\b/, "legacy Marketplace sellers remain represented in the dashboard");
+assert.match(dashboard, /from\("bulk_wholesalers"\)\.select\("status"\)/, "dashboard must load the separate wholesaler verification capability");
+assert.match(dashboard, /wholesalerAccess\?\.status === "verified"/, "only verified wholesalers should receive the wholesaler workspace");
+assert.match(dashboard, /href: "\/wholesaler\/requests"/, "verified wholesalers need an RFQ workspace entry");
+assert.match(dashboard, /href: "\/wholesaler\/orders"/, "verified wholesalers need an awarded-orders workspace entry");
 assert.doesNotMatch(signup, /id: "seller"/, "Marketplace seller access must require a separate verified application");
 assert.doesNotMatch(signup, /id: "plant_seller"/, "Plant Market seller access must require a separate verified application");
 assert.doesNotMatch(signup, /id: "admin"/, "admin must not be a self-service signup option");
@@ -86,4 +93,20 @@ const orderTracking = read("components/orders/OrderTracking.tsx");
 assert.match(orderTracking, /order\.status === "completed" \? steps\.length - 1/, "completed buyer orders must show all fulfilment steps complete");
 assert.match(orderTracking, /const terminal = order\.status === "cancelled" \|\| order\.status === "refunded"/, "cancelled/refunded orders must not show an active fulfilment timeline");
 assert.match(orderTracking, /toLocaleString\("bn-BD", \{ timeZone: "Asia\/Dhaka" \}\)/, "buyer order timestamps must use Bangladesh locale/timezone");
+
+assert.match(moduleAccess, /can_manage_organization_marketplace/, "organization workspace must use the database permission function");
+assert.match(moduleAccess, /organizationOwnerId/, "product ownership must remain attributed to the organization owner");
+assert.match(sellerProductsPage, /\.eq\("organization_id", access\.organizationId\)/, "seller catalogue must be scoped to the active organization");
+assert.match(sellerProductsPage, /createAccess\.allowed/, "read-only staff must not see product creation controls");
+assert.match(sellerProductsPage, /updateAccess\.allowed/, "read-only staff must not see product edit controls");
+assert.match(sellerProductsPage, /teamAccess\.allowed/, "team management must be permission-gated");
+assert.match(sellerOrdersPage, /\.eq\("organization_id", access\.organizationId\)/, "seller orders must be scoped to the active organization");
+assert.match(sellerOrdersPage, /teamAccess\.allowed/, "order managers must not receive owner-only team controls");
+assert.match(dashboard, /findMarketplaceOrganizationWithAccess\("read"\)/, "active organization staff must receive a seller workspace");
+assert.match(dashboard, /organizationOrders\?\.allowed/, "order navigation must be permission-gated");
+assert.match(dashboard, /organizationTeam\?\.allowed/, "team navigation must be owner-only");
+assert.match(organizationMigration, /CREATE POLICY "marketplace_orders_parties_read"/, "organization order visibility must be protected by RLS");
+assert.match(organizationMigration, /NEW\.organization_id IS DISTINCT FROM v_organization_id/, "order organization ownership must be derived from its product");
+assert.match(organizationMigration, /member_role IN \('manager', 'catalog_manager'\)/, "catalog writes must be restricted to authorized organization roles");
+
 console.log("Role-based auth, persona dashboard and buyer order tracking regression checks passed.");
