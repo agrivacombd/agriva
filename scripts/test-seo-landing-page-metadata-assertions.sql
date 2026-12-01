@@ -17,6 +17,10 @@ BEGIN
     RAISE EXCEPTION 'Public rendering is missing explicitly granted editorial columns';
   END IF;
 
+  IF has_column_privilege('anon', 'public.seo_landing_pages', 'review_due_at', 'SELECT') THEN
+    RAISE EXCEPTION 'Internal editorial review due dates must not be publicly readable';
+  END IF;
+
   IF has_table_privilege('anon', 'public.seo_landing_pages', 'INSERT')
     OR has_table_privilege('anon', 'public.seo_landing_pages', 'UPDATE')
     OR has_table_privilege('anon', 'public.seo_landing_pages', 'DELETE') THEN
