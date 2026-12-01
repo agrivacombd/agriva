@@ -36,12 +36,21 @@ export async function GET() {
   const profileById = new Map((profiles.data || []).map(profile => [profile.id, profile]));
   const organizationById = new Map((organizations.data || []).map(organization => [organization.id, organization]));
   const gardenerById = new Map((gardeners.data || []).map(profile => [profile.user_id, profile]));
-  const sellers = rows.map(grant => ({
-    ...grant,
-    profile: profileById.get(grant.user_id) || null,
-    organization: grant.scope_id ? organizationById.get(grant.scope_id) || null : null,
-    gardener: gardenerById.get(grant.user_id) || null,
-  }));
+  const controlByKey = new Map((controls.data || []).map(control => [
+    [control.user_id, control.module, control.scope_id || "global"].join(":"),
+    control,
+  ]));
+  const sellers = rows.map(grant => {
+    const control = controlByKey.get([grant.user_id, grant.module, grant.scope_id || "global"].join(":"));
+    const expired = grant.status === "active" && grant.expires_at && new Date(grant.expires_at).getTime() <= Date.now();
+    return {
+      ...grant,
+      status: control?.suspended ? "suspended" : expired ? "expired" : grant.status,
+      profile: profileById.get(grant.user_id) || null,
+      organization: grant.scope_id ? organizationById.get(grant.scope_id) || null : null,
+      gardener: gardenerById.get(grant.user_id) || null,
+    };
+  });
   return NextResponse.json({ sellers });
 }
 
