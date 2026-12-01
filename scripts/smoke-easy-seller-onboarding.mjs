@@ -12,7 +12,7 @@ const adminAction = read("lib/admin/application-review.ts");
 const adminQueue = read("components/admin/ApplicationManagement.tsx");
 const mobileE2E = read("scripts/browser-qa-plant-market-seller-review.mjs");
 
-for (const moduleKey of ["plant_market","marketplace","sell_harvest","transport","farm_management"]) {
+for (const moduleKey of ["plant_market","marketplace","sell_harvest","transport","farm_management","employer"]) {
   assert.match(api, new RegExp('"'+moduleKey+'"'), `API must support ${moduleKey}`);
   assert.match(page, new RegExp('value="'+moduleKey+'"'), `onboarding selector must expose ${moduleKey}`);
 }
