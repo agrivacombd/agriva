@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const route = readFileSync("app/api/feeds/google-merchant.xml/route.ts", "utf8");
+const route = readFileSync("app/feeds/google-merchant.xml/route.ts", "utf8");
 const sitemap = readFileSync("app/sitemap.ts", "utf8");
 const robots = readFileSync("app/robots.ts", "utf8");
 
