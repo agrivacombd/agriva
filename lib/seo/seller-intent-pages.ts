@@ -12,6 +12,7 @@ export type SellerIntentPage = {
   ctaLabel: string;
   ctaHref: string;
   serviceName: string;
+  indexable: boolean;
 };
 
 export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
@@ -33,6 +34,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "Seller আবেদন শুরু করুন",
     ctaHref: "/sell-on-marketplace",
     serviceName: "AGRIVA seller onboarding",
+    indexable: false,
   },
   "sell-online-bangladesh": {
     slug: "sell-online-bangladesh",
@@ -52,6 +54,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "অনলাইনে বিক্রি শুরু করতে আবেদন",
     ctaHref: "/sell-on-marketplace",
     serviceName: "Online agricultural selling in Bangladesh",
+    indexable: false,
   },
   "sell-agricultural-products": {
     slug: "sell-agricultural-products",
@@ -71,6 +74,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "Marketplace Seller আবেদন",
     ctaHref: "/sell-on-marketplace",
     serviceName: "AGRIVA agricultural product marketplace listing",
+    indexable: false,
   },
   "become-agro-dealer": {
     slug: "become-agro-dealer",
@@ -90,6 +94,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "Dealer Seller আবেদন",
     ctaHref: "/sell-on-marketplace",
     serviceName: "AGRIVA agro dealer seller application",
+    indexable: true,
   },
   "agriculture-wholesale-marketplace": {
     slug: "agriculture-wholesale-marketplace",
@@ -109,6 +114,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "কৃষিপণ্যের Marketplace দেখুন",
     ctaHref: "/krishi-bazar",
     serviceName: "AGRIVA agricultural wholesale marketplace discovery",
+    indexable: true,
   },
   "sell-farm-products": {
     slug: "sell-farm-products",
@@ -128,6 +134,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "Sell Harvest দেখুন",
     ctaHref: "/sell-harvest",
     serviceName: "AGRIVA farm harvest selling",
+    indexable: true,
   },
   "sell-seeds-online": {
     slug: "sell-seeds-online",
@@ -147,6 +154,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
     ctaLabel: "Seed Seller আবেদন",
     ctaHref: "/sell-on-marketplace",
     serviceName: "AGRIVA online seed selling",
+    indexable: true,
   },
 };
 
@@ -171,6 +179,6 @@ export function getSellerIntentMetadata(slug: string) {
       description: page.description,
     },
     twitter: { card: "summary" as const, title: page.title, description: page.description },
-    robots: { index: true, follow: true },
+    robots: { index: page.indexable, follow: true },
   };
 }
