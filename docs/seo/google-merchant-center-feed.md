@@ -19,7 +19,7 @@ The feed is generated from the public Marketplace catalogue. It includes only pr
 
 ## Merchant Center setup (manual)
 
-After the code is merged and deployed, add the feed URL as a scheduled fetch in the AGRIVA Google Merchant Center account. Confirm the website domain is verified and claimed, configure accurate shipping and returns policies in Merchant Center, and review diagnostics before enabling listings.
+After the code is merged and deployed, first confirm that the AGRIVA Merchant Center account can target Bangladesh and which marketing methods are enabled for that account. Google’s published country lists distinguish general product-data syncing from free-listing availability; do not assume that a Bangladesh-targeted feed automatically qualifies for free listings. If the account permits a Bangladesh data source, add the feed URL as a scheduled fetch, verify and claim the website domain, configure accurate shipping and returns policies, and review diagnostics before enabling any eligible destination.
 
 Do not submit products until prices, stock, images, landing pages, shipping policies, and business information are accurate. This feed does not invent shipping charges or delivery promises. Merchant Center account configuration and approval are separate from the code deployment.
 
@@ -27,4 +27,4 @@ Do not submit products until prices, stock, images, landing pages, shipping poli
 
 - This feed covers Marketplace products only; Plant Market products are not included.
 - It does not set Google product taxonomy, GTIN, MPN, or shipping attributes because those values must be confirmed from authoritative product/business data.
-- A feed URL does not guarantee free listings, ranking, or product approval.
+- A feed URL does not guarantee free listings, ranking, or product approval. Bangladesh-specific destination eligibility must be confirmed in the actual Merchant Center account before describing this as a free-listing channel.
