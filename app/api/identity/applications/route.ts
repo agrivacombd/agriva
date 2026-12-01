@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
   }
   const input = body as Record<string, unknown>;
   if (!(SUBMIT_MODULES as readonly string[]).includes(String(input.module))) {
-    return NextResponse.json({ error: "Only Marketplace and Plant Market seller applications are supported here." }, { status: 400 });
+    return NextResponse.json({ error: "Select a supported verification module." }, { status: 400 });
   }
 
   const selectedModule = input.module as NewApplicationModule;
@@ -295,8 +295,6 @@ export async function POST(request: NextRequest) {
       evidence_paths: paths,
       evidence_types: types,
     };
-  }
-
   } else if (selectedModule === "sell_harvest") {
     const farmingTypes = Array.isArray(input.farmingTypes) ? input.farmingTypes.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean).slice(0, 10) : [];
     const allowed = new Set(["rice","vegetables","fruits","pulses","oilseeds","spices","flowers","livestock","fishery","mixed"]);
