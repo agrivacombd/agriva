@@ -30,5 +30,6 @@ assert.match(component, /page\.faqs\.map/, "FAQ schema must use the same visible
 assert.match(component, /englishIntro/, "Each page must include English explanatory content");
 assert.match(component, /replace\(\/</, "JSON-LD must escape HTML-sensitive less-than characters");
 assert.match(component, /href=\{page\.ctaHref\}/, "Each page must link to the relevant existing seller workflow");
+for (const slug of routes) assert.ok(sitemap.includes(`/${slug}`), `${slug} must be discoverable from the sitemap`);
 assert.doesNotMatch(data, /NID|national id|identity document/i, "Public landing content must not expose private verification document data");
 console.log("P1 seller intent landing-page regression checks passed.");
