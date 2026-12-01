@@ -243,7 +243,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                   <p className="mt-1 break-all text-[11px] text-[#9aa49b]">Application ID: {app.id}</p>
                 </div>
                 {app.reviewed_at && <div className="rounded-xl bg-[#f5f8f3] px-3 py-2 text-right text-xs">
-                  <p className="font-bold text-[#41634d]">{app.status === "approved" ? "Approved" : "Rejected"}</p>
+                  <p className="font-bold text-[#41634d]">{app.status === "approved" ? "Approved" : app.status === "needs_correction" ? "Correction requested" : app.status === "rejected" ? "Rejected" : "Reviewed"}</p>
                   <p className="mt-1 text-[#718174]">{new Date(app.reviewed_at).toLocaleString("en-GB")}</p>
                   <p className="mt-1 break-all text-[#718174]">By: {app.reviewed_by || "Admin"}</p>
                 </div>}
@@ -252,13 +252,14 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
               <dl className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {Object.entries(app.details).filter(([key]) => key !== "evidence_paths" && key !== "schema_version" && !(isPlant && ["nursery_name","nursery_address","gardening_types","experience_note","operating_model","source_declaration"].includes(key))).map(([key, value]) => (
                   <div key={key} className="min-w-0 rounded-xl bg-[#f8faf6] p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wide text-[#718174]">{key === "seller_category" ? "Seller category" : key.replaceAll("_", " ")}</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-[#718174]">{key === "seller_category" ? "Seller category" : key === "seller_level" ? "Seller level" : key.replaceAll("_", " ")}</dt>
                     <dd className="mt-1 break-words text-sm font-medium">
                       {key === "seller_category"
                         ? SELLER_CATEGORY_LABELS[String(value)] || textValue(value)
                         : key === "evidence_types" && Array.isArray(value)
                           ? value.map((type) => EVIDENCE_TYPE_LABELS[String(type)] || String(type)).join(", ")
-                          : textValue(value)}
+                          : key === "seller_level" ? (value === "verified_business" ? "Verified Business Seller" : "Basic Seller")
+                            : textValue(value)}
                     </dd>
                   </div>
                 ))}
@@ -280,7 +281,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
               </div>}
 
               {app.review_note && <div className="mt-4 rounded-xl border border-rose-100 bg-rose-50 p-3">
-                <p className="text-xs font-bold text-rose-800">Review note / rejection reason</p>
+                <p className="text-xs font-bold text-rose-800">Admin review note / correction request</p>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-rose-900">{app.review_note}</p>
               </div>}
 
