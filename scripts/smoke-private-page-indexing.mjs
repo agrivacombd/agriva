@@ -10,8 +10,12 @@ for (const name of paths) {
     `/${name} should not be indexed`);
 }
 const robots = read("app/robots.ts");
-assert.doesNotMatch(robots, /["']\/dashboard\//,
-  "Dashboard must remain crawlable so search engines can read its noindex directive");
+const oaiRules = robots.match(/userAgent:\s*"OAI-SearchBot"[^]*?disallow:\s*\[([^\]]*)\]/)?.[1] ?? "";
+const wildcardRules = robots.match(/userAgent:\s*"\*"[^]*?disallow:\s*\[([^\]]*)\]/)?.[1] ?? "";
+assert.match(oaiRules, /["']\/dashboard\//,
+  "OAI-SearchBot must not crawl private dashboard routes");
+assert.doesNotMatch(wildcardRules, /["']\/dashboard\//,
+  "Google and other general crawlers must be able to read the dashboard noindex directive");
 const dashboardLayout = read("app/dashboard/layout.tsx");
 assert.match(dashboardLayout, /robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/,
   "Dashboard must explicitly remain noindex");
