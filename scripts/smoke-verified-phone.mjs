@@ -42,8 +42,10 @@ assert.match(dashboard, /sellerNeedsPhoneVerification/, "seller dashboard must s
 assert.match(dashboard, /account\/phone/, "seller reminder must link to phone verification");
 
 const checkoutUi = readFileSync("app/checkout/page.tsx", "utf8");
-assert.match(checkoutUi, /account\/phone\?next=%2Fcheckout/, "Marketplace cart checkout must guide buyers to phone verification");
+assert.match(checkoutUi, /account\/phone\?next=/, "Marketplace cart checkout must guide buyers to phone verification");
+assert.match(checkoutUi, /encodeURIComponent\("\/checkout"\)/, "Marketplace checkout must preserve the return destination during phone verification");
 const plantCheckoutUi = readFileSync("components/plant-market/PlantMarketCheckoutClient.tsx", "utf8");
-assert.match(plantCheckoutUi, /account\/phone\?next=%2Fplant-market%2Fcheckout/, "Plant Market checkout must guide buyers to phone verification");
+assert.match(plantCheckoutUi, /account\/phone\?next=/, "Plant Market checkout must guide buyers to phone verification");
+assert.match(plantCheckoutUi, /encodeURIComponent\("\/plant-market\/checkout"\)/, "Plant Market checkout must preserve the return destination during phone verification");
 
 console.log("AGRIVA verified-phone identity and checkout safety checks passed.");
