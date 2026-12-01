@@ -31,6 +31,9 @@ export default function SellerManagementDashboard() {
   const [editing, setEditing] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [profileDrafts, setProfileDrafts] = useState<Record<string, Record<string, string>>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [moduleFilter, setModuleFilter] = useState<"all" | ModuleKey>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended" | "inactive">("all");
 
   const groups = useMemo<SellerGroup[]>(() => {
     const map = new Map<string, SellerGroup>();
@@ -46,6 +49,27 @@ export default function SellerManagementDashboard() {
     }
     return [...map.values()];
   }, [rows]);
+
+  const visibleGroups = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    return groups.filter((group) => {
+      if (moduleFilter !== "all" && group.module !== moduleFilter) return false;
+      const isSuspended = group.rows.some((row) => row.status === "suspended");
+      const isActive = group.rows.some((row) => row.status === "active");
+      const status = isSuspended ? "suspended" : isActive ? "active" : "inactive";
+      if (statusFilter !== "all" && status !== statusFilter) return false;
+      if (!query) return true;
+      const haystack = [
+        group.profile?.full_name,
+        group.profile?.phone,
+        group.profile?.business_name,
+        group.organization?.name,
+        group.userId,
+        group.gardener?.district,
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+      return haystack.includes(query);
+    });
+  }, [groups, searchQuery, moduleFilter, statusFilter]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -135,15 +159,32 @@ export default function SellerManagementDashboard() {
         description="Plant Market ও Marketplace-এর seller access, permission, suspension এবং business profile পরিচালনা করুন। প্রতিটি পরিবর্তনের কারণ audit log-এ সংরক্ষিত হয়।"
         action={<AdminStatusBadge tone="neutral">{groups.length} seller module records</AdminStatusBadge>}
       />
-      <div className="mb-4 flex justify-end">
-        <button type="button" onClick={() => void load()} disabled={loading} className="min-h-10 rounded-lg border border-[var(--admin-border-strong)] bg-white px-4 text-sm font-semibold disabled:opacity-50">Refresh</button>
+      <div className="mb-4 grid gap-3 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface-muted)] p-3 sm:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
+        <label className="text-xs font-bold text-[var(--admin-ink-muted)]">Search seller, phone, business or ID
+          <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} maxLength={160} placeholder="নাম, ফোন, ব্যবসা বা User ID লিখুন" className="admin-input mt-1 min-h-10 w-full rounded-lg px-3 text-sm font-normal"/>
+        </label>
+        <label className="text-xs font-bold text-[var(--admin-ink-muted)]">Module
+          <select value={moduleFilter} onChange={(event) => setModuleFilter(event.target.value as "all" | ModuleKey)} className="admin-input mt-1 min-h-10 w-full rounded-lg px-3 text-sm font-normal">
+            <option value="all">সব module</option><option value="marketplace">Marketplace</option><option value="plant_market">Plant Market</option>
+          </select>
+        </label>
+        <label className="text-xs font-bold text-[var(--admin-ink-muted)]">Access status
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | "active" | "suspended" | "inactive")} className="admin-input mt-1 min-h-10 w-full rounded-lg px-3 text-sm font-normal">
+            <option value="all">সব status</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="inactive">Revoked / expired</option>
+          </select>
+        </label>
+        <div className="flex items-end justify-between gap-2 sm:justify-end">
+          <span className="pb-2 text-xs text-[var(--admin-ink-muted)]">{visibleGroups.length} / {groups.length}</span>
+          <button type="button" onClick={() => { setSearchQuery(""); setModuleFilter("all"); setStatusFilter("all"); void load(); }} disabled={loading} className="min-h-10 rounded-lg border border-[var(--admin-border-strong)] bg-white px-3 text-sm font-semibold disabled:opacity-50">Reset</button>
+        </div>
       </div>
       {feedback && <div className="mb-4"><AdminNotice tone={feedback.tone === "success" ? "success" : "danger"}>{feedback.text}</AdminNotice></div>}
       {loading && <AdminLoadingState label="Seller access records লোড হচ্ছে…"/>}
       {!loading && loadError && <AdminErrorState title="Seller records লোড করা যায়নি" description={loadError} action={<button type="button" onClick={() => void load()} className="rounded-lg border border-rose-300 bg-white px-3 py-2 font-bold">আবার চেষ্টা করুন</button>}/>}
       {!loading && !loadError && groups.length === 0 && <AdminEmptyState title="কোনো seller access record নেই" description="Admin থেকে Plant Market বা Marketplace seller appoint করলে এখানে দেখা যাবে।"/>}
-      {!loading && !loadError && groups.length > 0 && <div className="space-y-4">
-        {groups.map(group => {
+      {!loading && !loadError && groups.length > 0 && visibleGroups.length === 0 && <AdminEmptyState title="কোনো মিল পাওয়া যায়নি" description="Search বা filter পরিবর্তন করে আবার চেষ্টা করুন।"/>}
+      {!loading && !loadError && visibleGroups.length > 0 && <div className="space-y-4">
+        {visibleGroups.map(group => {
           const activePermissions = group.rows.filter(row => row.status === "active").map(row => row.permission);
           const isSuspended = group.rows.some(row => row.status === "suspended");
           const isActive = activePermissions.length > 0;
