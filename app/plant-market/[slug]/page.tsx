@@ -9,6 +9,7 @@ import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
+import { extractPlantMarketFaqs } from "@/lib/plant-market/faq-from-description";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {slug}=await params;const lookupSlug=resolvePlantProductSlug(slug);const supabase=await createSupabaseServerClient();
@@ -38,6 +39,7 @@ export default async function PlantMarketProductPage({params}:Props){
     .order("created_at",{ascending:false}).limit(4);
   const safeDescription = sanitizeProductDescription(product.description || "");
   const plainDescription = productDescriptionToText(safeDescription);
+  const productFaqs = extractPlantMarketFaqs(safeDescription);
   const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://agriva.com.bd").replace(/\/$/,"");
   const productUrl=`${base}/plant-market/${encodeURIComponent(canonicalSlug)}`;
   const plantProperties:Array<{name:string;value:string|null|undefined}>=[
@@ -56,6 +58,7 @@ export default async function PlantMarketProductPage({params}:Props){
     ...(Array.isArray(product.highlights)?product.highlights.slice(0,5).map((value:string)=>({"@type":"PropertyValue",name:"গাছের বৈশিষ্ট্য",value})):[]),
   ];
   const schema={"@context":"https://schema.org","@type":"Product","@id":`${productUrl}#product`,mainEntityOfPage:{"@id":productUrl},name:product.name,url:productUrl,description:plainDescription||undefined,category:product.category,image:product.image_url?[product.image_url]:undefined,brand:product.brand?{"@type":"Brand",name:product.brand}:undefined,countryOfOrigin:product.origin||undefined,keywords:[product.focus_keyword,...(Array.isArray(product.seo_keywords)?product.seo_keywords:[])].filter(Boolean).join(", ")||undefined,additionalProperty:additionalProperties.length?additionalProperties:undefined,offers:{"@type":"Offer",priceCurrency:"BDT",price:product.price,availability:Number(product.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:productUrl}};
+  const faqSchema = productFaqs.length ? {"@context":"https://schema.org","@type":"FAQPage",mainEntity:productFaqs.map(({question,answer})=>({"@type":"Question",name:question,acceptedAnswer:{"@type":"Answer",text:answer}}))} : null;
   const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"হোম",item:base},{"@type":"ListItem",position:2,name:"Plant Market",item:`${base}/plant-market`},{"@type":"ListItem",position:3,name:product.name,item:productUrl}]};
   const isCurryLeaf = /কারিপাতা|curry[-\s]*leaf|curry[-\s]*patta|kari[-\s]*patta|kadi[-\s]*patta|murraya\s+koenigii|bergera\s+koenigii/i.test([product.name, product.scientific_name, product.slug].filter(Boolean).join(" "));
   const curryLeafFaqs = [
