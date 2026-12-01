@@ -74,6 +74,7 @@ export default function IdentityVerificationPage() {
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadingEvidenceId, setUploadingEvidenceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
@@ -238,6 +239,55 @@ export default function IdentityVerificationPage() {
 
   function removeFile(index: number) {
     setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  }
+
+  async function addApplicationEvidence(applicationId: string, selected: FileList | null) {
+    const chosen = Array.from(selected || []);
+    if (!chosen.length) return;
+    if (chosen.length > MAX_EVIDENCE_FILES || chosen.some((file) => !evidenceMimeType(file) || file.size <= 0 || file.size > MAX_FILE_BYTES) ||
+      chosen.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_EVIDENCE_BYTES) {
+      setError(true);
+      setMessage("JPG, PNG, WebP, HEIC, HEIF বা PDF দিন; প্রতিটি ফাইল ১০ MB এবং এই আপলোড সর্বোচ্চ ৫০ MB হতে পারবে।");
+      return;
+    }
+    setUploadingEvidenceId(applicationId);
+    const supabase = createSupabaseBrowserClient();
+    const auth = await supabase.auth.getUser();
+    if (auth.error || !auth.data.user) {
+      router.push("/login?next=/account/verification");
+      setUploadingEvidenceId(null);
+      return;
+    }
+    const paths: string[] = [];
+    try {
+      for (const file of chosen) {
+        const extension = file.name.toLowerCase().split(".").pop() || "";
+        const contentType = evidenceMimeType(file);
+        if (!contentType) throw new Error("Unsupported document format");
+        const path = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
+        const uploaded = await supabase.storage.from("identity-verification").upload(path, file, { upsert: false, contentType });
+        if (uploaded.error) throw new Error(uploaded.error.message);
+        paths.push(path);
+      }
+      const response = await fetch(`/api/identity/applications/${applicationId}/evidence`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ paths, types: chosen.map(() => "other") }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "নথি যোগ করা যায়নি");
+      setMessage(`${paths.length}টি নতুন নথি আবেদনে যুক্ত হয়েছে।`);
+      setError(false);
+      await load();
+    } catch (cause) {
+      if (paths.length) {
+        const cleanup = await supabase.storage.from("identity-verification").remove(paths);
+        if (cleanup.error) console.error("Additional evidence cleanup failed:", cleanup.error.message);
+      }
+      setError(true);
+      setMessage(cause instanceof Error ? cause.message : "নথি যোগ করা যায়নি");
+    } finally {
+      setUploadingEvidenceId(null);
+    }
   }
 
   function startCorrection(application: Application) {
@@ -500,6 +550,16 @@ export default function IdentityVerificationPage() {
                           <ol className="mt-2 space-y-2">{application.events.map((event) => <li key={event.id} className="border-l-2 border-[#cbdccf] pl-3 text-xs"><b>{({submitted:"আবেদন জমা",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",withdrawn:"প্রত্যাহার",correction_requested:"সংশোধন চাওয়া হয়েছে",resubmitted:"সংশোধিত আবেদন জমা"})[event.event_type] || event.event_type}</b><span className="ml-2 text-[#829084]">{new Date(event.created_at).toLocaleString("bn-BD")}</span>{event.note && <p className="mt-1 text-[#718174]">{event.note}</p>}</li>)}</ol>
                         </details>}
                         {application.status === "needs_correction" && <button type="button" onClick={() => startCorrection(application)} className="min-h-10 rounded-lg bg-[#126b4f] px-3 text-xs font-bold text-white">সংশোধন করে আবার জমা দিন</button>}
+                        {application.status !== "withdrawn" && <div className="w-full rounded-lg border border-dashed border-[#b8cbb7] p-2">
+                          <p className="text-xs font-semibold text-[#496653]">পরে অতিরিক্ত নথি যোগ করুন</p>
+                          <label className="mt-2 block text-xs text-[#126b4f]">ক্যামেরা দিয়ে ছবি তুলুন
+                            <input type="file" accept="image/*" capture="environment" disabled={uploadingEvidenceId === application.id} onChange={(event) => addApplicationEvidence(application.id,event.target.files)} className="mt-1 block w-full"/>
+                          </label>
+                          <label className="mt-2 block text-xs text-slate-600">গ্যালারি / PDF থেকে একাধিক নথি
+                            <input type="file" multiple accept="image/*,.pdf" disabled={uploadingEvidenceId === application.id} onChange={(event) => addApplicationEvidence(application.id,event.target.files)} className="mt-1 block w-full"/>
+                          </label>
+                          {uploadingEvidenceId === application.id && <p className="mt-1 text-xs text-[#126b4f]">নথি নিরাপদে যুক্ত হচ্ছে…</p>}
+                        </div>}
                       </div>
                     ))}
                   </div>
