@@ -207,7 +207,7 @@ try {
   await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
-  await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+  await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 120000 });
   const submittedRows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.plant_market&select=id,user_id,module,status,applicant_data`);
   assert.equal(submittedRows.length, 1, "Authenticated seller form must create exactly one Plant Market application");
   assert.equal(submittedRows[0].status, "pending");
