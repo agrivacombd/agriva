@@ -193,6 +193,11 @@ try {
     { name: "nursery-support-4.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 4\\n%%EOF\\n") },
   ]);
   assert.equal(await sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
+  await sellerPage.getByText("সামনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
+  await sellerPage.getByText("পেছনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
+  for (const fileName of ["synthetic-nid-front.jpg","synthetic-nid-back.jpg","nursery-support-1.pdf","nursery-support-2.pdf","nursery-support-3.pdf","nursery-support-4.pdf"]) {
+    await sellerPage.getByText(fileName, { exact: true }).waitFor();
+  }
   await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
