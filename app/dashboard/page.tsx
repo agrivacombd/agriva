@@ -131,6 +131,7 @@ export default async function DashboardPage() {
                   approved: "অনুমোদিত",
                   rejected: "অনুমোদিত হয়নি",
                   needs_correction: "তথ্য সংশোধন প্রয়োজন",
+                  withdrawn: "আবেদন প্রত্যাহার করা হয়েছে",
                 };
                 const tone = status === "approved"
                   ? "bg-emerald-50 text-emerald-800"
@@ -158,7 +159,7 @@ export default async function DashboardPage() {
                     {(status === "needs_correction" || status === "rejected") && application.review_note && (
                       <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">{application.review_note}</p>
                     )}
-                    <Link href="/account/verification" className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#126b4f] hover:underline">
+                    <Link href={`/account/verification?module=${application.module}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#126b4f] hover:underline">
                       আবেদন দেখুন / নথি আপডেট করুন <span aria-hidden="true">→</span>
                     </Link>
                   </article>
