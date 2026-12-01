@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, FileUp, LoaderCircle, ShieldCheck, Sprout, Store, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -16,8 +16,8 @@ import {
   OPERATING_MODELS,
 } from "@/lib/seller-verification/catalog";
 
-type Module = "plant_market" | "marketplace" | "employer" | "transport" | "sell_harvest";
-type Application = { id: string; module: Module; status: string; review_note: string | null; created_at: string };
+type Module = "plant_market" | "marketplace" | "sell_harvest" | "transport" | "farm_management";
+type Application = { id: string; module: Module; status: string; review_note: string | null; applicant_data?: Record<string, unknown>; events?: { id: string; event_type: string; note: string | null; created_at: string }[]; created_at: string };
 type EvidenceFile = { file: File; type: string };
 
 const MAX_EVIDENCE_FILES = 20;
@@ -46,7 +46,8 @@ const statusLabel: Record<string, string> = {
   pending: "পর্যালোচনার অপেক্ষায়",
   under_review: "পর্যালোচনা চলছে",
   approved: "অনুমোদিত",
-  rejected: "সংশোধন প্রয়োজন",
+  rejected: "প্রত্যাখ্যাত",
+  needs_correction: "সংশোধন প্রয়োজন",
   withdrawn: "প্রত্যাহার করা হয়েছে",
 };
 
@@ -57,6 +58,14 @@ export default function IdentityVerificationPage() {
   const router = useRouter();
   const [module, setModule] = useState<Module>("plant_market");
   const [sellerCategory, setSellerCategory] = useState<string>("hobby_gardener");
+  const [sellerLevel, setSellerLevel] = useState<"basic" | "verified_business">("basic");
+  const [step, setStep] = useState(1);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [draftNotice, setDraftNotice] = useState("");
+  const [draftData, setDraftData] = useState<Record<string, unknown> | null>(null);
+  const [editingApplicationId, setEditingApplicationId] = useState<string | null>(null);
+  const [existingEvidencePaths, setExistingEvidencePaths] = useState<string[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
   const [applications, setApplications] = useState<Application[]>([]);
   const [files, setFiles] = useState<EvidenceFile[]>([]);
   const [identityDocumentType, setIdentityDocumentType] = useState("nid");
@@ -93,10 +102,15 @@ export default function IdentityVerificationPage() {
     }
   }, []);
 
-  function changeModule(next: "marketplace" | "plant_market") {
+  function changeModule(next: Module) {
     setModule(next);
     setSellerCategory(defaultCategory(next));
     setFiles([]);
+    setStep(1);
+    setEditingApplicationId(null);
+    setExistingEvidencePaths([]);
+    setDraftData(null);
+    setDraftSavedAt(null);
     setMessage("");
     setError(false);
   }
