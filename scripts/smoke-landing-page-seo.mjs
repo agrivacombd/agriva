@@ -68,7 +68,7 @@ const longBody = [
   "## পরিচিতি",
   "এই কৃষি গাইডে বাংলাদেশের কৃষকদের জন্য বীজ নির্বাচন, জমির প্রস্তুতি, পরিচর্যা, সেচ, সার ব্যবস্থাপনা এবং ফসল সংগ্রহের ব্যবহারিক পরামর্শ দেওয়া হয়েছে। স্থানীয় মাটি, মৌসুম, জাত এবং আবহাওয়ার পার্থক্য বুঝে সিদ্ধান্ত নেওয়া জরুরি।",
   "## করণীয়",
-  "চাষ শুরু করার আগে বীজের উৎস ও জাত যাচাই করুন। জমির অবস্থা অনুযায়ী স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন। প্রয়োজনীয় তথ্য নথিভুক্ত রাখুন এবং ফলাফল দেখে পরবর্তী মৌসুমের পরিকল্পনা করুন।",
+  "চাষ শুরু করার আগে বীজের উৎস ও জাত যাচাই করুন। জমির অবস্থা অনুযায়ী স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন। প্রয়োজনীয় তথ্য নথিভুক্ত রাখুন এবং ফলাফল দেখে পরবর্তী মৌসুমের পরিকল্পনা করুন। নিয়মিত পর্যবেক্ষণ করলে রোগবালাই ও পানির অপচয় কমাতে সহায়তা পাওয়া যায়।",
   "[BRRI তথ্যসূত্র](https://brri.gov.bd/) এবং [AGRIVA বীজের তালিকা](/marketplace/category/seeds) দেখুন।",
 ].join("\\n");
 const qualityInput = {
@@ -81,7 +81,7 @@ const qualityInput = {
 };
 assert.equal(quality.landingPageReadyForReview(qualityInput), true);
 assert.equal(quality.landingPageReadyForReview({ ...qualityInput, body_markdown: longBody.replace("[BRRI তথ্যসূত্র](https://brri.gov.bd/)", "BRRI") }), false);
-assert.equal(quality.landingPageReadyForReview({ ...qualityInput, noindex: true, meta_title: "", meta_description: "", hero_description: "", body_markdown: "শুধু ত্রিশ শব্দের মতো সংক্ষিপ্ত লেখা দিয়ে noindex draft-ও পরীক্ষা করা যায় এবং প্রয়োজনীয় তথ্য এখানে রাখা হয়েছে।" }), true);
+assert.equal(quality.landingPageReadyForReview({ ...qualityInput, noindex: true, meta_title: "", meta_description: "", hero_description: "", body_markdown: "শুধু ত্রিশ শব্দের মতো সংক্ষিপ্ত লেখা দিয়ে noindex draft-ও পরীক্ষা করা যায় এবং প্রয়োজনীয় তথ্য এখানে রাখা হয়েছে। ব্যবহারকারী যেন সহজে পরবর্তী পদক্ষেপ বুঝতে পারেন সেটিও গুরুত্বপূর্ণ।" }), true);
 const workflow = readFileSync(new URL("../app/api/admin/seo-pages/workflow/route.ts", import.meta.url), "utf8");
 assert.match(workflow, /getLandingPageQualityChecks/);
 assert.match(workflow, /missingChecks/);
