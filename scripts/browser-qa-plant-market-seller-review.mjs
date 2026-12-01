@@ -279,12 +279,19 @@ try {
       await sellerPage.locator('input[name="farmingTypes"][value="rice"]').check();
       await sellerPage.locator('textarea[name="farmDescription"]').fill("আমরা নিজস্ব জমিতে মৌসুমি ধান উৎপাদন করি এবং ফসলের পরিমাণ ও সংগ্রহের তথ্য সংরক্ষণ করি।");
     } else if (module === "transport") {
-      await sellerPage.locator('input[name="vehicleTypes"][value="truck"]').check();
+      await sellerPage.locator('select[name="vehicleType"]').selectOption("truck");
+      await sellerPage.locator('input[name="capacityKg"]').fill("5000");
+      await sellerPage.locator('input[name="vehicleRegistration"]').fill("DINA-TRUCK-1234");
       await sellerPage.locator('textarea[name="serviceArea"]').fill("দিনাজপুর সদর, বিরল ও পার্শ্ববর্তী উপজেলায় কৃষিপণ্য পরিবহন সেবা দিই।");
-    } else {
+    } else if (module === "farm_management") {
       await sellerPage.locator('input[name="farmName"]').fill("Synthetic Farm Management Unit");
       await sellerPage.locator('input[name="farmSize"]').fill("২ একর");
       await sellerPage.locator('textarea[name="farmDescription"]').fill("এই খামারে ফসল উৎপাদন, শ্রমিক ব্যবস্থাপনা ও মৌসুমি কৃষি কার্যক্রম পরিচালনা করা হয়।");
+    } else {
+      await sellerPage.locator('input[name="employerName"]').fill("Synthetic AGRIVA Employer Ltd");
+      await sellerPage.locator('input[name="employerAddress"]').fill("দিনাজপুর সদর, দিনাজপুর");
+      await sellerPage.locator('input[name="hiringTypes"][value="full_time"]').check();
+      await sellerPage.locator('textarea[name="employerDescription"]').fill("আমাদের কৃষি প্রতিষ্ঠানে মৌসুমি ও পূর্ণকালীন কর্মী নিয়োগের প্রয়োজন রয়েছে।");
     }
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
     await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্ব উৎপাদন ও স্থানীয় কৃষি কার্যক্রমের সত্য তথ্য ও উৎস সংরক্ষণ করি।");
@@ -303,6 +310,7 @@ try {
   await submitAdditionalModule("sell_harvest");
   await submitAdditionalModule("transport");
   await submitAdditionalModule("farm_management");
+  await submitAdditionalModule("employer");
   await sellerContext.close();
 
   assert.deepEqual(pageErrors, [], `Uncaught browser runtime errors: ${pageErrors.join("; ")}`);
