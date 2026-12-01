@@ -65,6 +65,7 @@ export default function IdentityVerificationPage() {
   const [draftData, setDraftData] = useState<Record<string, unknown> | null>(null);
   const [editingApplicationId, setEditingApplicationId] = useState<string | null>(null);
   const [existingEvidencePaths, setExistingEvidencePaths] = useState<string[]>([]);
+  const [existingEvidenceTypes, setExistingEvidenceTypes] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const [applications, setApplications] = useState<Application[]>([]);
   const [files, setFiles] = useState<EvidenceFile[]>([]);
@@ -189,6 +190,7 @@ export default function IdentityVerificationPage() {
     setStep(1);
     setEditingApplicationId(null);
     setExistingEvidencePaths([]);
+    setExistingEvidenceTypes([]);
     setDraftData(null);
     setDraftSavedAt(null);
     setMessage("");
@@ -233,7 +235,17 @@ export default function IdentityVerificationPage() {
     event.preventDefault();
     const formElement = event.currentTarget;
     if (busy) return;
-    if (files.length < 1 || files.length > MAX_EVIDENCE_FILES) {
+    for (let currentStep = 1; currentStep <= 4; currentStep += 1) {
+      const invalid = formElement.querySelector<HTMLElement>(`[data-onboarding-step="${currentStep}"] :invalid`);
+      if (invalid) {
+        setStep(currentStep);
+        setError(true);
+        setMessage("এই ধাপের প্রয়োজনীয় তথ্য পূরণ করুন।");
+        requestAnimationFrame(() => (invalid as HTMLInputElement).reportValidity?.());
+        return;
+      }
+    }
+    if (files.length < 1 && existingEvidencePaths.length === 0) {
       setError(true);
       setMessage(`কমপক্ষে ১টি এবং সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি নির্বাচন করুন।`);
       return;
@@ -246,7 +258,8 @@ export default function IdentityVerificationPage() {
     }
 
     const requiredIdentityEvidence = identityDocumentType === "nid" ? ["nid_front", "nid_back"] : ["alternate_identity"];
-    if (!requiredIdentityEvidence.every((type) => files.some((item) => item.type === type))) {
+    const availableEvidenceTypes = files.length ? files.map((item) => item.type) : existingEvidenceTypes;
+    if (!requiredIdentityEvidence.every((type) => availableEvidenceTypes.includes(type))) {
       setError(true);
       setMessage(identityDocumentType === "nid" ? "NID-এর সামনের ও পেছনের অংশ আলাদা করে নির্বাচন করুন।" : "বিকল্প পরিচয়পত্রের অন্তত একটি পরিষ্কার ছবি বা PDF নির্বাচন করুন।");
       return;
@@ -266,7 +279,7 @@ export default function IdentityVerificationPage() {
         return;
       }
 
-      const evidencePaths: string[] = [];
+      const evidencePaths: string[] = files.length ? [] : [...existingEvidencePaths];
       for (const [index, item] of files.entries()) {
         const extension = item.file.name.toLowerCase().split(".").pop() || "";
         const contentType = evidenceMimeType(item.file);
@@ -299,7 +312,9 @@ export default function IdentityVerificationPage() {
         sourceDeclaration: form.get("sourceDeclaration"),
         policyAccepted: form.get("policyAccepted") === "on",
         evidencePaths,
-        evidenceTypes: files.map((item) => item.type),
+        evidenceTypes: files.length ? files.map((item) => item.type) : existingEvidenceTypes,
+        sellerLevel,
+        ...(editingApplicationId ? { resubmitApplicationId: editingApplicationId } : {}),
       };
 
       if (module === "plant_market") {
@@ -308,12 +323,23 @@ export default function IdentityVerificationPage() {
         payload.operatingModel = form.get("operatingModel");
         payload.nurseryName = form.get("nurseryName");
         payload.nurseryAddress = form.get("nurseryAddress");
-      } else {
+      } else if (module === "marketplace") {
         payload.organizationName = form.get("organizationName");
         payload.businessAddress = form.get("fullAddress");
         payload.businessDescription = form.get("businessDescription");
         payload.tradeLicense = form.get("tradeLicense");
         payload.website = form.get("website");
+      } else if (module === "sell_harvest") {
+        payload.farmingTypes = form.getAll("farmingTypes");
+        payload.farmDescription = form.get("farmDescription");
+      } else if (module === "transport") {
+        payload.vehicleTypes = form.getAll("vehicleTypes");
+        payload.serviceArea = form.get("serviceArea");
+        payload.organizationName = form.get("organizationName");
+      } else {
+        payload.farmName = form.get("farmName");
+        payload.farmSize = form.get("farmSize");
+        payload.farmDescription = form.get("farmDescription");
       }
 
       const response = await fetch("/api/identity/applications", {
@@ -326,12 +352,21 @@ export default function IdentityVerificationPage() {
 
       uploadedPaths.length = 0;
       setFiles([]);
+      setEditingApplicationId(null);
+      setExistingEvidencePaths([]);
+      setExistingEvidenceTypes([]);
+      await fetch(`/api/identity/drafts?module=${module}`, { method: "DELETE" }).catch(() => undefined);
+      setDraftData(null);
+      setDraftSavedAt(null);
+      setDraftNotice("");
       formElement.reset();
       setDistrict("");
       setUpazila("");
       setIdentityDocumentType("nid");
       setSellerCategory(defaultCategory(module));
-      setMessage("আপনার আবেদন জমা হয়েছে। Admin review সম্পন্ন না হওয়া পর্যন্ত সংশ্লিষ্ট মার্কেটে বিক্রির অনুমতি সক্রিয় হবে না।");
+      setSellerLevel(module === "marketplace" ? "verified_business" : "basic");
+      setStep(1);
+      setMessage(editingApplicationId ? "সংশোধিত আবেদন আবার জমা হয়েছে।" : "আপনার আবেদন জমা হয়েছে। Admin review সম্পন্ন না হওয়া পর্যন্ত সংশ্লিষ্ট module-এ অনুমতি সক্রিয় হবে না।");
       await load();
     } catch (cause) {
       if (supabaseClient && uploadedPaths.length) {
