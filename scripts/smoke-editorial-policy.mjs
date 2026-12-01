@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const page = readFileSync("app/editorial-policy/page.tsx", "utf8");
 const blog = readFileSync("app/blog/page.tsx", "utf8");
 const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
+const sitemap = readFileSync("app/sitemap.ts", "utf8");
 
 assert.match(page, /title: "সম্পাদকীয় নীতি ও তথ্য যাচাই \| AGRIVA"/);
 assert.match(page, /alternates: \{ canonical: "\/editorial-policy" \}/);
