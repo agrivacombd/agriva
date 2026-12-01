@@ -13,6 +13,31 @@ type SitemapLandingPage = { slug: string; updated_at: string | null };
 type SitemapArticle = { slug: string; updated_at: string | null };
 const isValidSlug = (slug: unknown): slug is string => typeof slug === "string" && /^[a-z0-9\u0980-\u09ff]+(?:-[a-z0-9\u0980-\u09ff]+)*$/.test(slug);
 
+
+export function dedupeSitemapEntries(
+  entries: MetadataRoute.Sitemap,
+  baseUrl: string,
+): MetadataRoute.Sitemap {
+  const origin = new URL(baseUrl).origin;
+  const seen = new Set<string>();
+
+  return entries.filter((entry) => {
+    try {
+      const parsed = new URL(entry.url);
+      // A sitemap should contain canonical, same-origin URLs without query strings or fragments.
+      if (parsed.origin !== origin || parsed.search || parsed.hash) return false;
+
+      const canonicalPath = parsed.pathname.replace(/\\/+$/, "") || "/";
+      const key = `${parsed.origin}${canonicalPath}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 const SITEMAP_PAGE_SIZE = 1000;
 
 type SitemapPageResult<T> = {
@@ -57,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     try {
       const publicDb = createClient(url, key);
       const { data, error } = await publicDb.from("crop_health_feed").select("slug,published_at").order("published_at", { ascending: false }).limit(1000);
-      if (!error) publishedCropFeed = data || [];
+      if (!error) publishedCropFeed = (data || []).filter((item) => isValidSlug(item.slug));
     } catch (error) {
       console.error("Public crop feed sitemap unavailable:", error);
     }
@@ -174,7 +199,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/terms-of-service`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     ...staticUrls,
     ...categoryUrls,
     ...publishedCropFeed.map((item) => ({ url: `${base}/crop-disease/feed/${item.slug}`, lastModified: new Date(item.published_at), changeFrequency: "monthly" as const, priority: 0.65 })),
@@ -218,4 +243,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     })),
   ];
+
+  return dedupeSitemapEntries(entries, base);
 }
