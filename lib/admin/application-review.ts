@@ -14,7 +14,10 @@ export async function reviewModuleApplication(formData: FormData) {
   if (decision !== "approved" && decision !== "rejected" && decision !== "request_correction") {
     throw new Error("Invalid review decision.");
   }
-  if ((decision === "rejected" || decision === "request_correction") && reviewNote.length < 5) {
+  if (decision === "rejected" && reviewNote.length < 5) {
+    throw new Error("Please provide a review note (at least 5 characters).");
+  }
+  if (decision === "request_correction" && reviewNote.length < 5) {
     throw new Error("Please provide a review note (at least 5 characters).");
   }
 
