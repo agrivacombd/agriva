@@ -96,11 +96,91 @@ export default function IdentityVerificationPage() {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("module");
-    if (requested === "marketplace" || requested === "plant_market") {
+    if (["marketplace", "plant_market", "sell_harvest", "transport", "farm_management"].includes(requested || "")) {
       setModule(requested);
       setSellerCategory(defaultCategory(requested));
     }
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/identity/drafts?module=${module}`, { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Draft could not be loaded");
+        if (!active) return;
+        if (data.prefill && formRef.current) {
+          const name = data.prefill.name || "";
+          const phone = data.prefill.phone || "";
+          const nameField = formRef.current.elements.namedItem("contactName") as HTMLInputElement | null;
+          const phoneField = formRef.current.elements.namedItem("contactPhone") as HTMLInputElement | null;
+          if (nameField && !nameField.value) nameField.value = name;
+          if (phoneField && !phoneField.value) phoneField.value = phone;
+        }
+        const draft = data.draft?.draft_data;
+        setDraftData(draft && typeof draft === "object" ? draft : null);
+        setDraftSavedAt(data.draft?.updated_at || null);
+      })
+      .catch(() => { if (active) setDraftNotice("আগের Draft লোড করা যায়নি। আবার চেষ্টা করুন।"); });
+    return () => { active = false; };
+  }, [module]);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || !draftData || loading || hasOpen) return;
+    for (const [name, value] of Object.entries(draftData)) {
+      const field = form.elements.namedItem(name);
+      if (!field) continue;
+      if (name === "district" && typeof value === "string") setDistrict(value);
+      if (name === "upazila" && typeof value === "string") setUpazila(value);
+      if (name === "sellerCategory" && typeof value === "string") setSellerCategory(value);
+      if (name === "sellerLevel" && (value === "basic" || value === "verified_business")) setSellerLevel(value);
+      if (name === "identityDocumentType" && typeof value === "string") setIdentityDocumentType(value);
+      if (field instanceof RadioNodeList) {
+        const values = Array.isArray(value) ? value.map(String) : [String(value)];
+        for (const control of Array.from(field)) {
+          const input = control as HTMLInputElement;
+          if (input.type === "checkbox") input.checked = values.includes(input.value);
+          else if (input.type === "radio") input.checked = values.includes(input.value);
+        }
+      } else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
+        if (field.type !== "file" && field.type !== "checkbox") field.value = Array.isArray(value) ? String(value[0] || "") : String(value ?? "");
+        if (field instanceof HTMLInputElement && field.type === "checkbox") field.checked = value === true;
+      }
+    }
+    setDraftNotice("আপনার আগের Draft ফিরিয়ে আনা হয়েছে। প্রয়োজন হলে তথ্য পরিবর্তন করুন।");
+  }, [draftData, loading, hasOpen]);
+
+  async function saveDraft() {
+    const form = formRef.current;
+    if (!form) return;
+    const draft: Record<string, unknown> = { module, sellerLevel, identityDocumentType };
+    const grouped = new Map<string, string[]>();
+    for (const element of Array.from(form.elements)) {
+      const field = element as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+      if (!field.name || field.type === "file") continue;
+      if (field instanceof HTMLInputElement && field.type === "checkbox") {
+        if (field.checked) grouped.set(field.name, [...(grouped.get(field.name) || []), field.value || "on"]);
+        else if (field.name === "policyAccepted") draft.policyAccepted = false;
+      } else {
+        draft[field.name] = field.value;
+      }
+    }
+    for (const [name, values] of grouped) draft[name] = name === "policyAccepted" ? true : values;
+    draft.sellerCategory = sellerCategory;
+    draft.district = district;
+    draft.upazila = upazila;
+    const response = await fetch("/api/identity/drafts", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ module, draftData: draft }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Draft save failed");
+    setDraftData(draft);
+    setDraftSavedAt(result.draft.updated_at);
+    setDraftNotice("Draft নিরাপদে সংরক্ষণ হয়েছে। পরে এসে এখান থেকেই চালিয়ে যেতে পারবেন। নির্বাচিত ফাইলগুলো নিরাপত্তার জন্য Draft-এ রাখা হয়নি; জমা দেওয়ার আগে আবার নির্বাচন করুন।");
+  }
 
   function changeModule(next: Module) {
     setModule(next);
