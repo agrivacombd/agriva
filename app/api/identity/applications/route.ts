@@ -318,12 +318,14 @@ export async function POST(request: NextRequest) {
       vehicleRegistration.length < 2) {
       return NextResponse.json({ error: "যানবাহনের ধরন, বহনক্ষমতা, নিবন্ধন নম্বর ও সেবার এলাকা সঠিকভাবে দিন।" }, { status: 400 });
     }
-    const { error: transportProfileError } = await supabase.rpc("upsert_transport_partner_identity", {
-      p_full_name: contactName, p_phone: contactPhone.replace(/[\s()-]/g, ""),
-      p_district: district, p_vehicle_type: vehicleType, p_capacity_kg: capacityKg,
-      p_vehicle_registration: vehicleRegistration, p_notes: serviceArea,
-    });
-    if (transportProfileError) return NextResponse.json({ error: "Transport partner details could not be saved" }, { status: 409 });
+    if (!resubmitApplicationId) {
+      const { error: transportProfileError } = await supabase.rpc("upsert_transport_partner_identity", {
+        p_full_name: contactName, p_phone: contactPhone.replace(/[\s()-]/g, ""),
+        p_district: district, p_vehicle_type: vehicleType, p_capacity_kg: capacityKg,
+        p_vehicle_registration: vehicleRegistration, p_notes: serviceArea,
+      });
+      if (transportProfileError) return NextResponse.json({ error: "Transport partner details could not be saved" }, { status: 409 });
+    }
     applicantType = "transport_partner";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
       contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
