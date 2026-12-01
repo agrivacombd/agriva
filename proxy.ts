@@ -18,6 +18,7 @@ const PRIVATE_NOINDEX_ROUTE_PREFIXES = [
   "/admin", "/super-admin", "/dashboard", "/seller", "/plant-seller",
   "/account", "/profile", "/orders", "/farms", "/farmer", "/reseller",
   "/wholesaler", "/auth", "/login", "/signup", "/checkout", "/cart",
+  "/plant-market/checkout", "/plant-market/orders",
 ] as const;
 
 function shouldNoindexPrivateRoute(pathname: string): boolean {
