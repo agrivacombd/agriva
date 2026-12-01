@@ -10,11 +10,18 @@ type Page = {
   hero_title: string | null; hero_description: string | null; body_markdown: string;
   faq: { question: string; answer: string }[]; cta_label: string | null;
   cta_url: string | null; status: string;
+  page_type: string; search_intent: string; locale: string; primary_keyword: string | null;
+  secondary_keywords: string[]; topic_cluster: string | null; audience: string | null;
+  source_links: { label: string; url: string }[]; related_urls: string[];
+  author_name: string | null; reviewer_name: string | null; hero_image_url: string | null; hero_image_alt: string | null;
 };
 const blank = {
   title: "", slug: "", meta_title: "", meta_description: "", canonical_url: "",
   noindex: false, hero_title: "", hero_description: "", body_markdown: "",
   faq: [] as { question: string; answer: string }[], cta_label: "", cta_url: "",
+  page_type: "guide", search_intent: "informational", locale: "bn-BD", primary_keyword: "",
+  secondary_keywords: "", topic_cluster: "", audience: "", source_links: [] as { label: string; url: string }[],
+  related_urls: "", author_name: "", reviewer_name: "", hero_image_url: "", hero_image_alt: "",
 };
 
 async function readResponse(response: Response) {
@@ -55,7 +62,7 @@ export default function SeoPagesClient() {
     try {
       const response = await fetch("/api/admin/seo-pages", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, id: editing }),
+        body: JSON.stringify({ ...form, id: editing, secondary_keywords: String(form.secondary_keywords || "").split(",").map((value: string) => value.trim()).filter(Boolean), related_urls: String(form.related_urls || "").split(",").map((value: string) => value.trim()).filter(Boolean) }),
       });
       await readResponse(response);
       setForm({ ...blank }); setEditing(null);
@@ -93,6 +100,12 @@ export default function SeoPagesClient() {
       canonical_url: page.canonical_url || "", hero_title: page.hero_title || "",
       hero_description: page.hero_description || "", cta_label: page.cta_label || "",
       cta_url: page.cta_url || "",
+      secondary_keywords: (page.secondary_keywords || []).join(", "),
+      related_urls: (page.related_urls || []).join(", "),
+      source_links: Array.isArray(page.source_links) ? page.source_links : [],
+      primary_keyword: page.primary_keyword || "", topic_cluster: page.topic_cluster || "", audience: page.audience || "",
+      author_name: page.author_name || "", reviewer_name: page.reviewer_name || "",
+      hero_image_url: page.hero_image_url || "", hero_image_alt: page.hero_image_alt || "",
     });
     setNotice("");
   }
@@ -122,7 +135,25 @@ export default function SeoPagesClient() {
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {field("title", "Page title")}{field("slug", "URL slug")}{field("meta_title", "Meta title")}
             {field("meta_description", "Meta description", true)}{field("canonical_url", "Canonical URL", true)}
-            {field("hero_title", "Hero heading")}{field("hero_description", "Hero description", true)}
+            <label className="block text-sm font-semibold">Page type
+              <select value={form.page_type || "guide"} onChange={(event) => setForm({ ...form, page_type: event.target.value })} className="mt-1 w-full rounded-xl border p-3 font-normal">
+                <option value="guide">Guide / Knowledge</option><option value="category">Category</option><option value="service">Service</option><option value="tool">Tool</option><option value="local_service">Local service</option><option value="product_landing">Product landing</option>
+              </select>
+            </label>
+            <label className="block text-sm font-semibold">Search intent
+              <select value={form.search_intent || "informational"} onChange={(event) => setForm({ ...form, search_intent: event.target.value })} className="mt-1 w-full rounded-xl border p-3 font-normal">
+                <option value="informational">Informational</option><option value="commercial">Commercial</option><option value="transactional">Transactional</option><option value="local">Local</option>
+              </select>
+            </label>
+            <label className="block text-sm font-semibold">Language
+              <select value={form.locale || "bn-BD"} onChange={(event) => setForm({ ...form, locale: event.target.value })} className="mt-1 w-full rounded-xl border p-3 font-normal"><option value="bn-BD">বাংলা (Bangladesh)</option><option value="en-BD">English (Bangladesh)</option></select>
+            </label>
+            {field("primary_keyword", "Primary keyword")}{field("secondary_keywords", "Secondary keywords (comma separated)")}
+            {field("topic_cluster", "Topic cluster")}{field("audience", "Target audience")}
+            {field("author_name", "Real author name")}{field("reviewer_name", "Real reviewer name")}
+            {field("hero_image_url", "Hero / social image URL")}{field("hero_image_alt", "Hero image alt text")}
+            {field("related_urls", "Related internal URLs (comma separated)", true)}
+                        {field("hero_title", "Hero heading")}{field("hero_description", "Hero description", true)}
             {field("cta_label", "CTA label")}{field("cta_url", "CTA URL")}
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={!!form.noindex} onChange={(event) => setForm({ ...form, noindex: event.target.checked })} />Noindex</label>
             <label className="block text-sm font-semibold md:col-span-2">Page content (Markdown)
@@ -143,6 +174,14 @@ export default function SeoPagesClient() {
                 </li>)}
               </ul>
             </section>
+            <div className="md:col-span-2">
+              <p className="text-sm font-bold">তথ্যসূত্র (HTTPS only)</p>
+              {(form.source_links || []).map((item: any, index: number) => <div key={index} className="mt-2 grid gap-2 md:grid-cols-2">
+                <input aria-label="Source label" value={item.label} onChange={(event) => setForm({ ...form, source_links: form.source_links.map((entry: any, i: number) => index === i ? { ...entry, label: event.target.value } : entry) })} placeholder="Source name (e.g. BRRI)" className="rounded-xl border p-3" />
+                <input aria-label="Source URL" value={item.url} onChange={(event) => setForm({ ...form, source_links: form.source_links.map((entry: any, i: number) => index === i ? { ...entry, url: event.target.value } : entry) })} placeholder="https://..." className="rounded-xl border p-3" />
+              </div>)}
+              <button type="button" onClick={() => setForm({ ...form, source_links: [...(form.source_links || []), { label: "", url: "" }] })} className="mt-2 rounded-lg border px-3 py-2 text-sm font-bold">Add source</button>
+            </div>
             <div className="md:col-span-2"><p className="text-sm font-bold">FAQ schema entries</p>
               {(form.faq || []).map((item: any, index: number) => <div key={index} className="mt-2 grid gap-2 md:grid-cols-2">
                 <input aria-label="FAQ question" value={item.question} onChange={(event) => setForm({ ...form, faq: form.faq.map((entry: any, i: number) => index === i ? { ...entry, question: event.target.value } : entry) })} placeholder="Question" className="rounded-xl border p-3" />
