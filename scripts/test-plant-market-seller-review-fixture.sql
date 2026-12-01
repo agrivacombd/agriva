@@ -5,7 +5,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TABLE public.profiles (
   id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   role text NOT NULL DEFAULT 'user',
-  full_name text
+  full_name text,
+  phone text
 );
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
