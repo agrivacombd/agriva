@@ -93,7 +93,12 @@ begin
   end if;
 
   begin
-    v_file_size := nullif(p_metadata->>'size', '')::bigint;
+    -- Storage's pre-upload RLS probe supplies contentLength; completed
+  -- object metadata stores size. Accept both representations.
+  v_file_size := coalesce(
+    nullif(p_metadata->>'size', '')::bigint,
+    nullif(p_metadata->>'contentLength', '')::bigint
+  );
   exception when others then
     return false;
   end;
