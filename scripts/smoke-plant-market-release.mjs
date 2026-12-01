@@ -35,7 +35,8 @@ check(sellerForm.includes('plant_size: current.plant_size || "৫ ইঞ্চ�
 check(sellerForm.includes("LOCAL_DRAFT_PREFIX + user.id"), "Local seller draft is isolated by authenticated identity");
 check(faq.includes("faq.length !== 5") && faq.includes("escapeHtml"), "FAQ is exactly five and escapes sourced content");
 check(sellerForm.includes("appendFiveFaq"), "Seller form calls content-derived FAQ builder");
-check(adminApi.includes('requireAdminApi("catalog.read")') && adminApi.includes('requireAdminApi(action === "edit" ? "catalog.edit" : "catalog.moderate")'), "Admin API requires separate read/edit/moderation permissions");
+check(adminApi.includes('requireAdminApi("catalog.read")') && adminApi.includes('requireAdminApi(action === "moderate" ? "catalog.moderate" : "catalog.edit")'), "Admin API requires separate read/edit/moderation permissions");
+check(adminApi.includes('action === "apply_seo_pack"') && adminApi.includes('current.status !== "draft"'), "Curated SEO packs require edit permission and Draft-only status");
 check(adminApi.includes("verification_status") && adminApi.includes("user_module_grants"), "Publish checks verified seller and active grant");
 check(adminApi.includes("!note"), "Rejection and suspension require moderation reason");
 check(adminPanel.includes("Search / Filter") && adminPanel.includes("Save Changes"), "Admin supports search and editing");
