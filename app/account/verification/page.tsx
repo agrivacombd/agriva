@@ -233,6 +233,36 @@ export default function IdentityVerificationPage() {
     setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
   }
 
+  function startCorrection(application: Application) {
+    const data = application.applicant_data || {};
+    const mapped: Record<string, unknown> = {
+      sellerCategory: data.seller_category, sellerLevel: data.seller_level || "basic",
+      contactName: data.contact_name, contactPhone: data.contact_phone, district: data.district,
+      upazila: data.upazila, fullAddress: data.full_address,
+      identityDocumentType: data.identity_document_type || "nid", sourceDeclaration: data.source_declaration,
+      policyAccepted: true, gardeningTypes: data.gardening_types || [], experienceNote: data.experience_note,
+      operatingModel: data.operating_model, nurseryName: data.nursery_name, nurseryAddress: data.nursery_address,
+      organizationName: data.organization_name, tradeLicense: data.trade_license, website: data.website,
+      businessDescription: data.business_description, farmingTypes: data.farming_types || [],
+      farmDescription: data.farm_description, serviceArea: data.service_area, vehicleTypes: data.vehicle_types || [],
+      farmName: data.farm_name, farmSize: data.farm_size,
+    };
+    setModule(application.module);
+    setSellerCategory(typeof data.seller_category === "string" ? data.seller_category : defaultCategory(application.module));
+    setSellerLevel(data.seller_level === "verified_business" ? "verified_business" : "basic");
+    setIdentityDocumentType(typeof data.identity_document_type === "string" ? data.identity_document_type : "nid");
+    setDistrict(typeof data.district === "string" ? data.district : "");
+    setUpazila(typeof data.upazila === "string" ? data.upazila : "");
+    setExistingEvidencePaths(Array.isArray(data.evidence_paths) ? data.evidence_paths.filter((item): item is string => typeof item === "string") : []);
+    setExistingEvidenceTypes(Array.isArray(data.evidence_types) ? data.evidence_types.filter((item): item is string => typeof item === "string") : []);
+    setFiles([]);
+    setEditingApplicationId(application.id);
+    setDraftData(mapped);
+    setStep(1);
+    setMessage("Admin-এর নির্দেশনা অনুযায়ী তথ্য সংশোধন করুন। আগের Private evidence সংরক্ষিত আছে; প্রয়োজন হলে নতুন নথি নির্বাচন করুন।");
+    setError(false);
+  }
+
   function nextStep() {
     const form = formRef.current;
     const invalid = form?.querySelector<HTMLElement>(`[data-onboarding-step="${step}"] :invalid`);
@@ -458,6 +488,11 @@ export default function IdentityVerificationPage() {
                         <span>{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
                         <span className="rounded-full bg-[#eaf4eb] px-3 py-1 text-xs font-bold">{statusLabel[application.status] || application.status}</span>
                         {application.review_note && <p className="w-full text-xs text-[#8b4a35]">Admin note: {application.review_note}</p>}
+                        {application.events && application.events.length > 0 && <details className="w-full rounded-lg border border-[#e5ece2] p-2">
+                          <summary className="cursor-pointer text-xs font-semibold text-[#496653]">আবেদনের অগ্রগতি ({application.events.length})</summary>
+                          <ol className="mt-2 space-y-2">{application.events.map((event) => <li key={event.id} className="border-l-2 border-[#cbdccf] pl-3 text-xs"><b>{({submitted:"আবেদন জমা",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",withdrawn:"প্রত্যাহার",correction_requested:"সংশোধন চাওয়া হয়েছে",resubmitted:"সংশোধিত আবেদন জমা"})[event.event_type] || event.event_type}</b><span className="ml-2 text-[#829084]">{new Date(event.created_at).toLocaleString("bn-BD")}</span>{event.note && <p className="mt-1 text-[#718174]">{event.note}</p>}</li>)}</ol>
+                        </details>}
+                        {application.status === "needs_correction" && <button type="button" onClick={() => startCorrection(application)} className="min-h-10 rounded-lg bg-[#126b4f] px-3 text-xs font-bold text-white">সংশোধন করে আবার জমা দিন</button>}
                       </div>
                     ))}
                   </div>
