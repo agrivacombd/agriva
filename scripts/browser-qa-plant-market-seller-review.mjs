@@ -39,6 +39,16 @@ await mkdir("test-results/plant-market-seller-review", { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("requestfailed", (request) => {
+    if (request.url().includes("/storage/v1/object/identity-verification/")) {
+      console.error("verification storage request failed", request.method(), request.url(), request.failure()?.errorText || "unknown");
+    }
+  });
+  page.on("response", (response) => {
+    if (response.url().includes("/storage/v1/object/identity-verification/")) {
+      console.log("verification storage response", response.status(), response.request().method());
+    }
+  });
 
   await page.goto(`${baseUrl}/login?next=%2Fadmin%2Fplant-market-applications`, { waitUntil: "domcontentloaded" });
   const consentDialog = page.getByRole("dialog", { name: "কুকি ও গোপনীয়তা পছন্দ" });
