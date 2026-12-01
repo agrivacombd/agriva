@@ -380,6 +380,18 @@ export default function IdentityVerificationPage() {
         return;
       }
     }
+    if (sellerLevel === "verified_business") {
+      const allowedProof = module === "marketplace"
+        ? ["trade_license","business_registration"]
+        : ["trade_license","business_registration","nursery_registration","dealer_authorization","agriculture_certificate"];
+      const availableTypes = [...existingEvidenceTypes, ...files.map((item) => item.type)];
+      if (!availableTypes.some((type) => allowedProof.includes(type))) {
+        setStep(4);
+        setError(true);
+        setMessage("Verified Business Seller হওয়ার জন্য একটি ব্যবসায়িক / নিবন্ধন সহায়ক নথি যুক্ত করুন।");
+        return;
+      }
+    }
     if (files.length < 1 && existingEvidencePaths.length === 0) {
       setError(true);
       setMessage(`কমপক্ষে ১টি এবং সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি নির্বাচন করুন।`);
