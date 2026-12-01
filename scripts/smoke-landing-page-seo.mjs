@@ -84,16 +84,25 @@ assert.equal(quality.landingPageReadyForReview({ ...qualityInput, body_markdown:
 assert.equal(quality.landingPageReadyForReview({ ...qualityInput, noindex: true, meta_title: "", meta_description: "", hero_description: "", body_markdown: "শুধু ত্রিশ শব্দের মতো সংক্ষিপ্ত লেখা দিয়ে noindex draft-ও পরীক্ষা করা যায় এবং প্রয়োজনীয় তথ্য এখানে রাখা হয়েছে। ব্যবহারকারী যেন সহজে পরবর্তী পদক্ষেপ বুঝতে পারেন সেটিও অত্যন্ত গুরুত্বপূর্ণ। প্রয়োজনে সহায়তা নিন।" }), true);
 const adminApi = readFileSync(new URL("../app/api/admin/seo-pages/route.ts", import.meta.url), "utf8");
 const page = readFileSync(new URL("../app/landing/[slug]/page.tsx", import.meta.url), "utf8");
+const normalizedSources = seo.normalizeLandingSources([
+  { label: "BRRI", url: "https://brri.gov.bd/" },
+  { label: "Unsafe", url: "javascript:alert(1)" },
+  { label: "No label", url: "https://example.com/" },
+]);
+assert.equal(normalizedSources.length, 1);
+assert.deepEqual(seo.normalizeRelatedLandingUrls(["/marketplace", "//evil.example", "javascript:alert(1)", "/account?secret=1"]), ["/marketplace"]);
 const extendedSchema = seo.buildLandingPageStructuredData({
   slug: "black-rice-seed-guide",
   title: "কালো ধানের গাইড",
   pageType: "guide",
   locale: "bn-BD",
   primaryKeyword: "কালো ধানের বীজ",
-  authorName: "AGRIVA Editorial Team",
+  authorName: "Test Author",
+  sourceLinks: normalizedSources,
 });
 assert.equal(extendedSchema["@graph"].filter((item) => item["@type"] === "Article").length, 1);
-assert.equal(extendedSchema["@graph"].find((item) => item["@type"] === "Article").author.name, "AGRIVA Editorial Team");
+assert.equal(extendedSchema["@graph"].find((item) => item["@type"] === "Article").author.name, "Test Author");
+assert.equal(extendedSchema["@graph"].find((item) => item["@type"] === "Article").citation.length, 1);
 const seoMigration = readFileSync(new URL("../supabase/migrations/20261202140000_expand_seo_landing_page_editorial_metadata.sql", import.meta.url), "utf8");
 assert.match(seoMigration, /page_type/);
 assert.match(seoMigration, /search_intent/);
