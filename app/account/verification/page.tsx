@@ -75,6 +75,7 @@ export default function IdentityVerificationPage() {
   const [upazila, setUpazila] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploadingEvidenceId, setUploadingEvidenceId] = useState<string | null>(null);
+  const [draftSaving, setDraftSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
@@ -125,6 +126,8 @@ export default function IdentityVerificationPage() {
   useEffect(() => {
     const form = formRef.current;
     if (!form || !draftData || loading) return;
+    if (Array.isArray(draftData.evidencePaths)) setExistingEvidencePaths(draftData.evidencePaths.filter((item): item is string => typeof item === "string"));
+    if (Array.isArray(draftData.evidenceTypes)) setExistingEvidenceTypes(draftData.evidenceTypes.filter((item): item is string => typeof item === "string"));
     for (const [name, value] of Object.entries(draftData)) {
       const field = form.elements.namedItem(name);
       if (!field) continue;
@@ -150,7 +153,8 @@ export default function IdentityVerificationPage() {
 
   async function saveDraft() {
     const form = formRef.current;
-    if (!form) return;
+    if (!form || draftSaving) return;
+    setDraftSaving(true);
     const draft: Record<string, unknown> = { module, sellerLevel, identityDocumentType };
     const grouped = new Map<string, string[]>();
     for (const element of Array.from(form.elements)) {
@@ -167,16 +171,62 @@ export default function IdentityVerificationPage() {
     draft.sellerCategory = sellerCategory;
     draft.district = district;
     draft.upazila = upazila;
-    const response = await fetch("/api/identity/drafts", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ module, draftData: draft }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Draft save failed");
-    setDraftData(draft);
-    setDraftSavedAt(result.draft.updated_at);
-    setDraftNotice("Draft নিরাপদে সংরক্ষণ হয়েছে। পরে এসে এখান থেকেই চালিয়ে যেতে পারবেন। নির্বাচিত ফাইলগুলো নিরাপত্তার জন্য Draft-এ রাখা হয়নি; জমা দেওয়ার আগে আবার নির্বাচন করুন।");
+
+    const uploadedPaths: string[] = [];
+    const uploadedTypes: string[] = [];
+    try {
+      if (existingEvidencePaths.length + files.length > MAX_EVIDENCE_FILES) {
+        throw new Error(`এই Draft-এ সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি রাখা যাবে।`);
+      }
+      if (files.some((item) => !evidenceMimeType(item.file) || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) ||
+        files.reduce((sum, item) => sum + item.file.size, 0) > MAX_TOTAL_EVIDENCE_BYTES) {
+        throw new Error("প্রতি ফাইল সর্বোচ্চ ১০ MB এবং সব নতুন ফাইল মিলিয়ে সর্বোচ্চ ৫০ MB হতে পারবে।");
+      }
+
+      if (files.length) {
+        const supabase = createSupabaseBrowserClient();
+        const auth = await supabase.auth.getUser();
+        if (auth.error || !auth.data.user) throw new Error("Draft সংরক্ষণের আগে আবার লগইন করুন।");
+        for (const item of files) {
+          const extension = item.file.name.toLowerCase().split(".").pop() || "";
+          const contentType = evidenceMimeType(item.file);
+          if (!contentType) throw new Error("Unsupported document format");
+          const storagePath = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
+          const uploaded = await supabase.storage.from("identity-verification")
+            .upload(storagePath, item.file, { upsert: false, contentType });
+          if (uploaded.error) throw new Error("নথি Draft-এ সংরক্ষণ হয়নি: " + uploaded.error.message);
+          uploadedPaths.push(storagePath);
+          uploadedTypes.push(item.type);
+        }
+      }
+
+      const savedPaths = [...existingEvidencePaths, ...uploadedPaths];
+      const savedTypes = [...existingEvidenceTypes, ...uploadedTypes];
+      draft.evidencePaths = savedPaths;
+      draft.evidenceTypes = savedTypes;
+      const response = await fetch("/api/identity/drafts", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ module, draftData: draft }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Draft save failed");
+      setExistingEvidencePaths(savedPaths);
+      setExistingEvidenceTypes(savedTypes);
+      setFiles([]);
+      setDraftData(draft);
+      setDraftSavedAt(result.draft.updated_at);
+      setDraftNotice("আপনার তথ্য ও নির্বাচিত নথি Private Storage-এ নিরাপদে Draft হিসেবে সংরক্ষণ হয়েছে। পরে এসে এখান থেকেই আবেদন জমা দিতে পারবেন।");
+    } catch (cause) {
+      if (uploadedPaths.length) {
+        const supabase = createSupabaseBrowserClient();
+        const cleanup = await supabase.storage.from("identity-verification").remove(uploadedPaths);
+        if (cleanup.error) console.error("Draft evidence cleanup failed:", cleanup.error.message);
+      }
+      throw cause;
+    } finally {
+      setDraftSaving(false);
+    }
   }
 
   useEffect(() => {
@@ -820,7 +870,7 @@ export default function IdentityVerificationPage() {
 
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={previousStep} disabled={step === 1 || busy} className="min-h-12 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-40">আগের ধাপ</button>
-                    <button type="button" onClick={() => saveDraft().catch((cause: unknown) => setDraftNotice(cause instanceof Error ? cause.message : "Draft সংরক্ষণ হয়নি"))} disabled={busy} className="min-h-12 flex-1 rounded-xl border border-[#b8cbb7] px-4 py-3 text-sm font-bold text-[#126b4f] disabled:opacity-40">Draft সংরক্ষণ</button>
+                    <button type="button" onClick={() => saveDraft().catch((cause: unknown) => setDraftNotice(cause instanceof Error ? cause.message : "Draft সংরক্ষণ হয়নি"))} disabled={busy || draftSaving} className="min-h-12 flex-1 rounded-xl border border-[#b8cbb7] px-4 py-3 text-sm font-bold text-[#126b4f] disabled:opacity-40">{draftSaving ? "Draft সংরক্ষণ হচ্ছে…" : "Draft সংরক্ষণ"}</button>
                     {step < 4 ? (
                       <button type="button" onClick={nextStep} className="min-h-12 flex-1 rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white">পরবর্তী ধাপ</button>
                     ) : (
