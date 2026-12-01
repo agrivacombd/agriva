@@ -13,7 +13,8 @@ CREATE OR REPLACE FUNCTION public.admin_manage_seller_access(
   p_scope_id uuid DEFAULT NULL,
   p_action text DEFAULT 'update',
   p_permissions text[] DEFAULT NULL,
-  p_reason text DEFAULT NULL
+  p_reason text DEFAULT NULL,
+  p_expires_at timestamptz DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -74,6 +75,9 @@ BEGIN
     IF coalesce(cardinality(v_permissions), 0) <> coalesce(cardinality(p_permissions), 0) THEN
       RAISE EXCEPTION 'Only read, create and update permissions can be managed here' USING ERRCODE = '22023';
     END IF;
+    IF p_expires_at IS NOT NULL AND p_expires_at <= now() THEN
+      RAISE EXCEPTION 'Permission expiry must be in the future' USING ERRCODE = '22023';
+    END IF;
     IF EXISTS (
       SELECT 1 FROM public.user_module_grants g
       WHERE g.user_id = p_user_id AND g.module = p_module
@@ -96,19 +100,27 @@ BEGIN
 
     UPDATE public.user_module_grants g
     SET status = 'active', granted_by = v_actor, granted_at = now(),
-        revoked_by = NULL, revoked_at = NULL, expires_at = NULL, reason = v_reason
+        revoked_by = NULL, revoked_at = NULL, expires_at = p_expires_at, reason = v_reason
     WHERE g.user_id = p_user_id AND g.module = p_module
       AND g.scope_id IS NOT DISTINCT FROM p_scope_id
       AND g.permission = ANY(v_permissions) AND g.status IN ('revoked', 'expired');
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     v_changed := v_changed + v_rows;
 
+    UPDATE public.user_module_grants g
+    SET expires_at = p_expires_at, reason = v_reason
+    WHERE g.user_id = p_user_id AND g.module = p_module
+      AND g.scope_id IS NOT DISTINCT FROM p_scope_id
+      AND g.permission = ANY(v_permissions) AND g.status = 'active';
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+    v_changed := v_changed + v_rows;
+
     INSERT INTO public.user_module_grants(
-      user_id, module, permission, scope_type, scope_id, granted_by, reason
+      user_id, module, permission, scope_type, scope_id, granted_by, expires_at, reason
     )
     SELECT p_user_id, p_module, requested.permission,
       CASE WHEN p_module = 'marketplace' THEN 'organization' ELSE 'global' END,
-      p_scope_id, v_actor, v_reason
+      p_scope_id, v_actor, p_expires_at, v_reason
     FROM unnest(v_permissions) AS requested(permission)
     WHERE NOT EXISTS (
       SELECT 1 FROM public.user_module_grants existing
@@ -307,12 +319,12 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text,timestamptz) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text,timestamptz) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) TO authenticated;
 
-COMMENT ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text) IS
+COMMENT ON FUNCTION public.admin_manage_seller_access(uuid,text,uuid,text,text[],text,timestamptz) IS
   'Admin-only seller module permission editor and lifecycle control; all changes are audited.';
 COMMENT ON FUNCTION public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text) IS
   'Admin-only seller profile and business organization editor; before/after changes are audited.';
