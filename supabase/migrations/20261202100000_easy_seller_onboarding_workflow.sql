@@ -42,7 +42,7 @@ alter table public.module_access_application_events
   drop constraint if exists module_access_application_events_event_type_check;
 alter table public.module_access_application_events
   add constraint module_access_application_events_event_type_check
-  check (event_type in ('submitted','approved','rejected','withdrawn','correction_requested','resubmitted'));
+  check (event_type in ('submitted','approved','rejected','withdrawn','correction_requested','resubmitted','documents_added'));
 
 -- Admin retains the existing capability check and atomic approval/grant behavior.
 create or replace function public.admin_review_module_application(
@@ -198,6 +198,66 @@ drop trigger if exists module_access_application_lifecycle_event on public.modul
 create trigger module_access_application_lifecycle_event
 after update of status on public.module_access_applications
 for each row execute function private.log_seller_application_lifecycle();
+
+-- Applicants may attach additional evidence to an existing application without exposing Storage.
+create or replace function public.append_module_application_evidence(
+  p_application_id uuid,
+  p_paths jsonb,
+  p_types text[]
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, storage, auth, pg_temp
+as $function$
+declare
+  v_application public.module_access_applications%rowtype;
+  v_existing_paths jsonb;
+  v_existing_types jsonb;
+begin
+  if auth.uid() is null then
+    raise exception 'Login required' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_paths) is distinct from 'array'
+    or jsonb_array_length(p_paths) < 1
+    or jsonb_array_length(p_paths) > 20
+    or p_types is null
+    or cardinality(p_types) <> jsonb_array_length(p_paths)
+    or not public.has_identity_evidence(p_paths) then
+    raise exception 'New evidence files are invalid or not owned by the applicant' using errcode = '22023';
+  end if;
+
+  select * into v_application
+  from public.module_access_applications
+  where id = p_application_id and user_id = auth.uid()
+    and status <> 'withdrawn'
+  for update;
+  if not found then
+    raise exception 'Application not found' using errcode = 'P0002';
+  end if;
+
+  v_existing_paths := coalesce(v_application.applicant_data->'evidence_paths','[]'::jsonb);
+  v_existing_types := coalesce(v_application.applicant_data->'evidence_types','[]'::jsonb);
+  if jsonb_typeof(v_existing_paths) <> 'array'
+    or jsonb_array_length(v_existing_paths) + jsonb_array_length(p_paths) > 20 then
+    raise exception 'Application evidence count exceeds the 20-file limit' using errcode = '22023';
+  end if;
+
+  update public.module_access_applications
+    set applicant_data = jsonb_set(
+      jsonb_set(applicant_data,'{evidence_paths}',v_existing_paths || p_paths,true),
+      '{evidence_types}',v_existing_types || to_jsonb(p_types),true
+    ),
+    updated_at = now()
+    where id = p_application_id;
+
+  insert into public.module_access_application_events(application_id,actor_id,event_type,note)
+  values(p_application_id,auth.uid(),'documents_added','Applicant added supporting documents');
+end;
+$function$;
+
+revoke all on function public.append_module_application_evidence(uuid,jsonb,text[]) from public, anon;
+grant execute on function public.append_module_application_evidence(uuid,jsonb,text[]) to authenticated;
 
 comment on table public.module_access_application_drafts is
   'Private per-user onboarding drafts. Draft JSON is never publicly readable and evidence bytes remain in private Storage.';
