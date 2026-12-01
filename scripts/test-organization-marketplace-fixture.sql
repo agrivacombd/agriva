@@ -1,5 +1,9 @@
 -- Disposable organization Marketplace schema extension for isolated CI only.
 -- Applied after the module-access foundation and before the organization migration.
+-- Earlier Admin CI fixtures may create a reduced organizations table first.
+-- Restore the production status column before seeding verified organizations.
+ALTER TABLE public.organizations
+  ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'pending';
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'user_role' AND typnamespace = 'public'::regnamespace) THEN
