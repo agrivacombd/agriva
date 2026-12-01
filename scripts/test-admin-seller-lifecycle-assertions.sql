@@ -30,6 +30,10 @@ BEGIN
   IF position('admin_seller_access_controls' in pg_get_functiondef(v_fn)) = 0 THEN
     RAISE EXCEPTION 'New seller access RPC does not synchronize legacy suspension controls';
   END IF;
+  IF position('p_expires_at' in pg_get_functiondef(v_fn)) = 0
+     OR position('expires_at' in pg_get_functiondef(v_fn)) = 0 THEN
+    RAISE EXCEPTION 'New seller access RPC does not support auditable permission expiry';
+  END IF;
   IF has_function_privilege('anon', v_fn, 'EXECUTE') THEN
     RAISE EXCEPTION 'anon unexpectedly can execute the new seller access RPC';
   END IF;
