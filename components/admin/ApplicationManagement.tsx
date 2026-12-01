@@ -20,6 +20,7 @@ const STATUS_STYLES: Record<string, string> = {
   under_review: "bg-sky-50 text-sky-800",
   approved: "bg-emerald-50 text-emerald-800",
   rejected: "bg-rose-50 text-rose-800",
+  needs_correction: "bg-orange-50 text-orange-800",
   withdrawn: "bg-slate-100 text-slate-700",
 };
 const MODULE_LABELS: Record<string, string> = {
@@ -295,6 +296,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                 {(isSeller || isPlant) && <input type="hidden" name="expectedModule" value={isPlant ? "plant_market" : "marketplace"}/>}
                 <input name="reviewNote" maxLength={1000} placeholder="Review note (required when rejecting)" aria-label="Review note"
                   className="min-h-11 rounded-xl border border-slate-200 px-3 text-sm"/>
+                <AdminConfirmSubmitButton name="decision" value="request_correction" requiredFieldName="reviewNote" requiredWhenValue="request_correction" confirmMessage="আবেদনকারীকে সংশোধনের জন্য ফেরত পাঠাবেন? Review note-এ প্রয়োজনীয় পরিবর্তন লিখুন।" className="min-h-11 rounded-xl border border-orange-200 px-4 text-sm font-bold text-orange-800 hover:bg-orange-50">Request correction</AdminConfirmSubmitButton>
                 <AdminConfirmSubmitButton name="decision" value="rejected" requiredFieldName="reviewNote" requiredWhenValue="rejected" confirmMessage="এই application প্রত্যাখ্যান করবেন? Rejection note যাচাই করুন।" className="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-700 hover:bg-rose-50">Reject</AdminConfirmSubmitButton>
                 <AdminConfirmSubmitButton name="decision" value="approved" confirmMessage="এই application approve করে seller access grant করবেন?" className="min-h-11 rounded-xl bg-[#126b4f] px-4 text-sm font-bold text-white hover:bg-[#0f5942]">Approve & grant access</AdminConfirmSubmitButton>
               </form>}
