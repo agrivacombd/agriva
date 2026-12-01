@@ -224,7 +224,7 @@ try {
   await visibleEvidenceStep.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
 
   await sellerPage.locator('input[name="policyAccepted"]').check();
-  const invalidFormFields = await sellerPage.locator("form").evaluate((form) =>
+  const invalidFormFields = await sellerPage.locator('form[novalidate]').evaluate((form) =>
     Array.from(form.querySelectorAll(":invalid")).map((field) => ({
       name: (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) ? field.name : "",
       value: (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) ? field.value : "",
