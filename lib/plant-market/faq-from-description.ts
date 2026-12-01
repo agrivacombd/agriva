@@ -52,10 +52,10 @@ export function appendFiveFaq(description: string, productName: string): string 
 /** Extract only explicitly authored FAQ question/answer pairs from a product description.
  * This is safe for server rendering and keeps FAQPage JSON-LD identical to visible content. */
 export function extractPlantMarketFaqs(description: string): Array<{ question: string; answer: string }> {
-  const heading = /<h2[^>]*>\\s*(?:সচরাচর\\s+জিজ্ঞাসা|সাধারণ\\s+প্রশ্ন(?:োত্তর)?|.*?FAQ.*?)\\s*<\\/h2>/i.exec(description || "");
+  const heading = /<h2[^>]*>\s*(?:সচরাচর\s+জিজ্ঞাসা|সাধারণ\s+প্রশ্ন(?:োত্তর)?|.*?FAQ.*?)\s*<\/h2>/i.exec(description || "");
   if (!heading) return [];
   const afterHeading = description.slice(heading.index + heading[0].length);
-  const section = afterHeading.split(/<h2\\b/i, 1)[0];
+  const section = afterHeading.split(/<h2\b/i, 1)[0];
   const clean = (value: string) => value
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
@@ -64,10 +64,10 @@ export function extractPlantMarketFaqs(description: string): Array<{ question: s
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   const faqs: Array<{ question: string; answer: string }> = [];
-  const pair = /<h3[^>]*>([\\s\\S]*?)<\\/h3>\\s*<p[^>]*>([\\s\\S]*?)<\\/p>/gi;
+  const pair = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
   for (const match of section.matchAll(pair)) {
     const question = clean(match[1]);
     const answer = clean(match[2]);
