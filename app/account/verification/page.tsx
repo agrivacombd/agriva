@@ -527,7 +527,7 @@ export default function IdentityVerificationPage() {
           ) : (
             <>
               <label className="mt-7 block text-sm font-semibold">কোন সেবার জন্য আবেদন করবেন?
-                <select value={module} onChange={(event) => changeModule(event.target.value as Module)} className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white p-3">
+                <select name="module" value={module} onChange={(event) => changeModule(event.target.value as Module)} className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white p-3">
                   <option value="plant_market">Plant Market — গাছ, চারা ও নার্সারি</option>
                   <option value="marketplace">Marketplace — কৃষি পণ্য ও ব্যবসা</option>
                   <option value="sell_harvest">Sell Harvest — নিজের ফসল বিক্রি</option>
