@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/"],
         disallow: [
           "/admin/",
+          "/dashboard/",
           "/seller/",
           "/plant-seller/",
           "/garden",
@@ -63,6 +64,7 @@ export default function robots(): MetadataRoute.Robots {
         // A blocked URL can remain indexed because Google cannot read its noindex directive.
         disallow: [
           "/admin/",
+          "/dashboard/",
           "/seller/",
           "/plant-seller/",
           "/garden",
