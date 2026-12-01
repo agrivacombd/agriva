@@ -100,6 +100,7 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
   const site = siteOrigin(siteUrl);
   const canonical = resolveLandingCanonical(input.slug, input.canonicalUrl, site.toString());
   const description = (input.metaDescription || input.heroDescription || "").trim();
+  const english = input.locale === "en-BD";
   const pageId = canonical + "#webpage";
   const graph: Record<string, unknown>[] = [
     {
@@ -120,8 +121,8 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
       "@type": "BreadcrumbList",
       "@id": canonical + "#breadcrumb",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "হোম", item: site.origin + "/" },
-        { "@type": "ListItem", position: 2, name: "কৃষি জ্ঞান", item: site.origin + "/blog" },
+        { "@type": "ListItem", position: 1, name: english ? "Home" : "হোম", item: site.origin + "/" },
+        { "@type": "ListItem", position: 2, name: english ? "Agriculture Knowledge" : "কৃষি জ্ঞান", item: site.origin + (english ? "/en/blog" : "/blog") },
         { "@type": "ListItem", position: 3, name: input.title, item: canonical },
       ],
     },
