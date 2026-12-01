@@ -136,16 +136,30 @@ export default function IdentityVerificationPage() {
       if (name === "sellerCategory" && typeof value === "string") setSellerCategory(value);
       if (name === "sellerLevel" && (value === "basic" || value === "verified_business")) setSellerLevel(value);
       if (name === "identityDocumentType" && typeof value === "string") setIdentityDocumentType(value);
+
+      // Restore checkbox groups by querying the actual controls. FormData/DOM namedItem
+      // can return a single element instead of a RadioNodeList in some browser states,
+      // which previously left saved multi-select values unchecked after a reload.
+      const checkboxControls = Array.from(form.elements).filter(
+        (control): control is HTMLInputElement =>
+          control instanceof HTMLInputElement && control.type === "checkbox" && control.name === name,
+      );
+      if (checkboxControls.length > 0) {
+        const values = new Set(
+          Array.isArray(value) ? value.map(String) : value === true ? ["on"] : [String(value ?? "")],
+        );
+        for (const input of checkboxControls) input.checked = values.has(input.value || "on");
+        continue;
+      }
+
       if (field instanceof RadioNodeList) {
-        const values = Array.isArray(value) ? value.map(String) : [String(value)];
+        const values = new Set(Array.isArray(value) ? value.map(String) : [String(value)]);
         for (const control of Array.from(field)) {
           const input = control as HTMLInputElement;
-          if (input.type === "checkbox") input.checked = values.includes(input.value);
-          else if (input.type === "radio") input.checked = values.includes(input.value);
+          if (input.type === "radio") input.checked = values.has(input.value);
         }
       } else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
-        if (field.type !== "file" && field.type !== "checkbox") field.value = Array.isArray(value) ? String(value[0] || "") : String(value ?? "");
-        if (field instanceof HTMLInputElement && field.type === "checkbox") field.checked = value === true;
+        if (field.type !== "file") field.value = Array.isArray(value) ? String(value[0] || "") : String(value ?? "");
       }
     }
     setDraftNotice("আপনার আগের Draft ফিরিয়ে আনা হয়েছে। প্রয়োজন হলে তথ্য পরিবর্তন করুন।");
