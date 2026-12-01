@@ -62,15 +62,11 @@ export default function robots(): MetadataRoute.Robots {
         ],
         // Do not block Google from crawling routes that carry a noindex meta tag.
         // A blocked URL can remain indexed because Google cannot read its noindex directive.
+        // Let crawlers fetch private-route responses so X-Robots-Tag noindex
+        // can be processed. Keep non-page API endpoints blocked.
         disallow: [
-          "/admin/",
-          "/seller/",
-          "/plant-seller/",
-          "/garden",
           "/api/",
-          "/auth/",
-          "/orders",
-          "/farms",
+          "/garden",
         ],
       },
     ],
