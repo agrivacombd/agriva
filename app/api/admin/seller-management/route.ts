@@ -69,6 +69,18 @@ export async function PATCH(request: NextRequest) {
     if (action === "update" && (!permissions || permissions.length > 3 || permissions.some((value: unknown) => !["read", "create", "update"].includes(String(value))) || new Set(permissions).size !== permissions.length)) {
       return NextResponse.json({ error: "Select only unique read, create and update permissions." }, { status: 400 });
     }
+    let expiresAt: string | null = null;
+    if (action === "update" && body.expires_at !== undefined && body.expires_at !== null && body.expires_at !== "") {
+      const dateOnly = typeof body.expires_at === "string" ? body.expires_at : "";
+      const dateCheck = /^\\d{4}-\\d{2}-\\d{2}$/.test(dateOnly) ? new Date(`${dateOnly}T00:00:00.000Z`) : null;
+      if (!dateCheck || Number.isNaN(dateCheck.getTime()) || dateCheck.toISOString().slice(0, 10) !== dateOnly) {
+        return NextResponse.json({ error: "Permission expiry must be a valid calendar date." }, { status: 400 });
+      }
+      expiresAt = new Date(`${dateOnly}T23:59:59+06:00`).toISOString();
+      if (new Date(expiresAt).getTime() <= Date.now()) {
+        return NextResponse.json({ error: "Permission expiry must be a future date." }, { status: 400 });
+      }
+    }
     const { data, error } = await access.supabase.rpc("admin_manage_seller_access", {
       p_user_id: body.user_id,
       p_module: body.module,
@@ -76,6 +88,7 @@ export async function PATCH(request: NextRequest) {
       p_action: action,
       p_permissions: permissions,
       p_reason: reason,
+      p_expires_at: expiresAt,
     });
     if (error) return NextResponse.json({ error: error.message || "Seller access could not be updated." }, { status: 400 });
     return NextResponse.json({ result: data });
