@@ -15,9 +15,8 @@ type SellerRow = {
   profile: null | { id: string; full_name: string | null; phone: string | null; business_name: string | null; business_address: string | null; business_district: string | null; trade_license_number: string | null; trade_license_expiry: string | null };
   organization: null | { id: string; owner_id: string; name: string; organization_type: string; status: string };
   gardener: null | { user_id: string; district: string | null; gardening_types: string[]; experience_note: string | null; verification_status: string };
-  contact: null | { user_id: string; email: string | null; auth_phone: string | null; phone_verified: boolean };
 };
-type SellerGroup = { key: string; userId: string; module: ModuleKey; scopeId: string | null; rows: SellerRow[]; profile: SellerRow["profile"]; organization: SellerRow["organization"]; gardener: SellerRow["gardener"]; contact: SellerRow["contact"] };
+type SellerGroup = { key: string; userId: string; module: ModuleKey; scopeId: string | null; rows: SellerRow[]; profile: SellerRow["profile"]; organization: SellerRow["organization"]; gardener: SellerRow["gardener"] };
 type Feedback = { tone: "success" | "error"; text: string } | null;
 const permissions: Permission[] = ["read", "create", "update"];
 
@@ -41,7 +40,7 @@ export default function SellerManagementDashboard() {
       else map.set(key, {
         key, userId: row.user_id, module: row.module, scopeId: row.scope_id,
         rows: [row], profile: row.profile, organization: row.organization,
-        gardener: row.gardener, contact: row.contact,
+        gardener: row.gardener,
       });
     }
     return [...map.values()];
