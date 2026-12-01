@@ -143,6 +143,8 @@ jobs:
         run: npm run test:seller-schema-compat
       - name: Seller product SEO editor regression test
         run: npm run test:seller-product-seo-editor
+      - name: P1 seller intent landing pages SEO, schema and content regression
+        run: npm run test:seller-intent-landing-pages
       - name: Marketplace four-image upload regression test
         run: npm run test:marketplace-product-image-gallery
       - name: Admin product image gallery regression test
