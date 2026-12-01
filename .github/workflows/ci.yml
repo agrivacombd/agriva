@@ -334,6 +334,9 @@ jobs:
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
+      - name: Run authenticated Organization Marketplace role and data-scope integration
+        run: node scripts/test-organization-marketplace-supabase.mjs
+
       - name: Install ephemeral Playwright browser tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1 axe-core@4.10.3
@@ -428,6 +431,14 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030110000_identity_verification_workflow.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261127190000_admin_application_history_indexes.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130063211_admin_seller_appointment.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-organization-marketplace-fixture.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261129140000_organization_marketplace_scoped_access.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DROP TRIGGER IF EXISTS organization_marketplace_product_guard ON public.products;
+          CREATE TRIGGER organization_marketplace_product_guard
+          BEFORE INSERT OR UPDATE ON public.products
+          FOR EACH ROW EXECUTE FUNCTION public.enforce_seller_product_moderation();
+          SQL
           docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Install Node.js and locked application dependencies
