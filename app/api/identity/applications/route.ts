@@ -310,19 +310,28 @@ export async function POST(request: NextRequest) {
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
   } else if (selectedModule === "transport") {
     const serviceArea = clean(input.serviceArea, 500);
-    const vehicleTypes = Array.isArray(input.vehicleTypes) ? input.vehicleTypes.filter((item): item is string => typeof item === "string").slice(0, 8) : [];
-    const allowedVehicles = new Set(["pickup","covered_van","truck","tractor","motorcycle","boat","other"]);
-    if (!serviceArea || !vehicleTypes.length || vehicleTypes.some((item) => !allowedVehicles.has(item))) {
-      return NextResponse.json({ error: "সেবার এলাকা এবং অন্তত একটি যানবাহনের ধরন নির্বাচন করুন।" }, { status: 400 });
+    const vehicleType = clean(input.vehicleType, 30);
+    const capacityKg = Number(input.capacityKg);
+    const vehicleRegistration = clean(input.vehicleRegistration, 40);
+    const allowedVehicles = new Set(["van","pickup","truck","covered","refrigerated"]);
+    if (!serviceArea || !allowedVehicles.has(vehicleType) || !Number.isFinite(capacityKg) || capacityKg <= 0 ||
+      vehicleRegistration.length < 2) {
+      return NextResponse.json({ error: "যানবাহনের ধরন, বহনক্ষমতা, নিবন্ধন নম্বর ও সেবার এলাকা সঠিকভাবে দিন।" }, { status: 400 });
     }
+    const { error: transportProfileError } = await supabase.rpc("upsert_transport_partner_identity", {
+      p_full_name: contactName, p_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      p_district: district, p_vehicle_type: vehicleType, p_capacity_kg: capacityKg,
+      p_vehicle_registration: vehicleRegistration, p_notes: serviceArea,
+    });
+    if (transportProfileError) return NextResponse.json({ error: "Transport partner details could not be saved" }, { status: 409 });
     applicantType = "transport_partner";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
-      identity_document_type: identityDocumentType, service_area: serviceArea, vehicle_types: vehicleTypes,
-      organization_name: clean(input.organizationName, 180) || null, source_declaration: sourceDeclaration,
-      policy_accepted: true, policy_version: "seller-v1", policy_accepted_at: new Date().toISOString(),
-      evidence_paths: paths, evidence_types: types };
-  } else {
+      contact_phone: contactPhone.replace(/[\\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      identity_document_type: identityDocumentType, service_area: serviceArea, vehicle_type: vehicleType,
+      capacity_kg: capacityKg, vehicle_registration: vehicleRegistration,
+      source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
+      policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
+  } else if (selectedModule === "farm_management") {
     const farmName = clean(input.farmName, 180);
     const farmDescription = clean(input.farmDescription, 2000);
     const farmSize = clean(input.farmSize, 80);
@@ -331,7 +340,24 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "farm_operator";
     applicantData = { schema_version: 2, seller_level: sellerLevel, farm_name: farmName, farm_size: farmSize || null,
-      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\s()-]/g, ""),
+      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
+      source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
+      policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
+  } else {
+    const employerName = clean(input.employerName, 180);
+    const employerAddress = clean(input.employerAddress, 300);
+    const employerDescription = clean(input.employerDescription, 2000);
+    const hiringTypes = Array.isArray(input.hiringTypes) ? input.hiringTypes.filter((item): item is string => typeof item === "string").slice(0, 8) : [];
+    const allowedHiringTypes = new Set(["full_time","part_time","seasonal","contract","farm_workers","agronomist","sales","other"]);
+    if (!employerName || !employerAddress || employerDescription.length < 20 ||
+      !hiringTypes.length || hiringTypes.some((item) => !allowedHiringTypes.has(item))) {
+      return NextResponse.json({ error: "প্রতিষ্ঠানের নাম, ঠিকানা, বিবরণ এবং নিয়োগের ধরন নির্বাচন করুন।" }, { status: 400 });
+    }
+    applicantType = "employer";
+    applicantData = { schema_version: 2, seller_level: sellerLevel, employer_name: employerName,
+      employer_address: employerAddress, employer_description: employerDescription, hiring_types: hiringTypes,
+      contact_name: contactName, contact_phone: contactPhone.replace(/[\\s()-]/g, ""),
       district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
