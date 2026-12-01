@@ -179,7 +179,6 @@ export default function IdentityVerificationPage() {
       const uploadBatchSize = 2;
       for (let offset = 0; offset < files.length; offset += uploadBatchSize) {
         const batch = await Promise.allSettled(files.slice(offset, offset + uploadBatchSize).map(async (item, batchIndex) => {
-          const index = offset + batchIndex;
           const extension = item.file.name.toLowerCase().split(".").pop() || "";
           const contentType = evidenceMimeType(item.file);
           if (!contentType || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) {
