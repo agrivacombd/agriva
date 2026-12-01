@@ -192,7 +192,13 @@ try {
     { name: "nursery-support-3.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 3\\n%%EOF\\n") },
     { name: "nursery-support-4.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 4\\n%%EOF\\n") },
   ]);
-  assert.equal(await sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
+  assert.equal(await sellerPage.locator('form input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
+  const mobileEvidenceDebug = await mobileCameraInputs.evaluateAll((inputs) => inputs.map((input) => ({
+    capture: input.getAttribute("capture"),
+    files: Array.from(input.files || []).map((file) => file.name),
+  })));
+  console.log("mobile evidence selection debug", JSON.stringify(mobileEvidenceDebug));
+  await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/seller-upload-step.png", fullPage: true });
   await sellerPage.getByText("সামনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
   await sellerPage.getByText("পেছনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
   for (const fileName of ["synthetic-nid-front.jpg","synthetic-nid-back.jpg","nursery-support-1.pdf","nursery-support-2.pdf","nursery-support-3.pdf","nursery-support-4.pdf"]) {
