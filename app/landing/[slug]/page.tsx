@@ -170,6 +170,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
     authorName: page.author_name,
     heroImageUrl: page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) ? page.hero_image_url : null,
     sourceLinks,
+    audience: page.audience,
   }, SITE_URL);
   const hasSafeCta = Boolean(page.cta_label && isSafeLandingCtaUrl(page.cta_url));
   const ctaIsExternal = Boolean(page.cta_url && /^https:\/\//i.test(page.cta_url));
@@ -191,6 +192,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
           <h1 className="text-3xl font-black leading-tight sm:text-5xl">{page.hero_title || page.title}</h1>
           {page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) && <Image src={page.hero_image_url} alt={page.hero_image_alt || page.title} width={1200} height={630} unoptimized className="mt-6 max-h-[420px] w-full rounded-2xl object-cover" />}
           {page.hero_description && <p className="mt-5 max-w-3xl leading-8 text-emerald-50">{page.hero_description}</p>}
+          {page.audience && <p className="mt-3 text-sm text-emerald-100">{english ? "For: " : "যাদের জন্য: "}{page.audience}</p>}
           {hasSafeCta && page.cta_url && page.cta_label && (
             ctaIsExternal
               ? <a href={page.cta_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-emerald-900">{page.cta_label}</a>
