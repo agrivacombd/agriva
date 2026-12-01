@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, FileUp, LoaderCircle, ShieldCheck, Sprout, Store, Trash2 } from "lucide-react";
+import { ArrowLeft, FileUp, LoaderCircle, ShieldCheck, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import BrandLogo from "@/components/BrandLogo";
 import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
