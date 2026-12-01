@@ -217,19 +217,15 @@ security definer
 set search_path = pg_catalog, public, private, pg_temp
 as $function$
 begin
-  if tg_op = 'INSERT' then
-    insert into public.module_access_application_events(application_id,actor_id,event_type,note)
-    values(new.id,new.user_id,'submitted','Application submitted');
-  elsif old.status is distinct from new.status then
+  -- The existing sync_module_identity_review trigger already records submitted,
+  -- approved and rejected events. This trigger adds only the new correction lifecycle.
+  if old.status is distinct from new.status then
     if new.status = 'needs_correction' then
       insert into public.module_access_application_events(application_id,actor_id,event_type,note)
       values(new.id,new.reviewed_by,'correction_requested',new.review_note);
     elsif old.status = 'needs_correction' and new.status = 'pending' then
       insert into public.module_access_application_events(application_id,actor_id,event_type,note)
       values(new.id,new.user_id,'resubmitted','Applicant submitted requested corrections');
-    elsif new.status in ('approved','rejected','withdrawn') then
-      insert into public.module_access_application_events(application_id,actor_id,event_type,note)
-      values(new.id,coalesce(new.reviewed_by,new.user_id),new.status,new.review_note);
     end if;
   end if;
   return new;
@@ -239,7 +235,7 @@ $function$;
 revoke all on function private.log_seller_application_lifecycle() from public, anon, authenticated;
 drop trigger if exists module_access_application_lifecycle_event on public.module_access_applications;
 create trigger module_access_application_lifecycle_event
-after insert or update on public.module_access_applications
+after update of status on public.module_access_applications
 for each row execute function private.log_seller_application_lifecycle();
 
 -- Create/update the legacy transport-partner profile through an owner-checked RPC.
