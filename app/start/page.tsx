@@ -115,7 +115,7 @@ export default function StartPage() {
               <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-700">আপনার কাজের পথ</p>
               <h2 id="journey-title" className="mt-2 text-2xl font-black sm:text-3xl">আপনার পরিচয় বা প্রয়োজন বেছে নিন</h2>
             </div>
-            <Link href="/account" className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950">আমার অ্যাকাউন্ট <ArrowRight size={16} /></Link>
+            <Link href="/profile" className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950">আমার অ্যাকাউন্ট <ArrowRight size={16} /></Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {journeys.map(({ title, description, href, actions, icon: Icon, tone }) => (
