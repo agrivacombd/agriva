@@ -7,7 +7,7 @@ The Production Supabase project is on the Free plan, so this repository provides
 The GitHub Actions workflow runs weekly (Monday 02:00 Bangladesh time) and can also be started manually. It exports:
 - Custom database roles (roles.sql)
 - Non-Supabase-managed database schema (schema.sql)
-- Application database data (data.sql)
+- Application table data from the `public` schema only (data.sql)
 
 Supabase CLI intentionally excludes managed schemas such as auth and storage. The export therefore does NOT back up Auth users/settings, Storage object bytes, Edge Functions, project configuration, API keys, secrets, Realtime settings, or all provider-level settings. Storage object metadata/bytes must be handled as a separate workstream. Do not describe this as a full disaster-recovery backup.
 
