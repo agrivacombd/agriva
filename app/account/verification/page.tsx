@@ -173,14 +173,15 @@ export default function IdentityVerificationPage() {
       }
 
       const evidencePaths: string[] = [];
-      for (const [index, item] of files.entries()) {
+      // Upload independent private evidence files concurrently to avoid long
+      // sequential waits on mobile connections and isolated Storage services.
+      const uploadResults = await Promise.allSettled(files.map(async (item, index) => {
         const extension = item.file.name.toLowerCase().split(".").pop() || "";
         const contentType = evidenceMimeType(item.file);
         if (!contentType || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) {
           throw new Error("JPG, PNG, WebP, HEIC, HEIF বা PDF ফাইল দিন। প্রতিটি ফাইল সর্বোচ্চ ১০ MB হতে পারবে।");
         }
         setMessage(`নথি আপলোড হচ্ছে: ${index + 1}/${files.length} — ${item.file.name}`);
-
         const path = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
         const uploaded = await supabase.storage.from("identity-verification")
           .upload(path, item.file, { upsert: false, contentType });
@@ -190,8 +191,14 @@ export default function IdentityVerificationPage() {
           throw new Error("Storage upload ব্যর্থ (HTTP " + status + "): " + uploaded.error.message);
         }
         uploadedPaths.push(path);
-        evidencePaths.push(path);
+        return path;
+      }));
+      const uploadFailure = uploadResults.find((result): result is PromiseRejectedResult => result.status === "rejected");
+      if (uploadFailure) {
+        const reason = uploadFailure.reason;
+        throw reason instanceof Error ? reason : new Error("এক বা একাধিক নথি আপলোড করা যায়নি।");
       }
+      evidencePaths.push(...uploadResults.map((result) => (result as PromiseFulfilledResult<string>).value));
 
       const payload: Record<string, unknown> = {
         module,
