@@ -233,8 +233,12 @@ try {
     }))
   );
   if (invalidFormFields.length) throw new Error(`Seller application has invalid required fields: ${JSON.stringify(invalidFormFields)}`);
+  // Evidence uploads are intentionally completed before the application POST.
+  // Mobile CI uses an isolated Storage service, so six sequential document uploads
+  // can exceed Playwright's 30s default response wait without indicating a failure.
   const plantSubmitResponsePromise = sellerPage.waitForResponse((response) =>
-    new URL(response.url()).pathname === "/api/identity/applications" && response.request().method() === "POST"
+    new URL(response.url()).pathname === "/api/identity/applications" && response.request().method() === "POST",
+    { timeout: 120000 },
   );
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
   const plantSubmitResponse = await plantSubmitResponsePromise;
