@@ -719,20 +719,22 @@ export default function IdentityVerificationPage() {
                     <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Transport profile</p>
                       <h2 className="mt-1 text-lg font-black">পরিবহন সেবার তথ্য</h2>
-                      <fieldset className="mt-4">
-                        <legend className="text-sm font-semibold">কোন ধরনের যানবাহন আছে? <span className="text-rose-600">*</span></legend>
-                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          {["pickup","covered_van","truck","tractor","motorcycle","boat","other"].map((value) => <label key={value} className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" name="vehicleTypes" value={value}/>{({pickup:"পিকআপ",covered_van:"কাভার্ড ভ্যান",truck:"ট্রাক",tractor:"ট্রাক্টর",motorcycle:"মোটরসাইকেল",boat:"নৌকা",other:"অন্যান্য"} as Record<string,string>)[value]}</label>)}
-                        </div>
-                      </fieldset>
+                      <label className="mt-4 block text-sm font-semibold">যানবাহনের ধরন <span className="text-rose-600">*</span>
+                        <select name="vehicleType" required className="mt-2 w-full rounded-xl border bg-white p-3">
+                          <option value="">নির্বাচন করুন</option><option value="van">ভ্যান</option><option value="pickup">পিকআপ</option><option value="truck">ট্রাক</option><option value="covered">কাভার্ড ভ্যান</option><option value="refrigerated">রেফ্রিজারেটেড গাড়ি</option>
+                        </select>
+                      </label>
+                      <label className="mt-4 block text-sm font-semibold">বহনক্ষমতা (কেজি) <span className="text-rose-600">*</span>
+                        <input name="capacityKg" type="number" min="1" max="1000000" required className="mt-2 w-full rounded-xl border p-3" placeholder="যেমন: ৫০০০"/>
+                      </label>
+                      <label className="mt-4 block text-sm font-semibold">গাড়ির নিবন্ধন নম্বর <span className="text-rose-600">*</span>
+                        <input name="vehicleRegistration" required minLength={2} maxLength={40} className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
                       <label className="mt-4 block text-sm font-semibold">কোন কোন এলাকায় সেবা দেন? <span className="text-rose-600">*</span>
                         <textarea name="serviceArea" required minLength={3} maxLength={500} rows={3} className="mt-2 w-full rounded-xl border p-3" placeholder="জেলা, উপজেলা বা রুট লিখুন"/>
                       </label>
-                      <label className="mt-4 block text-sm font-semibold">পরিবহন প্রতিষ্ঠানের নাম (ঐচ্ছিক)
-                        <input name="organizationName" maxLength={180} className="mt-2 w-full rounded-xl border p-3"/>
-                      </label>
                     </section>
-                  ) : (
+                  ) : module === "farm_management" ? (
                     <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Farm management profile</p>
                       <h2 className="mt-1 text-lg font-black">খামার পরিচালনার তথ্য</h2>
@@ -746,13 +748,33 @@ export default function IdentityVerificationPage() {
                         <textarea name="farmDescription" required minLength={20} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
                     </section>
+                  ) : (
+                    <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Employer profile</p>
+                      <h2 className="mt-1 text-lg font-black">নিয়োগদাতা প্রতিষ্ঠানের তথ্য</h2>
+                      <label className="mt-4 block text-sm font-semibold">প্রতিষ্ঠানের নাম <span className="text-rose-600">*</span>
+                        <input name="employerName" required maxLength={180} className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
+                      <label className="mt-4 block text-sm font-semibold">প্রতিষ্ঠানের ঠিকানা <span className="text-rose-600">*</span>
+                        <input name="employerAddress" required minLength={3} maxLength={300} className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
+                      <fieldset className="mt-4">
+                        <legend className="text-sm font-semibold">কোন ধরনের কর্মী নিয়োগ করবেন? <span className="text-rose-600">*</span></legend>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {["full_time","part_time","seasonal","contract","farm_workers","agronomist","sales","other"].map((value) => <label key={value} className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" name="hiringTypes" value={value}/>{({full_time:"পূর্ণকালীন",part_time:"খণ্ডকালীন",seasonal:"মৌসুমি",contract:"চুক্তিভিত্তিক",farm_workers:"কৃষিশ্রমিক",agronomist:"কৃষিবিদ",sales:"বিক্রয়কর্মী",other:"অন্যান্য"} as Record<string,string>)[value]}</label>)}
+                        </div>
+                      </fieldset>
+                      <label className="mt-4 block text-sm font-semibold">প্রতিষ্ঠানের কাজ ও নিয়োগের বিবরণ <span className="text-rose-600">*</span>
+                        <textarea name="employerDescription" required minLength={20} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
+                    </section>
                   )}
 
                   <section data-onboarding-step="4" hidden={step !== 4} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · Source & supporting documents</p>
                     <h2 className="mt-1 text-lg font-black">পণ্যের উৎস ও সহায়ক নথি</h2>
-                    <label className="mt-4 block text-sm font-semibold">পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন? <span className="text-rose-600">*</span>
-                      <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder="নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..." className="mt-2 w-full rounded-xl border p-3"/>
+                    <label className="mt-4 block text-sm font-semibold">{module === "employer" ? "প্রতিষ্ঠানের কাজ ও নিয়োগের উৎস / প্রয়োজনীয়তা" : "পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন?"} <span className="text-rose-600">*</span>
+                      <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder={module === "employer" ? "প্রতিষ্ঠানের কার্যক্রম ও নিয়োগের প্রয়োজনীয়তা লিখুন..." : "নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..."} className="mt-2 w-full rounded-xl border p-3"/>
                     </label>
                     <div className="mt-4 rounded-xl border border-dashed border-[#b8cbb7] bg-[#f8faf6] p-4">
                       <label className="block text-sm font-semibold">পরিচয়পত্রের ধরন <span className="text-rose-600">*</span>
