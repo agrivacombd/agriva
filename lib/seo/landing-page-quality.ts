@@ -15,7 +15,7 @@ export type LandingPageQualityCheck = {
 };
 
 const asText = (value: unknown) => typeof value === "string" ? value.trim() : "";
-const wordCount = (value: string) => value.replace(/\[[^\]]+\]\([^)]+\)/g, "$1").split(/\s+/).filter(Boolean).length;
+const wordCount = (value: string) => value.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").split(/\s+/).filter(Boolean).length;
 
 export function getLandingPageQualityChecks(input: LandingPageQualityInput): LandingPageQualityCheck[] {
   const title = asText(input.title);
