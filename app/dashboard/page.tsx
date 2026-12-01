@@ -37,7 +37,6 @@ const commonLinks: { label: string; href: string; icon: LucideIcon; description:
   { label: "Green Impact", href: "/impact", icon: Sprout, description: "যাচাইযোগ্য সবুজ কার্যক্রমের প্রভাব দেখুন" },
   { label: "চাকরি", href: "/jobs", icon: Briefcase, description: "কৃষি খাতের কাজের সুযোগ" },
   { label: "প্রোফাইল সেটিংস", href: "/profile", icon: Settings, description: "আপনার তথ্য ও পছন্দ আপডেট করুন" },
-  { label: "কাজ বেছে নিন", href: "/start", icon: ClipboardList, description: "আপনার প্রয়োজন অনুযায়ী AGRIVA সেবা খুঁজুন" },
 ];
 
 export default async function DashboardPage() {
