@@ -25,25 +25,21 @@ export async function GET() {
   const organizationIds = [...new Set(rows.map(row => row.scope_id).filter((id): id is string => Boolean(id)))];
   if (!userIds.length) return NextResponse.json({ sellers: [] });
 
-  const [profiles, organizations, gardeners, contacts] = await Promise.all([
+  const [profiles, organizations, gardeners] = await Promise.all([
     access.supabase.from("profiles").select("id,full_name,phone,business_name,business_address,business_district,trade_license_number,trade_license_expiry").in("id", userIds),
     organizationIds.length ? access.supabase.from("organizations").select("id,owner_id,name,organization_type,status").in("id", organizationIds) : Promise.resolve({ data: [], error: null }),
     access.supabase.from("gardener_profiles").select("user_id,district,gardening_types,experience_note,verification_status").in("user_id", userIds),
-    access.supabase.rpc("admin_get_seller_application_contacts", { p_user_ids: userIds }),
   ]);
 
   if (profiles.error) return NextResponse.json({ error: "Seller profile details could not be loaded." }, { status: 400 });
   const profileById = new Map((profiles.data || []).map(profile => [profile.id, profile]));
   const organizationById = new Map((organizations.data || []).map(organization => [organization.id, organization]));
   const gardenerById = new Map((gardeners.data || []).map(profile => [profile.user_id, profile]));
-  const contactById = new Map((contacts.data || []).map((contact: { user_id: string }) => [contact.user_id, contact]));
-
   const sellers = rows.map(grant => ({
     ...grant,
     profile: profileById.get(grant.user_id) || null,
     organization: grant.scope_id ? organizationById.get(grant.scope_id) || null : null,
     gardener: gardenerById.get(grant.user_id) || null,
-    contact: contactById.get(grant.user_id) || null,
   }));
   return NextResponse.json({ sellers });
 }
