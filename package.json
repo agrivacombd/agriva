@@ -91,7 +91,8 @@
     "test:plant-market-seller-review-browser": "node scripts/browser-qa-plant-market-seller-review.mjs",
     "test:security-definer-api-grants": "node scripts/smoke-security-definer-api-grants.mjs",
     "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs",
-    "test:verification-document-uploads": "node scripts/smoke-verification-document-uploads.mjs"
+    "test:verification-document-uploads": "node scripts/smoke-verification-document-uploads.mjs",
+    "test:easy-seller-onboarding": "node scripts/smoke-easy-seller-onboarding.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
