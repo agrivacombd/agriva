@@ -30,6 +30,8 @@ assert.equal(
   "unsafe canonical protocols must be rejected",
 );
 
+assert.equal(seo.isSafeLandingCanonical("https://evil.example/landing", "https://agriva.com.bd"), false);
+assert.equal(seo.isSafeLandingCanonical("/guides/black-rice", "https://agriva.com.bd"), true);
 assert.equal(seo.isSafeLandingCtaUrl("/marketplace"), true);
 assert.equal(seo.isSafeLandingCtaUrl("https://agriva.com.bd/contact"), true);
 assert.equal(seo.isSafeLandingCtaUrl("//evil.example/path"), false);
@@ -57,6 +59,9 @@ assert.equal(graph["@graph"].filter((item) => item["@type"] === "FAQPage").lengt
 assert.equal(graph["@graph"].find((item) => item["@type"] === "WebPage").url, canonical);
 assert.equal(graph["@graph"].find((item) => item["@type"] === "FAQPage").mainEntity.length, 1);
 
+const adminApi = readFileSync(new URL("../app/api/admin/seo-pages/route.ts", import.meta.url), "utf8");
+assert.match(adminApi, /isSafeLandingCanonical/);
+assert.match(adminApi, /Canonical must use AGRIVA/);
 const page = readFileSync(new URL("../app/landing/[slug]/page.tsx", import.meta.url), "utf8");
 assert.match(page, /resolveLandingCanonical/);
 assert.match(page, /robots:\s*\{\s*index:\s*!page\.noindex,\s*follow:\s*true/);
