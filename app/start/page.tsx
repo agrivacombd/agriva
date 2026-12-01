@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   Sprout, ShoppingBasket, Wheat, Store, Truck, Briefcase,
-  GraduationCap, Tractor, Users, ArrowRight, Search, BookOpen,
+  GraduationCap, Users, ArrowRight, Search, BookOpen,
 } from "lucide-react";
 
 export const metadata: Metadata = {
