@@ -31,6 +31,7 @@ export async function PATCH(request: NextRequest) {
   const { data, error } = await access.supabase.from("seo_landing_pages").update({
     status: body.action, reviewed_by: access.user.id,
     reviewed_at: ["approved", "published"].includes(body.action) ? new Date().toISOString() : null,
+    content_reviewed_at: ["approved", "published"].includes(body.action) ? new Date().toISOString() : null,
     published_at: body.action === "published" ? new Date().toISOString() : null,
   }).eq("id", current.id).eq("status", current.status).select("id,status,slug").maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update page workflow." }, { status: 500 });
