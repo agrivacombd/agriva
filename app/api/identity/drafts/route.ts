@@ -13,13 +13,13 @@ export async function GET(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Login required" }, { status: 401 });
 
-  const module = request.nextUrl.searchParams.get("module") || "";
-  if (!validModule(module)) return NextResponse.json({ error: "Invalid verification module" }, { status: 400 });
+  const selectedModule = request.nextUrl.searchParams.get("module") || "";
+  if (!validModule(selectedModule)) return NextResponse.json({ error: "Invalid verification module" }, { status: 400 });
 
   const [{ data, error }, profile] = await Promise.all([
     supabase.from("module_access_application_drafts")
       .select("module,draft_data,updated_at")
-      .eq("user_id", user.id).eq("module", module).maybeSingle(),
+      .eq("user_id", user.id).eq("module", selectedModule).maybeSingle(),
     Promise.resolve({
       name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name :
         typeof user.user_metadata?.name === "string" ? user.user_metadata.name : "",
@@ -40,9 +40,9 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Invalid draft payload" }, { status: 400 });
   }
   const input = body as Record<string, unknown>;
-  const module = typeof input.module === "string" ? input.module : "";
+  const selectedModule = typeof input.module === "string" ? input.module : "";
   const draftData = input.draftData;
-  if (!validModule(module) || !draftData || typeof draftData !== "object" || Array.isArray(draftData)) {
+  if (!validModule(selectedModule) || !draftData || typeof draftData !== "object" || Array.isArray(draftData)) {
     return NextResponse.json({ error: "Invalid draft details" }, { status: 400 });
   }
   if (JSON.stringify(draftData).length > 24000) {
@@ -50,7 +50,7 @@ export async function PUT(request: NextRequest) {
   }
 
   const { data, error } = await supabase.from("module_access_application_drafts")
-    .upsert({ user_id: user.id, module, draft_data: draftData, updated_at: new Date().toISOString() },
+    .upsert({ user_id: user.id, module: selectedModule, draft_data: draftData, updated_at: new Date().toISOString() },
       { onConflict: "user_id,module" })
     .select("module,updated_at").single();
   if (error || !data) return NextResponse.json({ error: "Draft could not be saved" }, { status: 503 });
@@ -62,11 +62,11 @@ export async function DELETE(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Login required" }, { status: 401 });
 
-  const module = request.nextUrl.searchParams.get("module") || "";
-  if (!validModule(module)) return NextResponse.json({ error: "Invalid verification module" }, { status: 400 });
+  const selectedModule = request.nextUrl.searchParams.get("module") || "";
+  if (!validModule(selectedModule)) return NextResponse.json({ error: "Invalid verification module" }, { status: 400 });
 
   const { error } = await supabase.from("module_access_application_drafts")
-    .delete().eq("user_id", user.id).eq("module", module);
+    .delete().eq("user_id", user.id).eq("module", selectedModule);
   if (error) return NextResponse.json({ error: "Draft could not be removed" }, { status: 503 });
   return NextResponse.json({ success: true });
 }
