@@ -57,6 +57,10 @@ jobs:
         run: node scripts/smoke-marketplace-personalization.mjs
       - name: SEO article quality preflight regression
         run: node scripts/smoke-article-quality.mjs
+      - name: Plant Market botanical schema regression
+        run: npm run test:plant-market-botanical-schema
+      - name: Curry leaf SEO/AEO landing regression
+        run: npm run test:curry-leaf-seo-aeo
       - name: Safe Markdown editor and publication integrity regression
         run: node scripts/smoke-article-markdown-editor.mjs
       - name: SECURITY DEFINER grants and search_path regression
