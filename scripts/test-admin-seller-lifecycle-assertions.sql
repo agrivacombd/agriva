@@ -26,6 +26,16 @@ BEGIN
       RAISE EXCEPTION 'Admin RPC must be SECURITY DEFINER: %',v_fn;
     END IF;
   END LOOP;
+  v_fn := 'public.admin_manage_seller_access(uuid,text,uuid,text,text[],text)'::regprocedure;
+  IF position('admin_seller_access_controls' in pg_get_functiondef(v_fn)) = 0 THEN
+    RAISE EXCEPTION 'New seller access RPC does not synchronize legacy suspension controls';
+  END IF;
+  IF has_function_privilege('anon', v_fn, 'EXECUTE') THEN
+    RAISE EXCEPTION 'anon unexpectedly can execute the new seller access RPC';
+  END IF;
+  IF NOT has_function_privilege('authenticated', v_fn, 'EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated cannot execute the new seller access RPC';
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='admin_seller_access_controls'
