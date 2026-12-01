@@ -20,7 +20,7 @@ const PRIVATE_NOINDEX_ROUTE_PREFIXES = [
   "/wholesaler", "/auth", "/login", "/signup", "/checkout", "/cart",
 ] as const;
 
-export function shouldNoindexPrivateRoute(pathname: string): boolean {
+function shouldNoindexPrivateRoute(pathname: string): boolean {
   return PRIVATE_NOINDEX_ROUTE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
