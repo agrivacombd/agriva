@@ -335,6 +335,26 @@ export default function IdentityVerificationPage() {
       (invalid as HTMLInputElement).reportValidity?.();
       return;
     }
+    if (step === 3) {
+      const requiredGroup = module === "plant_market" ? "gardeningTypes" :
+        module === "sell_harvest" ? "farmingTypes" : module === "employer" ? "hiringTypes" : null;
+      if (requiredGroup && !form?.querySelector(`input[name="${requiredGroup}"]:checked`)) {
+        setError(true);
+        setMessage("অন্তত একটি ধরন নির্বাচন করুন।");
+        return;
+      }
+    }
+    if (step === 4 && sellerLevel === "verified_business") {
+      const allowedProof = module === "marketplace"
+        ? ["trade_license","business_registration"]
+        : ["trade_license","business_registration","nursery_registration","dealer_authorization","agriculture_certificate"];
+      const availableTypes = [...existingEvidenceTypes, ...files.map((item) => item.type)];
+      if (!availableTypes.some((type) => allowedProof.includes(type))) {
+        setError(true);
+        setMessage("Verified Business Seller হওয়ার জন্য একটি ব্যবসায়িক / নিবন্ধন সহায়ক নথি যুক্ত করুন।");
+        return;
+      }
+    }
     setStep((current) => Math.min(4, current + 1));
     setMessage("");
     setError(false);
