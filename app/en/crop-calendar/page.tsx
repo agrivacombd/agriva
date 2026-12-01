@@ -3,7 +3,7 @@ import Link from "next/link";
 import StandaloneCalculator from "@/components/tools/StandaloneCalculator";
 
 export const metadata: Metadata = {
-  title: "Farm Task Calendar & Crop Planning Checklist | AGRIVA",
+  title: "Farm Task Calendar & Crop Planning Checklist",
   description: "Organize planting, crop care and harvest tasks with a farm checklist. Save progress in your browser and adapt work to local seasons.",
   alternates: { canonical: "/en/crop-calendar", languages: { en: "/en/crop-calendar", "bn-BD": "/crop-calendar", "x-default": "/crop-calendar" } },
   openGraph: { title: "Farm Task Calendar & Crop Planning Checklist | AGRIVA", description: "Organize planting, crop care and harvest tasks in a browser-saved checklist.", url: "/en/crop-calendar", type: "website", locale: "en_US" },
