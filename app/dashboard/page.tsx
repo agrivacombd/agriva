@@ -12,7 +12,7 @@ type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transpor
 const roleInfo: Record<Role, { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
   farmer: { bn: "কৃষক", en: "Farmer", description: "খামার, ফসল, ক্রেতার চাহিদা ও অর্ডার এক জায়গায় পরিচালনা করুন।", links: [{ label: "কৃষক ড্যাশবোর্ড", href: "/dashboard/farmer", icon: Wheat }, { label: "আমার খামার", href: "/farms", icon: Building2 }, { label: "ফসল বিক্রি করুন", href: "/sell-harvest", icon: ShoppingBasket }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands", icon: ClipboardList }, { label: "ফসলের রোগ শনাক্ত", href: "/crop-disease", icon: Microscope }, { label: "আবহাওয়া", href: "/weather", icon: CloudSun }] },
   buyer: { bn: "ক্রেতা", en: "Buyer", description: "কৃষিপণ্য খুঁজুন, অর্ডার ট্র্যাক করুন এবং bulk demand প্রকাশ করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }, { label: "আমার কার্ট", href: "/cart", icon: ShoppingBasket }, { label: "আমার অর্ডার", href: "/orders", icon: Package }, { label: "ক্রেতার চাহিদা ও RFQ", href: "/buyer-demands", icon: ClipboardList }, { label: "পাইকারি অর্ডার", href: "/bulk-orders", icon: Building2 }] },
-  seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace-এ পণ্য, স্টক ও ক্রেতার অর্ডার পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store }, { label: "আমার পণ্য", href: "/seller/products", icon: Package }, { label: "অর্ডার ম্যানেজমেন্ট", href: "/seller/orders", icon: ClipboardList }, { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }] },
+  seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace ও Plant Market-এর পণ্য, স্টক এবং অর্ডার পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস পণ্য", href: "/seller/products", icon: Store }, { label: "Marketplace অর্ডার", href: "/seller/orders", icon: ClipboardList }, { label: "Plant Market পণ্য", href: "/plant-seller/products", icon: Flower2 }, { label: "Plant Market অর্ডার", href: "/plant-seller/orders", icon: Package }, { label: "বিক্রেতা আবেদন / যাচাই", href: "/account/verification", icon: ShieldCheck }] },
   reseller: { bn: "রিসেলার", en: "Reseller", description: "আপনার রেফারেল ও বিক্রয় কার্যক্রম পরিচালনা করুন।", links: [{ label: "রিসেলার ড্যাশবোর্ড", href: "/reseller/dashboard", icon: TrendingUp }, { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }] },
   transport: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
   transport_provider: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
@@ -36,6 +36,7 @@ const commonLinks: { label: string; href: string; icon: LucideIcon; description:
   { label: "Green Impact", href: "/impact", icon: Sprout, description: "যাচাইযোগ্য সবুজ কার্যক্রমের প্রভাব দেখুন" },
   { label: "চাকরি", href: "/jobs", icon: Briefcase, description: "কৃষি খাতের কাজের সুযোগ" },
   { label: "প্রোফাইল সেটিংস", href: "/profile", icon: Settings, description: "আপনার তথ্য ও পছন্দ আপডেট করুন" },
+  { label: "কাজ বেছে নিন", href: "/start", icon: ClipboardList, description: "আপনার প্রয়োজন অনুযায়ী AGRIVA সেবা খুঁজুন" },
 ];
 
 export default async function DashboardPage() {
@@ -43,9 +44,10 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, { data: applications, error: applicationsError }] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+    supabase.from("module_access_applications").select("id,module,status,created_at,review_note").eq("user_id", user.id).order("created_at", { ascending: false }).limit(6),
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
@@ -105,6 +107,70 @@ export default async function DashboardPage() {
               );
             })}
           </div>
+        </section>
+
+        <section className="mt-10" aria-labelledby="application-status-title">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="application-status-title" className="text-xl font-black sm:text-2xl">আমার আবেদন ও যাচাইয়ের অবস্থা</h2>
+              <p className="mt-1 text-sm text-[#6a7b6e]">Seller বা অন্য মডিউলের আবেদন, Admin review এবং পরবর্তী করণীয় এক জায়গায় দেখুন।</p>
+            </div>
+            <Link href="/account/verification" className="inline-flex min-h-10 items-center rounded-xl border border-[#dce6da] bg-white px-4 py-2 text-sm font-bold text-[#126b4f] hover:bg-[#f0f7ee]">আবেদন ও নথি পরিচালনা</Link>
+          </div>
+          {applicationsError ? (
+            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              আবেদন-অবস্থা এখন দেখানো যাচ্ছে না। আপনার আবেদন ও নথি দেখতে <Link href="/account/verification" className="font-bold underline">যাচাই পেজে যান</Link>।
+            </div>
+          ) : applications?.length ? (
+            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {applications.map((application) => {
+                const status = String(application.status || "pending");
+                const statusLabel: Record<string, string> = {
+                  pending: "পর্যালোচনার অপেক্ষায়",
+                  under_review: "Admin পর্যালোচনা করছে",
+                  approved: "অনুমোদিত",
+                  rejected: "অনুমোদিত হয়নি",
+                  needs_correction: "তথ্য সংশোধন প্রয়োজন",
+                };
+                const tone = status === "approved"
+                  ? "bg-emerald-50 text-emerald-800"
+                  : status === "rejected"
+                    ? "bg-rose-50 text-rose-800"
+                    : status === "needs_correction"
+                      ? "bg-amber-50 text-amber-900"
+                      : "bg-sky-50 text-sky-800";
+                const moduleLabel: Record<string, string> = {
+                  marketplace: "Marketplace Seller",
+                  plant_market: "Plant Market Seller",
+                  employer: "নিয়োগদাতা",
+                  transport: "পরিবহন সেবা",
+                  sell_harvest: "ফসল বিক্রি",
+                };
+                return (
+                  <article key={application.id} className="rounded-2xl border border-[#e1e9df] bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-extrabold">{moduleLabel[application.module] || application.module}</h3>
+                        <p className="mt-1 text-xs text-[#6a7b6e]">{new Date(application.created_at).toLocaleDateString("bn-BD")}</p>
+                      </div>
+                      <span className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${tone}`}>{statusLabel[status] || "অবস্থা আপডেট হচ্ছে"}</span>
+                    </div>
+                    {(status === "needs_correction" || status === "rejected") && application.review_note && (
+                      <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">{application.review_note}</p>
+                    )}
+                    <Link href="/account/verification" className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#126b4f] hover:underline">
+                      আবেদন দেখুন / নথি আপডেট করুন <span aria-hidden="true">→</span>
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-dashed border-[#cbdcc8] bg-white p-5 sm:flex-row sm:items-center">
+              <div><h3 className="font-bold">এখনো কোনো আবেদন নেই</h3><p className="mt-1 text-sm text-[#6a7b6e]">Marketplace বা Plant Market-এ বিক্রি শুরু করতে আবেদন করুন।</p></div>
+              <Link href="/account/verification" className="inline-flex min-h-11 items-center rounded-xl bg-[#126b4f] px-4 py-2 text-sm font-bold text-white">বিক্রেতা আবেদন শুরু করুন</Link>
+            </div>
+          )}
         </section>
 
         <section className="mt-10">
