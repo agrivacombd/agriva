@@ -33,7 +33,10 @@ export async function POST(request: NextRequest) {
   const title = cleanText(body.title, 160);
   if (!slugPattern.test(slug) || !title) return NextResponse.json({ error: "A title and valid URL slug are required." }, { status: 400 });
   const faq = Array.isArray(body.faq) ? body.faq.slice(0, 20).filter((item: unknown) => item && typeof item === "object").map((item: any) => ({ question: cleanText(item.question, 240), answer: cleanText(item.answer, 2000) })).filter((item: any) => item.question && item.answer) : [];
-  const canonicalCandidate = cleanText(body.canonical_url, 500);\n  const canonicalUrl = canonicalCandidate && isSafeLandingCanonical(canonicalCandidate, SITE_URL)\n    ? new URL(canonicalCandidate, SITE_URL).toString()\n    : null;
+  const canonicalCandidate = cleanText(body.canonical_url, 500);
+  const canonicalUrl = canonicalCandidate && isSafeLandingCanonical(canonicalCandidate, SITE_URL)
+    ? new URL(canonicalCandidate, SITE_URL).toString()
+    : null;
   const ctaUrl = safeLink(body.cta_url);
   if ((canonicalCandidate && !canonicalUrl) || (body.cta_url && !ctaUrl)) return NextResponse.json({ error: "Canonical must use AGRIVA’s own domain; CTA links must be HTTPS or safe internal paths." }, { status: 400 });
   const values = {
