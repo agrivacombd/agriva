@@ -492,7 +492,7 @@ export default function IdentityVerificationPage() {
                   <div className="mt-3 space-y-2">
                     {applications.map((application) => (
                       <div key={application.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8faf6] p-3 text-sm">
-                        <span>{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
+                        <span>{({plant_market:"Plant Market",marketplace:"Marketplace",sell_harvest:"Sell Harvest",transport:"Transport",farm_management:"Farm Management"})[application.module]}</span>
                         <span className="rounded-full bg-[#eaf4eb] px-3 py-1 text-xs font-bold">{statusLabel[application.status] || application.status}</span>
                         {application.review_note && <p className="w-full text-xs text-[#8b4a35]">Admin note: {application.review_note}</p>}
                         {application.events && application.events.length > 0 && <details className="w-full rounded-lg border border-[#e5ece2] p-2">
