@@ -193,8 +193,6 @@ try {
     { name: "nursery-support-4.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 4\\n%%EOF\\n") },
   ]);
   assert.equal(await sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
-  await sellerPage.getByLabel("synthetic-nid-front.jpg document type").selectOption("nid_front");
-  await sellerPage.getByLabel("synthetic-nid-back.jpg document type").selectOption("nid_back");
   await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
@@ -234,8 +232,6 @@ try {
     mimeType: "image/jpeg",
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
   });
-  await sellerPage.getByLabel("marketplace-nid-front.jpg document type").selectOption("nid_front");
-  await sellerPage.getByLabel("marketplace-nid-back.jpg document type").selectOption("nid_back");
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
   await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
