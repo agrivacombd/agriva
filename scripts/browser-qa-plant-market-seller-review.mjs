@@ -190,7 +190,7 @@ try {
   await sellerPage.getByRole("button", { name: "আগের ধাপ" }).click();
   // Evidence inputs live on step 3; select files there before moving to the final consent step.
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
-  const mobileCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
+  const mobileCameraInputs = sellerPage.locator('form input[type="file"][capture="environment"]');
   await mobileCameraInputs.nth(0).setInputFiles({
     name: "synthetic-nid-front.jpg",
     mimeType: "image/jpeg",
@@ -284,7 +284,7 @@ try {
   // Basic Seller may leave trade licence and business registration documents blank.
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("কৃষি উপকরণ ও বাগান সামগ্রী নির্ভরযোগ্য স্থানীয় সরবরাহকারীর কাছ থেকে সংগ্রহ করে বিক্রি করি।");
-  const marketplaceCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
+  const marketplaceCameraInputs = sellerPage.locator('form input[type="file"][capture="environment"]');
   await marketplaceCameraInputs.nth(0).setInputFiles({
     name: "marketplace-nid-front.jpg",
     mimeType: "image/jpeg",
