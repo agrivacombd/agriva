@@ -454,8 +454,8 @@ export default function IdentityVerificationPage() {
                   এই module-এর জন্য আবেদন জমা আছে অথবা অনুমোদিত। Rejected হলে Admin-এর review note অনুযায়ী সংশোধন করে পুনরায় আবেদন করতে পারবেন।
                 </p>
               ) : (
-                <form onSubmit={submit} className="mt-7 space-y-6">
-                  <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                <form ref={formRef} noValidate onSubmit={submit} className="mt-7 space-y-6">
+                  <section data-onboarding-step="1" hidden={step !== 1} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">01 · Seller profile</p>
                     <h2 className="mt-1 text-lg font-black">আপনি কী ধরনের বিক্রেতা?</h2>
                     <label className="mt-4 block text-sm font-semibold">
@@ -472,7 +472,7 @@ export default function IdentityVerificationPage() {
                     </p>
                   </section>
 
-                  <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                  <section data-onboarding-step="2" hidden={step !== 2} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">02 · Contact & location</p>
                     <h2 className="mt-1 text-lg font-black">যোগাযোগ ও অবস্থান</h2>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -506,7 +506,7 @@ export default function IdentityVerificationPage() {
                   </section>
 
                   {module === "marketplace" ? (
-                    <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                    <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Business details</p>
                       <h2 className="mt-1 text-lg font-black">প্রতিষ্ঠান ও পণ্যের তথ্য</h2>
                       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -525,7 +525,7 @@ export default function IdentityVerificationPage() {
                       </div>
                     </section>
                   ) : (
-                    <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                    <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Nursery & growing details</p>
                       <h2 className="mt-1 text-lg font-black">গাছ, নার্সারি ও উৎপাদনের তথ্য</h2>
                       {plantNurseryFields && (
@@ -561,7 +561,7 @@ export default function IdentityVerificationPage() {
                     </section>
                   )}
 
-                  <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                  <section data-onboarding-step="4" hidden={step !== 4} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · Source & supporting documents</p>
                     <h2 className="mt-1 text-lg font-black">পণ্যের উৎস ও সহায়ক নথি</h2>
                     <label className="mt-4 block text-sm font-semibold">পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন? <span className="text-rose-600">*</span>
