@@ -425,6 +425,20 @@ jobs:
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261201150000_unify_private_verification_upload_quotas.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
+      - name: Warm up isolated Supabase Storage before private evidence browser tests
+        env:
+          SUPABASE_URL: ${{ env.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          # The ephemeral Storage container is lazy-started by Supabase CLI.
+          # Warm its authenticated bucket API before Playwright starts the first
+          # upload, otherwise the first evidence request can stall during boot.
+          curl --fail-with-body --silent --show-error \
+            --retry 10 --retry-all-errors --retry-delay 2 --max-time 15 \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            "$SUPABASE_URL/storage/v1/bucket"
+
       - name: Install Node.js and locked application dependencies
         uses: actions/setup-node@v4
         with:
