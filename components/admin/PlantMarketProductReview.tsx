@@ -6,7 +6,7 @@ import { productDescriptionToText } from "@/lib/marketplace/product-description"
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 
 type Product = {
-  id:string;seller_id:string;name:string;slug:string;scientific_name:string|null;category:string;category_slug:string;
+  id:string;seller_id:string;name:string;slug:string;scientific_name:string|null;category:string;category_slug:string;has_seo_pack:boolean;
   description:string|null;price:number|string;stock:number;unit:string;image_url:string|null;status:string;
   created_at:string;updated_at:string;plant_size:string|null;pot_size:string|null;plant_age:string|null;
   sunlight:string|null;watering:string|null;flowering_season:string|null;delivery_area:string|null;
@@ -43,6 +43,18 @@ export default function PlantMarketProductReview() {
     finally{setLoading(false);}
   },[page,status,appliedQuery]);
   useEffect(()=>{void load();},[load]);
+  async function applySeoPack(product:Product) {
+    if(!product.has_seo_pack||product.status!=="draft")return;
+    if(!window.confirm(`"${product.name}"-এ researched SEO/AEO content pack প্রয়োগ করবেন? মূল্য, স্টক, Seller, Slug ও Draft status অপরিবর্তিত থাকবে।`))return;
+    setBusy(true);setMessage("");
+    try{
+      const response=await fetch("/api/admin/plant-market-products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:product.id,action:"apply_seo_pack"})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"SEO pack প্রয়োগ করা যায়নি।");
+      setMessage("SEO/AEO/GEO content pack সংরক্ষিত হয়েছে। পণ্যটি Draft অবস্থায় আছে; প্রকাশ করা হয়নি।");await load();
+    }catch(error){setMessage(error instanceof Error?error.message:"SEO pack প্রয়োগ করা যায়নি।");}
+    finally{setBusy(false);}
+  }
   async function moderate(product:Product,next:string) {
     const note=(notes[product.id]??product.moderation_note??"").trim();
     if(["rejected","suspended"].includes(next)&&!note){setMessage("Reject বা Suspend করার কারণ লিখুন।");return;}
@@ -94,6 +106,7 @@ export default function PlantMarketProductReview() {
           <p className="mt-1 text-xs text-slate-500">Seller: {product.seller_id.slice(0,8)} · Updated: {new Date(product.updated_at).toLocaleDateString("bn-BD")}</p>
           <p className="mt-2 line-clamp-2 text-sm text-slate-600">{productDescriptionToText(product.description||"")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
+            {product.has_seo_pack&&product.status==="draft"&&<button type="button" disabled={busy} onClick={()=>void applySeoPack(product)} className="rounded-lg bg-emerald-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Apply researched SEO pack</button>}
             <button type="button" disabled={busy} onClick={()=>setSelected(selected===product.id?null:product.id)} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-900">{selected===product.id?"Close Editor":"Edit Product"}</button>
             {product.status==="active"&&<Link href={"/plant-market/"+encodeURIComponent(product.slug)} target="_blank" rel="noopener noreferrer" className="rounded-lg border px-3 py-2 text-xs font-bold">View Product</Link>}
           </div>
