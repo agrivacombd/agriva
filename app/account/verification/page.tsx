@@ -128,8 +128,6 @@ export default function IdentityVerificationPage() {
   useEffect(() => {
     const form = formRef.current;
     if (!form || !draftData || loading) return;
-    if (Array.isArray(draftData.evidencePaths)) setExistingEvidencePaths(draftData.evidencePaths.filter((item): item is string => typeof item === "string"));
-    if (Array.isArray(draftData.evidenceTypes)) setExistingEvidenceTypes(draftData.evidenceTypes.filter((item): item is string => typeof item === "string"));
     for (const [name, value] of Object.entries(draftData)) {
       const field = form.elements.namedItem(name);
       if (!field) continue;
@@ -157,55 +155,23 @@ export default function IdentityVerificationPage() {
     const form = formRef.current;
     if (!form || draftSaving) return;
     setDraftSaving(true);
-    const draft: Record<string, unknown> = { module, sellerLevel, identityDocumentType };
-    const grouped = new Map<string, string[]>();
-    for (const element of Array.from(form.elements)) {
-      const field = element as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-      if (!field.name || field.type === "file") continue;
-      if (field instanceof HTMLInputElement && field.type === "checkbox") {
-        if (field.checked) grouped.set(field.name, [...(grouped.get(field.name) || []), field.value || "on"]);
-        else if (field.name === "policyAccepted") draft.policyAccepted = false;
-      } else {
-        draft[field.name] = field.value;
-      }
-    }
-    for (const [name, values] of grouped) draft[name] = name === "policyAccepted" ? true : values;
-    draft.sellerCategory = sellerCategory;
-    draft.district = district;
-    draft.upazila = upazila;
-
-    const uploadedPaths: string[] = [];
-    const uploadedTypes: string[] = [];
     try {
-      if (existingEvidencePaths.length + files.length > MAX_EVIDENCE_FILES) {
-        throw new Error(`এই Draft-এ সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি রাখা যাবে।`);
-      }
-      if (files.some((item) => !evidenceMimeType(item.file) || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) ||
-        files.reduce((sum, item) => sum + item.file.size, 0) > MAX_TOTAL_EVIDENCE_BYTES) {
-        throw new Error("প্রতি ফাইল সর্বোচ্চ ১০ MB এবং সব নতুন ফাইল মিলিয়ে সর্বোচ্চ ৫০ MB হতে পারবে।");
-      }
-
-      if (files.length) {
-        const supabase = createSupabaseBrowserClient();
-        const auth = await supabase.auth.getUser();
-        if (auth.error || !auth.data.user) throw new Error("Draft সংরক্ষণের আগে আবার লগইন করুন।");
-        for (const item of files) {
-          const extension = item.file.name.toLowerCase().split(".").pop() || "";
-          const contentType = evidenceMimeType(item.file);
-          if (!contentType) throw new Error("Unsupported document format");
-          const storagePath = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
-          const uploaded = await supabase.storage.from("identity-verification")
-            .upload(storagePath, item.file, { upsert: false, contentType });
-          if (uploaded.error) throw new Error("নথি Draft-এ সংরক্ষণ হয়নি: " + uploaded.error.message);
-          uploadedPaths.push(storagePath);
-          uploadedTypes.push(item.type);
+      const draft: Record<string, unknown> = { module, sellerLevel, identityDocumentType };
+      const grouped = new Map<string, string[]>();
+      for (const element of Array.from(form.elements)) {
+        const field = element as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+        if (!field.name || field.type === "file") continue;
+        if (field instanceof HTMLInputElement && field.type === "checkbox") {
+          if (field.checked) grouped.set(field.name, [...(grouped.get(field.name) || []), field.value || "on"]);
+          else if (field.name === "policyAccepted") draft.policyAccepted = false;
+        } else {
+          draft[field.name] = field.value;
         }
       }
-
-      const savedPaths = [...existingEvidencePaths, ...uploadedPaths];
-      const savedTypes = [...existingEvidenceTypes, ...uploadedTypes];
-      draft.evidencePaths = savedPaths;
-      draft.evidenceTypes = savedTypes;
+      for (const [name, values] of grouped) draft[name] = name === "policyAccepted" ? true : values;
+      draft.sellerCategory = sellerCategory;
+      draft.district = district;
+      draft.upazila = upazila;
       const response = await fetch("/api/identity/drafts", {
         method: "PUT",
         headers: { "content-type": "application/json" },
@@ -213,19 +179,9 @@ export default function IdentityVerificationPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Draft save failed");
-      setExistingEvidencePaths(savedPaths);
-      setExistingEvidenceTypes(savedTypes);
-      setFiles([]);
       setDraftData(draft);
       setDraftSavedAt(result.draft.updated_at);
-      setDraftNotice("আপনার তথ্য ও নির্বাচিত নথি Private Storage-এ নিরাপদে Draft হিসেবে সংরক্ষণ হয়েছে। পরে এসে এখান থেকেই আবেদন জমা দিতে পারবেন।");
-    } catch (cause) {
-      if (uploadedPaths.length) {
-        const supabase = createSupabaseBrowserClient();
-        const cleanup = await supabase.storage.from("identity-verification").remove(uploadedPaths);
-        if (cleanup.error) console.error("Draft evidence cleanup failed:", cleanup.error.message);
-      }
-      throw cause;
+      setDraftNotice("আপনার ফর্মের তথ্য নিরাপদে Draft হিসেবে সংরক্ষণ হয়েছে। নির্বাচিত ছবি/PDF নিরাপত্তার কারণে Draft-এ আপলোড করা হয়নি; পরে আবেদন জমা দেওয়ার সময় আবার নির্বাচন করুন।");
     } finally {
       setDraftSaving(false);
     }
@@ -845,7 +801,7 @@ export default function IdentityVerificationPage() {
                         </label>
                       </div>
                       <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG, WebP, HEIC, HEIF বা PDF। সর্বোচ্চ ২০টি নথি, প্রতিটি ১০ MB; সব নথি মিলিয়ে সর্বোচ্চ ৫০ MB। ছবি ক্যামেরা দিয়ে তুলতে বা গ্যালারি থেকে নিতে পারবেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
-                      {existingEvidencePaths.length > 0 && <p className="mt-3 rounded-lg bg-[#eef7ef] p-3 text-xs font-semibold text-[#126b4f]">{existingEvidencePaths.length}টি নথি আপনার Private Draft / আগের আবেদনে সংরক্ষিত আছে।</p>}
+                      {existingEvidencePaths.length > 0 && <p className="mt-3 rounded-lg bg-[#eef7ef] p-3 text-xs font-semibold text-[#126b4f]">{existingEvidencePaths.length}টি নথি আগের আবেদনে Private Storage-এ সংরক্ষিত আছে।</p>}
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (
