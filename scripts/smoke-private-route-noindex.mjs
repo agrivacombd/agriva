@@ -5,8 +5,8 @@ const proxy = readFileSync("proxy.ts", "utf8");
 const robots = readFileSync("app/robots.ts", "utf8");
 
 assert.match(proxy, /PRIVATE_NOINDEX_ROUTE_PREFIXES/);
-assert.match(proxy, /"\\/plant-market\\/checkout"/);
-assert.match(proxy, /"\\/plant-market\\/orders"/);
+assert.ok(proxy.includes('"/plant-market/checkout"'));
+assert.ok(proxy.includes('"/plant-market/orders"'));
 assert.match(proxy, /pathname === prefix \|\| pathname\.startsWith\(\`\$\{prefix\}\/\`\)/);
 assert.match(proxy, /response\.headers\.set\("X-Robots-Tag", "noindex, nofollow"\)/);
 assert.match(proxy, /if \(!hasAuthCookie\) return markPrivateRouteNoindex/);
