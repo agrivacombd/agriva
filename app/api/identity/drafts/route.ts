@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-const MODULES = ["plant_market", "marketplace", "sell_harvest", "transport", "farm_management"] as const;
+const MODULES = ["plant_market", "marketplace", "sell_harvest", "transport", "farm_management", "employer"] as const;
 
 function validModule(value: string): value is (typeof MODULES)[number] {
   return (MODULES as readonly string[]).includes(value);
