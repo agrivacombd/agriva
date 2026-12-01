@@ -334,8 +334,6 @@ jobs:
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
-      - name: Run authenticated Organization Marketplace role and data-scope integration
-        run: node scripts/test-organization-marketplace-supabase.mjs
 
       - name: Install ephemeral Playwright browser tooling
         run: |
@@ -449,6 +447,8 @@ jobs:
 
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
+      - name: Run authenticated Organization Marketplace role and data-scope integration
+        run: node scripts/test-organization-marketplace-supabase.mjs
 
       - name: Install ephemeral Playwright browser tooling
         run: |
