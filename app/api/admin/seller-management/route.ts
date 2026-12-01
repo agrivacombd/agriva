@@ -72,7 +72,7 @@ export async function PATCH(request: NextRequest) {
     let expiresAt: string | null = null;
     if (action === "update" && body.expires_at !== undefined && body.expires_at !== null && body.expires_at !== "") {
       const dateOnly = typeof body.expires_at === "string" ? body.expires_at : "";
-      const dateCheck = /^\\d{4}-\\d{2}-\\d{2}$/.test(dateOnly) ? new Date(`${dateOnly}T00:00:00.000Z`) : null;
+      const dateCheck = /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) ? new Date(`${dateOnly}T00:00:00.000Z`) : null;
       if (!dateCheck || Number.isNaN(dateCheck.getTime()) || dateCheck.toISOString().slice(0, 10) !== dateOnly) {
         return NextResponse.json({ error: "Permission expiry must be a valid calendar date." }, { status: 400 });
       }
