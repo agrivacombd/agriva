@@ -209,8 +209,21 @@ try {
   await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
 
   await sellerPage.locator('input[name="policyAccepted"]').check();
+  const plantSubmitResponsePromise = sellerPage.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/api/identity/applications" && response.request().method() === "POST"
+  );
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
-  await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+  const plantSubmitResponse = await plantSubmitResponsePromise;
+  const plantSubmitBody = await plantSubmitResponse.json().catch(() => null);
+  if (!plantSubmitResponse.ok()) {
+    throw new Error(`Plant Market application API returned ${plantSubmitResponse.status()}: ${JSON.stringify(plantSubmitBody)}`);
+  }
+  try {
+    await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+  } catch {
+    await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/plant-market-submit-message.png", fullPage: true });
+    throw new Error(`Application API succeeded but confirmation was not shown. Page text: ${(await sellerPage.locator("main").innerText()).slice(-3000)}`);
+  }
   const submittedRows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.plant_market&select=id,user_id,module,status,applicant_data`);
   assert.equal(submittedRows.length, 1, "Authenticated seller form must create exactly one Plant Market application");
   assert.equal(submittedRows[0].status, "pending");
