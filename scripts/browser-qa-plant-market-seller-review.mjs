@@ -217,10 +217,9 @@ try {
   await visibleEvidenceStep.getByText("সামনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
   await visibleEvidenceStep.getByText("পেছনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
   for (const fileName of ["synthetic-nid-front.jpg","synthetic-nid-back.jpg","nursery-support-1.pdf","nursery-support-2.pdf","nursery-support-3.pdf","nursery-support-4.pdf"]) {
-    await sellerPage.getByText(fileName, { exact: true }).waitFor();
+    await visibleEvidenceStep.getByText(fileName, { exact: true }).waitFor();
   }
-  await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
-  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+  await visibleEvidenceStep.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
 
   await sellerPage.locator('input[name="policyAccepted"]').check();
   const plantSubmitResponsePromise = sellerPage.waitForResponse((response) =>
