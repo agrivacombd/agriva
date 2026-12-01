@@ -97,6 +97,8 @@ jobs:
         run: npm run test:marketplace-live-inventory
       - name: Marketplace SEO and indexability regression test
         run: npm run test:marketplace-seo
+      - name: Google Merchant product feed regression test
+        run: npm run test:google-merchant-feed
       - name: Sales-focused Related Products and Cart regression test
         run: node scripts/smoke-related-product-upsell.mjs
       - name: Private route indexing and buyer demands SEO regression test
@@ -447,6 +449,14 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Diagnose npm lockfile checkout before application install
+        shell: bash
+        run: |
+          pwd
+          ls -la package.json package-lock.json
+          git ls-files --error-unmatch package.json package-lock.json
+          npm config get package-lock
+          node -e "const p=require('./package.json'); const l=require('./package-lock.json'); console.log(JSON.stringify({packageName:p.name,lockName:l.name,lockfileVersion:l.lockfileVersion}))"
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
