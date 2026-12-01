@@ -344,7 +344,7 @@ export default function IdentityVerificationPage() {
         return;
       }
     }
-    if (step === 4 && sellerLevel === "verified_business") {
+    if (step === 4 && sellerLevel === "verified_business" && ["plant_market","marketplace"].includes(module)) {
       const allowedProof = module === "marketplace"
         ? ["trade_license","business_registration"]
         : ["trade_license","business_registration","nursery_registration","dealer_authorization","agriculture_certificate"];
@@ -380,7 +380,7 @@ export default function IdentityVerificationPage() {
         return;
       }
     }
-    if (sellerLevel === "verified_business") {
+    if (sellerLevel === "verified_business" && ["plant_market","marketplace"].includes(module)) {
       const allowedProof = module === "marketplace"
         ? ["trade_license","business_registration"]
         : ["trade_license","business_registration","nursery_registration","dealer_authorization","agriculture_certificate"];
@@ -643,13 +643,13 @@ export default function IdentityVerificationPage() {
                         {(module === "plant_market" ? PLANT_MARKET_SELLER_CATEGORIES : MARKETPLACE_SELLER_CATEGORIES).find((category) => category.value === sellerCategory)?.description}
                       </p>
                     </label>}
-                    <label className="mt-4 block text-sm font-semibold">Seller account type <span className="text-rose-600">*</span>
+                    {(module === "plant_market" || module === "marketplace") && <label className="mt-4 block text-sm font-semibold">Seller account type <span className="text-rose-600">*</span>
                       <select name="sellerLevel" value={sellerLevel} onChange={(event) => setSellerLevel(event.target.value as "basic" | "verified_business")} className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3">
                         <option value="basic">Basic Seller — ব্যক্তিগত / ছোট পরিসরে বিক্রি</option>
                         <option value="verified_business">Verified Business Seller — নিবন্ধিত ব্যবসা / প্রতিষ্ঠান</option>
                       </select>
                       <span className="mt-1 block text-xs font-normal text-slate-500">Basic Seller-এর জন্য Trade License বাধ্যতামূলক নয়। পরিচয় যাচাই ও Admin অনুমোদন উভয় ক্ষেত্রেই প্রয়োজন।</span>
-                    </label>
+                    </label>}
                   </section>
 
                   <section data-onboarding-step="2" hidden={step !== 2} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
