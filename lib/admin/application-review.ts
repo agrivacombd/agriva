@@ -19,7 +19,7 @@ export async function reviewModuleApplication(formData: FormData) {
   }
 
   const expectedModule = String(formData.get("expectedModule") || "").trim();
-  if (expectedModule && !["marketplace", "plant_market"].includes(expectedModule)) {
+  if (expectedModule && !["marketplace", "plant_market", "sell_harvest", "transport", "farm_management", "employer"].includes(expectedModule)) {
     throw new Error("Invalid seller module scope.");
   }
 
