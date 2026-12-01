@@ -187,10 +187,10 @@ try {
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   assert.equal(await sellerPage.locator('textarea[name="sourceDeclaration"]').inputValue(), "নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।", "Draft must restore source declaration");
-  await sellerPage.getByRole("button", { name: "আগের ধাপ" }).click();
-  // Evidence inputs live on step 3; select files there before moving to the final consent step.
+  // Evidence inputs are on step 4; keep that step visible while selecting camera/gallery files.
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
-  const mobileCameraInputs = sellerPage.locator('form.mt-7.space-y-6 input[type="file"][capture="environment"]');
+  const visibleEvidenceStep = sellerPage.locator('[data-onboarding-step="4"]:visible');
+  const mobileCameraInputs = visibleEvidenceStep.locator('input[type="file"][capture="environment"]');
   await mobileCameraInputs.nth(0).setInputFiles({
     name: "synthetic-nid-front.jpg",
     mimeType: "image/jpeg",
@@ -201,21 +201,21 @@ try {
     mimeType: "image/jpeg",
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
   });
-  await sellerPage.locator('form.mt-7.space-y-6 input[type="file"][multiple][accept="image/*,.pdf"]').setInputFiles([
+  await visibleEvidenceStep.locator('input[type="file"][multiple][accept="image/*,.pdf"]').setInputFiles([
     { name: "nursery-support-1.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 1\\n%%EOF\\n") },
     { name: "nursery-support-2.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 2\\n%%EOF\\n") },
     { name: "nursery-support-3.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 3\\n%%EOF\\n") },
     { name: "nursery-support-4.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 4\\n%%EOF\\n") },
   ]);
-  assert.equal(await sellerPage.locator('form.mt-7.space-y-6 input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
+  assert.equal(await visibleEvidenceStep.locator('input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
   const mobileEvidenceDebug = await mobileCameraInputs.evaluateAll((inputs) => inputs.map((input) => ({
     capture: input.getAttribute("capture"),
     files: Array.from(input.files || []).map((file) => file.name),
   })));
   console.log("mobile evidence selection debug", JSON.stringify(mobileEvidenceDebug));
   await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/seller-upload-step.png", fullPage: true });
-  await sellerPage.getByText("সামনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
-  await sellerPage.getByText("পেছনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
+  await visibleEvidenceStep.getByText("সামনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
+  await visibleEvidenceStep.getByText("পেছনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
   for (const fileName of ["synthetic-nid-front.jpg","synthetic-nid-back.jpg","nursery-support-1.pdf","nursery-support-2.pdf","nursery-support-3.pdf","nursery-support-4.pdf"]) {
     await sellerPage.getByText(fileName, { exact: true }).waitFor();
   }
