@@ -181,6 +181,7 @@ export default function IdentityVerificationPage() {
         const batch = await Promise.allSettled(files.slice(offset, offset + uploadBatchSize).map(async (item, batchIndex) => {
           const extension = item.file.name.toLowerCase().split(".").pop() || "";
           const contentType = evidenceMimeType(item.file);
+          setMessage(`নথি আপলোড হচ্ছে: ${offset + batchIndex + 1}/${files.length} — ${item.file.name}`);
           if (!contentType || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) {
             throw new Error("JPG, PNG, WebP, HEIC, HEIF বা PDF ফাইল দিন। প্রতিটি ফাইল সর্বোচ্চ ১০ MB হতে পারবে।");
           }
