@@ -224,6 +224,15 @@ try {
   await visibleEvidenceStep.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
 
   await sellerPage.locator('input[name="policyAccepted"]').check();
+  const invalidFormFields = await sellerPage.locator("form").evaluate((form) =>
+    Array.from(form.querySelectorAll(":invalid")).map((field) => ({
+      name: (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) ? field.name : "",
+      value: (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) ? field.value : "",
+      step: field.closest("[data-onboarding-step]")?.getAttribute("data-onboarding-step") || null,
+      hidden: Boolean(field.closest("[hidden]")),
+    }))
+  );
+  if (invalidFormFields.length) throw new Error(`Seller application has invalid required fields: ${JSON.stringify(invalidFormFields)}`);
   const plantSubmitResponsePromise = sellerPage.waitForResponse((response) =>
     new URL(response.url()).pathname === "/api/identity/applications" && response.request().method() === "POST"
   );
