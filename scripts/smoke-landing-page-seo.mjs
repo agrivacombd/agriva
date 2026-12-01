@@ -59,6 +59,35 @@ assert.equal(graph["@graph"].filter((item) => item["@type"] === "FAQPage").lengt
 assert.equal(graph["@graph"].find((item) => item["@type"] === "WebPage").url, canonical);
 assert.equal(graph["@graph"].find((item) => item["@type"] === "FAQPage").mainEntity.length, 1);
 
+const qualitySource = readFileSync(new URL("../lib/seo/landing-page-quality.ts", import.meta.url), "utf8");
+const qualityCompiled = ts.transpileModule(qualitySource, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+}).outputText;
+const quality = await import("data:text/javascript;base64," + Buffer.from(qualityCompiled).toString("base64"));
+const longBody = [
+  "## পরিচিতি",
+  "এই কৃষি গাইডে বাংলাদেশের কৃষকদের জন্য বীজ নির্বাচন, জমির প্রস্তুতি, পরিচর্যা, সেচ, সার ব্যবস্থাপনা এবং ফসল সংগ্রহের ব্যবহারিক পরামর্শ দেওয়া হয়েছে। স্থানীয় মাটি, মৌসুম, জাত এবং আবহাওয়ার পার্থক্য বুঝে সিদ্ধান্ত নেওয়া জরুরি।",
+  "## করণীয়",
+  "চাষ শুরু করার আগে বীজের উৎস ও জাত যাচাই করুন। জমির অবস্থা অনুযায়ী স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন। প্রয়োজনীয় তথ্য নথিভুক্ত রাখুন এবং ফলাফল দেখে পরবর্তী মৌসুমের পরিকল্পনা করুন।",
+  "[BRRI তথ্যসূত্র](https://brri.gov.bd/) এবং [AGRIVA বীজের তালিকা](/marketplace/category/seeds) দেখুন।",
+].join("\\n");
+const qualityInput = {
+  title: "কালো ধানের বীজ নির্বাচন ও চাষের গাইড",
+  slug: "black-rice-seed-guide",
+  meta_title: "কালো ধানের বীজ নির্বাচন ও চাষের গাইড | AGRIVA",
+  meta_description: "বাংলাদেশে কালো ধানের বীজ নির্বাচন, জাত যাচাই, জমি প্রস্তুতি, পরিচর্যা ও ফসল সংগ্রহের ব্যবহারিক নির্দেশনা এবং নির্ভরযোগ্য তথ্যসূত্র পড়ুন।",
+  hero_description: "কালো ধানের বীজ কেনার আগে জাত, উৎস ও এলাকার উপযোগিতা যাচাই করুন। এই গাইডে প্রয়োজনীয় ধাপগুলো সহজভাবে দেওয়া হয়েছে।",
+  body_markdown: longBody,
+};
+assert.equal(quality.landingPageReadyForReview(qualityInput), true);
+assert.equal(quality.landingPageReadyForReview({ ...qualityInput, body_markdown: longBody.replace("[BRRI তথ্যসূত্র](https://brri.gov.bd/)", "BRRI") }), false);
+assert.equal(quality.landingPageReadyForReview({ ...qualityInput, noindex: true, meta_title: "", meta_description: "", hero_description: "", body_markdown: "শুধু ত্রিশ শব্দের মতো সংক্ষিপ্ত লেখা দিয়ে noindex draft-ও পরীক্ষা করা যায় এবং প্রয়োজনীয় তথ্য এখানে রাখা হয়েছে।" }), true);
+const workflow = readFileSync(new URL("../app/api/admin/seo-pages/workflow/route.ts", import.meta.url), "utf8");
+assert.match(workflow, /getLandingPageQualityChecks/);
+assert.match(workflow, /missingChecks/);
+const cms = readFileSync(new URL("../app/admin/seo-pages/seo-pages-client.tsx", import.meta.url), "utf8");
+assert.match(cms, /SEO \/ AEO Content Checklist/);
+assert.match(cms, /qualityReady/);
 const adminApi = readFileSync(new URL("../app/api/admin/seo-pages/route.ts", import.meta.url), "utf8");
 assert.match(adminApi, /isSafeLandingCanonical/);
 assert.match(adminApi, /Canonical must use AGRIVA/);
