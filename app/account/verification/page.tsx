@@ -100,10 +100,12 @@ export default function IdentityVerificationPage() {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("module");
-    if (["marketplace", "plant_market", "sell_harvest", "transport", "farm_management"].includes(requested || "")) {
-      setModule(requested);
-      setSellerCategory(defaultCategory(requested));
-      setSellerLevel(requested === "marketplace" ? "verified_business" : "basic");
+    const supportedModules: Module[] = ["marketplace", "plant_market", "sell_harvest", "transport", "farm_management"];
+    if (requested && supportedModules.includes(requested as Module)) {
+      const selectedModule = requested as Module;
+      setModule(selectedModule);
+      setSellerCategory(defaultCategory(selectedModule));
+      setSellerLevel(selectedModule === "marketplace" ? "verified_business" : "basic");
     }
   }, []);
 
@@ -374,7 +376,7 @@ export default function IdentityVerificationPage() {
     const form = formRef.current;
     const invalid = form?.querySelector<HTMLElement>(`[data-onboarding-step="${step}"] :invalid`);
     if (invalid) {
-      invalid.reportValidity?.();
+      (invalid as HTMLInputElement).reportValidity?.();
       return;
     }
     setStep((current) => Math.min(4, current + 1));
