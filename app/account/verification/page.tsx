@@ -127,7 +127,7 @@ export default function IdentityVerificationPage() {
 
   useEffect(() => {
     const form = formRef.current;
-    if (!form || !draftData || loading || hasOpen) return;
+    if (!form || !draftData || loading) return;
     for (const [name, value] of Object.entries(draftData)) {
       const field = form.elements.namedItem(name);
       if (!field) continue;
@@ -149,7 +149,7 @@ export default function IdentityVerificationPage() {
       }
     }
     setDraftNotice("আপনার আগের Draft ফিরিয়ে আনা হয়েছে। প্রয়োজন হলে তথ্য পরিবর্তন করুন।");
-  }, [draftData, loading, hasOpen]);
+  }, [draftData, loading]);
 
   async function saveDraft() {
     const form = formRef.current;
