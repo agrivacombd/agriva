@@ -57,6 +57,8 @@ jobs:
         run: node scripts/smoke-marketplace-personalization.mjs
       - name: SEO article quality preflight regression
         run: node scripts/smoke-article-quality.mjs
+      - name: Landing page canonical, CTA and schema safety regression
+        run: npm run test:landing-page-seo
       - name: Safe Markdown editor and publication integrity regression
         run: node scripts/smoke-article-markdown-editor.mjs
       - name: SECURITY DEFINER grants and search_path regression
@@ -324,6 +326,15 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-security-definer-api-grants-fixture.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261201180352_harden_security_definer_api_grants.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/security_definer_api_grants.sql
+
+      - name: Validate SEO landing CMS metadata migration against isolated Supabase
+        run: |
+          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
+          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-seo-landing-page-metadata-fixture.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261105183331_seo_landing_pages.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261202140000_expand_seo_landing_page_editorial_metadata.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-seo-landing-page-metadata-assertions.sql
 
       - name: Install Node.js and locked app dependencies
         uses: actions/setup-node@v4
