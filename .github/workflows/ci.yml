@@ -483,6 +483,14 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
         run: npm run test:plant-market-seller-review-browser
+      - name: Capture local Supabase Storage logs when seller upload E2E fails
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/agriva-storage-diagnostics"
+          for container in $(docker ps -aq --filter "name=supabase_storage"); do
+            docker logs "$container" --tail 300 > "$RUNNER_TEMP/agriva-storage-diagnostics/storage-$container.log" 2>&1 || true
+          done
+          docker ps -a --format '{{.Names}} {{.Status}}' > "$RUNNER_TEMP/agriva-storage-diagnostics/containers.txt"
 
       - name: Upload Plant Market seller review evidence
         if: always()
@@ -492,6 +500,7 @@ jobs:
           path: |
             test-results/plant-market-seller-review/
             ${{ runner.temp }}/plant-market-seller-review-next.log
+            ${{ runner.temp }}/agriva-storage-diagnostics/
           if-no-files-found: ignore
           retention-days: 14
 
