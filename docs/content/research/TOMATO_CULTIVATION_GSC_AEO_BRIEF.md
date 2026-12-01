@@ -15,15 +15,15 @@ The page should answer: **বাংলাদেশে টমেটো চাষ�
    https://www.bamis.gov.bd/bn/crops/view/13/  
    The page lists seasonal variety examples, general cultivation guidance, drainage and irrigation cautions, and harvest/storage notes. It also contains pesticide recipes and apparent text/technical inconsistencies; do not copy pesticide brand/dose recommendations without checking current Bangladesh registration, label, crop approval, pre-harvest interval and local DAE advice.
 2. **Bangladesh Agricultural Research Council (BARC), Fertilizer Recommendation Guide 2024**  
-   https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-barc/2024/12/053a0722429448d4903412ce683a7d06.pdf  
-   The indexed tomato section describes winter tomato production, temperature and soil context, nursery raising, September–October sowing for winter tomato and transplanting approximately 35-day seedlings at 60 × 40 cm. These details must be attributed to the guide and presented as a specific production context, not all-year universal instructions.
+   https://apps.barc.gov.bd/fertilizer_recommendation/FRG%20English%2030.10.2024.pdf  
+   The 2024 guide includes separate winter and summer tomato fertilizer recommendation tables, organized by soil-test fertility class and crop-specific yield goal, with application-method guidance. It is a fertilizer guide, not a universal sowing calendar or seedling-age/spacing source. Use its nutrient tables only with the relevant soil-test interpretation and crop context; do not turn them into one blanket dose.
 3. **DAE BAMIS English crop page (cross-check only)**  
    https://www.bamis.gov.bd/en/crops/view/13/
 
 ## Facts safe to use with attribution and caveats
 
 - BAMIS lists different variety examples for summer, winter and year-round cultivation; explain that variety choice must match season and local conditions.
-- BARC's 2024 guide gives a winter-tomato example: September–October seed sowing and transplanting seedlings at about 35 days, with 60 × 40 cm spacing. Attribute it and avoid treating it as a universal calendar.
+- BARC FRG-2024 provides distinct winter and summer tomato nutrient tables by soil-test fertility class and yield goal. It should support soil-test-based nutrient discussion, not claims about sowing month, seedling age or plant spacing.
 - BAMIS emphasizes drainage and warns that tomato does not tolerate waterlogging; this can be a concise practical takeaway.
 - BAMIS describes careful harvest and sorting to reduce damage and storage losses.
 
@@ -42,7 +42,7 @@ The page should answer: **বাংলাদেশে টমেটো চাষ�
 3. Variety selection: link to official BARI/DAE variety information where available.
 4. Nursery and seedling preparation.
 5. Land, bed and drainage preparation.
-6. Transplanting: show BARC's 35-day/60 × 40 cm winter example with attribution and local caveat.
+6. Transplanting: describe healthy-seedling selection and refer to current variety-specific BARI/DAE guidance; no unsupported universal seedling age or spacing.
 7. Irrigation and waterlogging prevention.
 8. Soil test and balanced nutrient management; link to AGRIVA fertilizer calculator as arithmetic support, not agronomic recommendation.
 9. Pest/disease monitoring and safe IPM; no unverified pesticide doses.
@@ -68,7 +68,7 @@ The page should answer: **বাংলাদেশে টমেটো চাষ�
 
 ## Editorial QA before CMS update
 
-- Confirm exact crop variety and season for every numeric recommendation.
+- Confirm exact crop variety and season for every numeric recommendation; use FRG-2024 only for soil-test-based nutrient context, not planting calendar or spacing.
 - Attribute each number to the named official source and retain units.
 - Cross-check BARC/BARI/DAE current guidance; record document date.
 - Exclude or independently verify all pesticide product/dose instructions.
