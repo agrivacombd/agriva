@@ -22,4 +22,8 @@ assert.match(route, /replace\(\/\[\\u0000-\\u0008/);
 assert.match(route, /application\/xml; charset=utf-8/);
 assert.match(sitemap, /\/marketplace\/\$\{product\.slug\}/);
 assert.match(robots, /sitemap: \$\{base\}\/sitemap\.xml/);
+assert.match(robots, /userAgent: "OAI-SearchBot"/);
+assert.match(robots, /allow: \["\/"\]/);
+assert.match(robots, /"\/admin\/"/);
+assert.match(robots, /"\/api\/"/);
 console.log("Google Merchant product feed contract checks passed.");
