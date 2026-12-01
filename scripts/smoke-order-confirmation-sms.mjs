@@ -12,7 +12,7 @@ assert.match(sender, /response\.status/, "failure logs may include HTTP status")
 assert.doesNotMatch(sender, /console\.(?:log|error).*responseBody/i, "provider response body must not be logged");
 assert.match(sender, /septets <= 306/, "GSM messages must be capped at two segments");
 assert.match(sender, /Array\.from\(message\)\.length <= 134/, "Unicode messages must be capped at two segments");
-assert.match(sender, /AbortSignal\.timeout\(10000\)/, "provider request must have a bounded timeout");
+assert.match(sender, /AbortSignal\.timeout\((?:8000|10000)\)/, "provider request must have a bounded timeout of at most ten seconds");
 assert.match(sender, /cache: "no-store"/, "provider request must not be cached");
 assert.match(sender, /return false;[\s\S]*catch/, "provider/network failures must fail safely");
 
