@@ -16,8 +16,8 @@ const journeys = [
   {
     title: "আমি কৃষক",
     description: "ফসল বিক্রি, ক্রেতার চাহিদা দেখা, খামারের হিসাব ও কৃষি সহায়তা নিন।",
-    href: "/farms",
-    actions: [{ label: "ফসল বিক্রি", href: "/sell-harvest" }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands" }],
+    href: "/dashboard/farmer",
+    actions: [{ label: "ফসল বিক্রি", href: "/sell-harvest" }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands" }, { label: "আমার খামার", href: "/farms" }],
     icon: Sprout,
     tone: "bg-emerald-50 text-emerald-800",
   },
@@ -32,8 +32,8 @@ const journeys = [
   {
     title: "আমি বিক্রেতা",
     description: "নিজের পণ্য প্রকাশ করুন, অর্ডার ও বিক্রির কাজ পরিচালনা করুন।",
-    href: "/dashboard",
-    actions: [{ label: "বিক্রেতা হিসেবে শুরু", href: "/sell-on-marketplace" }, { label: "Plant Market", href: "/sell-on-plant-market" }],
+    href: "/sell-on-marketplace",
+    actions: [{ label: "বিক্রেতা হিসেবে শুরু", href: "/sell-on-marketplace" }, { label: "Plant Market", href: "/sell-on-plant-market" }, { label: "Seller Dashboard", href: "/dashboard" }],
     icon: Store,
     tone: "bg-amber-50 text-amber-800",
   },
@@ -64,8 +64,8 @@ const journeys = [
   {
     title: "আমি নিয়োগ দিতে চাই",
     description: "কৃষি কাজের জন্য কর্মী খুঁজুন এবং চাকরির সুযোগ প্রকাশ করুন।",
-    href: "/jobs",
-    actions: [{ label: "নিয়োগ ও চাকরি", href: "/jobs" }],
+    href: "/jobs/post",
+    actions: [{ label: "চাকরি পোস্ট করুন", href: "/jobs/post" }, { label: "চাকরি ব্যবস্থাপনা", href: "/dashboard" }],
     icon: Users,
     tone: "bg-orange-50 text-orange-800",
   },
