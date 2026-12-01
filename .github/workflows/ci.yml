@@ -204,6 +204,8 @@ jobs:
         run: node scripts/smoke-plant-disease-navigation.mjs
       - name: Plant Science SEO and AEO regression test
         run: npm run test:plant-science-seo-aeo
+      - name: Crop disease landing SEO and AEO regression test
+        run: npm run test:crop-disease-seo-aeo
       - name: Official AGRIVA logo and PWA icon SEO regression test
         run: npm run test:brand-assets
       - name: Admin AI product SEO security regression test
