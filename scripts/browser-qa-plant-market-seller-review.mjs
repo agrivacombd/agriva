@@ -254,6 +254,44 @@ try {
   assert.equal(orgRows[0].name, "Synthetic AGRIVA Retail Shop");
   assert.equal(orgRows[0].status, "pending");
   results.push({ test: "authenticated seller independently submits Marketplace application with optional business description, trade licence and website blank", status: "passed" });
+  async function submitAdditionalModule(module, details) {
+    await sellerPage.locator('select[name="module"]').selectOption(module);
+    await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+    await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
+    await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
+    await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
+    await sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]').waitFor({ state: "attached", timeout: 10000 });
+    await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
+    await sellerPage.locator('textarea[name="fullAddress"]').fill(`দিনাজপুর সদর, দিনাজপুর — ${module} mobile verification test`);
+    await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+    if (module === "sell_harvest") {
+      await sellerPage.locator('input[name="farmingTypes"][value="rice"]').check();
+      await sellerPage.locator('textarea[name="farmDescription"]').fill("আমরা নিজস্ব জমিতে মৌসুমি ধান উৎপাদন করি এবং ফসলের পরিমাণ ও সংগ্রহের তথ্য সংরক্ষণ করি।");
+    } else if (module === "transport") {
+      await sellerPage.locator('input[name="vehicleTypes"][value="truck"]').check();
+      await sellerPage.locator('textarea[name="serviceArea"]').fill("দিনাজপুর সদর, বিরল ও পার্শ্ববর্তী উপজেলায় কৃষিপণ্য পরিবহন সেবা দিই।");
+    } else {
+      await sellerPage.locator('input[name="farmName"]').fill("Synthetic Farm Management Unit");
+      await sellerPage.locator('input[name="farmSize"]').fill("২ একর");
+      await sellerPage.locator('textarea[name="farmDescription"]').fill("এই খামারে ফসল উৎপাদন, শ্রমিক ব্যবস্থাপনা ও মৌসুমি কৃষি কার্যক্রম পরিচালনা করা হয়।");
+    }
+    await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+    await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্ব উৎপাদন ও স্থানীয় কৃষি কার্যক্রমের সত্য তথ্য ও উৎস সংরক্ষণ করি।");
+    const camera = sellerPage.locator('input[type="file"][capture="environment"]');
+    await camera.nth(0).setInputFiles({ name: `${module}-nid-front.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
+    await camera.nth(1).setInputFiles({ name: `${module}-nid-back.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
+    await sellerPage.locator('input[name="policyAccepted"]').check();
+    await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
+    await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+    const rows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.${module}&select=id,user_id,module,status,applicant_type,applicant_data`);
+    assert.equal(rows.length, 1, `${module} must create one application`);
+    assert.equal(rows[0].status, "pending");
+    results.push({ test: `authenticated mobile seller flow submits ${module} through the shared four-step application`, status: "passed" });
+  }
+
+  await submitAdditionalModule("sell_harvest");
+  await submitAdditionalModule("transport");
+  await submitAdditionalModule("farm_management");
   await sellerContext.close();
 
   assert.deepEqual(pageErrors, [], `Uncaught browser runtime errors: ${pageErrors.join("; ")}`);
