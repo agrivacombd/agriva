@@ -93,6 +93,7 @@ const quickActions = [
   ["/admin/users", "ব্যবহারকারী"],
   ["/admin/categories", "ক্যাটাগরি"],
   ["/admin/settings", "সাইট সেটিংস"],
+  ["/admin/order-sms", "Order SMS Queue"],
   ["/admin/reports", "রিপোর্ট ও CSV"],
   ["/admin/audit", "Audit log"],
   ["/admin/access-control", "Admin access"],
