@@ -90,7 +90,7 @@ assert.match(cms, /SEO \/ AEO Content Checklist/);
 assert.match(cms, /qualityReady/);
 const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
 assert.match(sitemap, /select\("slug,updated_at,canonical_url"\)/);
-assert.match(sitemap, /canonical\.pathname === `\\/landing\\/\$\{page\.slug\}`/);
+assert.ok(sitemap.includes("canonical.pathname === `\\/landing\\/${page.slug}`"), "noncanonical landing pages must be excluded from sitemap");
 const adminApi = readFileSync(new URL("../app/api/admin/seo-pages/route.ts", import.meta.url), "utf8");
 assert.match(adminApi, /isSafeLandingCanonical/);
 assert.match(adminApi, /Canonical must use AGRIVA/);
