@@ -54,6 +54,7 @@ export default function CheckoutButton({
   const [cartAdded, setCartAdded] = useState(false);
   const [authPopupOpen, setAuthPopupOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [orderId, setOrderId] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -113,6 +114,7 @@ export default function CheckoutButton({
     if (unavailable || loading || Boolean(orderId)) return;
     setFormOpen(true);
     setMessage("");
+    setPhoneVerificationRequired(false);
     window.requestAnimationFrame(() => {
       document.getElementById("product-direct-cod")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -230,6 +232,7 @@ export default function CheckoutButton({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 428 || data.code === "PHONE_VERIFICATION_REQUIRED") setPhoneVerificationRequired(true);
         if (res.status === 401) setLoginRequired(true);
         setMessage(typeof data.error === "string" ? data.error : "অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।");
         return;
@@ -388,6 +391,7 @@ export default function CheckoutButton({
         )}
       </div>
       {message && <p role="status" aria-live="polite" className="break-words rounded-xl bg-[#eef5ed] p-3 text-sm text-[#17351f]">{message}</p>}
+      {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent(productHref)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">মোবাইল নম্বর Verify করে অর্ডার করুন</Link>}
       {loginRequired && <Link href={loginHref} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">লগইন করে অর্ডার করুন</Link>}
       {orderId && <Link href="/orders" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900 hover:bg-emerald-50">আমার অর্ডার দেখুন</Link>}
 
