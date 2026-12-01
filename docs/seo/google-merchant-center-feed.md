@@ -2,7 +2,7 @@
 
 AGRIVA exposes a public RSS 2.0 product feed at:
 
-`https://agriva.com.bd/api/feeds/google-merchant.xml`
+`https://agriva.com.bd/feeds/google-merchant.xml`
 
 The feed is generated from the public Marketplace catalogue. It includes only products that are active, assigned to the Marketplace channel, not soft-deleted, and have a valid slug, positive BDT price, non-negative integer stock, non-empty description, and an HTTPS product image.
 
