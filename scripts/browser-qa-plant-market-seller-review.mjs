@@ -226,7 +226,7 @@ try {
   await sellerPage.locator('input[name="organizationName"]').fill("Synthetic AGRIVA Retail Shop");
   // Business description, trade licence and website are intentionally left blank.
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("কৃষি উপকরণ ও বাগান সামগ্রী নির্ভরযোগ্য স্থানীয় সরবরাহকারীর কাছ থেকে সংগ্রহ করে বিক্রি করি।");
-  const marketplaceCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
+  const marketplaceCameraInputs = sellerPage.locator('form input[type="file"][capture="environment"]');
   await marketplaceCameraInputs.nth(0).setInputFiles({
     name: "marketplace-nid-front.jpg",
     mimeType: "image/jpeg",
