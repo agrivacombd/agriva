@@ -167,6 +167,21 @@ try {
   }, consentStorage);
   const sellerPage = await sellerContext.newPage();
   sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
+  sellerPage.on("request", (request) => {
+    if (request.url().includes("/storage/v1/object/identity-verification/")) {
+      console.log("verification storage request started", request.method(), request.url());
+    }
+  });
+  sellerPage.on("requestfailed", (request) => {
+    if (request.url().includes("/storage/v1/object/identity-verification/")) {
+      console.error("verification storage request failed", request.method(), request.url(), request.failure()?.errorText || "unknown");
+    }
+  });
+  sellerPage.on("response", (response) => {
+    if (response.url().includes("/storage/v1/object/identity-verification/")) {
+      console.log("verification storage response", response.status(), response.request().method());
+    }
+  });
   await sellerPage.goto(`${baseUrl}/login?next=%2Faccount%2Fverification%3Fmodule%3Dplant_market`, { waitUntil: "domcontentloaded" });
   await sellerPage.getByLabel("ইমেইল ঠিকানা").fill(sellerEmail);
   await sellerPage.locator('input[autocomplete="current-password"]').fill(sellerPassword);
