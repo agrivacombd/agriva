@@ -100,6 +100,7 @@ export default function IdentityVerificationPage() {
     if (["marketplace", "plant_market", "sell_harvest", "transport", "farm_management"].includes(requested || "")) {
       setModule(requested);
       setSellerCategory(defaultCategory(requested));
+      setSellerLevel(requested === "marketplace" ? "verified_business" : "basic");
     }
   }, []);
 
@@ -230,6 +231,24 @@ export default function IdentityVerificationPage() {
 
   function removeFile(index: number) {
     setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  }
+
+  function nextStep() {
+    const form = formRef.current;
+    const invalid = form?.querySelector<HTMLElement>(`[data-onboarding-step="${step}"] :invalid`);
+    if (invalid) {
+      invalid.reportValidity?.();
+      return;
+    }
+    setStep((current) => Math.min(4, current + 1));
+    setMessage("");
+    setError(false);
+  }
+
+  function previousStep() {
+    setStep((current) => Math.max(1, current - 1));
+    setMessage("");
+    setError(false);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -451,6 +470,10 @@ export default function IdentityVerificationPage() {
                 </p>
               ) : (
                 <form ref={formRef} noValidate onSubmit={submit} className="mt-7 space-y-6">
+                  <div className="grid grid-cols-4 gap-2" aria-label="Application progress">
+                    {["বিক্রেতা","যোগাযোগ","ব্যবসা","পরিচয়"].map((label,index) => <button key={label} type="button" onClick={() => { if (index + 1 <= step) setStep(index + 1); }} className={`rounded-xl px-2 py-3 text-center text-xs font-bold ${step === index + 1 ? "bg-[#126b4f] text-white" : step > index + 1 ? "bg-[#eaf4eb] text-[#126b4f]" : "bg-slate-100 text-slate-500"}`}><span className="block">{index + 1}</span>{label}</button>)}
+                  </div>
+                  <p className="text-xs text-[#718174]">ধাপ {step} / ৪ · তথ্য সংরক্ষণ করে পরে আবার চালিয়ে যেতে পারবেন</p>
                   <section data-onboarding-step="1" hidden={step !== 1} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">01 · Seller profile</p>
                     <h2 className="mt-1 text-lg font-black">আপনি কী ধরনের বিক্রেতা?</h2>
@@ -686,15 +709,27 @@ export default function IdentityVerificationPage() {
                     </div>
                   </section>
 
-                  <label className="flex items-start gap-3 rounded-xl border border-[#e5ece2] bg-[#f8faf6] p-4 text-sm leading-6">
-                    <input type="checkbox" name="policyAccepted" required className="mt-1 h-4 w-4 shrink-0 accent-[#167453]"/>
-                    <span>আমি নিশ্চিত করছি যে দেওয়া তথ্য সঠিক, পণ্যের উৎস সম্পর্কে সত্য তথ্য দিয়েছি এবং AGRIVA-এর seller ও marketplace policies মেনে চলব। <span className="text-rose-600">*</span></span>
-                  </label>
+                  <div data-onboarding-step="4" hidden={step !== 4}>
+                    <label className="flex items-start gap-3 rounded-xl border border-[#e5ece2] bg-[#f8faf6] p-4 text-sm leading-6">
+                      <input type="checkbox" name="policyAccepted" required className="mt-1 h-4 w-4 shrink-0 accent-[#167453]"/>
+                      <span>আমি নিশ্চিত করছি যে দেওয়া তথ্য সঠিক, পণ্যের উৎস সম্পর্কে সত্য তথ্য দিয়েছি এবং AGRIVA-এর seller ও marketplace policies মেনে চলব। <span className="text-rose-600">*</span></span>
+                    </label>
+                  </div>
 
-                  <button disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
-                    {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
-                    {busy ? "আবেদন জমা হচ্ছে…" : "আবেদন জমা দিন"}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={previousStep} disabled={step === 1 || busy} className="min-h-12 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-40">আগের ধাপ</button>
+                    <button type="button" onClick={() => saveDraft().catch((cause: unknown) => setDraftNotice(cause instanceof Error ? cause.message : "Draft সংরক্ষণ হয়নি"))} disabled={busy} className="min-h-12 flex-1 rounded-xl border border-[#b8cbb7] px-4 py-3 text-sm font-bold text-[#126b4f] disabled:opacity-40">Draft সংরক্ষণ</button>
+                    {step < 4 ? (
+                      <button type="button" onClick={nextStep} className="min-h-12 flex-1 rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white">পরবর্তী ধাপ</button>
+                    ) : (
+                      <button type="submit" disabled={busy} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
+                        {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
+                        {busy ? "আবেদন জমা হচ্ছে…" : editingApplicationId ? "সংশোধিত আবেদন জমা দিন" : "আবেদন জমা দিন"}
+                      </button>
+                    )}
+                  </div>
+                  {draftSavedAt && <p className="text-center text-xs text-[#718174]">শেষ Draft: {new Date(draftSavedAt).toLocaleString("bn-BD")}</p>}
+                  {draftNotice && <p role="status" className="rounded-xl bg-[#eef7ef] p-3 text-xs text-[#126b4f]">{draftNotice}</p>}
                   <p className="text-center text-xs text-[#7a897e]">Admin review শেষ না হওয়া পর্যন্ত seller access সক্রিয় হবে না।</p>
                 </form>
               )}
