@@ -143,12 +143,11 @@ export default function SellerManagementDashboard() {
               <div className="min-w-0">
                 <p className="text-base font-extrabold text-[var(--admin-ink)]">{group.profile?.full_name || "নাম পাওয়া যায়নি"}</p>
                 <p className="mt-1 break-all font-mono text-[11px] text-[var(--admin-ink-muted)]">{group.userId}</p>
-                <p className="mt-1 text-sm text-[var(--admin-ink-muted)]">{group.contact?.email || "Email unavailable"} · {group.contact?.auth_phone || group.profile?.phone || "Phone unavailable"}</p>
+                <p className="mt-1 text-sm text-[var(--admin-ink-muted)]">Phone: {group.profile?.phone || "Not provided"}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <AdminStatusBadge tone={group.module === "marketplace" ? "info" : "success"}>{group.module === "marketplace" ? "Marketplace" : "Plant Market"}</AdminStatusBadge>
                   <AdminStatusBadge tone={isSuspended ? "warning" : isActive ? "success" : "neutral"}>{isSuspended ? "Suspended" : isActive ? "Active" : "Revoked / expired"}</AdminStatusBadge>
                   {group.module === "marketplace" && <AdminStatusBadge tone="neutral">Organization scoped</AdminStatusBadge>}
-                  {group.contact?.phone_verified && <AdminStatusBadge tone="success">Phone verified</AdminStatusBadge>}
                 </div>
                 {group.organization && <p className="mt-2 text-sm font-semibold text-[var(--admin-ink)]">{group.organization.name} <span className="font-normal text-[var(--admin-ink-muted)]">· {group.organization.organization_type} · {group.organization.status}</span></p>}
                 <p className="mt-2 text-xs text-[var(--admin-ink-muted)]">Current permissions: {activePermissions.length ? activePermissions.join(", ") : "None active"}</p>
