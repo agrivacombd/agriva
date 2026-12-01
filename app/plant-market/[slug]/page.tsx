@@ -68,27 +68,18 @@ export default async function PlantMarketProductPage({params}:Props){
     { question: "কারিপাতা কখন সংগ্রহ করা যায়?", answer: "গাছটি ভালোভাবে প্রতিষ্ঠিত ও পর্যাপ্ত পাতাযুক্ত হলে প্রয়োজনমতো পাতা বা ছোট ডগা সংগ্রহ করুন। একবারে অতিরিক্ত পাতা তুলে ফেলবেন না; গাছের সুস্থ বৃদ্ধির জন্য পর্যাপ্ত পাতা রেখে দিন।" },
     { question: "কারিপাতা গাছের মাটি কেমন হওয়া উচিত?", answer: "জৈব পদার্থসমৃদ্ধ, ঝুরঝুরে এবং পানি সহজে বের হয়ে যায় এমন দোআঁশ মাটি উপযোগী। ভারী ও পানি আটকে রাখে এমন মাটি এড়িয়ে চলুন।" },
   ];
-  const faqSchema = productFaqs.length
+  const schemaFaqs = [...productFaqs, ...(isCurryLeaf ? curryLeafFaqs : [])].slice(0, 10);
+  const faqSchema = schemaFaqs.length
     ? {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: productFaqs.map(({ question, answer }) => ({
+        mainEntity: schemaFaqs.map(({ question, answer }) => ({
           "@type": "Question",
           name: question,
           acceptedAnswer: { "@type": "Answer", text: answer },
         })),
       }
-    : isCurryLeaf
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: curryLeafFaqs.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: { "@type": "Answer", text: faq.answer },
-          })),
-        }
-      : null;
+    : null;
   const unitLabels:Record<string,string>={piece:"পিস",pcs:"পিস",kg:"কেজি",g:"গ্রাম",pack:"প্যাকেট",bag:"বস্তা",liter:"লিটার"};
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
