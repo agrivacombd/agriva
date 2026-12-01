@@ -319,14 +319,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "যানবাহনের ধরন, বহনক্ষমতা, নিবন্ধন নম্বর ও সেবার এলাকা সঠিকভাবে দিন।" }, { status: 400 });
     }
     const { error: transportProfileError } = await supabase.rpc("upsert_transport_partner_identity", {
-      p_full_name: contactName, p_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      p_full_name: contactName, p_phone: contactPhone.replace(/[\s()-]/g, ""),
       p_district: district, p_vehicle_type: vehicleType, p_capacity_kg: capacityKg,
       p_vehicle_registration: vehicleRegistration, p_notes: serviceArea,
     });
     if (transportProfileError) return NextResponse.json({ error: "Transport partner details could not be saved" }, { status: 409 });
     applicantType = "transport_partner";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
       identity_document_type: identityDocumentType, service_area: serviceArea, vehicle_type: vehicleType,
       capacity_kg: capacityKg, vehicle_registration: vehicleRegistration,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
@@ -340,7 +340,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "farm_operator";
     applicantData = { schema_version: 2, seller_level: sellerLevel, farm_name: farmName, farm_size: farmSize || null,
-      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\s()-]/g, ""),
       district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
@@ -357,7 +357,7 @@ export async function POST(request: NextRequest) {
     applicantType = "employer";
     applicantData = { schema_version: 2, seller_level: sellerLevel, employer_name: employerName,
       employer_address: employerAddress, employer_description: employerDescription, hiring_types: hiringTypes,
-      contact_name: contactName, contact_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      contact_name: contactName, contact_phone: contactPhone.replace(/[\s()-]/g, ""),
       district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
