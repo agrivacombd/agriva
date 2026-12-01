@@ -218,7 +218,7 @@ export default function IdentityVerificationPage() {
   function changeIdentityFile(selected: File | null, type: "nid_front" | "nid_back" | "alternate_identity") {
     if (!selected) return;
     const withoutPrevious = files.filter((item) => item.type !== type);
-    if (withoutPrevious.length >= MAX_EVIDENCE_FILES) {
+    if (existingEvidencePaths.length + withoutPrevious.length >= MAX_EVIDENCE_FILES) {
       setError(true);
       setMessage(`সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি যোগ করা যাবে। অপ্রয়োজনীয় ফাইল সরিয়ে আবার চেষ্টা করুন।`);
       return;
@@ -231,7 +231,7 @@ export default function IdentityVerificationPage() {
   function changeFiles(selected: FileList | null) {
     const chosen = Array.from(selected || []);
     if (!chosen.length) return;
-    if (files.length + chosen.length > MAX_EVIDENCE_FILES) {
+    if (existingEvidencePaths.length + files.length + chosen.length > MAX_EVIDENCE_FILES) {
       setError(true);
       setMessage(`সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি যোগ করা যাবে। ${MAX_EVIDENCE_FILES - files.length}টি পর্যন্ত আরও যোগ করতে পারবেন।`);
       return;
@@ -363,6 +363,11 @@ export default function IdentityVerificationPage() {
     if (files.length < 1 && existingEvidencePaths.length === 0) {
       setError(true);
       setMessage(`কমপক্ষে ১টি এবং সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি নির্বাচন করুন।`);
+      return;
+    }
+    if (existingEvidencePaths.length + files.length > MAX_EVIDENCE_FILES) {
+      setError(true);
+      setMessage(`এই আবেদনে সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি রাখা যাবে।`);
       return;
     }
     const totalBytes = files.reduce((sum, item) => sum + item.file.size, 0);
