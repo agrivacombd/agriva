@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { sanitizeProductDescription } from "@/lib/marketplace/product-description";
+import { PLANT_MARKET_DRAFT_SEO_PACKS } from "@/lib/plant-market/draft-seo-packs";
 
 const STATUSES = ["draft", "active", "paused", "rejected", "suspended"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -32,15 +34,32 @@ export async function PATCH(request: NextRequest) {
   const id = typeof body.id === "string" ? body.id : "";
   if (!UUID.test(id)) return NextResponse.json({ error: "অবৈধ Product ID।" }, { status: 400 });
 
-  const action = body.action === "edit" ? "edit" : body.action === "moderate" ? "moderate" : null;
+  const action = body.action === "edit" ? "edit" : body.action === "moderate" ? "moderate" : body.action === "apply_seo_pack" ? "apply_seo_pack" : null;
   if (!action) return NextResponse.json({ error: "অবৈধ management action।" }, { status: 400 });
-  const access = await requireAdminApi(action === "edit" ? "catalog.edit" : "catalog.moderate");
+  const access = await requireAdminApi(action === "moderate" ? "catalog.moderate" : "catalog.edit");
   if (!access.ok) return access.response;
   const { supabase } = access;
 
   const { data: current, error: lookupError } = await supabase.from("plant_market_products")
     .select("id,seller_id,name,slug,status").eq("id", id).maybeSingle();
   if (lookupError || !current) return NextResponse.json({ error: "পণ্যটি পাওয়া যায়নি।" }, { status: 404 });
+
+  if (action === "apply_seo_pack") {
+    const pack = PLANT_MARKET_DRAFT_SEO_PACKS[id];
+    if (!pack) return NextResponse.json({ error: "এই পণ্যের জন্য কোনো যাচাইকৃত SEO content pack নেই।" }, { status: 404 });
+    if (current.status !== "draft") return NextResponse.json({ error: "SEO pack শুধু Draft পণ্যে প্রয়োগ করা যাবে; প্রকাশিত পণ্য অপরিবর্তিত থাকবে।" }, { status: 409 });
+    const { data, error } = await supabase.from("plant_market_products").update({
+      seo_title: pack.seo_title, seo_description: pack.seo_description, focus_keyword: pack.focus_keyword,
+      seo_keywords: pack.seo_keywords, highlights: pack.highlights, description: sanitizeProductDescription(pack.description),
+      sunlight: pack.sunlight, watering: pack.watering, usage_instructions: pack.usage_instructions, image_alt: pack.image_alt,
+      updated_at: new Date().toISOString(),
+    }).eq("id", id).eq("status", "draft").select("id,name,slug,status,updated_at").maybeSingle();
+    if (error || !data) return NextResponse.json({ error: "SEO pack সংরক্ষণ করা যায়নি; পণ্যটি রিফ্রেশ করে আবার চেষ্টা করুন।" }, { status: 409 });
+    revalidatePath("/admin/plant-market-products");
+    revalidatePath("/plant-market/" + data.slug);
+    revalidatePath("/sitemap.xml");
+    return NextResponse.json({ product: data, seoPackApplied: true }, { headers: { "Cache-Control": "no-store" } });
+  }
 
   if (action === "moderate") {
     const status = body.status;
