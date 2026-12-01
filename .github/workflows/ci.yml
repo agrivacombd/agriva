@@ -163,6 +163,8 @@ jobs:
         run: npm run test:identity-verification
       - name: Shared private verification document upload security regression test
         run: npm run test:verification-document-uploads
+      - name: Easy Seller Onboarding 2.0 regression test
+        run: npm run test:easy-seller-onboarding
       - name: Seller verification Phase 1 contract regression test
         run: npm run test:seller-verification-phase1
       - name: Admin application history and seller approval regression test
@@ -418,6 +420,7 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030110000_identity_verification_workflow.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261127190000_admin_application_history_indexes.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261201150000_unify_private_verification_upload_quotas.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261202100000_easy_seller_onboarding_workflow.sql
           docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Install Node.js and locked application dependencies
