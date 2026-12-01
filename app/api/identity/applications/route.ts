@@ -11,7 +11,7 @@ import {
 } from "@/lib/seller-verification/catalog";
 
 export const runtime = "nodejs";
-const MODULES = ["plant_market", "marketplace", "sell_harvest", "transport", "farm_management"] as const;
+const MODULES = ["plant_market", "marketplace", "sell_harvest", "transport", "farm_management", "employer"] as const;
 const SUBMIT_MODULES = MODULES;
 type NewApplicationModule = (typeof SUBMIT_MODULES)[number];
 
