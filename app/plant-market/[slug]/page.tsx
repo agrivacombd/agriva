@@ -40,7 +40,22 @@ export default async function PlantMarketProductPage({params}:Props){
   const plainDescription = productDescriptionToText(safeDescription);
   const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://agriva.com.bd").replace(/\/$/,"");
   const productUrl=`${base}/plant-market/${encodeURIComponent(canonicalSlug)}`;
-  const schema={"@context":"https://schema.org","@type":"Product",name:product.name,url:productUrl,description:plainDescription||undefined,category:product.category,image:product.image_url?[product.image_url]:undefined,brand:product.brand?{"@type":"Brand",name:product.brand}:undefined,countryOfOrigin:product.origin||undefined,keywords:[product.focus_keyword,...(Array.isArray(product.seo_keywords)?product.seo_keywords:[])].filter(Boolean).join(", ")||undefined,additionalProperty:Array.isArray(product.highlights)?product.highlights.slice(0,5).map((value:string)=>({"@type":"PropertyValue",name:"Plant feature",value})):undefined,offers:{"@type":"Offer",priceCurrency:"BDT",price:product.price,availability:Number(product.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:productUrl}};
+  const plantProperties:Array<{name:string;value:string|null|undefined}>=[
+    {name:"বৈজ্ঞানিক নাম",value:product.scientific_name},
+    {name:"গাছের আকার",value:product.plant_size},
+    {name:"টবের সাইজ",value:product.pot_size},
+    {name:"গাছের বয়স",value:product.plant_age},
+    {name:"সূর্যালোক",value:product.sunlight},
+    {name:"পানি দেওয়ার নিয়ম",value:product.watering},
+    {name:"ফুল ফোটার মৌসুম",value:product.flowering_season},
+    {name:"ডেলিভারি এলাকা",value:product.delivery_area},
+    {name:"ব্যবহার",value:product.usage_instructions},
+  ];
+  const additionalProperties=[
+    ...plantProperties.filter(({value})=>Boolean(value)).map(({name,value})=>({"@type":"PropertyValue",name,value:value!})),
+    ...(Array.isArray(product.highlights)?product.highlights.slice(0,5).map((value:string)=>({"@type":"PropertyValue",name:"গাছের বৈশিষ্ট্য",value})):[]),
+  ];
+  const schema={"@context":"https://schema.org","@type":"Product","@id":`${productUrl}#product`,mainEntityOfPage:{"@id":productUrl},name:product.name,url:productUrl,description:plainDescription||undefined,category:product.category,image:product.image_url?[product.image_url]:undefined,brand:product.brand?{"@type":"Brand",name:product.brand}:undefined,countryOfOrigin:product.origin||undefined,keywords:[product.focus_keyword,...(Array.isArray(product.seo_keywords)?product.seo_keywords:[])].filter(Boolean).join(", ")||undefined,additionalProperty:additionalProperties.length?additionalProperties:undefined,offers:{"@type":"Offer",priceCurrency:"BDT",price:product.price,availability:Number(product.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:productUrl}};
   const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"হোম",item:base},{"@type":"ListItem",position:2,name:"Plant Market",item:`${base}/plant-market`},{"@type":"ListItem",position:3,name:product.name,item:productUrl}]};
   const unitLabels:Record<string,string>={piece:"পিস",pcs:"পিস",kg:"কেজি",g:"গ্রাম",pack:"প্যাকেট",bag:"বস্তা",liter:"লিটার"};
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
