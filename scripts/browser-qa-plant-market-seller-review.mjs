@@ -293,7 +293,7 @@ try {
   await applicantCard.getByRole("button", { name: "Request correction" }).click();
   await applicantCard.waitFor({ state: "detached", timeout: 15000 });
   await sellerPage.reload({ waitUntil: "domcontentloaded" });
-  await sellerPage.getByText("Please clarify the source declaration for this application.", { exact: true }).waitFor({ timeout: 15000 });
+  await sellerPage.getByText("Admin note: Please clarify the source declaration for this application.", { exact: true }).waitFor({ timeout: 15000 });
   await sellerPage.getByRole("button", { name: "সংশোধন করে আবার জমা দিন" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
