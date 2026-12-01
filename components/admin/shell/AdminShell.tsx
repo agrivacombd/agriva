@@ -9,7 +9,7 @@ import {
   Activity, ArrowUpRight, Banknote, BookOpen, BriefcaseBusiness,
   ClipboardCheck, FileText, FlaskConical, FolderKanban, Handshake,
   LayoutDashboard, Leaf, Menu, Package, Search, Settings, ShieldCheck,
-  ShoppingCart, Sprout, TrendingUp, Truck, Users, UserCog, Wallet, X, ChevronRight,
+  ShoppingCart, Sprout, TrendingUp, Truck, Users, Wallet, X, ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,7 +37,7 @@ const groups: NavGroup[] = [
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Identity verification", href: "/admin/identity-verification", icon: ShieldCheck },
     { label: "Seller applications", href: "/admin/seller-applications", icon: ClipboardCheck },
-    { label: "Seller management", href: "/admin/seller-access", icon: UserCog },
+    { label: "Seller access management", href: "/admin/seller-access", icon: ShieldCheck },
     { label: "Transport", href: "/admin/transport", icon: Truck },
     { label: "Jobs", href: "/admin/jobs", icon: BriefcaseBusiness },
   ]},
