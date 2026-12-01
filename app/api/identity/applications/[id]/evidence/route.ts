@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSellerEvidenceType } from "@/lib/seller-verification/catalog";
 
 export const runtime = "nodejs";
 const MAX_FILES = 20;
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     !paths.every((path) => typeof path === "string" && path.startsWith(user.id + "/") &&
       new RegExp("^" + user.id + "/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp|heic|heif|pdf)$","i").test(path)) ||
     !Array.isArray(types) || types.length !== paths.length ||
-    !types.every((type) => typeof type === "string" && /^[a-z_]{2,40}$/.test(type))) {
+    !types.every(isSellerEvidenceType)) {
     return NextResponse.json({ error: "Evidence file references are invalid" }, { status: 400 });
   }
 
