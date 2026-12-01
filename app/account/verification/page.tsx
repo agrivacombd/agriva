@@ -63,6 +63,7 @@ export default function IdentityVerificationPage() {
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [draftNotice, setDraftNotice] = useState("");
   const [draftData, setDraftData] = useState<Record<string, unknown> | null>(null);
+  const [profilePrefill, setProfilePrefill] = useState<{ name: string; phone: string } | null>(null);
   const [editingApplicationId, setEditingApplicationId] = useState<string | null>(null);
   const [existingEvidencePaths, setExistingEvidencePaths] = useState<string[]>([]);
   const [existingEvidenceTypes, setExistingEvidenceTypes] = useState<string[]>([]);
@@ -111,14 +112,7 @@ export default function IdentityVerificationPage() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Draft could not be loaded");
         if (!active) return;
-        if (data.prefill && formRef.current) {
-          const name = data.prefill.name || "";
-          const phone = data.prefill.phone || "";
-          const nameField = formRef.current.elements.namedItem("contactName") as HTMLInputElement | null;
-          const phoneField = formRef.current.elements.namedItem("contactPhone") as HTMLInputElement | null;
-          if (nameField && !nameField.value) nameField.value = name;
-          if (phoneField && !phoneField.value) phoneField.value = phone;
-        }
+        if (data.prefill) setProfilePrefill({ name: data.prefill.name || "", phone: data.prefill.phone || "" });
         const draft = data.draft?.draft_data;
         setDraftData(draft && typeof draft === "object" ? draft : null);
         setDraftSavedAt(data.draft?.updated_at || null);
@@ -184,6 +178,15 @@ export default function IdentityVerificationPage() {
     setDraftNotice("Draft নিরাপদে সংরক্ষণ হয়েছে। পরে এসে এখান থেকেই চালিয়ে যেতে পারবেন। নির্বাচিত ফাইলগুলো নিরাপত্তার জন্য Draft-এ রাখা হয়নি; জমা দেওয়ার আগে আবার নির্বাচন করুন।");
   }
 
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || loading || draftData || !profilePrefill) return;
+    const nameField = form.elements.namedItem("contactName") as HTMLInputElement | null;
+    const phoneField = form.elements.namedItem("contactPhone") as HTMLInputElement | null;
+    if (nameField && !nameField.value) nameField.value = profilePrefill.name;
+    if (phoneField && !phoneField.value) phoneField.value = profilePrefill.phone;
+  }, [profilePrefill, loading, draftData]);
+
   function changeModule(next: Module) {
     setModule(next);
     setSellerCategory(defaultCategory(next));
@@ -195,6 +198,10 @@ export default function IdentityVerificationPage() {
     setExistingEvidenceTypes([]);
     setDraftData(null);
     setDraftSavedAt(null);
+    formRef.current?.reset();
+    setDistrict("");
+    setUpazila("");
+    setIdentityDocumentType("nid");
     setMessage("");
     setError(false);
   }
