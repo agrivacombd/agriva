@@ -547,7 +547,7 @@ export default function IdentityVerificationPage() {
                         {application.review_note && <p className="w-full text-xs text-[#8b4a35]">Admin note: {application.review_note}</p>}
                         {application.events && application.events.length > 0 && <details className="w-full rounded-lg border border-[#e5ece2] p-2">
                           <summary className="cursor-pointer text-xs font-semibold text-[#496653]">আবেদনের অগ্রগতি ({application.events.length})</summary>
-                          <ol className="mt-2 space-y-2">{application.events.map((event) => <li key={event.id} className="border-l-2 border-[#cbdccf] pl-3 text-xs"><b>{({submitted:"আবেদন জমা",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",withdrawn:"প্রত্যাহার",correction_requested:"সংশোধন চাওয়া হয়েছে",resubmitted:"সংশোধিত আবেদন জমা",documents_added:"নতুন নথি যুক্ত"}) as Record<string,string>)[event.event_type] || event.event_type}</b><span className="ml-2 text-[#829084]">{new Date(event.created_at).toLocaleString("bn-BD")}</span>{event.note && <p className="mt-1 text-[#718174]">{event.note}</p>}</li>)}</ol>
+                          <ol className="mt-2 space-y-2">{application.events.map((event) => <li key={event.id} className="border-l-2 border-[#cbdccf] pl-3 text-xs"><b>{(({submitted:"আবেদন জমা",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",withdrawn:"প্রত্যাহার",correction_requested:"সংশোধন চাওয়া হয়েছে",resubmitted:"সংশোধিত আবেদন জমা",documents_added:"নতুন নথি যুক্ত"}) as Record<string,string>)[event.event_type] || event.event_type}</b><span className="ml-2 text-[#829084]">{new Date(event.created_at).toLocaleString("bn-BD")}</span>{event.note && <p className="mt-1 text-[#718174]">{event.note}</p>}</li>)}</ol>
                         </details>}
                         {application.status === "needs_correction" && <button type="button" onClick={() => startCorrection(application)} className="min-h-10 rounded-lg bg-[#126b4f] px-3 text-xs font-bold text-white">সংশোধন করে আবার জমা দিন</button>}
                         {application.status !== "withdrawn" && <div className="w-full rounded-lg border border-dashed border-[#b8cbb7] p-2">
@@ -708,7 +708,7 @@ export default function IdentityVerificationPage() {
                       <fieldset className="mt-4">
                         <legend className="text-sm font-semibold">কোন ধরনের যানবাহন আছে? <span className="text-rose-600">*</span></legend>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          {["pickup","covered_van","truck","tractor","motorcycle","boat","other"].map((value) => <label key={value} className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" name="vehicleTypes" value={value}/>{{pickup:"পিকআপ",covered_van:"কাভার্ড ভ্যান",truck:"ট্রাক",tractor:"ট্রাক্টর",motorcycle:"মোটরসাইকেল",boat:"নৌকা",other:"অন্যান্য"}[value]}</label>)}
+                          {["pickup","covered_van","truck","tractor","motorcycle","boat","other"].map((value) => <label key={value} className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" name="vehicleTypes" value={value}/>{({pickup:"পিকআপ",covered_van:"কাভার্ড ভ্যান",truck:"ট্রাক",tractor:"ট্রাক্টর",motorcycle:"মোটরসাইকেল",boat:"নৌকা",other:"অন্যান্য"} as Record<string,string>)[value]}</label>)}
                         </div>
                       </fieldset>
                       <label className="mt-4 block text-sm font-semibold">কোন কোন এলাকায় সেবা দেন? <span className="text-rose-600">*</span>
