@@ -11,11 +11,11 @@ export async function reviewModuleApplication(formData: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(applicationId)) {
     throw new Error("Invalid application reference.");
   }
-  if (decision !== "approved" && decision !== "rejected") {
+  if (decision !== "approved" && decision !== "rejected" && decision !== "request_correction") {
     throw new Error("Invalid review decision.");
   }
-  if (decision === "rejected" && reviewNote.length < 5) {
-    throw new Error("Please provide a rejection reason (at least 5 characters).");
+  if ((decision === "rejected" || decision === "request_correction") && reviewNote.length < 5) {
+    throw new Error("Please provide a review note (at least 5 characters).");
   }
 
   const expectedModule = String(formData.get("expectedModule") || "").trim();
