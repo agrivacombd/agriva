@@ -462,10 +462,9 @@ export default function IdentityVerificationPage() {
                           <option key={category.value} value={category.value}>{category.label}</option>
                         ))}
                       </select>
-                    </label>
-                    <p className="mt-2 text-xs text-[#637568]">
-                      {(module === "plant_market" ? PLANT_MARKET_SELLER_CATEGORIES : MARKETPLACE_SELLER_CATEGORIES).find((category) => category.value === sellerCategory)?.description}
-                    </p>
+                      <p className="mt-2 text-xs text-[#637568]">
+                        {(module === "plant_market" ? PLANT_MARKET_SELLER_CATEGORIES : MARKETPLACE_SELLER_CATEGORIES).find((category) => category.value === sellerCategory)?.description}
+                      </p>
                     </label>}
                     <label className="mt-4 block text-sm font-semibold">Seller account type <span className="text-rose-600">*</span>
                       <select name="sellerLevel" value={sellerLevel} onChange={(event) => setSellerLevel(event.target.value as "basic" | "verified_business")} className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3">
