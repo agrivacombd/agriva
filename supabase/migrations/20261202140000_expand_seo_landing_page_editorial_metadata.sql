@@ -65,5 +65,5 @@ GRANT SELECT (
   reviewed_at, page_type, search_intent, locale, primary_keyword,
   secondary_keywords, topic_cluster, audience, source_links, related_urls,
   author_name, reviewer_name, content_reviewed_at, hero_image_url,
-  hero_image_alt, review_due_at
+  hero_image_alt
 ) ON public.seo_landing_pages TO anon;
