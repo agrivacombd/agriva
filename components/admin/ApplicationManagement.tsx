@@ -298,7 +298,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
 
               {canReview && <form action={reviewModuleApplication} className="mt-5 grid gap-3 border-t border-[#edf1ea] pt-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
                 <input type="hidden" name="applicationId" value={app.id}/>
-                {(isSeller || isPlant) && <input type="hidden" name="expectedModule" value={isPlant ? "plant_market" : "marketplace"}/>}
+                <input type="hidden" name="expectedModule" value={app.module}/>
                 <input name="reviewNote" maxLength={1000} placeholder="Review note (required when rejecting)" aria-label="Review note"
                   className="min-h-11 rounded-xl border border-slate-200 px-3 text-sm"/>
                 <AdminConfirmSubmitButton name="decision" value="request_correction" requiredFieldName="reviewNote" requiredWhenValue="request_correction" confirmMessage="আবেদনকারীকে সংশোধনের জন্য ফেরত পাঠাবেন? Review note-এ প্রয়োজনীয় পরিবর্তন লিখুন।" className="min-h-11 rounded-xl border border-orange-200 px-4 text-sm font-bold text-orange-800 hover:bg-orange-50">Request correction</AdminConfirmSubmitButton>
