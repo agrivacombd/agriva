@@ -20,8 +20,9 @@
     "test:sslcommerz-payment": "node scripts/smoke-sslcommerz-payment.mjs",
     "test:marketplace-live-inventory": "node scripts/smoke-marketplace-live-inventory.mjs",
     "test:marketplace-seo": "node scripts/smoke-marketplace-seo.mjs",
+    "test:google-merchant-feed": "node scripts/smoke-google-merchant-feed.mjs",
     "test:seo-phase1": "node scripts/smoke-seo-phase1.mjs",
-    "test:private-route-noindex": "node scripts/smoke-private-route-noindex.mjs",
+    "test:landing-page-seo": "node scripts/smoke-landing-page-seo.mjs",
     "test:plant-science-catalog": "node scripts/smoke-plant-science-catalog.mjs",
     "test:cv-builder-migration": "node scripts/smoke-cv-builder-migration.mjs",
     "test:checkout-error-safety": "node scripts/smoke-checkout-error-safety.mjs",
@@ -62,6 +63,7 @@
     "test:marketplace-product-image-gallery": "node scripts/smoke-marketplace-product-image-gallery.mjs",
     "test:admin-product-image-gallery": "node scripts/smoke-admin-product-image-gallery.mjs",
     "test:seller-product-seo-editor": "node scripts/smoke-seller-product-seo-editor.mjs",
+    "test:seller-intent-landing-pages": "node scripts/smoke-seller-intent-landing-pages.mjs",
     "audit:plant-science-catalog": "node scripts/audit-plant-science-catalog.mjs",
     "test:plant-science-review-queue": "node scripts/smoke-plant-science-review-queue.mjs",
     "test:plant-science-seo-aeo": "node scripts/smoke-plant-science-seo-aeo.mjs",
@@ -93,7 +95,9 @@
     "test:plant-market-seller-review-supabase": "node scripts/test-plant-market-seller-review-supabase.mjs",
     "test:plant-market-seller-review-browser": "node scripts/browser-qa-plant-market-seller-review.mjs",
     "test:security-definer-api-grants": "node scripts/smoke-security-definer-api-grants.mjs",
-    "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs"
+    "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs",
+    "test:crop-disease-seo-aeo": "node scripts/smoke-crop-disease-seo-aeo.mjs",
+    "test:private-route-noindex": "node scripts/smoke-private-route-noindex.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
