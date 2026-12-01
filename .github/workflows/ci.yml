@@ -111,6 +111,8 @@ jobs:
         run: npm run test:order-confirmation-sms
       - name: Verified phone checkout guard regression
         run: npm run test:verified-phone
+      - name: Marketplace order lifecycle and Buy Now idempotency regression
+        run: npm run test:marketplace-order-idempotency
       - name: One9 Auth SMS hook security regression
         run: npm run test:one9-auth-sms-hook
       - name: API role and error disclosure regression test
