@@ -59,6 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const title = (page.meta_title || page.title).trim().slice(0, 70);
   const description = (page.meta_description || page.hero_description || "").trim().slice(0, 200);
+  const canonical = resolveLandingCanonical(page.slug, page.canonical_url, SITE_URL);
 
   return {
     title,
