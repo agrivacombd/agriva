@@ -453,13 +453,19 @@ export default function IdentityVerificationPage() {
         payload.farmingTypes = form.getAll("farmingTypes");
         payload.farmDescription = form.get("farmDescription");
       } else if (module === "transport") {
-        payload.vehicleTypes = form.getAll("vehicleTypes");
+        payload.vehicleType = form.get("vehicleType");
+        payload.capacityKg = form.get("capacityKg");
+        payload.vehicleRegistration = form.get("vehicleRegistration");
         payload.serviceArea = form.get("serviceArea");
-        payload.organizationName = form.get("organizationName");
-      } else {
+      } else if (module === "farm_management") {
         payload.farmName = form.get("farmName");
         payload.farmSize = form.get("farmSize");
         payload.farmDescription = form.get("farmDescription");
+      } else {
+        payload.employerName = form.get("employerName");
+        payload.employerAddress = form.get("employerAddress");
+        payload.employerDescription = form.get("employerDescription");
+        payload.hiringTypes = form.getAll("hiringTypes");
       }
 
       const response = await fetch("/api/identity/applications", {
