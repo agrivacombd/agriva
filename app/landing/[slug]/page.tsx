@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       type: "website",
       siteName: "AGRIVA",
-      locale: "bn_BD",
+      locale: page.locale === "en-BD" ? "en_BD" : "bn_BD",
       title,
       description: description || undefined,
       url: canonical,
@@ -148,6 +148,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
 
   const canonical = resolveLandingCanonical(page.slug, page.canonical_url, SITE_URL);
   const faq = normalizeLandingFaq(page.faq);
+  const english = page.locale === "en-BD";
   const structuredData = buildLandingPageStructuredData({
     slug: page.slug,
     title: page.title,
@@ -174,9 +175,9 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
       <article className="mx-auto max-w-4xl">
         <nav aria-label="Breadcrumb" className="text-sm text-emerald-800">
           <ol className="flex flex-wrap items-center gap-2">
-            <li><Link href="/">হোম</Link></li>
+            <li><Link href="/">{english ? "Home" : "হোম"}</Link></li>
             <li aria-hidden="true">/</li>
-            <li><Link href="/blog">কৃষি জ্ঞান</Link></li>
+            <li><Link href={english ? "/en/blog" : "/blog"}>{english ? "Agriculture Knowledge" : "কৃষি জ্ঞান"}</Link></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" className="font-semibold">{page.title}</li>
           </ol>
@@ -195,18 +196,18 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
           <MarkdownContent content={page.body_markdown} />
         </section>
         {(page.content_reviewed_at || page.reviewed_at) && (
-          <p className="mt-4 text-xs text-slate-500">সর্বশেষ পর্যালোচনা: <time dateTime={page.content_reviewed_at || page.reviewed_at || ""}>{new Date(page.content_reviewed_at || page.reviewed_at || "").toLocaleDateString(page.locale || "bn-BD", { year: "numeric", month: "long", day: "numeric" })}</time></p>
+          <p className="mt-4 text-xs text-slate-500">{english ? "Last reviewed: " : "সর্বশেষ পর্যালোচনা: "}<time dateTime={page.content_reviewed_at || page.reviewed_at || ""}>{new Date(page.content_reviewed_at || page.reviewed_at || "").toLocaleDateString(page.locale || "bn-BD", { year: "numeric", month: "long", day: "numeric" })}</time></p>
         )}
         {(page.author_name || page.reviewer_name) && (
           <p className="mt-2 text-xs text-slate-600">
-            {page.author_name && <>লেখক: {page.author_name}</>}
+            {page.author_name && <>{english ? "Author: " : "লেখক: "}{page.author_name}</>}
             {page.author_name && page.reviewer_name && " · "}
-            {page.reviewer_name && <>পর্যালোচক: {page.reviewer_name}</>}
+            {page.reviewer_name && <>{english ? "Reviewer: " : "পর্যালোচক: "}{page.reviewer_name}</>}
           </p>
         )}
         {Array.isArray(page.source_links) && page.source_links.length > 0 && (
           <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
-            <h2 className="font-black">তথ্যসূত্র</h2>
+            <h2 className="font-black">{english ? "Sources" : "তথ্যসূত্র"}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
               {page.source_links.flatMap((item, index) => {
                 if (!item || typeof item !== "object") return [];
@@ -222,7 +223,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
         )}
         {Array.isArray(page.related_urls) && page.related_urls.some((url) => typeof url === "string" && url.startsWith("/") && !url.startsWith("//")) && (
           <nav aria-label="সম্পর্কিত পৃষ্ঠা" className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
-            <h2 className="font-black">সম্পর্কিত পৃষ্ঠা</h2>
+            <h2 className="font-black">{english ? "Related pages" : "সম্পর্কিত পৃষ্ঠা"}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
               {page.related_urls.filter((url) => typeof url === "string" && url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")).map((url) => (
                 <li key={url}><Link href={url} className="text-emerald-800 underline">{url.replace(/^\//, "").replace(/-/g, " ")}</Link></li>
@@ -232,7 +233,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
         )}
         {faq.length > 0 && (
           <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10">
-            <h2 className="text-2xl font-black">সাধারণ জিজ্ঞাসা</h2>
+            <h2 className="text-2xl font-black">{english ? "Frequently Asked Questions" : "সাধারণ জিজ্ঞাসা"}</h2>
             <div className="mt-4 space-y-4">
               {faq.map((item, index) => (
                 <div key={index} className="border-b border-slate-100 pb-4">
@@ -243,7 +244,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
             </div>
           </section>
         )}
-        <p className="mt-6 text-xs text-slate-500">কৃষি-সংক্রান্ত সিদ্ধান্তে স্থানীয় কৃষি কর্মকর্তা ও নির্ভরযোগ্য সরকারি নির্দেশনা যাচাই করুন।</p>
+        <p className="mt-6 text-xs text-slate-500">{english ? "For agricultural decisions, verify local recommendations with an agriculture officer and authoritative public sources." : "কৃষি-সংক্রান্ত সিদ্ধান্তে স্থানীয় কৃষি কর্মকর্তা ও নির্ভরযোগ্য সরকারি নির্দেশনা যাচাই করুন।"}</p>
       </article>
     </main>
   );
