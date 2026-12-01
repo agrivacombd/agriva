@@ -570,7 +570,7 @@ export default function IdentityVerificationPage() {
                           <ol className="mt-2 space-y-2">{application.events.map((event) => <li key={event.id} className="border-l-2 border-[#cbdccf] pl-3 text-xs"><b>{(({submitted:"আবেদন জমা",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",withdrawn:"প্রত্যাহার",correction_requested:"সংশোধন চাওয়া হয়েছে",resubmitted:"সংশোধিত আবেদন জমা",documents_added:"নতুন নথি যুক্ত"}) as Record<string,string>)[event.event_type] || event.event_type}</b><span className="ml-2 text-[#829084]">{new Date(event.created_at).toLocaleString("bn-BD")}</span>{event.note && <p className="mt-1 text-[#718174]">{event.note}</p>}</li>)}</ol>
                         </details>}
                         {application.status === "needs_correction" && <button type="button" onClick={() => startCorrection(application)} className="min-h-10 rounded-lg bg-[#126b4f] px-3 text-xs font-bold text-white">সংশোধন করে আবার জমা দিন</button>}
-                        {application.status !== "withdrawn" && <div className="w-full rounded-lg border border-dashed border-[#b8cbb7] p-2">
+                        {["pending","under_review","needs_correction","approved"].includes(application.status) && <div className="w-full rounded-lg border border-dashed border-[#b8cbb7] p-2">
                           <p className="text-xs font-semibold text-[#496653]">পরে অতিরিক্ত নথি যোগ করুন</p>
                           <label className="mt-2 block text-xs text-[#126b4f]">ক্যামেরা দিয়ে ছবি তুলুন
                             <input type="file" accept="image/*" capture="environment" disabled={uploadingEvidenceId === application.id} onChange={(event) => addApplicationEvidence(application.id,event.target.files)} className="mt-1 block w-full"/>
