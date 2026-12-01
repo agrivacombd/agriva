@@ -188,7 +188,7 @@ export default function IdentityVerificationPage() {
         if (uploaded.error) {
           const statusValue = (uploaded.error as unknown as { statusCode?: string | number }).statusCode;
           const status = statusValue ? String(statusValue) : "unknown";
-          throw new Error("Storage upload ব্যর্থ (" + item.file.name + ", HTTP " + status + "): " + uploaded.error.message);
+          throw new Error("Storage upload ব্যর্থ (HTTP " + status + ", " + item.file.name + "): " + uploaded.error.message);
         }
         uploadedPaths.push(path);
         return path;
