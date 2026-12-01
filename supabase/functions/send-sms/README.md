@@ -36,3 +36,6 @@ Phone sign-in must be enabled and automatic phone confirmation must be disabled,
 ## Safe activation check
 
 After adding the secrets and configuring the hook, test with a phone number controlled by the project owner. Confirm delivery and successful OTP verification before opening the flow to customers. Do not enable production use until the One9 account has an approved `AGRIVA` sender ID and sufficient balance.
+
+
+The hook validates both HTTP status and the One9 v3 JSON envelope. It accepts only a top-level `status: "success"` with exactly one message whose state is `sent`, `queued`, or `processing`. HTTP 2xx alone is not treated as proof that the provider accepted the OTP.
