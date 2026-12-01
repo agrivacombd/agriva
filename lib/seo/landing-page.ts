@@ -9,6 +9,8 @@ export type LandingPageSeoInput = {
   canonicalUrl?: string | null;
   noindex?: boolean | null;
   faq?: unknown;
+  datePublished?: string | null;
+  dateModified?: string | null;
 };
 
 function siteOrigin(siteUrl: string): URL {
@@ -101,6 +103,8 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
       url: canonical,
       name: input.metaTitle || input.title,
       description,
+      ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+      ...(input.dateModified ? { dateModified: input.dateModified } : {}),
       inLanguage: "bn-BD",
       isPartOf: { "@id": site.origin + "/#website" },
       publisher: { "@id": site.origin + "/#organization" },
