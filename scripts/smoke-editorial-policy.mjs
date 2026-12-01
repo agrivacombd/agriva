@@ -21,6 +21,7 @@ assert.match(page, /সংশোধন ও পাঠকের প্রতিক
 assert.match(page, /নির্দিষ্ট বিশেষজ্ঞের পর্যালোচিত বলে দাবি করছে না/);
 assert.match(page, /href="\/contact-us"/);
 assert.match(blog, /href="\/editorial-policy"/, "Blog readers must be able to discover the editorial policy");
+assert.ok(sitemap.includes("${base}/editorial-policy"), "Editorial policy must be discoverable in the public sitemap");
 assert.equal(packageJson.scripts["test:editorial-policy"], "node scripts/smoke-editorial-policy.mjs");
 
 console.log("Editorial transparency, sourcing, correction and discovery checks passed.");
