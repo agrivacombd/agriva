@@ -59,7 +59,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const title = (page.meta_title || page.title).trim().slice(0, 70);
   const description = (page.meta_description || page.hero_description || "").trim().slice(0, 200);
-  const canonical = resolveLandingCanonical(page.slug, page.canonical_url, SITE_URL);
 
   return {
     title,
@@ -166,7 +165,6 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
           </section>
         )}
         <p className="mt-6 text-xs text-slate-500">কৃষি-সংক্রান্ত সিদ্ধান্তে স্থানীয় কৃষি কর্মকর্তা ও নির্ভরযোগ্য সরকারি নির্দেশনা যাচাই করুন।</p>
-        <link rel="canonical" href={canonical} />
       </article>
     </main>
   );
