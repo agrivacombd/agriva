@@ -186,6 +186,7 @@ export default function IdentityVerificationPage() {
   function changeModule(next: Module) {
     setModule(next);
     setSellerCategory(defaultCategory(next));
+    setSellerLevel(next === "marketplace" ? "verified_business" : "basic");
     setFiles([]);
     setStep(1);
     setEditingApplicationId(null);
@@ -419,20 +420,15 @@ export default function IdentityVerificationPage() {
             </div>
           ) : (
             <>
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <button type="button" onClick={() => changeModule("plant_market")}
-                  aria-pressed={module === "plant_market"}
-                  className={"flex items-center gap-3 rounded-2xl border p-4 text-left transition " + (module === "plant_market" ? "border-[#167453] bg-[#eef7ef] ring-1 ring-[#167453]" : "border-slate-200 hover:border-[#9bb8a3]")}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e4f2e6] text-[#167453]"><Sprout size={25}/></span>
-                  <span><b className="block">Plant Market</b><span className="mt-1 block text-xs text-slate-500">নার্সারি, উৎপাদক, চারা ও গাছ</span></span>
-                </button>
-                <button type="button" onClick={() => changeModule("marketplace")}
-                  aria-pressed={module === "marketplace"}
-                  className={"flex items-center gap-3 rounded-2xl border p-4 text-left transition " + (module === "marketplace" ? "border-[#167453] bg-[#eef7ef] ring-1 ring-[#167453]" : "border-slate-200 hover:border-[#9bb8a3]")}>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e4f2e6] text-[#167453]"><Store size={25}/></span>
-                  <span><b className="block">Marketplace</b><span className="mt-1 block text-xs text-slate-500">দোকান, পাইকার, ডিলার ও প্রতিষ্ঠান</span></span>
-                </button>
-              </div>
+              <label className="mt-7 block text-sm font-semibold">কোন সেবার জন্য আবেদন করবেন?
+                <select value={module} onChange={(event) => changeModule(event.target.value as Module)} className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white p-3">
+                  <option value="plant_market">Plant Market — গাছ, চারা ও নার্সারি</option>
+                  <option value="marketplace">Marketplace — কৃষি পণ্য ও ব্যবসা</option>
+                  <option value="sell_harvest">Sell Harvest — নিজের ফসল বিক্রি</option>
+                  <option value="transport">Transport — কৃষিপণ্য পরিবহন সেবা</option>
+                  <option value="farm_management">Farm Management — খামার পরিচালনা</option>
+                </select>
+              </label>
 
               {applications.length > 0 && (
                 <div className="mt-6 rounded-2xl border border-[#e5ece2] p-4">
@@ -458,7 +454,7 @@ export default function IdentityVerificationPage() {
                   <section data-onboarding-step="1" hidden={step !== 1} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">01 · Seller profile</p>
                     <h2 className="mt-1 text-lg font-black">আপনি কী ধরনের বিক্রেতা?</h2>
-                    <label className="mt-4 block text-sm font-semibold">
+                    {(module === "plant_market" || module === "marketplace") && <label className="mt-4 block text-sm font-semibold">
                       Seller category <span className="text-rose-600">*</span>
                       <select name="sellerCategory" value={sellerCategory} onChange={(event) => setSellerCategory(event.target.value)} required
                         className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3">
@@ -470,6 +466,14 @@ export default function IdentityVerificationPage() {
                     <p className="mt-2 text-xs text-[#637568]">
                       {(module === "plant_market" ? PLANT_MARKET_SELLER_CATEGORIES : MARKETPLACE_SELLER_CATEGORIES).find((category) => category.value === sellerCategory)?.description}
                     </p>
+                    </label>}
+                    <label className="mt-4 block text-sm font-semibold">Seller account type <span className="text-rose-600">*</span>
+                      <select name="sellerLevel" value={sellerLevel} onChange={(event) => setSellerLevel(event.target.value as "basic" | "verified_business")} className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3">
+                        <option value="basic">Basic Seller — ব্যক্তিগত / ছোট পরিসরে বিক্রি</option>
+                        <option value="verified_business">Verified Business Seller — নিবন্ধিত ব্যবসা / প্রতিষ্ঠান</option>
+                      </select>
+                      <span className="mt-1 block text-xs font-normal text-slate-500">Basic Seller-এর জন্য Trade License বাধ্যতামূলক নয়। পরিচয় যাচাই ও Admin অনুমোদন উভয় ক্ষেত্রেই প্রয়োজন।</span>
+                    </label>
                   </section>
 
                   <section data-onboarding-step="2" hidden={step !== 2} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
@@ -524,7 +528,7 @@ export default function IdentityVerificationPage() {
                         </label>
                       </div>
                     </section>
-                  ) : (
+                  ) : module === "plant_market" ? (
                     <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Nursery & growing details</p>
                       <h2 className="mt-1 text-lg font-black">গাছ, নার্সারি ও উৎপাদনের তথ্য</h2>
@@ -557,6 +561,51 @@ export default function IdentityVerificationPage() {
                       </label>
                       <label className="mt-4 block text-sm font-semibold">আপনার অভিজ্ঞতা ও কাজের বিবরণ <span className="text-xs font-normal text-slate-500">(ঐচ্ছিক)</span>
                         <textarea name="experienceNote" maxLength={2000} rows={3} placeholder="কতদিন ধরে কাজ করছেন বা কীভাবে গাছ উৎপাদন/সংগ্রহ করেন—ইচ্ছা হলে লিখুন" className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
+                    </section>
+                  ) : module === "sell_harvest" ? (
+                    <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Harvest profile</p>
+                      <h2 className="mt-1 text-lg font-black">আপনার ফসল ও খামারের তথ্য</h2>
+                      <fieldset className="mt-4">
+                        <legend className="text-sm font-semibold">কী কী উৎপাদন করেন? <span className="text-rose-600">*</span></legend>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {["rice","vegetables","fruits","pulses","oilseeds","spices","flowers","livestock","fishery","mixed"].map((value) => <label key={value} className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" name="farmingTypes" value={value}/>{({rice:"ধান",vegetables:"শাকসবজি",fruits:"ফল",pulses:"ডাল",oilseeds:"তেলবীজ",spices:"মসলা",flowers:"ফুল",livestock:"গবাদিপশু",fishery:"মৎস্য",mixed:"মিশ্র"})[value]}</label>)}
+                        </div>
+                      </fieldset>
+                      <label className="mt-4 block text-sm font-semibold">আপনার খামার / ফসল সম্পর্কে লিখুন <span className="text-rose-600">*</span>
+                        <textarea name="farmDescription" required minLength={20} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border p-3" placeholder="কী উৎপাদন করেন, আনুমানিক পরিমাণ ও মৌসুম লিখুন"/>
+                      </label>
+                    </section>
+                  ) : module === "transport" ? (
+                    <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Transport profile</p>
+                      <h2 className="mt-1 text-lg font-black">পরিবহন সেবার তথ্য</h2>
+                      <fieldset className="mt-4">
+                        <legend className="text-sm font-semibold">কোন ধরনের যানবাহন আছে? <span className="text-rose-600">*</span></legend>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {["pickup","covered_van","truck","tractor","motorcycle","boat","other"].map((value) => <label key={value} className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" name="vehicleTypes" value={value}/>{{pickup:"পিকআপ",covered_van:"কাভার্ড ভ্যান",truck:"ট্রাক",tractor:"ট্রাক্টর",motorcycle:"মোটরসাইকেল",boat:"নৌকা",other:"অন্যান্য"}[value]}</label>)}
+                        </div>
+                      </fieldset>
+                      <label className="mt-4 block text-sm font-semibold">কোন কোন এলাকায় সেবা দেন? <span className="text-rose-600">*</span>
+                        <textarea name="serviceArea" required minLength={3} maxLength={500} rows={3} className="mt-2 w-full rounded-xl border p-3" placeholder="জেলা, উপজেলা বা রুট লিখুন"/>
+                      </label>
+                      <label className="mt-4 block text-sm font-semibold">পরিবহন প্রতিষ্ঠানের নাম (ঐচ্ছিক)
+                        <input name="organizationName" maxLength={180} className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
+                    </section>
+                  ) : (
+                    <section data-onboarding-step="3" hidden={step !== 3} className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Farm management profile</p>
+                      <h2 className="mt-1 text-lg font-black">খামার পরিচালনার তথ্য</h2>
+                      <label className="mt-4 block text-sm font-semibold">খামার / প্রতিষ্ঠানের নাম <span className="text-rose-600">*</span>
+                        <input name="farmName" required maxLength={180} className="mt-2 w-full rounded-xl border p-3"/>
+                      </label>
+                      <label className="mt-4 block text-sm font-semibold">খামারের আকার (ঐচ্ছিক)
+                        <input name="farmSize" maxLength={80} className="mt-2 w-full rounded-xl border p-3" placeholder="যেমন: ২ একর"/>
+                      </label>
+                      <label className="mt-4 block text-sm font-semibold">খামারের বিবরণ <span className="text-rose-600">*</span>
+                        <textarea name="farmDescription" required minLength={20} maxLength={2000} rows={4} className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
                     </section>
                   )}
