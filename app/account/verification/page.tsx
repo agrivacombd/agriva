@@ -415,7 +415,7 @@ export default function IdentityVerificationPage() {
     }
 
     const requiredIdentityEvidence = identityDocumentType === "nid" ? ["nid_front", "nid_back"] : ["alternate_identity"];
-    const availableEvidenceTypes = files.length ? files.map((item) => item.type) : existingEvidenceTypes;
+    const availableEvidenceTypes = [...existingEvidenceTypes, ...files.map((item) => item.type)];
     if (!requiredIdentityEvidence.every((type) => availableEvidenceTypes.includes(type))) {
       setError(true);
       setMessage(identityDocumentType === "nid" ? "NID-এর সামনের ও পেছনের অংশ আলাদা করে নির্বাচন করুন।" : "বিকল্প পরিচয়পত্রের অন্তত একটি পরিষ্কার ছবি বা PDF নির্বাচন করুন।");
@@ -436,7 +436,7 @@ export default function IdentityVerificationPage() {
         return;
       }
 
-      const evidencePaths: string[] = files.length ? [] : [...existingEvidencePaths];
+      const evidencePaths: string[] = [...existingEvidencePaths];
       for (const [index, item] of files.entries()) {
         const extension = item.file.name.toLowerCase().split(".").pop() || "";
         const contentType = evidenceMimeType(item.file);
@@ -469,7 +469,7 @@ export default function IdentityVerificationPage() {
         sourceDeclaration: form.get("sourceDeclaration"),
         policyAccepted: form.get("policyAccepted") === "on",
         evidencePaths,
-        evidenceTypes: files.length ? files.map((item) => item.type) : existingEvidenceTypes,
+        evidenceTypes: [...existingEvidenceTypes, ...files.map((item) => item.type)],
         sellerLevel,
         ...(editingApplicationId ? { resubmitApplicationId: editingApplicationId } : {}),
       };
@@ -843,6 +843,7 @@ export default function IdentityVerificationPage() {
                         </label>
                       </div>
                       <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG, WebP, HEIC, HEIF বা PDF। সর্বোচ্চ ২০টি নথি, প্রতিটি ১০ MB; সব নথি মিলিয়ে সর্বোচ্চ ৫০ MB। ছবি ক্যামেরা দিয়ে তুলতে বা গ্যালারি থেকে নিতে পারবেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
+                      {existingEvidencePaths.length > 0 && <p className="mt-3 rounded-lg bg-[#eef7ef] p-3 text-xs font-semibold text-[#126b4f]">{existingEvidencePaths.length}টি নথি আপনার Private Draft / আগের আবেদনে সংরক্ষিত আছে।</p>}
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (
