@@ -58,7 +58,7 @@ export async function GET() {
   if (authError || !user) return NextResponse.json({ error: "Login required" }, { status: 401 });
 
   const { data, error } = await supabase.from("module_access_applications")
-    .select("id,module,applicant_type,status,review_note,created_at,updated_at")
+    .select("id,module,applicant_type,status,review_note,applicant_data,created_at,updated_at")
     .eq("user_id", user.id).in("module", [...MODULES]).order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: "Application status unavailable" }, { status: 503 });
@@ -101,6 +101,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "You already have approved access for this module" }, { status: 409 });
   }
   if (openApplication) return NextResponse.json({ error: "An application is already under review" }, { status: 409 });
+
+  const resubmitApplicationId = typeof input.resubmitApplicationId === "string" ? input.resubmitApplicationId : "";
+  if (resubmitApplicationId) {
+    const { data: correctionApplication, error: correctionLookupError } = await supabase
+      .from("module_access_applications").select("id,module,status")
+      .eq("id", resubmitApplicationId).eq("user_id", user.id).maybeSingle();
+    if (correctionLookupError || !correctionApplication || correctionApplication.module !== selectedModule || correctionApplication.status !== "needs_correction") {
+      return NextResponse.json({ error: "This application is not awaiting your correction." }, { status: 409 });
+    }
+  }
 
   const paths = evidencePaths(input.evidencePaths, user.id);
   if (!paths || paths.length === 0) {
@@ -327,6 +337,17 @@ export async function POST(request: NextRequest) {
 
   if (JSON.stringify(applicantData).length > 32000) {
     return NextResponse.json({ error: "Application details are too large. Please shorten the text and try again." }, { status: 413 });
+  }
+
+  if (resubmitApplicationId) {
+    const { error: resubmitError } = await supabase.rpc("resubmit_module_access_application", {
+      p_application_id: resubmitApplicationId,
+      p_applicant_data: applicantData,
+    });
+    if (resubmitError) {
+      return NextResponse.json({ error: "Corrected application could not be resubmitted" }, { status: 409 });
+    }
+    return NextResponse.json({ application: { id: resubmitApplicationId, module: selectedModule, status: "pending" }, resubmitted: true }, { status: 200 });
   }
 
   const { data: application, error } = await supabase.from("module_access_applications").insert({
