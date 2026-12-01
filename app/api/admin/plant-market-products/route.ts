@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { sanitizeProductDescription } from "@/lib/marketplace/product-description";
+import { PLANT_MARKET_DRAFT_SEO_PACKS } from "@/lib/plant-market/draft-seo-packs";
 
 const STATUSES = ["draft", "active", "paused", "rejected", "suspended"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const editableFields = ["slug", "name", "scientific_name", "description", "price", "stock", "plant_size", "pot_size", "plant_age", "sunlight", "watering", "flowering_season", "delivery_area", "seo_title", "seo_description", "focus_keyword", "image_alt", "usage_instructions"] as const;
+const editableFields = ["slug", "name", "scientific_name", "description", "price", "stock", "plant_size", "pot_size", "plant_age", "sunlight", "watering", "flowering_season", "delivery_area", "seo_title", "seo_description", "focus_keyword", "seo_keywords", "highlights", "image_alt", "usage_instructions"] as const;
 
 export async function GET(request: NextRequest) {
   const access = await requireAdminApi("catalog.read");
@@ -17,13 +19,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "অবৈধ status filter।" }, { status: 400 });
 
   let query = access.supabase.from("plant_market_products")
-    .select("id,seller_id,name,slug,scientific_name,category,category_slug,description,price,stock,unit,image_url,status,created_at,updated_at,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,seo_title,seo_description,focus_keyword,image_alt,usage_instructions,moderation_note", { count: "exact" })
+    .select("id,seller_id,name,slug,scientific_name,category,category_slug,description,price,stock,unit,image_url,status,created_at,updated_at,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,seo_title,seo_description,focus_keyword,seo_keywords,highlights,image_alt,usage_instructions,moderation_note", { count: "exact" })
     .order("updated_at", { ascending: false });
   if (status !== "all") query = query.eq("status", status);
   if (q) query = query.or(`name.ilike.%${q.replace(/[,%()]/g, "")}%,slug.ilike.%${q.replace(/[,%()]/g, "")}%`);
   const { data, count, error } = await query.range((page - 1) * 20, page * 20 - 1);
   if (error) return NextResponse.json({ error: "Plant Market পণ্য তালিকা লোড করা যায়নি।" }, { status: 400 });
-  return NextResponse.json({ products: data || [], total: count || 0, page, pageSize: 20 });
+  return NextResponse.json({ products: (data || []).map((product) => ({ ...product, has_seo_pack: Boolean(PLANT_MARKET_DRAFT_SEO_PACKS[product.id]) })), total: count || 0, page, pageSize: 20 });
 }
 
 export async function PATCH(request: NextRequest) {
@@ -32,15 +34,32 @@ export async function PATCH(request: NextRequest) {
   const id = typeof body.id === "string" ? body.id : "";
   if (!UUID.test(id)) return NextResponse.json({ error: "অবৈধ Product ID।" }, { status: 400 });
 
-  const action = body.action === "edit" ? "edit" : body.action === "moderate" ? "moderate" : null;
+  const action = body.action === "edit" ? "edit" : body.action === "moderate" ? "moderate" : body.action === "apply_seo_pack" ? "apply_seo_pack" : null;
   if (!action) return NextResponse.json({ error: "অবৈধ management action।" }, { status: 400 });
-  const access = await requireAdminApi(action === "edit" ? "catalog.edit" : "catalog.moderate");
+  const access = await requireAdminApi(action === "moderate" ? "catalog.moderate" : "catalog.edit");
   if (!access.ok) return access.response;
   const { supabase } = access;
 
   const { data: current, error: lookupError } = await supabase.from("plant_market_products")
     .select("id,seller_id,name,slug,status").eq("id", id).maybeSingle();
   if (lookupError || !current) return NextResponse.json({ error: "পণ্যটি পাওয়া যায়নি।" }, { status: 404 });
+
+  if (action === "apply_seo_pack") {
+    const pack = PLANT_MARKET_DRAFT_SEO_PACKS[id];
+    if (!pack) return NextResponse.json({ error: "এই পণ্যের জন্য কোনো যাচাইকৃত SEO content pack নেই।" }, { status: 404 });
+    if (current.status !== "draft") return NextResponse.json({ error: "SEO pack শুধু Draft পণ্যে প্রয়োগ করা যাবে; প্রকাশিত পণ্য অপরিবর্তিত থাকবে।" }, { status: 409 });
+    const { data, error } = await supabase.from("plant_market_products").update({
+      seo_title: pack.seo_title, seo_description: pack.seo_description, focus_keyword: pack.focus_keyword,
+      seo_keywords: pack.seo_keywords, highlights: pack.highlights, description: sanitizeProductDescription(pack.description),
+      sunlight: pack.sunlight, watering: pack.watering, usage_instructions: pack.usage_instructions, image_alt: pack.image_alt,
+      updated_at: new Date().toISOString(),
+    }).eq("id", id).eq("status", "draft").select("id,name,slug,status,updated_at").maybeSingle();
+    if (error || !data) return NextResponse.json({ error: "SEO pack সংরক্ষণ করা যায়নি; পণ্যটি রিফ্রেশ করে আবার চেষ্টা করুন।" }, { status: 409 });
+    revalidatePath("/admin/plant-market-products");
+    revalidatePath("/plant-market/" + data.slug);
+    revalidatePath("/sitemap.xml");
+    return NextResponse.json({ product: data, seoPackApplied: true }, { headers: { "Cache-Control": "no-store" } });
+  }
 
   if (action === "moderate") {
     const status = body.status;
@@ -64,7 +83,7 @@ export async function PATCH(request: NextRequest) {
 
   if (body.status !== undefined || body.seller_id !== undefined || body.image_url !== undefined)
     return NextResponse.json({ error: "Owner, image, slug ও status পরিবর্তনের জন্য নির্দিষ্ট আলাদা workflow ব্যবহার করুন।" }, { status: 400 });
-  const patch: Record<string, string | number | null> = {};
+  const patch: Record<string, string | number | string[] | null> = {};
   for (const field of editableFields) {
     if (!(field in body)) continue;
     if (field === "slug") {
@@ -75,10 +94,17 @@ export async function PATCH(request: NextRequest) {
       if (!Number.isFinite(n) || (field === "price" && n <= 0) || (field === "stock" && (!Number.isInteger(n) || n < 0)))
         return NextResponse.json({ error: "মূল্য বা স্টক সঠিক নয়।" }, { status: 400 });
       patch[field] = n;
+    } else if (field === "seo_keywords" || field === "highlights") {
+      const values = body[field];
+      const maxItems = field === "seo_keywords" ? 8 : 5;
+      if (!Array.isArray(values) || values.length > maxItems || values.some((value: unknown) => typeof value !== "string" || value.trim().length > 120)) {
+        return NextResponse.json({ error: `${field} এর তালিকা সঠিক নয় (সর্বোচ্চ ${maxItems}টি, প্রতিটি ১২০ অক্ষর)।` }, { status: 400 });
+      }
+      patch[field] = values.map((value: string) => value.trim()).filter(Boolean);
     } else {
       if (typeof body[field] !== "string") return NextResponse.json({ error: `${field} এর তথ্য সঠিক নয়।` }, { status: 400 });
       const text = body[field].trim();
-      const limit = field === "description" ? 5000 : field === "usage_instructions" ? 2000 : field === "seo_description" ? 200 : field === "seo_title" ? 70 : field === "name" ? 160 : field === "image_alt" ? 180 : 300;
+      const limit = field === "description" ? 250000 : field === "usage_instructions" ? 2000 : field === "seo_description" ? 200 : field === "seo_title" ? 70 : field === "name" ? 160 : field === "image_alt" ? 180 : 300;
       if (text.length > limit || (field === "name" && text.length < 2)) return NextResponse.json({ error: `${field} ফিল্ডের দৈর্ঘ্য সঠিক নয়।` }, { status: 400 });
       patch[field] = field === "description" ? sanitizeProductDescription(text) : text || null;
     }

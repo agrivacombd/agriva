@@ -96,7 +96,10 @@
     "test:plant-market-seller-review-browser": "node scripts/browser-qa-plant-market-seller-review.mjs",
     "test:security-definer-api-grants": "node scripts/smoke-security-definer-api-grants.mjs",
     "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs",
-    "test:crop-disease-seo-aeo": "node scripts/smoke-crop-disease-seo-aeo.mjs"
+    "test:crop-disease-seo-aeo": "node scripts/smoke-crop-disease-seo-aeo.mjs",
+    "test:curry-leaf-seo-aeo": "node scripts/smoke-curry-leaf-seo-aeo.mjs",
+    "test:plant-market-botanical-schema": "node scripts/smoke-plant-market-botanical-schema.mjs",
+    "test:marketplace-product-faq-schema": "node scripts/smoke-marketplace-product-faq-schema.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
