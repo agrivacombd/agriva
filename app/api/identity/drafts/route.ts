@@ -16,18 +16,20 @@ export async function GET(request: NextRequest) {
   const selectedModule = request.nextUrl.searchParams.get("module") || "";
   if (!validModule(selectedModule)) return NextResponse.json({ error: "Invalid verification module" }, { status: 400 });
 
-  const [{ data, error }, profile] = await Promise.all([
+  const [{ data, error }, { data: profile }] = await Promise.all([
     supabase.from("module_access_application_drafts")
       .select("module,draft_data,updated_at")
       .eq("user_id", user.id).eq("module", selectedModule).maybeSingle(),
-    Promise.resolve({
-      name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name :
-        typeof user.user_metadata?.name === "string" ? user.user_metadata.name : "",
-      phone: typeof user.user_metadata?.phone === "string" ? user.user_metadata.phone : "",
-    }),
+    supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle(),
   ]);
   if (error) return NextResponse.json({ error: "Draft could not be loaded" }, { status: 503 });
-  return NextResponse.json({ draft: data || null, prefill: profile });
+  const prefill = {
+    name: profile?.full_name ||
+      (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name :
+        typeof user.user_metadata?.name === "string" ? user.user_metadata.name : ""),
+    phone: profile?.phone || (typeof user.user_metadata?.phone === "string" ? user.user_metadata.phone : ""),
+  };
+  return NextResponse.json({ draft: data || null, prefill });
 }
 
 export async function PUT(request: NextRequest) {
