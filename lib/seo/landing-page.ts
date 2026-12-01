@@ -17,6 +17,7 @@ export type LandingPageSeoInput = {
   authorName?: string | null;
   heroImageUrl?: string | null;
   sourceLinks?: LandingSourceLink[];
+  audience?: string | null;
 };
 
 function siteOrigin(siteUrl: string): URL {
@@ -144,6 +145,7 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
       ...(input.dateModified ? { dateModified: input.dateModified } : {}),
       inLanguage: input.locale || "bn-BD",
       ...(input.primaryKeyword ? { about: { "@type": "Thing", name: input.primaryKeyword } } : {}),
+      ...(input.audience ? { audience: { "@type": "Audience", audienceType: input.audience } } : {}),
       ...(input.heroImageUrl ? { image: input.heroImageUrl } : {}),
       isPartOf: { "@id": site.origin + "/#website" },
       publisher: { "@id": site.origin + "/#organization" },
