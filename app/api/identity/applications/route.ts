@@ -233,7 +233,7 @@ export async function POST(request: NextRequest) {
     const businessDescription = clean(input.businessDescription, 2000);
     const tradeLicense = clean(input.tradeLicense, 100);
     const website = clean(input.website, 300);
-    if (sellerLevel === "verified_business" && !tradeLicense && !types.some((type) => ["trade_license", "business_registration"].includes(type))) {
+    if (sellerLevel === "verified_business" && !types.some((type) => ["trade_license", "business_registration"].includes(type))) {
       return NextResponse.json({ error: "Verified Business Seller-এর জন্য Trade License অথবা business registration document দিন।" }, { status: 400 });
     }
     if (!name || !address || !isHttpsUrl(website)) {
