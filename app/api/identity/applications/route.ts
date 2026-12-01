@@ -11,8 +11,8 @@ import {
 } from "@/lib/seller-verification/catalog";
 
 export const runtime = "nodejs";
-const MODULES = ["plant_market", "marketplace", "employer", "transport", "sell_harvest"] as const;
-const SUBMIT_MODULES = ["plant_market","marketplace"] as const;
+const MODULES = ["plant_market", "marketplace", "sell_harvest", "transport", "farm_management"] as const;
+const SUBMIT_MODULES = MODULES;
 type NewApplicationModule = (typeof SUBMIT_MODULES)[number];
 
 const clean = (value: unknown, max: number) =>
@@ -62,7 +62,19 @@ export async function GET() {
     .eq("user_id", user.id).in("module", [...MODULES]).order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: "Application status unavailable" }, { status: 503 });
-  return NextResponse.json({ applications: data || [] });
+  const ids = (data || []).map((item) => item.id);
+  const { data: events, error: eventsError } = ids.length
+    ? await supabase.from("module_access_application_events").select("id,application_id,event_type,note,created_at")
+        .in("application_id", ids).order("created_at", { ascending: true }).limit(500)
+    : { data: [], error: null };
+  if (eventsError) return NextResponse.json({ error: "Application history unavailable" }, { status: 503 });
+  const eventsByApplication = new Map<string, typeof events>();
+  for (const event of events || []) {
+    const current = eventsByApplication.get(event.application_id) || [];
+    current.push(event);
+    eventsByApplication.set(event.application_id, current);
+  }
+  return NextResponse.json({ applications: (data || []).map((item) => ({ ...item, events: eventsByApplication.get(item.id) || [] })) });
 }
 
 export async function POST(request: NextRequest) {
@@ -145,6 +157,8 @@ export async function POST(request: NextRequest) {
   let applicantData: Record<string, unknown>;
   let organizationId: string | null = null;
 
+  const sellerLevel = input.sellerLevel === "verified_business" ? "verified_business" : "basic";
+
   if (selectedModule === "plant_market") {
     const category = input.sellerCategory;
     if (!isPlantMarketSellerCategory(category)) {
@@ -185,6 +199,8 @@ export async function POST(request: NextRequest) {
       experience_note: experience || null,
       operating_model: operatingModel,
       nursery_name: nurseryName || null,
+      seller_level: sellerLevel,
+      schema_version: 2,
       nursery_address: nurseryAddress || null,
       source_declaration: sourceDeclaration,
       policy_accepted: true,
@@ -193,7 +209,7 @@ export async function POST(request: NextRequest) {
       evidence_paths: paths,
       evidence_types: types,
     };
-  } else {
+  } else if (selectedModule === "marketplace") {
     const category = input.sellerCategory;
     if (!isMarketplaceSellerCategory(category)) {
       return NextResponse.json({ error: "Select a valid Marketplace seller category." }, { status: 400 });
@@ -204,6 +220,9 @@ export async function POST(request: NextRequest) {
     const businessDescription = clean(input.businessDescription, 2000);
     const tradeLicense = clean(input.tradeLicense, 100);
     const website = clean(input.website, 300);
+    if (sellerLevel === "verified_business" && !tradeLicense && !types.some((type) => ["trade_license", "business_registration"].includes(type))) {
+      return NextResponse.json({ error: "Verified Business Seller-এর জন্য Trade License অথবা business registration document দিন।" }, { status: 400 });
+    }
     if (!name || !address || !isHttpsUrl(website)) {
       return NextResponse.json({ error: "Business name and address are required; website must be a valid HTTPS URL when provided." }, { status: 400 });
     }
@@ -244,6 +263,8 @@ export async function POST(request: NextRequest) {
       schema_version: 1,
       seller_category: category,
       organization_name: name,
+      seller_level: sellerLevel,
+      schema_version: 2,
       organization_type: organizationType,
       trade_license: tradeLicense,
       business_address: address,
@@ -262,6 +283,48 @@ export async function POST(request: NextRequest) {
       evidence_paths: paths,
       evidence_types: types,
     };
+  }
+
+  } else if (selectedModule === "sell_harvest") {
+    const farmingTypes = Array.isArray(input.farmingTypes) ? input.farmingTypes.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean).slice(0, 10) : [];
+    const allowed = new Set(["rice","vegetables","fruits","pulses","oilseeds","spices","flowers","livestock","fishery","mixed"]);
+    const farmDescription = clean(input.farmDescription, 2000);
+    if (!farmingTypes.length || farmingTypes.some((item) => !allowed.has(item)) || farmDescription.length < 20) {
+      return NextResponse.json({ error: "কমপক্ষে একটি চাষের ধরন এবং খামার/ফসলের ২০ অক্ষরের বিবরণ দিন।" }, { status: 400 });
+    }
+    applicantType = "farmer";
+    applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
+      contact_phone: contactPhone.replace(/[\\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      identity_document_type: identityDocumentType, farming_types: farmingTypes, farm_description: farmDescription,
+      source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
+      policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
+  } else if (selectedModule === "transport") {
+    const serviceArea = clean(input.serviceArea, 500);
+    const vehicleTypes = Array.isArray(input.vehicleTypes) ? input.vehicleTypes.filter((item): item is string => typeof item === "string").slice(0, 8) : [];
+    const allowedVehicles = new Set(["pickup","covered_van","truck","tractor","motorcycle","boat","other"]);
+    if (!serviceArea || !vehicleTypes.length || vehicleTypes.some((item) => !allowedVehicles.has(item))) {
+      return NextResponse.json({ error: "সেবার এলাকা এবং অন্তত একটি যানবাহনের ধরন নির্বাচন করুন।" }, { status: 400 });
+    }
+    applicantType = "transport_partner";
+    applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
+      contact_phone: contactPhone.replace(/[\\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      identity_document_type: identityDocumentType, service_area: serviceArea, vehicle_types: vehicleTypes,
+      organization_name: clean(input.organizationName, 180) || null, source_declaration: sourceDeclaration,
+      policy_accepted: true, policy_version: "seller-v1", policy_accepted_at: new Date().toISOString(),
+      evidence_paths: paths, evidence_types: types };
+  } else {
+    const farmName = clean(input.farmName, 180);
+    const farmDescription = clean(input.farmDescription, 2000);
+    const farmSize = clean(input.farmSize, 80);
+    if (!farmName || farmDescription.length < 20) {
+      return NextResponse.json({ error: "খামার/প্রতিষ্ঠানের নাম এবং অন্তত ২০ অক্ষরের বিবরণ দিন।" }, { status: 400 });
+    }
+    applicantType = "farm_operator";
+    applicantData = { schema_version: 2, seller_level: sellerLevel, farm_name: farmName, farm_size: farmSize || null,
+      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
+      source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
+      policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
   }
 
   if (JSON.stringify(applicantData).length > 32000) {
