@@ -10,7 +10,7 @@ type Product = {
   description:string|null;price:number|string;stock:number;unit:string;image_url:string|null;status:string;
   created_at:string;updated_at:string;plant_size:string|null;pot_size:string|null;plant_age:string|null;
   sunlight:string|null;watering:string|null;flowering_season:string|null;delivery_area:string|null;
-  seo_title:string|null;seo_description:string|null;focus_keyword:string|null;image_alt:string|null;
+  seo_title:string|null;seo_description:string|null;focus_keyword:string|null;seo_keywords:string[]|null;highlights:string[]|null;image_alt:string|null;
   usage_instructions:string|null;moderation_note:string|null;
 };
 const STATUSES = [
@@ -59,11 +59,13 @@ export default function PlantMarketProductReview() {
   async function save(event:FormEvent<HTMLFormElement>,product:Product) {
     event.preventDefault();setBusy(true);setMessage("");
     const data=new FormData(event.currentTarget);
-    const body:Record<string,string|number>={id:product.id,action:"edit"};
+    const body:Record<string,string|number|string[]>={id:product.id,action:"edit"};
     for(const [key] of EDIT_FIELDS)body[key]=String(data.get(key)??"");
     for(const key of ["price","stock"])body[key]=Number(data.get(key));
     body.description=String(data.get("description")??"");
     body.usage_instructions=String(data.get("usage_instructions")??"");
+    body.seo_keywords=String(data.get("seo_keywords")??"").split(/\r?\n|,/).map(value=>value.trim()).filter(Boolean);
+    body.highlights=String(data.get("highlights")??"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
     try{
       const response=await fetch("/api/admin/plant-market-products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const result=await response.json().catch(()=>({}));
@@ -105,7 +107,11 @@ export default function PlantMarketProductReview() {
             <label className="text-xs font-bold">মূল্য (৳)<input name="price" type="number" min="0.01" step="0.01" required defaultValue={product.price} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
             <label className="text-xs font-bold">স্টক<input name="stock" type="number" min="0" step="1" required defaultValue={product.stock} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
           </div>
-          <AdminProductDescriptionEditor key={product.id} value={product.description||""} productName={product.name} variant="plant" focusKeyword={product.focus_keyword||""} previewPath={"/plant-market/"+encodeURIComponent(product.slug)} maxHtmlLength={5000}/>
+          <AdminProductDescriptionEditor key={product.id} value={product.description||""} productName={product.name} variant="plant" focusKeyword={product.focus_keyword||""} previewPath={"/plant-market/"+encodeURIComponent(product.slug)} maxHtmlLength={250000}/>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-bold">SEO Keywords (প্রতি লাইনে একটি, সর্বোচ্চ ৮টি)<textarea name="seo_keywords" rows={4} maxLength={1000} defaultValue={(product.seo_keywords||[]).join("\n")} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
+            <label className="block text-xs font-bold">Product Highlights (প্রতি লাইনে একটি, সর্বোচ্চ ৫টি)<textarea name="highlights" rows={4} maxLength={650} defaultValue={(product.highlights||[]).join("\n")} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
+          </div>
           <label className="block text-xs font-bold">পরিচর্যার নির্দেশনা<textarea name="usage_instructions" rows={4} maxLength={2000} defaultValue={product.usage_instructions||""} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
           <button disabled={busy} className="rounded-xl bg-emerald-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50">Save Changes</button>
         </form>
