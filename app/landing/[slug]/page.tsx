@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
+import Image from "next/image";
 import {
   buildLandingPageStructuredData,
   isSafeLandingCtaUrl,
@@ -26,6 +27,20 @@ type LandingPage = {
   published_at: string | null;
   reviewed_at: string | null;
   updated_at: string | null;
+  page_type: string;
+  search_intent: string;
+  locale: string;
+  primary_keyword: string | null;
+  secondary_keywords: string[];
+  topic_cluster: string | null;
+  audience: string | null;
+  source_links: unknown;
+  related_urls: string[];
+  author_name: string | null;
+  reviewer_name: string | null;
+  content_reviewed_at: string | null;
+  hero_image_url: string | null;
+  hero_image_alt: string | null;
 };
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
@@ -41,7 +56,7 @@ async function getPage(slug: string): Promise<LandingPage | null> {
   });
   const { data, error } = await supabase
     .from("seo_landing_pages")
-    .select("slug,title,meta_title,meta_description,canonical_url,noindex,hero_title,hero_description,body_markdown,faq,cta_label,cta_url,status,published_at,reviewed_at,updated_at")
+    .select("slug,title,meta_title,meta_description,canonical_url,noindex,hero_title,hero_description,body_markdown,faq,cta_label,cta_url,status,published_at,reviewed_at,updated_at,page_type,search_intent,locale,primary_keyword,secondary_keywords,topic_cluster,audience,source_links,related_urls,author_name,reviewer_name,content_reviewed_at,hero_image_url,hero_image_alt")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
@@ -75,11 +90,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description: description || undefined,
       url: canonical,
+      ...(page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) ? { images: [{ url: page.hero_image_url, alt: page.hero_image_alt || page.title }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: description || undefined,
+      ...(page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) ? { images: [page.hero_image_url] } : {}),
     },
   };
 }
@@ -141,7 +158,12 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
     noindex: page.noindex,
     faq,
     datePublished: page.published_at,
-    dateModified: page.updated_at || page.reviewed_at,
+    dateModified: page.updated_at || page.content_reviewed_at || page.reviewed_at,
+    pageType: page.page_type,
+    locale: page.locale,
+    primaryKeyword: page.primary_keyword,
+    authorName: page.author_name,
+    heroImageUrl: page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) ? page.hero_image_url : null,
   }, SITE_URL);
   const hasSafeCta = Boolean(page.cta_label && isSafeLandingCtaUrl(page.cta_url));
   const ctaIsExternal = Boolean(page.cta_url && /^https:\/\//i.test(page.cta_url));
@@ -161,6 +183,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
         </nav>
         <header className="mt-6 rounded-3xl bg-gradient-to-br from-emerald-950 to-emerald-700 p-7 text-white sm:p-12">
           <h1 className="text-3xl font-black leading-tight sm:text-5xl">{page.hero_title || page.title}</h1>
+          {page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) && <Image src={page.hero_image_url} alt={page.hero_image_alt || page.title} width={1200} height={630} unoptimized className="mt-6 max-h-[420px] w-full rounded-2xl object-cover" />}
           {page.hero_description && <p className="mt-5 max-w-3xl leading-8 text-emerald-50">{page.hero_description}</p>}
           {hasSafeCta && page.cta_url && page.cta_label && (
             ctaIsExternal
@@ -171,8 +194,41 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
         <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10">
           <MarkdownContent content={page.body_markdown} />
         </section>
-        {page.reviewed_at && (
-          <p className="mt-4 text-xs text-slate-500">সর্বশেষ পর্যালোচনা: <time dateTime={page.reviewed_at}>{new Date(page.reviewed_at).toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" })}</time></p>
+        {(page.content_reviewed_at || page.reviewed_at) && (
+          <p className="mt-4 text-xs text-slate-500">সর্বশেষ পর্যালোচনা: <time dateTime={page.content_reviewed_at || page.reviewed_at || ""}>{new Date(page.content_reviewed_at || page.reviewed_at || "").toLocaleDateString(page.locale || "bn-BD", { year: "numeric", month: "long", day: "numeric" })}</time></p>
+        )}
+        {(page.author_name || page.reviewer_name) && (
+          <p className="mt-2 text-xs text-slate-600">
+            {page.author_name && <>লেখক: {page.author_name}</>}
+            {page.author_name && page.reviewer_name && " · "}
+            {page.reviewer_name && <>পর্যালোচক: {page.reviewer_name}</>}
+          </p>
+        )}
+        {Array.isArray(page.source_links) && page.source_links.length > 0 && (
+          <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
+            <h2 className="font-black">তথ্যসূত্র</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
+              {page.source_links.flatMap((item, index) => {
+                if (!item || typeof item !== "object") return [];
+                const source = item as { label?: unknown; url?: unknown };
+                const label = typeof source.label === "string" ? source.label : "";
+                const url = typeof source.url === "string" ? source.url : "";
+                return label && /^https:\/\//i.test(url) && isSafeLandingCtaUrl(url)
+                  ? [<li key={index}><a href={url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">{label}</a></li>]
+                  : [];
+              })}
+            </ul>
+          </section>
+        )}
+        {Array.isArray(page.related_urls) && page.related_urls.some((url) => typeof url === "string" && url.startsWith("/") && !url.startsWith("//")) && (
+          <nav aria-label="সম্পর্কিত পৃষ্ঠা" className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
+            <h2 className="font-black">সম্পর্কিত পৃষ্ঠা</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
+              {page.related_urls.filter((url) => typeof url === "string" && url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")).map((url) => (
+                <li key={url}><Link href={url} className="text-emerald-800 underline">{url.replace(/^\//, "").replace(/-/g, " ")}</Link></li>
+              ))}
+            </ul>
+          </nav>
         )}
         {faq.length > 0 && (
           <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10">
