@@ -186,6 +186,8 @@ jobs:
         run: npm run test:green-living-platform
       - name: Phase 1 SEO architecture regression test
         run: npm run test:seo-phase1
+      - name: Crop calendar metadata and intent regression test
+        run: npm run test:seo-calendar-intent
       - name: CV Builder versioned storage migration regression test
         run: npm run test:cv-builder-migration
       - name: Plant science catalogue integrity regression test
