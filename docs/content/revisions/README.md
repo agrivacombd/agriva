@@ -14,6 +14,13 @@ These packets preserve the existing URLs and recommend targeted improvements rat
 - Tomato: TOMATO_CULTIVATION_CMS_REVISION.md
 - Coriander leaf: CORIANDER_LEAF_CMS_REVISION.md
 
+## Full article copy drafts (not yet imported into CMS)
+- Rice: drafts/RICE_CULTIVATION_FULL_DRAFT.md
+- Tomato: drafts/TOMATO_CULTIVATION_FULL_DRAFT.md
+- Coriander leaf: drafts/CORIANDER_LEAF_FULL_DRAFT.md
+
+Each copy includes proposed metadata, answer-first introduction, practical cultivation sections, FAQs, internal links and source references. Numeric advice is limited or caveated where one universal rate/date would be unsafe. These are editorial drafts, not expert-approved agronomic prescriptions.
+
 ## Before publication
 1. Re-check all numeric facts against primary sources.
 2. Create a new CMS Draft/revision; retain the published version.
