@@ -55,7 +55,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
   },
   "sell-agricultural-products": {
     slug: "sell-agricultural-products",
-    title: "কৃষিপণ্য বিক্রির অনলাইন Marketplace | AGRIVA",
+    title: "কৃষিপণ্য বিক্রির অনলাইন Marketplace",
     description: "বীজ, সার, কৃষি উপকরণ, যন্ত্রপাতি ও অনুমোদিত কৃষিপণ্য AGRIVA Marketplace-এ তালিকাভুক্ত করার নিয়ম জানুন।",
     h1: "বিভিন্ন ধরনের কৃষিপণ্য অনলাইনে তালিকাভুক্ত করুন",
     intro: "বীজ, সার, মাটি ও উদ্ভিদ পুষ্টি উপকরণ, কৃষিযন্ত্র এবং অনুমোদিত কৃষিপণ্যের ব্যবসা থাকলে AGRIVA Marketplace seller হিসেবে আবেদন করুন। প্রতিটি listing-এ পণ্যের প্রকৃত বৈশিষ্ট্য ও প্রযোজ্য তথ্য দিন।",
@@ -131,7 +131,7 @@ export const SELLER_INTENT_PAGES: Record<string, SellerIntentPage> = {
   },
   "sell-seeds-online": {
     slug: "sell-seeds-online",
-    title: "অনলাইনে বীজ বিক্রি করুন | AGRIVA Marketplace",
+    title: "অনলাইনে বীজ বিক্রি করুন",
     description: "বীজ উৎপাদক, importer ও dealer-দের জন্য AGRIVA-তে seed product listing, প্রয়োজনীয় তথ্য ও seller approval-এর ধাপ।",
     h1: "বীজের পণ্য অনলাইনে তালিকাভুক্ত করুন",
     intro: "বীজ বিক্রির listing-এ ফসল বা জাতের নাম, প্যাকেটের পরিমাণ, lot বা batch তথ্য (প্রযোজ্য হলে), অঙ্কুরোদগম বা quality সংক্রান্ত যাচাইযোগ্য তথ্য এবং বপনের নির্দেশনা সঠিকভাবে দিন। অনুমোদন ছাড়া কোনো certification বা ফলনের দাবি করবেন না।",
