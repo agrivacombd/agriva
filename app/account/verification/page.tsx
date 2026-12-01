@@ -176,7 +176,9 @@ export default function IdentityVerificationPage() {
       // Upload in small batches: Storage gateways can stall when six uploads
       // compete at once, especially on mobile/ephemeral local Supabase.
       const uploadResults: PromiseSettledResult<string>[] = [];
-      const uploadBatchSize = 2;
+      // Keep one upload in flight: the isolated Storage gateway intermittently
+      // stalls even with two concurrent requests during authenticated E2E runs.
+      const uploadBatchSize = 1;
       for (let offset = 0; offset < files.length; offset += uploadBatchSize) {
         const batch = await Promise.allSettled(files.slice(offset, offset + uploadBatchSize).map(async (item, batchIndex) => {
           const extension = item.file.name.toLowerCase().split(".").pop() || "";
