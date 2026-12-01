@@ -16,7 +16,7 @@ const faqHelper=readFileSync(new URL("../lib/plant-market/faq-from-description.t
 assert.ok(faqHelper.includes("extractPlantMarketFaqs"),"authored FAQ extraction should be available for server rendering");
 assert.ok(page.includes("extractPlantMarketFaqs(safeDescription)"),"Plant Market page should derive FAQs from visible product content");
 assert.ok(page.includes("FAQPage"),"FAQPage JSON-LD should be emitted when visible FAQs exist");
-assert.ok(page.includes("productFaqs.length"),"product FAQs should take precedence over fallback FAQs");
+assert.ok(page.includes("const schemaFaqs = [...productFaqs, ...(isCurryLeaf ? curryLeafFaqs : [])].slice(0, 10);"),"product-authored FAQs should be ordered before the Curry Leaf fallback FAQs");
 const packs=readFileSync(new URL("../lib/plant-market/draft-seo-packs.ts",import.meta.url),"utf8");
 assert.ok(packs.includes("b3731385-50b6-4ea0-b686-b80d6bb3e361") && packs.includes("5ace5320-cd90-4c7e-8839-42fe1354794d") && packs.includes("9aacf253-119c-4b18-b944-0f7d0d2e1a4b"),"all three current draft listings should have curated SEO packs");
 assert.ok(adminApi.includes("apply_seo_pack") && adminApi.includes("current.status !== \"draft\""),"SEO pack application must be authenticated and draft-only");
