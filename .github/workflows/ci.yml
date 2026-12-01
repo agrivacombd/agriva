@@ -18,6 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Diagnose npm lockfile checkout before install
+        shell: bash
+        run: |
+          pwd
+          ls -la package.json package-lock.json
+          git ls-files --error-unmatch package.json package-lock.json
+          npm config get package-lock
+          node -e "const p=require('./package.json'); const l=require('./package-lock.json'); console.log(JSON.stringify({packageName:p.name,lockName:l.name,lockfileVersion:l.lockfileVersion}))"
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
       - name: Block vulnerable production dependencies
@@ -333,6 +341,14 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Diagnose npm lockfile checkout before application install
+        shell: bash
+        run: |
+          pwd
+          ls -la package.json package-lock.json
+          git ls-files --error-unmatch package.json package-lock.json
+          npm config get package-lock
+          node -e "const p=require('./package.json'); const l=require('./package-lock.json'); console.log(JSON.stringify({packageName:p.name,lockName:l.name,lockfileVersion:l.lockfileVersion}))"
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
@@ -438,6 +454,14 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Diagnose npm lockfile checkout before application install
+        shell: bash
+        run: |
+          pwd
+          ls -la package.json package-lock.json
+          git ls-files --error-unmatch package.json package-lock.json
+          npm config get package-lock
+          node -e "const p=require('./package.json'); const l=require('./package-lock.json'); console.log(JSON.stringify({packageName:p.name,lockName:l.name,lockfileVersion:l.lockfileVersion}))"
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
