@@ -187,8 +187,7 @@ export async function POST(request: NextRequest) {
 
     applicantType = "gardener";
     applicantData = {
-      schema_version: 1,
-      seller_category: category,
+            seller_category: category,
       contact_name: contactName,
       contact_phone: contactPhone.replace(/[\s()-]/g, ""),
       district,
@@ -260,8 +259,7 @@ export async function POST(request: NextRequest) {
 
     applicantType = "business";
     applicantData = {
-      schema_version: 1,
-      seller_category: category,
+            seller_category: category,
       organization_name: name,
       seller_level: sellerLevel,
       schema_version: 2,
