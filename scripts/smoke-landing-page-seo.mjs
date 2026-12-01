@@ -82,6 +82,34 @@ const qualityInput = {
 assert.equal(quality.landingPageReadyForReview(qualityInput), true);
 assert.equal(quality.landingPageReadyForReview({ ...qualityInput, body_markdown: longBody.replace("[BRRI তথ্যসূত্র](https://brri.gov.bd/)", "BRRI") }), false);
 assert.equal(quality.landingPageReadyForReview({ ...qualityInput, noindex: true, meta_title: "", meta_description: "", hero_description: "", body_markdown: "শুধু ত্রিশ শব্দের মতো সংক্ষিপ্ত লেখা দিয়ে noindex draft-ও পরীক্ষা করা যায় এবং প্রয়োজনীয় তথ্য এখানে রাখা হয়েছে। ব্যবহারকারী যেন সহজে পরবর্তী পদক্ষেপ বুঝতে পারেন সেটিও অত্যন্ত গুরুত্বপূর্ণ। প্রয়োজনে সহায়তা নিন।" }), true);
+const extendedSchema = seo.buildLandingPageStructuredData({
+  slug: "black-rice-seed-guide",
+  title: "কালো ধানের গাইড",
+  pageType: "guide",
+  locale: "bn-BD",
+  primaryKeyword: "কালো ধানের বীজ",
+  authorName: "AGRIVA Editorial Team",
+});
+assert.equal(extendedSchema["@graph"].filter((item) => item["@type"] === "Article").length, 1);
+assert.equal(extendedSchema["@graph"].find((item) => item["@type"] === "Article").author.name, "AGRIVA Editorial Team");
+const seoMigration = readFileSync(new URL("../supabase/migrations/20261202140000_expand_seo_landing_page_editorial_metadata.sql", import.meta.url), "utf8");
+assert.match(seoMigration, /page_type/);
+assert.match(seoMigration, /search_intent/);
+assert.match(seoMigration, /source_links/);
+assert.match(seoMigration, /GRANT SELECT/);
+const seoAdminUi = readFileSync(new URL("../app/admin/seo-pages/seo-pages-client.tsx", import.meta.url), "utf8");
+assert.match(seoAdminUi, /Page type/);
+assert.match(seoAdminUi, /Search intent/);
+assert.match(seoAdminUi, /তথ্যসূত্র/);
+assert.match(seoAdminUi, /author_name/);
+assert.match(adminApi, /secondary_keywords/);
+assert.match(adminApi, /source_links/);
+assert.match(adminApi, /related_urls/);
+assert.match(adminApi, /author_name/);
+assert.match(page, /source_links/);
+assert.match(page, /hero_image_url/);
+assert.match(page, /reviewer_name/);
+assert.match(page, /content_reviewed_at/);
 const workflow = readFileSync(new URL("../app/api/admin/seo-pages/workflow/route.ts", import.meta.url), "utf8");
 assert.match(workflow, /getLandingPageQualityChecks/);
 assert.match(workflow, /missingChecks/);
