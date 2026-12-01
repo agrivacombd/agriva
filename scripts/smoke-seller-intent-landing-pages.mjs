@@ -30,6 +30,11 @@ assert.match(component, /page\.faqs\.map/, "FAQ schema must use the same visible
 assert.match(component, /englishIntro/, "Each page must include English explanatory content");
 assert.match(component, /replace\(\/</, "JSON-LD must escape HTML-sensitive less-than characters");
 assert.match(component, /href=\{page\.ctaHref\}/, "Each page must link to the relevant existing seller workflow");
-for (const slug of routes) assert.ok(sitemap.includes(`/${slug}`), `${slug} must be discoverable from the sitemap`);
+const indexableSlugs = ["become-agro-dealer","agriculture-wholesale-marketplace","sell-farm-products","sell-seeds-online"];
+const deferredSlugs = ["become-a-seller","sell-online-bangladesh","sell-agricultural-products"];
+for (const slug of indexableSlugs) assert.ok(sitemap.includes(`/${slug}`), `${slug} must be discoverable from the sitemap`);
+for (const slug of deferredSlugs) assert.ok(!sitemap.includes(`/${slug}`), `${slug} must stay out of the sitemap until its intent is independently validated`);
+assert.equal((data.match(/indexable: true/g) || []).length, 4, "Only independently differentiated seller intents should be indexable");
+assert.equal((data.match(/indexable: false/g) || []).length, 3, "Overlapping generic seller intents should remain noindex pending evidence");
 assert.doesNotMatch(data, /NID|national id|identity document/i, "Public landing content must not expose private verification document data");
 console.log("P1 seller intent landing-page regression checks passed.");
