@@ -20,6 +20,28 @@ type Module = "plant_market" | "marketplace" | "employer" | "transport" | "sell_
 type Application = { id: string; module: Module; status: string; review_note: string | null; created_at: string };
 type EvidenceFile = { file: File; type: string };
 
+const MAX_EVIDENCE_FILES = 20;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_TOTAL_EVIDENCE_BYTES = 50 * 1024 * 1024;
+
+function evidenceMimeType(file: File): string | null {
+  const extension = file.name.toLowerCase().split(".").pop() || "";
+  const byExtension: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    heic: "image/heic",
+    heif: "image/heif",
+    pdf: "application/pdf",
+  };
+  const inferred = byExtension[extension];
+  if (!inferred) return null;
+  if (!file.type || file.type === "application/octet-stream") return inferred;
+  if (file.type === inferred || (inferred === "image/jpeg" && file.type === "image/pjpeg")) return inferred;
+  return null;
+}
+
 const statusLabel: Record<string, string> = {
   pending: "পর্যালোচনার অপেক্ষায়",
   under_review: "পর্যালোচনা চলছে",
@@ -80,25 +102,24 @@ export default function IdentityVerificationPage() {
   }
 
   function changeIdentityFile(selected: File | null, type: "nid_front" | "nid_back" | "alternate_identity") {
+    if (!selected) return;
+    // Use the latest state so rapid mobile camera/gallery selections cannot overwrite
+    // the previously selected side of the identity document.
     setFiles((current) => {
       const withoutPrevious = current.filter((item) => item.type !== type);
-      if (!selected) return withoutPrevious;
-      if (withoutPrevious.length >= 5) {
-        setError(true);
-        setMessage("সর্বোচ্চ ৫টি নথি আপলোড করতে পারবেন।");
-        return current;
-      }
-      setError(false);
-      setMessage("");
+      if (withoutPrevious.length >= MAX_EVIDENCE_FILES) return current;
       return [...withoutPrevious, { file: selected, type }];
     });
+    setError(false);
+    setMessage("");
   }
 
   function changeFiles(selected: FileList | null) {
     const chosen = Array.from(selected || []);
-    if (files.length + chosen.length > 5) {
+    if (!chosen.length) return;
+    if (files.length + chosen.length > MAX_EVIDENCE_FILES) {
       setError(true);
-      setMessage("পরিচয়পত্রসহ সর্বোচ্চ ৫টি নথি আপলোড করতে পারবেন।");
+      setMessage(`সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি যোগ করা যাবে। ${MAX_EVIDENCE_FILES - files.length}টি পর্যন্ত আরও যোগ করতে পারবেন।`);
       return;
     }
     setFiles((current) => [...current, ...chosen.map((file) => ({ file, type: "other" }))]);
@@ -118,9 +139,15 @@ export default function IdentityVerificationPage() {
     event.preventDefault();
     const formElement = event.currentTarget;
     if (busy) return;
-    if (files.length < 1 || files.length > 5) {
+    if (files.length < 1 || files.length > MAX_EVIDENCE_FILES) {
       setError(true);
-      setMessage("কমপক্ষে ১টি এবং সর্বোচ্চ ৫টি সহায়ক নথি নির্বাচন করুন।");
+      setMessage(`কমপক্ষে ১টি এবং সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি নির্বাচন করুন।`);
+      return;
+    }
+    const totalBytes = files.reduce((sum, item) => sum + item.file.size, 0);
+    if (files.some((item) => item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) || totalBytes > MAX_TOTAL_EVIDENCE_BYTES) {
+      setError(true);
+      setMessage("প্রতি ফাইল সর্বোচ্চ ১০ MB এবং সব ফাইল মিলিয়ে সর্বোচ্চ ৫০ MB হতে পারবে।");
       return;
     }
 
@@ -146,26 +173,42 @@ export default function IdentityVerificationPage() {
       }
 
       const evidencePaths: string[] = [];
-      for (const item of files) {
-        const extension = item.file.name.toLowerCase().split(".").pop() || "";
-        const allowedMime = (extension === "pdf" && item.file.type === "application/pdf") ||
-          (["jpg", "jpeg"].includes(extension) && item.file.type === "image/jpeg") ||
-          (extension === "png" && item.file.type === "image/png");
-        if (!allowedMime || item.file.size > 5 * 1024 * 1024) {
-          throw new Error("প্রতি ফাইল JPG, PNG বা PDF হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।");
-        }
-
-        const path = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
-        const uploaded = await supabase.storage.from("identity-verification")
-          .upload(path, item.file, { upsert: false, contentType: item.file.type });
-        if (uploaded.error) {
-          const statusValue = (uploaded.error as unknown as { statusCode?: string | number }).statusCode;
-          const status = statusValue ? String(statusValue) : "unknown";
-          throw new Error("Storage upload ব্যর্থ (HTTP " + status + "): " + uploaded.error.message);
-        }
-        uploadedPaths.push(path);
-        evidencePaths.push(path);
+      // Upload in small batches: Storage gateways can stall when six uploads
+      // compete at once, especially on mobile/ephemeral local Supabase.
+      const uploadResults: PromiseSettledResult<string>[] = [];
+      // Keep one upload in flight: the isolated Storage gateway intermittently
+      // stalls even with two concurrent requests during authenticated E2E runs.
+      const uploadBatchSize = 1;
+      for (let offset = 0; offset < files.length; offset += uploadBatchSize) {
+        const batch = await Promise.allSettled(files.slice(offset, offset + uploadBatchSize).map(async (item, batchIndex) => {
+          const extension = item.file.name.toLowerCase().split(".").pop() || "";
+          const contentType = evidenceMimeType(item.file);
+          setMessage(`নথি আপলোড হচ্ছে: ${offset + batchIndex + 1}/${files.length} — ${item.file.name}`);
+          if (!contentType || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) {
+            throw new Error("JPG, PNG, WebP, HEIC, HEIF বা PDF ফাইল দিন। প্রতিটি ফাইল সর্বোচ্চ ১০ MB হতে পারবে।");
+          }
+          const path = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
+          const uploaded = await supabase.storage.from("identity-verification")
+            .upload(path, item.file, { upsert: false, contentType });
+          if (uploaded.error) {
+            const statusValue = (uploaded.error as unknown as { statusCode?: string | number }).statusCode;
+            const status = statusValue ? String(statusValue) : "unknown";
+            throw new Error("Storage upload ব্যর্থ (HTTP " + status + ", " + item.file.name + "): " + uploaded.error.message);
+          }
+          uploadedPaths.push(path);
+          return path;
+        }));
+        uploadResults.push(...batch);
+        const failed = batch.find((result): result is PromiseRejectedResult => result.status === "rejected");
+        if (failed) break;
+        setMessage(`নথি আপলোড সম্পন্ন: ${Math.min(offset + uploadBatchSize, files.length)}/${files.length}`);
       }
+      const uploadFailure = uploadResults.find((result): result is PromiseRejectedResult => result.status === "rejected");
+      if (uploadFailure) {
+        const reason = uploadFailure.reason;
+        throw reason instanceof Error ? reason : new Error("এক বা একাধিক নথি আপলোড করা যায়নি।");
+      }
+      evidencePaths.push(...uploadResults.map((result) => (result as PromiseFulfilledResult<string>).value));
 
       const payload: Record<string, unknown> = {
         module,
@@ -423,28 +466,48 @@ export default function IdentityVerificationPage() {
                       </label>
                       {identityDocumentType === "nid" ? (
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                          <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                             <span className="flex items-center gap-2"><FileUp size={17}/> NID — সামনের অংশ <span className="text-rose-600">*</span></span>
-                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full text-xs"/>
-                            <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_front") ? "ফাইল নির্বাচন করা হয়েছে" : "সামনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
-                          </label>
-                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                            <label className="mt-3 block text-xs font-medium text-[#167453]">ক্যামেরা দিয়ে ছবি তুলুন
+                              <input type="file" accept="image/*" capture="environment" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-1 block w-full text-xs"/>
+                            </label>
+                            <label className="mt-3 block text-xs font-medium">গ্যালারি / PDF থেকে নিন
+                              <input type="file" accept="image/*,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-1 block w-full text-xs"/>
+                            </label>
+                            <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_front") ? "সামনের অংশ নির্বাচন করা হয়েছে" : "সামনের অংশের পরিষ্কার ছবি দিন"}</span>
+                          </div>
+                          <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                             <span className="flex items-center gap-2"><FileUp size={17}/> NID — পেছনের অংশ <span className="text-rose-600">*</span></span>
-                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-3 block w-full text-xs"/>
-                            <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_back") ? "ফাইল নির্বাচন করা হয়েছে" : "পেছনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
-                          </label>
+                            <label className="mt-3 block text-xs font-medium text-[#167453]">ক্যামেরা দিয়ে ছবি তুলুন
+                              <input type="file" accept="image/*" capture="environment" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-1 block w-full text-xs"/>
+                            </label>
+                            <label className="mt-3 block text-xs font-medium">গ্যালারি / PDF থেকে নিন
+                              <input type="file" accept="image/*,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-1 block w-full text-xs"/>
+                            </label>
+                            <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_back") ? "পেছনের অংশ নির্বাচন করা হয়েছে" : "পেছনের অংশের পরিষ্কার ছবি দিন"}</span>
+                          </div>
                         </div>
                       ) : (
-                        <label className="mt-4 block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                        <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                           <span className="flex items-center gap-2"><FileUp size={17}/> বিকল্প পরিচয়পত্রের ফাইল <span className="text-rose-600">*</span></span>
-                          <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "alternate_identity")} className="mt-3 block w-full text-xs"/>
-                        </label>
+                          <label className="mt-3 block text-xs font-medium text-[#167453]">ক্যামেরা দিয়ে ছবি তুলুন
+                            <input type="file" accept="image/*" capture="environment" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "alternate_identity")} className="mt-1 block w-full text-xs"/>
+                          </label>
+                          <label className="mt-3 block text-xs font-medium">গ্যালারি / PDF থেকে নিন
+                            <input type="file" accept="image/*,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "alternate_identity")} className="mt-1 block w-full text-xs"/>
+                          </label>
+                        </div>
                       )}
-                      <label className="mt-4 block text-sm font-semibold">
-                        <span className="flex items-center gap-2"><FileUp size={18}/> ঐচ্ছিক সহায়ক নথি (সর্বোচ্চ ৫টি মোট, প্রতিটি ৫ MB)</span>
-                        <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-3 block w-full text-xs"/>
-                      </label>
-                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG বা PDF। NID-এর দুই অংশ বা বিকল্প পরিচয়পত্র আলাদা ইনপুটে দিন। পাশাপাশি ট্রেড লাইসেন্স, কৃষক কার্ড, কৃষি অফিসের প্রত্যয়নপত্র বা নার্সারির প্রমাণ ঐচ্ছিকভাবে যুক্ত করতে পারেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
+                      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+                        <p className="flex items-center gap-2 text-sm font-semibold"><FileUp size={18}/> ঐচ্ছিক সহায়ক নথি</p>
+                        <label className="mt-3 block text-xs font-medium text-[#167453]">মোবাইল ক্যামেরা দিয়ে ছবি তুলুন
+                          <input type="file" accept="image/*" capture="environment" onChange={(event) => changeFiles(event.target.files)} className="mt-1 block w-full text-xs"/>
+                        </label>
+                        <label className="mt-3 block text-xs font-medium">গ্যালারি / ফাইল ম্যানেজার থেকে একাধিক নথি নির্বাচন করুন
+                          <input type="file" multiple accept="image/*,.pdf" onChange={(event) => changeFiles(event.target.files)} className="mt-1 block w-full text-xs"/>
+                        </label>
+                      </div>
+                      <p className="mt-2 text-xs font-normal text-slate-500">JPG, PNG, WebP, HEIC, HEIF বা PDF। সর্বোচ্চ ২০টি নথি, প্রতিটি ১০ MB; সব নথি মিলিয়ে সর্বোচ্চ ৫০ MB। ছবি ক্যামেরা দিয়ে তুলতে বা গ্যালারি থেকে নিতে পারবেন। নথি private storage-এ থাকবে; public URL তৈরি হবে না।</p>
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (

@@ -18,13 +18,17 @@ type NewApplicationModule = (typeof SUBMIT_MODULES)[number];
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
+const MAX_EVIDENCE_FILES = 20;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_TOTAL_EVIDENCE_BYTES = 50 * 1024 * 1024;
+
 function evidencePaths(value: unknown, userId: string): string[] | null {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || value.length > 5) return null;
+  if (!Array.isArray(value) || value.length > MAX_EVIDENCE_FILES) return null;
   const paths = value.map((item) => typeof item === "string" ? item : "");
   return paths.every((item) =>
     item.startsWith(userId + "/") &&
-    /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|pdf)$/i.test(item)
+    /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp|heic|heif|pdf)$/i.test(item)
   ) ? paths : null;
 }
 
@@ -93,11 +97,24 @@ export async function POST(request: NextRequest) {
   const types = evidenceTypes(input.evidenceTypes, paths.length);
   if (!types) return NextResponse.json({ error: "Evidence document types do not match uploaded files" }, { status: 400 });
 
-  const { data: stored, error: storageError } = await supabase.storage.from("identity-verification").list(user.id, { limit: 100 });
+  const { data: stored, error: storageError } = await supabase.storage.from("identity-verification").list(user.id, { limit: 1000 });
   if (storageError) return NextResponse.json({ error: "Evidence could not be verified" }, { status: 503 });
-  const existing = new Set((stored || []).map((item) => user.id + "/" + item.name));
-  if (!paths.every((path) => existing.has(path))) {
+  const storedByPath = new Map((stored || []).map((item) => [user.id + "/" + item.name, item]));
+  if (!paths.every((path) => storedByPath.has(path))) {
     return NextResponse.json({ error: "Evidence file missing or not owned by this account" }, { status: 400 });
+  }
+  const selectedEvidence = paths.map((path) => storedByPath.get(path));
+  const selectedBytes = selectedEvidence.reduce((sum, item) => {
+    const metadata = item?.metadata as { size?: number | string } | null | undefined;
+    const size = Number(metadata?.size ?? 0);
+    return sum + (Number.isFinite(size) && size > 0 ? size : 0);
+  }, 0);
+  if (selectedEvidence.some((item) => {
+    const metadata = item?.metadata as { size?: number | string } | null | undefined;
+    const size = Number(metadata?.size ?? 0);
+    return !Number.isFinite(size) || size <= 0 || size > MAX_FILE_BYTES;
+  }) || selectedBytes > MAX_TOTAL_EVIDENCE_BYTES) {
+    return NextResponse.json({ error: "Evidence exceeds the 10 MB per-file or 50 MB total upload quota." }, { status: 413 });
   }
 
   const contactName = clean(input.contactName, 120);

@@ -39,6 +39,16 @@ await mkdir("test-results/plant-market-seller-review", { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("requestfailed", (request) => {
+    if (request.url().includes("/storage/v1/object/identity-verification/")) {
+      console.error("verification storage request failed", request.method(), request.url(), request.failure()?.errorText || "unknown");
+    }
+  });
+  page.on("response", (response) => {
+    if (response.url().includes("/storage/v1/object/identity-verification/")) {
+      console.log("verification storage response", response.status(), response.request().method());
+    }
+  });
 
   await page.goto(`${baseUrl}/login?next=%2Fadmin%2Fplant-market-applications`, { waitUntil: "domcontentloaded" });
   const consentDialog = page.getByRole("dialog", { name: "কুকি ও গোপনীয়তা পছন্দ" });
@@ -157,6 +167,21 @@ try {
   }, consentStorage);
   const sellerPage = await sellerContext.newPage();
   sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
+  sellerPage.on("request", (request) => {
+    if (request.url().includes("/storage/v1/object/identity-verification/")) {
+      console.log("verification storage request started", request.method(), request.url());
+    }
+  });
+  sellerPage.on("requestfailed", (request) => {
+    if (request.url().includes("/storage/v1/object/identity-verification/")) {
+      console.error("verification storage request failed", request.method(), request.url(), request.failure()?.errorText || "unknown");
+    }
+  });
+  sellerPage.on("response", (response) => {
+    if (response.url().includes("/storage/v1/object/identity-verification/")) {
+      console.log("verification storage response", response.status(), response.request().method());
+    }
+  });
   await sellerPage.goto(`${baseUrl}/login?next=%2Faccount%2Fverification%3Fmodule%3Dplant_market`, { waitUntil: "domcontentloaded" });
   await sellerPage.getByLabel("ইমেইল ঠিকানা").fill(sellerEmail);
   await sellerPage.locator('input[autocomplete="current-password"]').fill(sellerPassword);
@@ -175,22 +200,50 @@ try {
   await sellerPage.locator('select[name="operatingModel"]').selectOption("own_grown");
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।");
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
-  await sellerPage.locator('input[type="file"][multiple][accept=".jpg,.jpeg,.png,.pdf"]').setInputFiles([
-    { name: "synthetic-nid-front.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic NID front\\n%%EOF\\n") },
-    { name: "synthetic-nid-back.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic NID back\\n%%EOF\\n") },
+  const mobileCameraInputs = sellerPage.locator('form.mt-7.space-y-6 input[type="file"][capture="environment"]');
+  await mobileCameraInputs.nth(0).setInputFiles({
+    name: "synthetic-nid-front.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  });
+  await mobileCameraInputs.nth(1).setInputFiles({
+    name: "synthetic-nid-back.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  });
+  await sellerPage.locator('form.mt-7.space-y-6 input[type="file"][multiple][accept="image/*,.pdf"]').setInputFiles([
+    { name: "nursery-support-1.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 1\\n%%EOF\\n") },
+    { name: "nursery-support-2.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 2\\n%%EOF\\n") },
+    { name: "nursery-support-3.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 3\\n%%EOF\\n") },
+    { name: "nursery-support-4.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 4\\n%%EOF\\n") },
   ]);
-  await sellerPage.getByLabel("synthetic-nid-front.pdf document type").selectOption("nid_front");
-  await sellerPage.getByLabel("synthetic-nid-back.pdf document type").selectOption("nid_back");
+  assert.equal(await sellerPage.locator('form.mt-7.space-y-6 input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
+  const mobileEvidenceDebug = await mobileCameraInputs.evaluateAll((inputs) => inputs.map((input) => ({
+    capture: input.getAttribute("capture"),
+    files: Array.from(input.files || []).map((file) => file.name),
+  })));
+  console.log("mobile evidence selection debug", JSON.stringify(mobileEvidenceDebug));
+  await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/seller-upload-step.png", fullPage: true });
+  await sellerPage.getByText("সামনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
+  await sellerPage.getByText("পেছনের অংশ নির্বাচন করা হয়েছে", { exact: true }).waitFor();
+  for (const fileName of ["synthetic-nid-front.jpg","synthetic-nid-back.jpg","nursery-support-1.pdf","nursery-support-2.pdf","nursery-support-3.pdf","nursery-support-4.pdf"]) {
+    await sellerPage.getByText(fileName, { exact: true }).waitFor();
+  }
+  await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
-  await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+  const plantSubmissionStatus = sellerPage.getByRole("status");
+  await plantSubmissionStatus.waitFor({ state: "visible", timeout: 30000 });
+  const plantSubmissionMessage = (await plantSubmissionStatus.innerText()).trim();
+  assert.match(plantSubmissionMessage, /আপনার আবেদন জমা হয়েছে/, `Plant Market application submission failed: ${plantSubmissionMessage}`);
   const submittedRows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.plant_market&select=id,user_id,module,status,applicant_data`);
   assert.equal(submittedRows.length, 1, "Authenticated seller form must create exactly one Plant Market application");
   assert.equal(submittedRows[0].status, "pending");
   assert.equal(submittedRows[0].applicant_data.seller_category, "hobby_gardener");
   assert.equal(submittedRows[0].applicant_data.experience_note, null, "Optional experience note must be accepted blank");
   assert.equal(submittedRows[0].applicant_data.nursery_name, null, "Non-nursery seller must not need nursery details");
-  assert.deepEqual(new Set(submittedRows[0].applicant_data.evidence_types), new Set(["nid_front", "nid_back"]));
+  assert.equal(submittedRows[0].applicant_data.evidence_paths.length, 6, "Plant Market must accept more than the legacy five-document cap");
+  assert.deepEqual(new Set(submittedRows[0].applicant_data.evidence_types), new Set(["nid_front", "nid_back", "other"]));
   const sellerEvents = await serviceRead(`/rest/v1/module_access_application_events?application_id=eq.${submittedRows[0].id}&select=event_type`);
   assert.ok(sellerEvents.some((event) => event.event_type === "submitted"), "Seller submission must write a lifecycle event");
   results.push({ test: "authenticated seller submits the real Plant Market form with private NID evidence and optional experience/nursery fields blank", status: "passed" });
@@ -207,12 +260,17 @@ try {
   await sellerPage.locator('input[name="organizationName"]').fill("Synthetic AGRIVA Retail Shop");
   // Business description, trade licence and website are intentionally left blank.
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("কৃষি উপকরণ ও বাগান সামগ্রী নির্ভরযোগ্য স্থানীয় সরবরাহকারীর কাছ থেকে সংগ্রহ করে বিক্রি করি।");
-  await sellerPage.locator('input[type="file"][multiple][accept=".jpg,.jpeg,.png,.pdf"]').setInputFiles([
-    { name: "marketplace-nid-front.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic Marketplace NID front\\n%%EOF\\n") },
-    { name: "marketplace-nid-back.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic Marketplace NID back\\n%%EOF\\n") },
-  ]);
-  await sellerPage.getByLabel("marketplace-nid-front.pdf document type").selectOption("nid_front");
-  await sellerPage.getByLabel("marketplace-nid-back.pdf document type").selectOption("nid_back");
+  const marketplaceCameraInputs = sellerPage.locator('form.mt-7.space-y-6 input[type="file"][capture="environment"]');
+  await marketplaceCameraInputs.nth(0).setInputFiles({
+    name: "marketplace-nid-front.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  });
+  await marketplaceCameraInputs.nth(1).setInputFiles({
+    name: "marketplace-nid-back.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  });
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
   await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
