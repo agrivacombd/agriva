@@ -27,7 +27,7 @@ export function dedupeSitemapEntries(
       // A sitemap should contain canonical, same-origin URLs without query strings or fragments.
       if (parsed.origin !== origin || parsed.search || parsed.hash) return false;
 
-      const canonicalPath = parsed.pathname.replace(/\\/+$/, "") || "/";
+      const canonicalPath = parsed.pathname.replace(/\/+$/, "") || "/";
       const key = `${parsed.origin}${canonicalPath}`;
       if (seen.has(key)) return false;
       seen.add(key);
