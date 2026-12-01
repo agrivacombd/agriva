@@ -227,10 +227,6 @@ export default function IdentityVerificationPage() {
     setError(false);
     setMessage("");
   }
-    setFiles([...withoutPrevious, { file: selected, type }]);
-    setError(false);
-    setMessage("");
-  }
 
   function changeFiles(selected: FileList | null) {
     const chosen = Array.from(selected || []);
