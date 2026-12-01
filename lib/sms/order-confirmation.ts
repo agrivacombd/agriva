@@ -57,6 +57,16 @@ function providerAccepted(body: string): boolean {
   }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
   const result = payload as Record<string, unknown>;
+  const data = result.data && typeof result.data === "object" && !Array.isArray(result.data)
+    ? result.data as Record<string, unknown> : null;
+  const messages = data?.messages;
+  if (Array.isArray(messages)) {
+    return messages.length > 0 && messages.every((message) => {
+      if (!message || typeof message !== "object" || Array.isArray(message)) return false;
+      const status = (message as Record<string, unknown>).status;
+      return typeof status === "string" && ["sent", "queued", "processing"].includes(status.toLowerCase());
+    });
+  }
   if (result.success === true) return true;
   if (typeof result.status === "string" &&
       ["accepted", "queued", "sent", "success"].includes(result.status.toLowerCase())) return true;
