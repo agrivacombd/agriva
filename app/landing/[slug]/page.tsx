@@ -7,6 +7,8 @@ import {
   buildLandingPageStructuredData,
   isSafeLandingCtaUrl,
   normalizeLandingFaq,
+  normalizeLandingSources,
+  normalizeRelatedLandingUrls,
   resolveLandingCanonical,
 } from "@/lib/seo/landing-page";
 
@@ -148,6 +150,8 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
 
   const canonical = resolveLandingCanonical(page.slug, page.canonical_url, SITE_URL);
   const faq = normalizeLandingFaq(page.faq);
+  const sourceLinks = normalizeLandingSources(page.source_links);
+  const relatedLinks = normalizeRelatedLandingUrls(page.related_urls);
   const english = page.locale === "en-BD";
   const structuredData = buildLandingPageStructuredData({
     slug: page.slug,
@@ -165,6 +169,7 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
     primaryKeyword: page.primary_keyword,
     authorName: page.author_name,
     heroImageUrl: page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) ? page.hero_image_url : null,
+    sourceLinks,
   }, SITE_URL);
   const hasSafeCta = Boolean(page.cta_label && isSafeLandingCtaUrl(page.cta_url));
   const ctaIsExternal = Boolean(page.cta_url && /^https:\/\//i.test(page.cta_url));
@@ -205,29 +210,19 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
             {page.reviewer_name && <>{english ? "Reviewer: " : "পর্যালোচক: "}{page.reviewer_name}</>}
           </p>
         )}
-        {Array.isArray(page.source_links) && page.source_links.length > 0 && (
+        {sourceLinks.length > 0 && (
           <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
             <h2 className="font-black">{english ? "Sources" : "তথ্যসূত্র"}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
-              {page.source_links.flatMap((item, index) => {
-                if (!item || typeof item !== "object") return [];
-                const source = item as { label?: unknown; url?: unknown };
-                const label = typeof source.label === "string" ? source.label : "";
-                const url = typeof source.url === "string" ? source.url : "";
-                return label && /^https:\/\//i.test(url) && isSafeLandingCtaUrl(url)
-                  ? [<li key={index}><a href={url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">{label}</a></li>]
-                  : [];
-              })}
+              {sourceLinks.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">{source.label}</a></li>)}
             </ul>
           </section>
         )}
-        {Array.isArray(page.related_urls) && page.related_urls.some((url) => typeof url === "string" && url.startsWith("/") && !url.startsWith("//")) && (
-          <nav aria-label="সম্পর্কিত পৃষ্ঠা" className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
+        {relatedLinks.length > 0 && (
+          <nav aria-label={english ? "Related pages" : "সম্পর্কিত পৃষ্ঠা"} className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
             <h2 className="font-black">{english ? "Related pages" : "সম্পর্কিত পৃষ্ঠা"}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
-              {page.related_urls.filter((url) => typeof url === "string" && url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")).map((url) => (
-                <li key={url}><Link href={url} className="text-emerald-800 underline">{url.replace(/^\//, "").replace(/-/g, " ")}</Link></li>
-              ))}
+              {relatedLinks.map((url) => <li key={url}><Link href={url} className="text-emerald-800 underline">{url.replace(/^\//, "").replace(/-/g, " ")}</Link></li>)}
             </ul>
           </nav>
         )}
