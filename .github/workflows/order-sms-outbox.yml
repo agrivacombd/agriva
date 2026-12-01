@@ -14,6 +14,9 @@ concurrency:
 
 jobs:
   dispatch:
+    # Scheduled production delivery stays disabled until the owner explicitly
+    # enables the repository variable after the one-time release approval.
+    if: vars.ENABLE_ORDER_SMS_OUTBOX_WORKER == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
