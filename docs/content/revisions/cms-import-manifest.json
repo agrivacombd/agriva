@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "purpose": "Editorial revision import manifest for existing AGRIVA CMS articles",
+  "status": "prepared_not_imported",
+  "environment": "production_read_only",
+  "safety": {
+    "database_writes_performed": false,
+    "published_articles_modified": false,
+    "publication_authorized": false,
+    "production_deploy_authorized": false
+  },
+  "records": [
+    {
+      "topic": "rice",
+      "keyword": "ধান চাষ পদ্ধতি",
+      "slug": "dhan-chash-poddhoti",
+      "opportunity_id": "4cdcd879-842c-416f-82d9-04fca75cc485",
+      "existing_content_draft_id": "84530dfc-403c-43fe-8471-151f72bcab5d",
+      "opportunity_status": "draft",
+      "existing_draft_status": "published",
+      "full_copy": "drafts/RICE_CULTIVATION_FULL_DRAFT.md",
+      "revision_packet": "RICE_CULTIVATION_CMS_REVISION.md"
+    },
+    {
+      "topic": "tomato",
+      "keyword": "টমেটো চাষ পদ্ধতি",
+      "slug": "tomato-cultivation-guide-bangladesh",
+      "opportunity_id": "0fb7575d-f4d4-416b-9133-7a89a6b3c0ba",
+      "existing_content_draft_id": "c1c8aa2b-2f84-4b59-82d6-f24b79f7bcd3",
+      "opportunity_status": "open",
+      "existing_draft_status": "published",
+      "full_copy": "drafts/TOMATO_CULTIVATION_FULL_DRAFT.md",
+      "revision_packet": "TOMATO_CULTIVATION_CMS_REVISION.md"
+    },
+    {
+      "topic": "coriander_leaf",
+      "keyword": "ধনেপাতা চাষ পদ্ধতি",
+      "slug": "coriander-leaf-cultivation-bangladesh",
+      "opportunity_id": "2028bb33-0652-4fb0-a495-1d0e9f581c97",
+      "existing_content_draft_id": "f929fb6e-345b-4d56-bfd3-2e2f9118a2b0",
+      "opportunity_status": "open",
+      "existing_draft_status": "published",
+      "full_copy": "drafts/CORIANDER_LEAF_FULL_DRAFT.md",
+      "revision_packet": "CORIANDER_LEAF_CMS_REVISION.md"
+    }
+  ],
+  "import_notes": [
+    "The existing content_drafts rows are already published and their article slugs are unique; do not create duplicate article rows with the same slug.",
+    "The supported workflow requires a published item to be moved to Review before editing; the UI then allows the article body and metadata to be revised and saved for another review/approval cycle.",
+    "Only an authorized AGRIVA admin should perform that workflow after explicit user approval and agricultural subject-matter review.",
+    "Do not call create_content_draft_from_opportunity for these records: it creates a new draft and may conflict with the existing unique article slug.",
+    "No API, SQL, or CMS write has been executed by preparing this manifest."
+  ]
+}

@@ -57,6 +57,8 @@ jobs:
         run: node scripts/smoke-marketplace-personalization.mjs
       - name: SEO article quality preflight regression
         run: node scripts/smoke-article-quality.mjs
+      - name: Landing page canonical, CTA and schema safety regression
+        run: npm run test:landing-page-seo
       - name: Safe Markdown editor and publication integrity regression
         run: node scripts/smoke-article-markdown-editor.mjs
       - name: SECURITY DEFINER grants and search_path regression
@@ -95,6 +97,8 @@ jobs:
         run: npm run test:marketplace-live-inventory
       - name: Marketplace SEO and indexability regression test
         run: npm run test:marketplace-seo
+      - name: Google Merchant product feed regression test
+        run: npm run test:google-merchant-feed
       - name: Sales-focused Related Products and Cart regression test
         run: node scripts/smoke-related-product-upsell.mjs
       - name: Private route indexing and buyer demands SEO regression test
@@ -139,6 +143,8 @@ jobs:
         run: npm run test:seller-schema-compat
       - name: Seller product SEO editor regression test
         run: npm run test:seller-product-seo-editor
+      - name: P1 seller intent landing pages SEO, schema and content regression
+        run: npm run test:seller-intent-landing-pages
       - name: Marketplace four-image upload regression test
         run: npm run test:marketplace-product-image-gallery
       - name: Admin product image gallery regression test
@@ -206,6 +212,8 @@ jobs:
         run: node scripts/smoke-plant-disease-navigation.mjs
       - name: Plant Science SEO and AEO regression test
         run: npm run test:plant-science-seo-aeo
+      - name: Crop disease landing SEO and AEO regression test
+        run: npm run test:crop-disease-seo-aeo
       - name: Official AGRIVA logo and PWA icon SEO regression test
         run: npm run test:brand-assets
       - name: Admin AI product SEO security regression test
@@ -327,6 +335,15 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261201180352_harden_security_definer_api_grants.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/security_definer_api_grants.sql
 
+      - name: Validate SEO landing CMS metadata migration against isolated Supabase
+        run: |
+          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
+          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-seo-landing-page-metadata-fixture.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261105183331_seo_landing_pages.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261202140000_expand_seo_landing_page_editorial_metadata.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-seo-landing-page-metadata-assertions.sql
+
       - name: Install Node.js and locked app dependencies
         uses: actions/setup-node@v4
         with:
@@ -438,6 +455,14 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Diagnose npm lockfile checkout before application install
+        shell: bash
+        run: |
+          pwd
+          ls -la package.json package-lock.json
+          git ls-files --error-unmatch package.json package-lock.json
+          npm config get package-lock
+          node -e "const p=require('./package.json'); const l=require('./package-lock.json'); console.log(JSON.stringify({packageName:p.name,lockName:l.name,lockfileVersion:l.lockfileVersion}))"
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
