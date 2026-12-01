@@ -61,7 +61,8 @@ assert.match(englishLayout, /twitter:\s*\{[\s\S]*title: "AGRIVA \| Digital Agric
 
 // Shared root Open Graph metadata must not force every route to advertise the homepage URL.
 assert.match(rootLayout, /openGraph:\s*\{[\s\S]*siteName: "AGRIVA"/, "Root layout should keep shared Open Graph defaults");
-const sharedOgBlock = rootLayout.split("  openGraph: {")[1]?.split("\n  twitter: {")[0] || "";
+const sharedOgBlock = rootLayout.split("  openGraph: {")[1]?.split("
+  twitter: {")[0] || "";
 assert.ok(sharedOgBlock, "Shared OG defaults must be present");
 assert.doesNotMatch(sharedOgBlock, /^ {4}url:/m, "Root Open Graph URL must not be inherited as homepage URL on every route");
 // Nested image.url is valid metadata and must not be mistaken for openGraph.url.
@@ -123,4 +124,12 @@ assert.equal((cvBuilder.match(/<h1\b/g) || []).length, 1, "CV Builder must have 
 assert.match(marketplace, /title: "কৃষি পণ্য, বীজ ও সার"/, "Marketplace page metadata title must not repeat the brand suffix from the root template");
 assert.doesNotMatch(cmsBlogArticle, /সমন্বিত বালাই ব্যবস্থাপনা: পর্যবেক্ষণ থেকে সিদ্ধান্ত/, "Integrated pest management article title must stay concise");
 
-// P1: subcategory landing pages must reuse curated taxonomy copy and strengthen contextual discovery.\nassert.match(subcategory, /const description = subcategory\\.description/, "Subcategory metadata must use curated taxonomy copy");\nassert.match(subcategory, /description: subcategory\\.description/, "CollectionPage JSON-LD must use the same curated description");\nassert.match(subcategory, /relatedSubcategories = category\\.subcategories\\.filter/, "Sibling links must be derived from the shared category taxonomy");\nassert.match(subcategory, /aria-label="সম্পর্কিত সাব-ক্যাটাগরি"/, "Sibling navigation must have an accessible label");\nassert.match(subcategory, /item\\.slug/, "Sibling links must use canonical taxonomy paths");\nassert.match(subcategory, /robots: \\{ index: false, follow: true \\}/, "Empty subcategories must stay noindex but crawlable");\n\nconsole.log("Marketplace SEO and locale language regression checks passed.");
+// P1: subcategory landing pages must reuse curated taxonomy copy and strengthen contextual discovery.
+assert.match(subcategory, /const description = subcategory\\.description/, "Subcategory metadata must use curated taxonomy copy");
+assert.match(subcategory, /description: subcategory\\.description/, "CollectionPage JSON-LD must use the same curated description");
+assert.match(subcategory, /relatedSubcategories = category\\.subcategories\\.filter/, "Sibling links must be derived from the shared category taxonomy");
+assert.match(subcategory, /aria-label="সম্পর্কিত সাব-ক্যাটাগরি"/, "Sibling navigation must have an accessible label");
+assert.match(subcategory, /item\\.slug/, "Sibling links must use canonical taxonomy paths");
+assert.match(subcategory, /robots: \\{ index: false, follow: true \\}/, "Empty subcategories must stay noindex but crawlable");
+
+console.log("Marketplace SEO and locale language regression checks passed.");
