@@ -57,6 +57,8 @@ jobs:
         run: node scripts/smoke-marketplace-personalization.mjs
       - name: SEO article quality preflight regression
         run: node scripts/smoke-article-quality.mjs
+      - name: Landing page canonical, CTA and schema safety regression
+        run: npm run test:landing-page-seo
       - name: Safe Markdown editor and publication integrity regression
         run: node scripts/smoke-article-markdown-editor.mjs
       - name: SECURITY DEFINER grants and search_path regression
