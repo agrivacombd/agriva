@@ -24,6 +24,8 @@ type LandingPage = {
   cta_url: string | null;
   status: string;
   published_at: string | null;
+  reviewed_at: string | null;
+  updated_at: string | null;
 };
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
@@ -39,7 +41,7 @@ async function getPage(slug: string): Promise<LandingPage | null> {
   });
   const { data, error } = await supabase
     .from("seo_landing_pages")
-    .select("slug,title,meta_title,meta_description,canonical_url,noindex,hero_title,hero_description,body_markdown,faq,cta_label,cta_url,status,published_at")
+    .select("slug,title,meta_title,meta_description,canonical_url,noindex,hero_title,hero_description,body_markdown,faq,cta_label,cta_url,status,published_at,reviewed_at,updated_at")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
@@ -138,6 +140,8 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
     canonicalUrl: page.canonical_url,
     noindex: page.noindex,
     faq,
+    datePublished: page.published_at,
+    dateModified: page.updated_at || page.reviewed_at,
   }, SITE_URL);
   const hasSafeCta = Boolean(page.cta_label && isSafeLandingCtaUrl(page.cta_url));
   const ctaIsExternal = Boolean(page.cta_url && /^https:\/\//i.test(page.cta_url));
@@ -167,6 +171,9 @@ export default async function LandingPageRoute({ params }: { params: Promise<{ s
         <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10">
           <MarkdownContent content={page.body_markdown} />
         </section>
+        {page.reviewed_at && (
+          <p className="mt-4 text-xs text-slate-500">সর্বশেষ পর্যালোচনা: <time dateTime={page.reviewed_at}>{new Date(page.reviewed_at).toLocaleDateString("bn-BD", { year: "numeric", month: "long", day: "numeric" })}</time></p>
+        )}
         {faq.length > 0 && (
           <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10">
             <h2 className="text-2xl font-black">সাধারণ জিজ্ঞাসা</h2>
