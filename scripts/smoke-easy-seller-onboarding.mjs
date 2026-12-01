@@ -46,6 +46,8 @@ assert.match(migration, /needs_correction/, "database must support correction st
 assert.match(migration, /request_correction/, "Admin RPC must support correction requests");
 assert.match(migration, /resubmit_module_access_application/, "database must validate corrected resubmissions");
 assert.match(migration, /append_module_application_evidence/, "database must support additional evidence");
+assert.match(migration, /upsert_transport_partner_identity/, "transport partner profile must share the same review workflow");
+assert.match(api, /upsert_transport_partner_identity/, "transport applications must create the transport partner record");
 assert.match(migration, /correction_requested/);
 assert.match(migration, /resubmitted/);
 assert.match(migration, /documents_added/);
