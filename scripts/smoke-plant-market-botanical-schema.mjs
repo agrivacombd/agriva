@@ -17,4 +17,8 @@ assert.ok(faqHelper.includes("extractPlantMarketFaqs"),"authored FAQ extraction 
 assert.ok(page.includes("extractPlantMarketFaqs(safeDescription)"),"Plant Market page should derive FAQs from visible product content");
 assert.ok(page.includes("FAQPage"),"FAQPage JSON-LD should be emitted when visible FAQs exist");
 assert.ok(page.includes("productFaqs.length"),"product FAQs should take precedence over fallback FAQs");
-console.log("Plant Market botanical and FAQ structured-data regression checks passed.");
+const packs=readFileSync(new URL("../lib/plant-market/draft-seo-packs.ts",import.meta.url),"utf8");
+assert.ok(packs.includes("b3731385-50b6-4ea0-b686-b80d6bb3e361") && packs.includes("5ace5320-cd90-4c7e-8839-42fe1354794d") && packs.includes("9aacf253-119c-4b18-b944-0f7d0d2e1a4b"),"all three current draft listings should have curated SEO packs");
+assert.ok(adminApi.includes("apply_seo_pack") && adminApi.includes("current.status !== \"draft\""),"SEO pack application must be authenticated and draft-only");
+assert.ok(adminUi.includes("Apply researched SEO pack"),"admin queue should expose the one-click SEO pack action");
+console.log("Plant Market draft SEO packs, Admin workflow, botanical and FAQ schema checks passed.");
