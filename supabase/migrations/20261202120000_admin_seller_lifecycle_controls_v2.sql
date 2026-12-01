@@ -147,7 +147,7 @@ BEGIN
   ELSIF p_action = 'reactivate' THEN
     UPDATE public.user_module_grants
     SET status = 'active', granted_by = v_actor, granted_at = now(),
-        expires_at = NULL, reason = v_reason
+        reason = v_reason
     WHERE user_id = p_user_id AND module = p_module
       AND scope_id IS NOT DISTINCT FROM p_scope_id AND status = 'suspended';
     GET DIAGNOSTICS v_changed = ROW_COUNT;
