@@ -316,6 +316,7 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-seller-lifecycle-fixture.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130072030_admin_seller_lifecycle_controls.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-seller-lifecycle-assertions.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261202120000_admin_seller_lifecycle_controls_v2.sql
 
       - name: Validate SECURITY DEFINER API grants and search_path hardening
         run: |
