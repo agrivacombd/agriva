@@ -1,4 +1,5 @@
 import { NextRequest,NextResponse } from "next/server";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { checkModuleAccess } from "@/lib/authz/module-access";
 import { sanitizeProductDescription } from "@/lib/marketplace/product-description";
@@ -8,6 +9,7 @@ const CATEGORIES:Record<string,string>={"indoor-outdoor-plants":"ইনডোর
 export async function POST(request:NextRequest){
  const supabase=await createSupabaseServerClient();const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)return NextResponse.json({error:"Login required"},{status:401});
+ if(!getVerifiedAuthPhone(user))return NextResponse.json({error:"পণ্য বিক্রির আগে মোবাইল নম্বর OTP দিয়ে Verify করুন।",code:"PHONE_VERIFICATION_REQUIRED"},{status:428});
  const [{data:profile,error:profileError},access]=await Promise.all([
   supabase.from("gardener_profiles").select("verification_status").eq("user_id",user.id).maybeSingle(),
   checkModuleAccess("plant_market","create",{type:"global"})
