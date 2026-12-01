@@ -37,7 +37,8 @@ assert.match(route, /validFileName[\s\S]*image\.search[\s\S]*image\.hash/, "sell
 assert.match(legacyRoute, /status: 410/, "legacy farmer product API must not create marketplace products");
 assert.match(sellerPage, /findMarketplaceOrganizationWithAccess/, "seller product page must require Marketplace module access");
 assert.match(sellerProductsPage, /findMarketplaceOrganizationWithAccess/, "seller product management page must require Marketplace module access");
-assert.match(sellerProductsPage, /eq\("farmer_id", user\.id\)/, "seller product management must show only the signed-in seller's products");
+assert.match(sellerProductsPage, /eq\("organization_id", access\.organizationId\)/, "seller product management must show only the active verified organization's products");
+assert.match(sellerProductsPage, /findMarketplaceOrganizationWithAccess\("read"\)/, "seller product management must require organization read permission");
 assert.match(dashboard, /href: "\/seller\/products"/, "seller dashboard must link to seller product management");
 assert.match(farmerPage, /redirect\("\/sell-harvest"\)/, "farmer product route must direct farmers to Sell Harvest");
 assert.match(migration, /DROP POLICY IF EXISTS "products_farmer_insert"/, "migration must remove the broad farmer insert policy");
