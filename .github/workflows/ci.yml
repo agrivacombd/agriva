@@ -57,6 +57,8 @@ jobs:
         run: node scripts/smoke-marketplace-personalization.mjs
       - name: SEO article quality preflight regression
         run: node scripts/smoke-article-quality.mjs
+      - name: CMS visible FAQ schema regression
+        run: npm run test:cms-faq-schema
       - name: Safe Markdown editor and publication integrity regression
         run: node scripts/smoke-article-markdown-editor.mjs
       - name: SECURITY DEFINER grants and search_path regression
