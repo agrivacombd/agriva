@@ -266,7 +266,14 @@ BEGIN
     RAISE EXCEPTION 'Seller account not found' USING ERRCODE = 'P0002';
   END IF;
 
-  SELECT to_jsonb(p) INTO v_before FROM public.profiles p WHERE p.id = p_user_id FOR UPDATE;
+  SELECT jsonb_build_object(
+    'full_name', p.full_name,
+    'business_name', p.business_name,
+    'business_address', p.business_address,
+    'business_district', p.business_district,
+    'trade_license_number', p.trade_license_number,
+    'trade_license_expiry', p.trade_license_expiry
+  ) INTO v_before FROM public.profiles p WHERE p.id = p_user_id FOR UPDATE;
   IF v_before IS NULL THEN RAISE EXCEPTION 'Seller profile not found' USING ERRCODE = 'P0002'; END IF;
 
   UPDATE public.profiles
@@ -278,31 +285,38 @@ BEGIN
       trade_license_expiry = p_trade_license_expiry,
       updated_at = now()
   WHERE id = p_user_id
-  RETURNING to_jsonb(profiles) INTO v_after;
+  RETURNING jsonb_build_object(
+    'full_name', profiles.full_name,
+    'business_name', profiles.business_name,
+    'business_address', profiles.business_address,
+    'business_district', profiles.business_district,
+    'trade_license_number', profiles.trade_license_number,
+    'trade_license_expiry', profiles.trade_license_expiry
+  ) INTO v_after;
 
   IF p_organization_id IS NOT NULL THEN
     IF char_length(btrim(coalesce(p_organization_name, ''))) NOT BETWEEN 2 AND 180
        OR coalesce(p_organization_type, '') NOT IN ('company','shop','dealer','cooperative','farm_business','other') THEN
       RAISE EXCEPTION 'Marketplace organization name and type are required' USING ERRCODE = '22023';
     END IF;
-    SELECT to_jsonb(o) INTO v_org_before FROM public.organizations o
+    SELECT jsonb_build_object('name', o.name, 'organization_type', o.organization_type) INTO v_org_before FROM public.organizations o
     WHERE o.id = p_organization_id AND o.owner_id = p_user_id FOR UPDATE;
     IF v_org_before IS NULL THEN RAISE EXCEPTION 'Seller organization not found' USING ERRCODE = 'P0002'; END IF;
     UPDATE public.organizations
     SET name = btrim(p_organization_name), organization_type = p_organization_type, updated_at = now()
     WHERE id = p_organization_id AND owner_id = p_user_id
-    RETURNING to_jsonb(organizations) INTO v_org_after;
+    RETURNING jsonb_build_object('name', organizations.name, 'organization_type', organizations.organization_type) INTO v_org_after;
   END IF;
 
   IF p_gardener_district IS NOT NULL OR p_gardening_types IS NOT NULL OR p_experience_note IS NOT NULL THEN
-    SELECT to_jsonb(g) INTO v_gardener_before FROM public.gardener_profiles g WHERE g.user_id = p_user_id FOR UPDATE;
+    SELECT jsonb_build_object('district', g.district, 'gardening_types', g.gardening_types, 'experience_note', g.experience_note) INTO v_gardener_before FROM public.gardener_profiles g WHERE g.user_id = p_user_id FOR UPDATE;
     UPDATE public.gardener_profiles
     SET district = nullif(btrim(coalesce(p_gardener_district, district)), ''),
         gardening_types = coalesce(p_gardening_types, gardening_types),
         experience_note = nullif(btrim(coalesce(p_experience_note, experience_note)), ''),
         updated_at = now()
     WHERE user_id = p_user_id
-    RETURNING to_jsonb(gardener_profiles) INTO v_gardener_after;
+    RETURNING jsonb_build_object('district', gardener_profiles.district, 'gardening_types', gardener_profiles.gardening_types, 'experience_note', gardener_profiles.experience_note) INTO v_gardener_after;
   END IF;
 
   INSERT INTO public.admin_audit_log(admin_id, action, entity_type, entity_id, metadata)
