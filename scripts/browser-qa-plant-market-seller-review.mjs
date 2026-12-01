@@ -233,15 +233,36 @@ try {
     }))
   );
   if (invalidFormFields.length) throw new Error(`Seller application has invalid required fields: ${JSON.stringify(invalidFormFields)}`);
-  // Evidence uploads are intentionally completed before the application POST.
-  // Mobile CI uses an isolated Storage service, so six sequential document uploads
-  // can exceed Playwright's 30s default response wait without indicating a failure.
+  // Capture the exact stage at which private evidence submission stalls in isolated CI.
+  const evidenceNetworkEvents: string[] = [];
+  sellerPage.on("request", (request) => {
+    if (request.url().includes("/storage/v1/object/") || request.url().includes("/api/identity/applications")) {
+      evidenceNetworkEvents.push(`request ${request.method()} ${new URL(request.url()).pathname}`);
+    }
+  });
+  sellerPage.on("requestfinished", (request) => {
+    if (request.url().includes("/storage/v1/object/") || request.url().includes("/api/identity/applications")) {
+      evidenceNetworkEvents.push(`finished ${request.method()} ${new URL(request.url()).pathname}`);
+    }
+  });
+  sellerPage.on("requestfailed", (request) => {
+    if (request.url().includes("/storage/v1/object/") || request.url().includes("/api/identity/applications")) {
+      evidenceNetworkEvents.push(`failed ${request.method()} ${new URL(request.url()).pathname}: ${request.failure()?.errorText || "unknown"}`);
+    }
+  });
   const plantSubmitResponsePromise = sellerPage.waitForResponse((response) =>
     new URL(response.url()).pathname === "/api/identity/applications" && response.request().method() === "POST",
     { timeout: 120000 },
   );
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
-  const plantSubmitResponse = await plantSubmitResponsePromise;
+  let plantSubmitResponse;
+  try {
+    plantSubmitResponse = await plantSubmitResponsePromise;
+  } catch (cause) {
+    const visibleMessage = await sellerPage.locator('[role="status"]').allInnerTexts().catch(() => []);
+    await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/plant-market-submit-timeout.png", fullPage: true });
+    throw new Error(`Seller submission timed out. Network: ${JSON.stringify(evidenceNetworkEvents)}. Status: ${JSON.stringify(visibleMessage)}. Page: ${(await sellerPage.locator("main").innerText()).slice(-1800)}. Cause: ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
   const plantSubmitBody = await plantSubmitResponse.json().catch(() => null);
   if (!plantSubmitResponse.ok()) {
     throw new Error(`Plant Market application API returned ${plantSubmitResponse.status()}: ${JSON.stringify(plantSubmitBody)}`);
