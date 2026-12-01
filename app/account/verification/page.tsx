@@ -173,26 +173,34 @@ export default function IdentityVerificationPage() {
       }
 
       const evidencePaths: string[] = [];
-      // Upload independent private evidence files concurrently to avoid long
-      // sequential waits on mobile connections and isolated Storage services.
-      const uploadResults = await Promise.allSettled(files.map(async (item, index) => {
-        const extension = item.file.name.toLowerCase().split(".").pop() || "";
-        const contentType = evidenceMimeType(item.file);
-        if (!contentType || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) {
-          throw new Error("JPG, PNG, WebP, HEIC, HEIF বা PDF ফাইল দিন। প্রতিটি ফাইল সর্বোচ্চ ১০ MB হতে পারবে।");
-        }
-        setMessage(`নথি আপলোড হচ্ছে: ${index + 1}/${files.length} — ${item.file.name}`);
-        const path = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
-        const uploaded = await supabase.storage.from("identity-verification")
-          .upload(path, item.file, { upsert: false, contentType });
-        if (uploaded.error) {
-          const statusValue = (uploaded.error as unknown as { statusCode?: string | number }).statusCode;
-          const status = statusValue ? String(statusValue) : "unknown";
-          throw new Error("Storage upload ব্যর্থ (HTTP " + status + ", " + item.file.name + "): " + uploaded.error.message);
-        }
-        uploadedPaths.push(path);
-        return path;
-      }));
+      // Upload in small batches: Storage gateways can stall when six uploads
+      // compete at once, especially on mobile/ephemeral local Supabase.
+      const uploadResults: PromiseSettledResult<string>[] = [];
+      const uploadBatchSize = 2;
+      for (let offset = 0; offset < files.length; offset += uploadBatchSize) {
+        const batch = await Promise.allSettled(files.slice(offset, offset + uploadBatchSize).map(async (item, batchIndex) => {
+          const index = offset + batchIndex;
+          const extension = item.file.name.toLowerCase().split(".").pop() || "";
+          const contentType = evidenceMimeType(item.file);
+          if (!contentType || item.file.size <= 0 || item.file.size > MAX_FILE_BYTES) {
+            throw new Error("JPG, PNG, WebP, HEIC, HEIF বা PDF ফাইল দিন। প্রতিটি ফাইল সর্বোচ্চ ১০ MB হতে পারবে।");
+          }
+          const path = auth.data.user.id + "/" + crypto.randomUUID() + "." + extension;
+          const uploaded = await supabase.storage.from("identity-verification")
+            .upload(path, item.file, { upsert: false, contentType });
+          if (uploaded.error) {
+            const statusValue = (uploaded.error as unknown as { statusCode?: string | number }).statusCode;
+            const status = statusValue ? String(statusValue) : "unknown";
+            throw new Error("Storage upload ব্যর্থ (HTTP " + status + ", " + item.file.name + "): " + uploaded.error.message);
+          }
+          uploadedPaths.push(path);
+          return path;
+        }));
+        uploadResults.push(...batch);
+        const failed = batch.find((result): result is PromiseRejectedResult => result.status === "rejected");
+        if (failed) break;
+        setMessage(`নথি আপলোড সম্পন্ন: ${Math.min(offset + uploadBatchSize, files.length)}/${files.length}`);
+      }
       const uploadFailure = uploadResults.find((result): result is PromiseRejectedResult => result.status === "rejected");
       if (uploadFailure) {
         const reason = uploadFailure.reason;
