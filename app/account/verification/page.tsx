@@ -217,12 +217,16 @@ export default function IdentityVerificationPage() {
 
   function changeIdentityFile(selected: File | null, type: "nid_front" | "nid_back" | "alternate_identity") {
     if (!selected) return;
-    const withoutPrevious = files.filter((item) => item.type !== type);
-    if (existingEvidencePaths.length + withoutPrevious.length >= MAX_EVIDENCE_FILES) {
-      setError(true);
-      setMessage(`সর্বোচ্চ ${MAX_EVIDENCE_FILES}টি নথি যোগ করা যাবে। অপ্রয়োজনীয় ফাইল সরিয়ে আবার চেষ্টা করুন।`);
-      return;
-    }
+    // Use the latest state so rapid mobile camera/gallery selections cannot overwrite
+    // the previously selected side of the identity document.
+    setFiles((current) => {
+      const withoutPrevious = current.filter((item) => item.type !== type);
+      if (existingEvidencePaths.length + withoutPrevious.length >= MAX_EVIDENCE_FILES) return current;
+      return [...withoutPrevious, { file: selected, type }];
+    });
+    setError(false);
+    setMessage("");
+  }
     setFiles([...withoutPrevious, { file: selected, type }]);
     setError(false);
     setMessage("");
