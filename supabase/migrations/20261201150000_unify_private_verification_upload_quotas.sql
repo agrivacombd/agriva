@@ -47,7 +47,7 @@ as $function$
         select 1
         from jsonb_array_elements_text(p_paths) as submitted(path)
         where submitted.path !~ (
-          '^' || auth.uid()::text || '/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp|heic|heif|pdf)$'
+          '^' || auth.uid()::text || '/[0-9a-f-]{36}\.(jpg|jpeg|png|webp|heic|heif|pdf)$'
         )
         or not exists (
           select 1
@@ -75,7 +75,7 @@ create or replace function private.can_upload_identity_evidence(
 )
 returns boolean
 language plpgsql
-stable
+volatile
 security definer
 set search_path = pg_catalog, storage, auth, private, pg_temp
 as $function$
@@ -101,6 +101,8 @@ begin
   if v_file_size is null or v_file_size <= 0 or v_file_size > 10485760 then
     return false;
   end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
 
   select
     count(*),
