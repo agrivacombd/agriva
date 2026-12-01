@@ -83,9 +83,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 function InlineMarkdown({ value }: { value: string }) {
-  const parts = value.split(/(\\[[^\\]]+\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*)/g);
+  const parts = value.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
   return parts.map((part, index) => {
-    const link = part.match(/^\\[([^\\]]+)\\]\\(([^)]+)\\)$/);
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link && isSafeLandingCtaUrl(link[2])) {
       if (link[2].startsWith("/") && !link[2].startsWith("//")) {
         return <Link key={index} href={link[2]} className="font-semibold text-emerald-800 underline underline-offset-2">{link[1]}</Link>;
