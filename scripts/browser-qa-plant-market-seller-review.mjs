@@ -175,7 +175,7 @@ try {
   await sellerPage.locator('select[name="operatingModel"]').selectOption("own_grown");
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।");
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
-  const mobileCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
+  const mobileCameraInputs = sellerPage.locator('form input[type="file"][capture="environment"]');
   await mobileCameraInputs.nth(0).setInputFiles({
     name: "synthetic-nid-front.jpg",
     mimeType: "image/jpeg",
@@ -186,7 +186,7 @@ try {
     mimeType: "image/jpeg",
     buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
   });
-  await sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').setInputFiles([
+  await sellerPage.locator('form input[type="file"][multiple][accept="image/*,.pdf"]').setInputFiles([
     { name: "nursery-support-1.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 1\\n%%EOF\\n") },
     { name: "nursery-support-2.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 2\\n%%EOF\\n") },
     { name: "nursery-support-3.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\\nSynthetic support 3\\n%%EOF\\n") },
