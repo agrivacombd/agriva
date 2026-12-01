@@ -3,7 +3,16 @@ DECLARE
   v_private text;
   v_public text;
   v_fn regprocedure;
+  v_profile_fn regprocedure := 'public.admin_update_seller_profile(uuid,text,text,text,text,text,date,uuid,text,text,text,text[],text,text)'::regprocedure;
+  v_profile_def text;
 BEGIN
+  SELECT pg_get_functiondef(v_profile_fn) INTO v_profile_def;
+  IF position('to_jsonb(p)' in v_profile_def) > 0
+     OR position('to_jsonb(profiles)' in v_profile_def) > 0
+     OR position('to_jsonb(g)' in v_profile_def) > 0
+     OR position('to_jsonb(gardener_profiles)' in v_profile_def) > 0 THEN
+    RAISE EXCEPTION 'Seller profile audit must capture only explicitly edited fields, not full records';
+  END IF;
   SELECT pg_get_functiondef('private.has_module_access(text,text,text,uuid)'::regprocedure) INTO v_private;
   SELECT pg_get_functiondef('public.has_module_access(text,text,text,uuid)'::regprocedure) INTO v_public;
   IF position('admin_seller_access_controls' in v_private)=0 OR position('suspended' in v_private)=0 THEN
