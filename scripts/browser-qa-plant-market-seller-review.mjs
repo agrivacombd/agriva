@@ -197,6 +197,16 @@ try {
   ]);
   assert.equal(await sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').count(), 1);
   await sellerPage.getByText("সর্বোচ্চ ২০টি নথি", { exact: false }).waitFor();
+  await sellerPage.getByRole("button", { name: "Draft সংরক্ষণ" }).click();
+  await sellerPage.getByText("আপনার তথ্য ও নির্বাচিত নথি Private Storage-এ নিরাপদে সংরক্ষণ হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
+  await sellerPage.reload({ waitUntil: "domcontentloaded" });
+  await sellerPage.getByText("আপনার আগের Draft ফিরিয়ে আনা হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
+  assert.equal(await sellerPage.locator('input[name="contactName"]').inputValue(), "Synthetic Authenticated Seller", "Draft must restore applicant contact details");
+  assert.equal(await sellerPage.locator('input[name="contactPhone"]').inputValue(), "01700000000", "Draft must restore the phone number");
+  assert.equal(await sellerPage.getByText("6টি নথি আপনার Private Draft", { exact: false }).count(), 1, "Draft must restore six private evidence paths");
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('input[name="policyAccepted"]').check();
   await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
   await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
