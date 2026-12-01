@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 
 const data = readFileSync("lib/seo/seller-intent-pages.ts", "utf8");
 const component = readFileSync("components/seo/SellerIntentLandingPage.tsx", "utf8");
+const sitemap = readFileSync("app/sitemap.ts", "utf8");
 const routes = ["become-a-seller","sell-online-bangladesh","sell-agricultural-products","become-agro-dealer","agriculture-wholesale-marketplace","sell-farm-products","sell-seeds-online"];
 
 assert.equal(routes.length, 7, "All planned intent pages must be covered");
@@ -11,7 +12,7 @@ for (const slug of routes) {
   assert.ok(data.includes(`slug: "${slug}"`), `Missing canonical slug: ${slug}`);
   const route = readFileSync(`app/${slug}/page.tsx`, "utf8");
   assert.match(route, /export const metadata/, `${slug} must export route metadata`);
-  assert.match(route, new RegExp(`SellerIntentLandingPage slug="\\${slug}"`), `${slug} must render the shared SSR landing page`);
+  assert.ok(route.includes(`SellerIntentLandingPage slug="${slug}"`), `${slug} must render the shared SSR landing page`);
 }
 const titles = [...data.matchAll(/title: "([^"]+)"/g)].map((match) => match[1]);
 const descriptions = [...data.matchAll(/description: "([^"]+)"/g)].map((match) => match[1]);
