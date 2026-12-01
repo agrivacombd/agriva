@@ -175,7 +175,34 @@ begin
 
   if v_application.module = 'transport' then
     if coalesce(p_applicant_data->>'vehicle_type','') not in ('van','pickup','truck','covered','refrigerated')
-      or coalesce(p_applicant_data->>'capacity_kg','') !~ '^[0-9]+(\\.[0-9]+)?
+      or nullif(p_applicant_data->>'capacity_kg','') is null
+      or (p_applicant_data->>'capacity_kg')::numeric <= 0
+      or coalesce(p_applicant_data->>'vehicle_registration','') = '' then
+      raise exception 'Corrected transport details are invalid' using errcode = '22023';
+    end if;
+    update public.transport_partners
+      set full_name = p_applicant_data->>'contact_name',
+          phone = p_applicant_data->>'contact_phone',
+          district = p_applicant_data->>'district',
+          vehicle_type = p_applicant_data->>'vehicle_type',
+          capacity_kg = (p_applicant_data->>'capacity_kg')::numeric,
+          vehicle_registration = p_applicant_data->>'vehicle_registration',
+          notes = coalesce(p_applicant_data->>'service_area',''),
+          verification_status = 'pending', verification_note = '', reviewed_by = null, reviewed_at = null
+      where user_id = auth.uid() and verification_status in ('pending','rejected');
+    if not found then
+      raise exception 'Transport partner profile cannot be updated' using errcode = 'P0002';
+    end if;
+  end if;
+
+  update public.module_access_applications
+    set applicant_data = p_applicant_data,
+        status = 'pending',
+        review_note = null,
+        reviewed_by = null,
+        reviewed_at = null,
+        updated_at = now()
+    where id = p_application_id;
 end;
 $function$;
 
