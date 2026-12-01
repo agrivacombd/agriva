@@ -2,6 +2,10 @@ name: Supabase Free-tier logical backup
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/supabase-free-tier-backup.yml"
   schedule:
     - cron: "0 20 * * 0"
 
