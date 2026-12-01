@@ -50,6 +50,23 @@ export function resolveLandingCanonical(
   }
 }
 
+export function isSafeLandingCanonical(value: string | null | undefined, siteUrl = "https://agriva.com.bd"): boolean {
+  if (!value?.trim()) return true;
+  try {
+    const site = siteOrigin(siteUrl);
+    const parsed = new URL(value, site);
+    return parsed.origin === site.origin &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.search &&
+      !parsed.hash &&
+      parsed.pathname.startsWith("/") &&
+      !parsed.pathname.startsWith("//");
+  } catch {
+    return false;
+  }
+}
+
 export function isSafeLandingCtaUrl(value: string | null | undefined): boolean {
   if (!value?.trim()) return false;
   if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return true;
