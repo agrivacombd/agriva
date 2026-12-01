@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { isSafeLandingCanonical } from "@/lib/seo/landing-page";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const cleanText = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const safeLink = (value: unknown) => {
   const raw = cleanText(value, 500);
   if (!raw) return null;
-  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
-  try { const parsed = new URL(raw); return parsed.protocol === "https:" ? parsed.toString() : null; } catch { return null; }
+  if (raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")) return raw;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password ? parsed.toString() : null;
+  } catch { return null; }
 };
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\\/$/, "");
 
 export async function GET() {
   const access = await requireAdminApi("content.read");
@@ -28,9 +33,9 @@ export async function POST(request: NextRequest) {
   const title = cleanText(body.title, 160);
   if (!slugPattern.test(slug) || !title) return NextResponse.json({ error: "A title and valid URL slug are required." }, { status: 400 });
   const faq = Array.isArray(body.faq) ? body.faq.slice(0, 20).filter((item: unknown) => item && typeof item === "object").map((item: any) => ({ question: cleanText(item.question, 240), answer: cleanText(item.answer, 2000) })).filter((item: any) => item.question && item.answer) : [];
-  const canonicalUrl = safeLink(body.canonical_url);
+  const canonicalCandidate = cleanText(body.canonical_url, 500);\n  const canonicalUrl = canonicalCandidate && isSafeLandingCanonical(canonicalCandidate, SITE_URL)\n    ? new URL(canonicalCandidate, SITE_URL).toString()\n    : null;
   const ctaUrl = safeLink(body.cta_url);
-  if ((body.canonical_url && !canonicalUrl) || (body.cta_url && !ctaUrl)) return NextResponse.json({ error: "Canonical and CTA links must be HTTPS or safe internal paths." }, { status: 400 });
+  if ((canonicalCandidate && !canonicalUrl) || (body.cta_url && !ctaUrl)) return NextResponse.json({ error: "Canonical must use AGRIVA’s own domain; CTA links must be HTTPS or safe internal paths." }, { status: 400 });
   const values = {
     slug, title, meta_title: cleanText(body.meta_title, 160) || null,
     meta_description: cleanText(body.meta_description, 320) || null,
