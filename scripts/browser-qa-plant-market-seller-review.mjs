@@ -234,7 +234,7 @@ try {
   );
   if (invalidFormFields.length) throw new Error(`Seller application has invalid required fields: ${JSON.stringify(invalidFormFields)}`);
   // Capture the exact stage at which private evidence submission stalls in isolated CI.
-  const evidenceNetworkEvents: string[] = [];
+  const evidenceNetworkEvents = [];
   sellerPage.on("request", (request) => {
     if (request.url().includes("/storage/v1/object/") || request.url().includes("/api/identity/applications")) {
       evidenceNetworkEvents.push(`request ${request.method()} ${new URL(request.url()).pathname}`);
