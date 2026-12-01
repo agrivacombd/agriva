@@ -168,6 +168,10 @@ export async function POST(request: NextRequest) {
   let organizationId: string | null = null;
 
   const sellerLevel = input.sellerLevel === "verified_business" ? "verified_business" : "basic";
+  if (sellerLevel === "verified_business" && selectedModule !== "marketplace"
+    && !types.some((type) => ["trade_license","business_registration","nursery_registration","dealer_authorization","agriculture_certificate"].includes(type))) {
+    return NextResponse.json({ error: "Verified Business Seller-এর জন্য ব্যবসা / নার্সারি / কৃষি-সংক্রান্ত একটি সহায়ক নথি দিন।" }, { status: 400 });
+  }
 
   if (selectedModule === "plant_market") {
     const category = input.sellerCategory;
