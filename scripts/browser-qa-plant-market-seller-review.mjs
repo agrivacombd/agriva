@@ -183,6 +183,8 @@ try {
   await sellerPage.getByText("আপনার আগের Draft ফিরিয়ে আনা হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
   assert.equal(await sellerPage.locator('input[name="contactName"]').inputValue(), "Synthetic Authenticated Seller", "Draft must restore applicant contact details");
   assert.equal(await sellerPage.locator('input[name="contactPhone"]').inputValue(), "01700000000", "Draft must restore the phone number");
+  assert.equal(await sellerPage.locator('input[name="gardeningTypes"][value="fruit_saplings"]').isChecked(), true, "Draft must restore selected Plant Market checkbox groups");
+  assert.equal(await sellerPage.locator('select[name="operatingModel"]').inputValue(), "own_grown", "Draft must restore the selected operating model");
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
