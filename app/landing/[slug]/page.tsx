@@ -82,6 +82,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+function InlineMarkdown({ value }: { value: string }) {
+  const parts = value.split(/(\\[[^\\]]+\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*)/g);
+  return parts.map((part, index) => {
+    const link = part.match(/^\\[([^\\]]+)\\]\\(([^)]+)\\)$/);
+    if (link && isSafeLandingCtaUrl(link[2])) {
+      if (link[2].startsWith("/") && !link[2].startsWith("//")) {
+        return <Link key={index} href={link[2]} className="font-semibold text-emerald-800 underline underline-offset-2">{link[1]}</Link>;
+      }
+      return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline underline-offset-2">{link[1]}</a>;
+    }
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    return part;
+  });
+}
+
 function MarkdownContent({ content }: { content: string }) {
   const lines = (content || "").split(/\r?\n/);
   const blocks: Array<{ type: "paragraph" | "h2" | "h3" | "list"; value: string }> = [];
@@ -98,10 +113,10 @@ function MarkdownContent({ content }: { content: string }) {
   return (
     <div className="space-y-4">
       {blocks.map((block, index) => {
-        if (block.type === "h2") return <h2 key={index} className="pt-4 text-2xl font-black">{block.value}</h2>;
-        if (block.type === "h3") return <h3 key={index} className="pt-3 text-lg font-black">{block.value}</h3>;
-        if (block.type === "list") return <p key={index} className="pl-4 leading-7 text-slate-700">• {block.value}</p>;
-        return <p key={index} className="leading-8 text-slate-700">{block.value}</p>;
+        if (block.type === "h2") return <h2 key={index} className="pt-4 text-2xl font-black"><InlineMarkdown value={block.value} /></h2>;
+        if (block.type === "h3") return <h3 key={index} className="pt-3 text-lg font-black"><InlineMarkdown value={block.value} /></h3>;
+        if (block.type === "list") return <p key={index} className="pl-4 leading-7 text-slate-700">• <InlineMarkdown value={block.value} /></p>;
+        return <p key={index} className="leading-8 text-slate-700"><InlineMarkdown value={block.value} /></p>;
       })}
     </div>
   );
