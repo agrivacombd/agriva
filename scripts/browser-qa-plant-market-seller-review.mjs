@@ -265,7 +265,7 @@ try {
   assert.equal(orgRows[0].name, "Synthetic AGRIVA Retail Shop");
   assert.equal(orgRows[0].status, "pending");
   results.push({ test: "authenticated seller independently submits Marketplace application with optional business description, trade licence and website blank", status: "passed" });
-  async function submitAdditionalModule(module, details) {
+  async function submitAdditionalModule(module) {
     await sellerPage.locator('select[name="module"]').selectOption(module);
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
     await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
@@ -311,6 +311,18 @@ try {
   await submitAdditionalModule("transport");
   await submitAdditionalModule("farm_management");
   await submitAdditionalModule("employer");
+  const laterEvidenceInput = sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').first();
+  await laterEvidenceInput.setInputFiles({
+    name: "additional-employer-proof.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\\nSynthetic additional evidence\\n%%EOF\\n"),
+  });
+  await sellerPage.getByText("1টি নতুন নথি আবেদনে যুক্ত হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
+  const employerRowsAfterEvidence = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.employer&select=id,applicant_data`);
+  assert.equal(employerRowsAfterEvidence[0].applicant_data.evidence_paths.length, 3, "additional evidence must be appended to the existing application");
+  const evidenceEvents = await serviceRead(`/rest/v1/module_access_application_events?application_id=eq.${employerRowsAfterEvidence[0].id}&event_type=eq.documents_added&select=id`);
+  assert.equal(evidenceEvents.length, 1, "additional evidence must create an applicant-visible status event");
+  results.push({ test: "applicant can attach additional private evidence after submitting the application", status: "passed" });
   await sellerContext.close();
 
   assert.deepEqual(pageErrors, [], `Uncaught browser runtime errors: ${pageErrors.join("; ")}`);
