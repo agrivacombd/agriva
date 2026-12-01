@@ -62,6 +62,7 @@ export default function Checkout() {
   const [isGuest, setIsGuest] = useState(false);
   const [message, setMessage] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
+  const [phoneVerificationRequired, setPhoneVerificationRequired] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [orderId, setOrderId] = useState("");
   const idempotencyKeyRef = useRef<string>("");
@@ -220,7 +221,15 @@ export default function Checkout() {
         body: JSON.stringify({ shippingAddress: address, idempotencyKey: idempotencyKeyRef.current }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      if (!response.ok) {
+        if (response.status === 428 || result.code === "PHONE_VERIFICATION_REQUIRED") {
+          setPhoneVerificationRequired(true);
+          setMessage(result.error || "অর্ডার করার আগে মোবাইল নম্বর Verify করুন।");
+          return;
+        }
+        if (response.status === 401) setNeedsLogin(true);
+        throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      }
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
       setOrderId(String(result.orderId ?? ""));
@@ -257,6 +266,7 @@ export default function Checkout() {
             (confirmed ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900")}>
             {message}
             {confirmed && orderId && <p className="mt-2 break-all text-xs">Checkout reference: {orderId}</p>}
+            {phoneVerificationRequired && <Link href={"/account/phone?next=" + encodeURIComponent("/checkout")} className="ml-2 font-bold underline underline-offset-2">মোবাইল নম্বর Verify করুন</Link>}
             {needsLogin && <Link href="/login?next=%2Fcheckout" className="ml-2 underline underline-offset-2">লগইন করুন</Link>}
           </div>
         )}
@@ -272,7 +282,7 @@ export default function Checkout() {
                   <Field label="প্রাপকের সম্পূর্ণ নাম *" value={form.name} onChange={value => setField("name", value)} autoComplete="name" />
                   <Field label="মোবাইল নম্বর *" value={form.phone} onChange={value => setField("phone", value)} placeholder="01XXXXXXXXX" type="tel" autoComplete="tel" />
                 </div>
-                {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Guest Checkout: SMS OTP ছাড়াই অর্ডার করতে পারবেন। সচল মোবাইল নম্বর দিন।</p>}
+                {isGuest && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">Guest Checkout: প্রথম অর্ডারের আগে মোবাইল নম্বর Verify করতে হবে।</p>}
               </section>
 
               <section aria-labelledby="delivery-address-heading" className="border-t border-slate-100 pt-5">
