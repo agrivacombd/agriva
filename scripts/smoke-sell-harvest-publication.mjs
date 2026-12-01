@@ -6,6 +6,15 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
+const landing = readFileSync("app/sell-harvest/page.tsx", "utf8");
+assert.match(landing, /title: "কৃষকের ফসল বিক্রির পোস্ট দিন"/, "Sell Harvest needs a clear, unique search title");
+assert.match(landing, /ফসলের ছবি, জাত, পরিমাণ, একক দাম ও জেলা/, "Sell Harvest landing content must explain the information buyers need");
+assert.match(landing, /সর্বোচ্চ চারটি JPG, PNG বা WEBP ছবি/, "Sell Harvest landing content must accurately describe photo limits");
+assert.match(landing, /ফোন নম্বর প্রকাশে স্পষ্ট সম্মতি/, "Sell Harvest landing content must explain phone visibility consent");
+assert.match(landing, /href="\\/buyer-demands"/, "Sell Harvest should link to buyer demand matching");
+assert.match(landing, /href="\\/market-prices"/, "Sell Harvest should link to market price context");
+assert.match(landing, /href="\\/krishi-bazar"/, "Sell Harvest should link to the agricultural market hub");
+
 const page = readFileSync("components/marketplace/SellHarvestMarketplace.tsx", "utf8");
 const adminPage = readFileSync("app/admin/harvest/page.tsx", "utf8");
 const migration = readFileSync("supabase/migrations/20261030183612_reconcile_harvest_immediate_publication.sql", "utf8");
