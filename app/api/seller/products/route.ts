@@ -69,7 +69,9 @@ export async function POST(request: NextRequest) {
   }
 
    const { data, error } = await supabase.from("products").insert({
-    farmer_id: user.id,
+    farmer_id: access.organizationOwnerId,
+    organization_id: access.organizationId,
+    created_by: user.id,
     name,
     slug,
     category: subcategory.name,
