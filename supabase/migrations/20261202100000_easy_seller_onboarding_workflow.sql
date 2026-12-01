@@ -96,7 +96,7 @@ begin
 
   if v_application.module = 'transport' then
     update public.transport_partners
-      set verification_status = p_decision,
+      set verification_status = case when p_decision = 'approved' then 'verified' else 'rejected' end,
           verification_note = coalesce(v_note,''),
           reviewed_by = auth.uid(), reviewed_at = now()
       where user_id = v_application.user_id;
@@ -244,7 +244,7 @@ begin
   if char_length(btrim(coalesce(p_full_name,''))) not between 2 and 120
     or char_length(btrim(coalesce(p_phone,''))) not between 6 and 30
     or char_length(btrim(coalesce(p_district,''))) not between 1 and 100
-    or p_vehicle_type not in ('van','pickup','truck','covered','refrigerated')
+    or p_vehicle_type is null or p_vehicle_type not in ('van','pickup','truck','covered','refrigerated')
     or p_capacity_kg is null or p_capacity_kg <= 0
     or char_length(btrim(coalesce(p_vehicle_registration,''))) not between 2 and 40
     or char_length(coalesce(p_notes,'')) > 1000 then
