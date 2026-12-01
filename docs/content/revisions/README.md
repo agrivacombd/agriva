@@ -21,6 +21,12 @@ These packets preserve the existing URLs and recommend targeted improvements rat
 
 Each copy includes proposed metadata, answer-first introduction, practical cultivation sections, FAQs, internal links and source references. Numeric advice is limited or caveated where one universal rate/date would be unsafe. These are editorial drafts, not expert-approved agronomic prescriptions.
 
+## CMS import preparation
+- Manifest: `cms-import-manifest.json`
+- Safe admin workflow: `CMS_IMPORT_RUNBOOK.md`
+
+Read-only production inspection found that all three target CMS records already exist with `published` status and unique article slugs. The runbook therefore describes revising those existing records through the Review workflow, not creating duplicate articles. Import requires explicit approval because it writes to the production CMS database.
+
 ## Before publication
 1. Re-check all numeric facts against primary sources.
 2. Create a new CMS Draft/revision; retain the published version.
