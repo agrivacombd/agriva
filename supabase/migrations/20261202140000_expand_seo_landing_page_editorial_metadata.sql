@@ -52,7 +52,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'seo_landing_pages_hero_image_url_check') THEN
     ALTER TABLE public.seo_landing_pages
       ADD CONSTRAINT seo_landing_pages_hero_image_url_check
-      CHECK (hero_image_url IS NULL OR (hero_image_url LIKE '/%' AND hero_image_url NOT LIKE '//%' AND position('\\' in hero_image_url) = 0) OR hero_image_url ~ '^https://');
+      CHECK (hero_image_url IS NULL OR (hero_image_url LIKE '/%' AND hero_image_url NOT LIKE '//%' AND position(E'\\' in hero_image_url) = 0) OR hero_image_url ~ '^https://');
   END IF;
 END $$;
 
