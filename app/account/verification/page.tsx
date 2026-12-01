@@ -16,7 +16,7 @@ import {
   OPERATING_MODELS,
 } from "@/lib/seller-verification/catalog";
 
-type Module = "plant_market" | "marketplace" | "sell_harvest" | "transport" | "farm_management";
+type Module = "plant_market" | "marketplace" | "sell_harvest" | "transport" | "farm_management" | "employer";
 type Application = { id: string; module: Module; status: string; review_note: string | null; applicant_data?: Record<string, unknown>; events?: { id: string; event_type: string; note: string | null; created_at: string }[]; created_at: string };
 type EvidenceFile = { file: File; type: string };
 
@@ -100,7 +100,7 @@ export default function IdentityVerificationPage() {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("module");
-    const supportedModules: Module[] = ["marketplace", "plant_market", "sell_harvest", "transport", "farm_management"];
+    const supportedModules: Module[] = ["marketplace", "plant_market", "sell_harvest", "transport", "farm_management", "employer"];
     if (requested && supportedModules.includes(requested as Module)) {
       const selectedModule = requested as Module;
       setModule(selectedModule);
@@ -546,6 +546,7 @@ export default function IdentityVerificationPage() {
                   <option value="sell_harvest">Sell Harvest — নিজের ফসল বিক্রি</option>
                   <option value="transport">Transport — কৃষিপণ্য পরিবহন সেবা</option>
                   <option value="farm_management">Farm Management — খামার পরিচালনা</option>
+                  <option value="employer">Employer — কর্মী নিয়োগ ও প্রতিষ্ঠান</option>
                 </select>
               </label>
 
@@ -555,7 +556,7 @@ export default function IdentityVerificationPage() {
                   <div className="mt-3 space-y-2">
                     {applications.map((application) => (
                       <div key={application.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8faf6] p-3 text-sm">
-                        <span>{({plant_market:"Plant Market",marketplace:"Marketplace",sell_harvest:"Sell Harvest",transport:"Transport",farm_management:"Farm Management"})[application.module]}</span>
+                        <span>{({plant_market:"Plant Market",marketplace:"Marketplace",sell_harvest:"Sell Harvest",transport:"Transport",farm_management:"Farm Management",employer:"Employer"})[application.module]}</span>
                         <span className="rounded-full bg-[#eaf4eb] px-3 py-1 text-xs font-bold">{statusLabel[application.status] || application.status}</span>
                         {application.review_note && <p className="w-full text-xs text-[#8b4a35]">Admin note: {application.review_note}</p>}
                         {application.events && application.events.length > 0 && <details className="w-full rounded-lg border border-[#e5ece2] p-2">
