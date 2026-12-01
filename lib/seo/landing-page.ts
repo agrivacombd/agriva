@@ -11,6 +11,11 @@ export type LandingPageSeoInput = {
   faq?: unknown;
   datePublished?: string | null;
   dateModified?: string | null;
+  pageType?: string | null;
+  locale?: string | null;
+  primaryKeyword?: string | null;
+  authorName?: string | null;
+  heroImageUrl?: string | null;
 };
 
 function siteOrigin(siteUrl: string): URL {
@@ -105,7 +110,9 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
       description,
       ...(input.datePublished ? { datePublished: input.datePublished } : {}),
       ...(input.dateModified ? { dateModified: input.dateModified } : {}),
-      inLanguage: "bn-BD",
+      inLanguage: input.locale || "bn-BD",
+      ...(input.primaryKeyword ? { about: { "@type": "Thing", name: input.primaryKeyword } } : {}),
+      ...(input.heroImageUrl ? { image: input.heroImageUrl } : {}),
       isPartOf: { "@id": site.origin + "/#website" },
       publisher: { "@id": site.origin + "/#organization" },
     },
@@ -119,6 +126,20 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
       ],
     },
   ];
+  if (input.pageType === "guide" && input.authorName?.trim()) {
+    graph.push({
+      "@type": "Article",
+      "@id": canonical + "#article",
+      headline: input.metaTitle || input.title,
+      mainEntityOfPage: { "@id": pageId },
+      author: { "@type": "Person", name: input.authorName.trim() },
+      publisher: { "@id": site.origin + "/#organization" },
+      ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+      ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+      ...(input.heroImageUrl ? { image: input.heroImageUrl } : {}),
+      inLanguage: input.locale || "bn-BD",
+    });
+  }
   const faq = normalizeLandingFaq(input.faq);
   if (faq.length) {
     graph.push({
