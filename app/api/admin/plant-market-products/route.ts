@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   if (q) query = query.or(`name.ilike.%${q.replace(/[,%()]/g, "")}%,slug.ilike.%${q.replace(/[,%()]/g, "")}%`);
   const { data, count, error } = await query.range((page - 1) * 20, page * 20 - 1);
   if (error) return NextResponse.json({ error: "Plant Market পণ্য তালিকা লোড করা যায়নি।" }, { status: 400 });
-  return NextResponse.json({ products: data || [], total: count || 0, page, pageSize: 20 });
+  return NextResponse.json({ products: (data || []).map((product) => ({ ...product, has_seo_pack: Boolean(PLANT_MARKET_DRAFT_SEO_PACKS[product.id]) })), total: count || 0, page, pageSize: 20 });
 }
 
 export async function PATCH(request: NextRequest) {
