@@ -92,7 +92,10 @@
     "test:plant-market-seller-review-supabase": "node scripts/test-plant-market-seller-review-supabase.mjs",
     "test:plant-market-seller-review-browser": "node scripts/browser-qa-plant-market-seller-review.mjs",
     "test:security-definer-api-grants": "node scripts/smoke-security-definer-api-grants.mjs",
-    "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs"
+    "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs",
+    "test:verified-phone": "node scripts/smoke-verified-phone.mjs",
+    "test:one9-auth-sms-hook": "node scripts/smoke-one9-auth-sms-hook.mjs",
+    "test:marketplace-order-idempotency": "node scripts/smoke-marketplace-order-idempotency.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

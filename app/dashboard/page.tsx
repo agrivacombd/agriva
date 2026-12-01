@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Briefcase, Building2, CloudSun, FileText, Flower2, GraduationCap, Megaphone, Microscope, Package, Plus, Settings, ShieldCheck, ShoppingBasket, ShoppingCart, Sprout, Store, TrendingUp, Truck, Wheat, ClipboardList, Newspaper, Sparkles } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
@@ -53,6 +54,7 @@ export default async function DashboardPage() {
   const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
   const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
+  const sellerNeedsPhoneVerification = roles.some((role) => ["seller", "organization", "farmer"].includes(role)) && !getVerifiedAuthPhone(user);
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-24 text-[#173b2d] md:pb-0">
@@ -76,6 +78,16 @@ export default async function DashboardPage() {
           </div>
           <Link href="/profile" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#126b4f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b563e]">ভূমিকা পরিবর্তন করুন ↗</Link>
         </div>
+
+        {sellerNeedsPhoneVerification && (
+          <section role="status" className="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-bold">বিক্রি শুরু করার আগে মোবাইল নম্বর Verify করুন</h2>
+              <p className="mt-1 text-sm leading-6">আপনার বিক্রেতা পরিচয় ও অর্ডার নিরাপদ রাখতে OTP দিয়ে ফোন নম্বর নিশ্চিত করুন। এতে ক্রেতা ও বিক্রেতার সঙ্গে যোগাযোগ সহজ হবে।</p>
+            </div>
+            <Link href="/account/phone?next=%2Fdashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#126b4f] px-4 py-2 text-sm font-bold text-white">মোবাইল Verify করুন</Link>
+          </section>
+        )}
 
         <section className="mt-8 rounded-[1.75rem] bg-[#123f30] p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">

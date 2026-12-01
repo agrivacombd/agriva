@@ -11,6 +11,10 @@ const lookup = auth.slice(auth.indexOf("export async function getExistingMarketp
 assert.ok(lookup.includes("getSession()"), "Lookup must inspect current session");
 assert.ok(lookup.includes("if (!sessionData.session?.user || sessionError) return { supabase, user: null }"), "No session must return null without creating an account");
 assert.ok(!lookup.includes("signInAnonymously"), "Non-provisioning lookup must not create anonymous Auth users");
+
+const orderTracking = read("../components/orders/OrderTracking.tsx");
+assert.ok(orderTracking.includes("getExistingMarketplaceCartUser"), "Order Tracking must only reuse an existing session");
+assert.ok(!orderTracking.includes("resolveMarketplaceCartUser"), "Opening Order Tracking must never provision a guest Auth user");
 assert.ok(auth.includes("signInAnonymously"), "Explicit guest cart flow must retain guest identity provisioning");
 
 const cartPage = read("../app/cart/page.tsx");

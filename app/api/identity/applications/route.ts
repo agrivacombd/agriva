@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getVerifiedAuthPhone } from "@/lib/auth/verified-phone";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
@@ -55,6 +56,7 @@ export async function GET() {
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+  if (!getVerifiedAuthPhone(user)) return NextResponse.json({ error: "Seller application জমা দিতে আগে মোবাইল নম্বর OTP দিয়ে Verify করুন।", code: "PHONE_VERIFICATION_REQUIRED" }, { status: 428 });
 
   const { data, error } = await supabase.from("module_access_applications")
     .select("id,module,applicant_type,status,review_note,created_at,updated_at")

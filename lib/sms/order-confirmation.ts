@@ -57,6 +57,16 @@ function providerAccepted(body: string): boolean {
   }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
   const result = payload as Record<string, unknown>;
+  const data = result.data && typeof result.data === "object" && !Array.isArray(result.data)
+    ? result.data as Record<string, unknown> : null;
+  const messages = data?.messages;
+  if (Array.isArray(messages)) {
+    return messages.length > 0 && messages.every((message) => {
+      if (!message || typeof message !== "object" || Array.isArray(message)) return false;
+      const status = (message as Record<string, unknown>).status;
+      return typeof status === "string" && ["sent", "queued", "processing"].includes(status.toLowerCase());
+    });
+  }
   if (result.success === true) return true;
   if (typeof result.status === "string" &&
       ["accepted", "queued", "sent", "success"].includes(result.status.toLowerCase())) return true;
@@ -92,7 +102,7 @@ export async function sendOrderConfirmationSms(
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: form.toString(),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
     const responseBody = await response.text();
@@ -106,6 +116,47 @@ export async function sendOrderConfirmationSms(
     return true;
   } catch {
     console.error("[sms] Order confirmation request failed");
+    return false;
+  }
+}
+
+
+export async function sendSellerOrderSms(
+  phone: string,
+  orderId: string,
+  total: number,
+  productSummary: string,
+): Promise<boolean> {
+  if (process.env.ONE9_SELLER_ORDER_NOTIFICATION_SMS_ENABLED !== "true") return false;
+  if (!Number.isFinite(total) || total < 0 || !/^[A-Za-z0-9_-]{1,64}$/.test(orderId)) return false;
+  const safeSummary = productSummary.replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 55);
+  const amount = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(Math.round(total));
+  const message = `AGRIVA: New order #${orderId.slice(0, 8)}. ${safeSummary}. Total ৳${amount}. Please check your seller dashboard.`;
+  const apiKey = process.env.ONE9_SMS_API_KEY;
+  const recipient = normalizeRecipient(phone);
+  if (!apiKey || !recipient || !withinSmsSegmentLimit(message)) return false;
+  try {
+    const form = new URLSearchParams({ to: recipient, from: "AGRIVA", sms: message });
+    if (/[^\u0000-\u007f]/.test(message)) form.set("unicode", "1");
+    const response = await fetch(ONE9_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: form.toString(),
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+    const responseBody = await response.text();
+    if (!response.ok || !providerAccepted(responseBody)) {
+      console.error("[sms] Seller order notification provider rejected request", { status: response.status });
+      return false;
+    }
+    return true;
+  } catch {
+    console.error("[sms] Seller order notification request failed");
     return false;
   }
 }

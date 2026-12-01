@@ -12,16 +12,24 @@ assert.match(sender, /response\.status/, "failure logs may include HTTP status")
 assert.doesNotMatch(sender, /console\.(?:log|error).*responseBody/i, "provider response body must not be logged");
 assert.match(sender, /septets <= 306/, "GSM messages must be capped at two segments");
 assert.match(sender, /Array\.from\(message\)\.length <= 134/, "Unicode messages must be capped at two segments");
-assert.match(sender, /AbortSignal\.timeout\(10000\)/, "provider request must have a bounded timeout");
+assert.match(sender, /AbortSignal\.timeout\((?:8000|10000)\)/, "provider request must have a bounded timeout of at most ten seconds");
 assert.match(sender, /cache: "no-store"/, "provider request must not be cached");
 assert.match(sender, /return false;[\s\S]*catch/, "provider/network failures must fail safely");
 
 for (const path of [
   "app/api/checkout/route.ts",
   "app/api/checkout/cart/route.ts",
-  "app/api/plant-market/checkout/route.ts",
 ]) {
   const route = readFileSync(path, "utf8");
-  assert.match(route, /sendOrderConfirmationSms/, path + " must use the shared sender");
+  assert.match(route, /enqueueMarketplaceOrderNotifications/, path + " must enqueue durable Marketplace notifications");
+  assert.doesNotMatch(route, /sendOrderConfirmationSms/, path + " must not synchronously call the SMS provider during checkout");
 }
-console.log("Order confirmation SMS gateway safety checks passed.");
+const plantRoute = readFileSync("app/api/plant-market/checkout/route.ts", "utf8");
+assert.match(plantRoute, /enqueuePlantMarketOrderNotifications/, "Plant Market checkout must enqueue durable notifications");
+assert.doesNotMatch(plantRoute, /sendOrderConfirmationSms/, "Plant Market checkout must not synchronously call the SMS provider");
+const outbox = readFileSync("lib/sms/order-sms-outbox.ts", "utf8");
+assert.match(outbox, /upsert\(events,\s*\{\s*onConflict:\s*"event_key"/, "notification enqueue must be idempotent");
+assert.match(outbox, /claim_order_sms_outbox/, "delivery must use the database claim operation");
+assert.match(outbox, /attempts >= 8/, "repeated provider failures must reach a dead-letter state");
+assert.match(outbox, /ONE9_ORDER_CONFIRMATION_SMS_ENABLED === "true"/, "buyer SMS must remain opt-in and fail-closed");
+console.log("Order confirmation SMS gateway and durable outbox safety checks passed.");
