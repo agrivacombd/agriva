@@ -321,7 +321,7 @@ begin
   select * into v_application
   from public.module_access_applications
   where id = p_application_id and user_id = auth.uid()
-    and status <> 'withdrawn'
+    and status in ('pending','under_review','needs_correction','approved')
   for update;
   if not found then
     raise exception 'Application not found' using errcode = 'P0002';
