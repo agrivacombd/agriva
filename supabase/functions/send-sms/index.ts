@@ -17,6 +17,17 @@ function jsonResponse(status: number, body: Record<string, unknown> = {}) {
   });
 }
 
+function providerAccepted(payload: unknown): boolean {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  const result = payload as { status?: unknown; data?: { messages?: unknown } };
+  if (result.status !== "success") return false;
+  const messages = result.data?.messages;
+  if (!Array.isArray(messages) || messages.length !== 1) return false;
+  const message = messages[0] as { status?: unknown } | null;
+  return Boolean(message && typeof message.status === "string"
+    && ["sent", "queued", "processing"].includes(message.status.toLowerCase()));
+}
+
 function normalizeRecipient(phone: string): string | null {
   const digits = phone.replace(/[^0-9]/g, "");
   const recipient = digits.startsWith("00880") ? digits.slice(2)
@@ -57,13 +68,14 @@ Deno.serve(async (req: Request) => {
   try {
     const response = await fetch(ONE9_ENDPOINT, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify({ recipient: phone, sender_id: "AGRIVA", message, type: "plain" }),
       // Supabase Auth HTTP hooks have a 5-second execution budget.
       signal: AbortSignal.timeout(4500),
     });
-    if (!response.ok) {
-      console.error("One9 SMS delivery failed", { status: response.status });
+    const responseBody = await response.json().catch(() => null);
+    if (!response.ok || !providerAccepted(responseBody)) {
+      console.error("One9 SMS delivery failed or returned an unrecognized response", { status: response.status });
       return jsonResponse(502, { error: "SMS delivery failed" });
     }
     return jsonResponse(200, {});
