@@ -68,4 +68,6 @@ assert.match(page, /robots:\s*\{\s*index:\s*!page\.noindex,\s*follow:\s*true/);
 assert.match(page, /isSafeLandingCtaUrl/);
 assert.match(page, /Breadcrumb/);
 assert.match(page, /safeJsonLd/);
+assert.match(page, /function InlineMarkdown/);
+assert.match(page, /target="_blank" rel="noopener noreferrer"/, "external citations must open safely");
 console.log("Landing page canonical, CTA, FAQ and structured-data safety checks passed.");
