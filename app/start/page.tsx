@@ -16,7 +16,7 @@ const journeys = [
   {
     title: "আমি কৃষক",
     description: "ফসল বিক্রি, ক্রেতার চাহিদা দেখা, খামারের হিসাব ও কৃষি সহায়তা নিন।",
-    href: "/dashboard/farmer",
+    href: "/sell-harvest",
     actions: [{ label: "ফসল বিক্রি", href: "/sell-harvest" }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands" }, { label: "আমার খামার", href: "/farms" }],
     icon: Sprout,
     tone: "bg-emerald-50 text-emerald-800",
