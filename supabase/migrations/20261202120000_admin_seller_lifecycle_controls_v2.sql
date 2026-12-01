@@ -206,6 +206,7 @@ BEGIN
       'module', p_module, 'scope_id', p_scope_id, 'action', p_action,
       'previous_active_permissions', to_jsonb(v_before),
       'requested_permissions', CASE WHEN p_action = 'update' THEN to_jsonb(v_permissions) ELSE 'null'::jsonb END,
+      'expires_at', CASE WHEN p_action = 'update' THEN p_expires_at ELSE NULL END,
       'changed_rows', v_changed, 'reason', v_reason
     )
   );
