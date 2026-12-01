@@ -16,6 +16,7 @@ export type LandingPageSeoInput = {
   primaryKeyword?: string | null;
   authorName?: string | null;
   heroImageUrl?: string | null;
+  sourceLinks?: LandingSourceLink[];
 };
 
 function siteOrigin(siteUrl: string): URL {
@@ -85,6 +86,36 @@ export function isSafeLandingCtaUrl(value: string | null | undefined): boolean {
   }
 }
 
+export type LandingSourceLink = { label: string; url: string };
+
+export function normalizeLandingSources(value: unknown): LandingSourceLink[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const record = item as Record<string, unknown>;
+    const label = typeof record.label === "string" ? record.label.trim().slice(0, 120) : "";
+    const rawUrl = typeof record.url === "string" ? record.url.trim() : "";
+    try {
+      const url = new URL(rawUrl);
+      return label && url.protocol === "https:" && !url.username && !url.password
+        ? [{ label, url: url.toString() }]
+        : [];
+    } catch { return []; }
+  }).slice(0, 12);
+}
+
+export function normalizeRelatedLandingUrls(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return Array.from(new Set(value.filter((item): item is string =>
+    typeof item === "string" &&
+    item.startsWith("/") &&
+    !item.startsWith("//") &&
+    !item.includes("\\") &&
+    !item.includes("?") &&
+    !item.includes("#")
+  ))).slice(0, 20);
+}
+
 export function normalizeLandingFaq(value: unknown): LandingFaqItem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
@@ -138,6 +169,7 @@ export function buildLandingPageStructuredData(input: LandingPageSeoInput, siteU
       ...(input.datePublished ? { datePublished: input.datePublished } : {}),
       ...(input.dateModified ? { dateModified: input.dateModified } : {}),
       ...(input.heroImageUrl ? { image: input.heroImageUrl } : {}),
+      ...(input.sourceLinks?.length ? { citation: input.sourceLinks.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })) } : {}),
       inLanguage: input.locale || "bn-BD",
     });
   }
