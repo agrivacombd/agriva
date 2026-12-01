@@ -50,7 +50,10 @@ function formatPrice(value: number): string {
   return `${value.toFixed(2)} BDT`;
 }
 
-async function getProducts(supabase: ReturnType<typeof createClient>): Promise<FeedProduct[]> {
+async function getProducts(supabaseUrl: string, anonKey: string): Promise<FeedProduct[]> {
+  const supabase = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const products: FeedProduct[] = [];
   for (let offset = 0; offset < MAX_PRODUCTS; offset += PAGE_SIZE) {
     const { data, error } = await supabase
@@ -80,10 +83,7 @@ export async function GET() {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
   let products: FeedProduct[];
   try {
-    const supabase = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    products = await getProducts(supabase);
+    products = await getProducts(supabaseUrl, anonKey);
   } catch {
     return NextResponse.json({ error: "Product feed is temporarily unavailable" }, { status: 503 });
   }
