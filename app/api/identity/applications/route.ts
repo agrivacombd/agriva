@@ -304,7 +304,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "farmer";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
       identity_document_type: identityDocumentType, farming_types: farmingTypes, farm_description: farmDescription,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
@@ -317,7 +317,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "transport_partner";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
       identity_document_type: identityDocumentType, service_area: serviceArea, vehicle_types: vehicleTypes,
       organization_name: clean(input.organizationName, 180) || null, source_declaration: sourceDeclaration,
       policy_accepted: true, policy_version: "seller-v1", policy_accepted_at: new Date().toISOString(),
@@ -331,7 +331,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "farm_operator";
     applicantData = { schema_version: 2, seller_level: sellerLevel, farm_name: farmName, farm_size: farmSize || null,
-      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\\s()-]/g, ""),
+      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\s()-]/g, ""),
       district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
