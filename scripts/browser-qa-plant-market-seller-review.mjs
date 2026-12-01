@@ -164,6 +164,7 @@ try {
   await sellerPage.waitForURL((url) => url.pathname === "/account/verification", { timeout: 15000 });
   await sellerPage.getByRole("heading", { name: "বিক্রেতা আবেদন ও যাচাই" }).waitFor();
   await sellerPage.locator('select[name="sellerCategory"]').selectOption("hobby_gardener");
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
   await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
   await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
@@ -171,8 +172,10 @@ try {
   await plantUpazila.waitFor({ state: "attached", timeout: 10000 });
   await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
   await sellerPage.locator('textarea[name="fullAddress"]').fill("দিনাজপুর সদর, দিনাজপুর — authenticated UI submission test");
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('input[name="gardeningTypes"][value="fruit_saplings"]').check();
   await sellerPage.locator('select[name="operatingModel"]').selectOption("own_grown");
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।");
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
   const mobileCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
@@ -210,16 +213,20 @@ try {
   results.push({ test: "authenticated seller submits the real Plant Market form with private NID evidence and optional experience/nursery fields blank", status: "passed" });
 
   // The same authenticated account may apply independently to Marketplace.
-  await sellerPage.getByRole("button", { name: /Marketplace/ }).click();
+  await sellerPage.locator('select[name="module"]').selectOption("marketplace");
   await sellerPage.locator('select[name="sellerCategory"]').selectOption("retailer");
+  await sellerPage.locator('select[name="sellerLevel"]').selectOption("basic");
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
   await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
   await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
   await sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]').waitFor({ state: "attached", timeout: 10000 });
   await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
   await sellerPage.locator('textarea[name="fullAddress"]').fill("দিনাজপুর সদর, দিনাজপুর — Marketplace authenticated UI submission test");
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('input[name="organizationName"]').fill("Synthetic AGRIVA Retail Shop");
-  // Business description, trade licence and website are intentionally left blank.
+  // Basic Seller may leave trade licence and business registration documents blank.
+  await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("কৃষি উপকরণ ও বাগান সামগ্রী নির্ভরযোগ্য স্থানীয় সরবরাহকারীর কাছ থেকে সংগ্রহ করে বিক্রি করি।");
   const marketplaceCameraInputs = sellerPage.locator('input[type="file"][capture="environment"]');
   await marketplaceCameraInputs.nth(0).setInputFiles({
