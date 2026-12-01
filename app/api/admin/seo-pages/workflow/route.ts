@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { getLandingPageQualityChecks } from "@/lib/seo/landing-page-quality";
 
 const transitions: Record<string, string[]> = { draft: ["review"], review: ["draft", "approved"], approved: ["review", "published"], published: ["review"] };
 export async function PATCH(request: NextRequest) {
@@ -7,9 +8,19 @@ export async function PATCH(request: NextRequest) {
   if (!body || typeof body.id !== "string" || typeof body.action !== "string") return NextResponse.json({ error: "Page id and action are required." }, { status: 400 });
   const access = await requireAdminApi("content.edit");
   if (!access.ok) return access.response;
-  const { data: current, error: readError } = await access.supabase.from("seo_landing_pages").select("id,status,title,slug,body_markdown").eq("id", body.id).maybeSingle();
+  const { data: current, error: readError } = await access.supabase.from("seo_landing_pages").select("id,status,title,slug,meta_title,meta_description,hero_description,body_markdown,noindex").eq("id", body.id).maybeSingle();
   if (readError || !current) return NextResponse.json({ error: "Landing page not found." }, { status: 404 });
   if (!transitions[current.status]?.includes(body.action)) return NextResponse.json({ error: "Invalid page status transition." }, { status: 409 });
+  const needsQualityGate = (body.action === "review" && current.status === "draft") || ["approved", "published"].includes(body.action);
+  if (needsQualityGate) {
+    const failedChecks = getLandingPageQualityChecks(current).filter((check) => !check.passed);
+    if (failedChecks.length) {
+      return NextResponse.json({
+        error: "এই পেজটি Review / Publish করার আগে SEO content checklist সম্পূর্ণ করুন।",
+        missingChecks: failedChecks.map((check) => check.label),
+      }, { status: 409 });
+    }
+  }
   const publicationRequired = ["approved", "published"].includes(body.action) || (body.action === "review" && ["approved", "published"].includes(current.status));
   if (publicationRequired) {
     const publishAccess = await requireAdminApi("content.publish");
