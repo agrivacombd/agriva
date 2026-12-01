@@ -27,6 +27,7 @@ export default function SellerManagementDashboard() {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Record<string, Permission[]>>({});
+  const [expiryDates, setExpiryDates] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [profileDrafts, setProfileDrafts] = useState<Record<string, Record<string, string>>>({});
@@ -55,9 +56,15 @@ export default function SellerManagementDashboard() {
       if (!response.ok) throw new Error(data.error || "Seller তালিকা লোড করা যায়নি।");
       const nextRows = Array.isArray(data.sellers) ? data.sellers as SellerRow[] : [];
       setRows(nextRows);
-      setSelected(Object.fromEntries([...new Set(nextRows.map(row => [row.user_id, row.module, row.scope_id || "global"].join(":")))].map(key => {
+      const groupKeys = [...new Set(nextRows.map(row => [row.user_id, row.module, row.scope_id || "global"].join(":")))];
+      setSelected(Object.fromEntries(groupKeys.map(key => {
         const groupRows = nextRows.filter(row => [row.user_id, row.module, row.scope_id || "global"].join(":") === key);
         return [key, groupRows.filter(row => row.status === "active").map(row => row.permission).filter((p): p is Permission => permissions.includes(p as Permission))];
+      })));
+      setExpiryDates(Object.fromEntries(groupKeys.map(key => {
+        const groupRows = nextRows.filter(row => [row.user_id, row.module, row.scope_id || "global"].join(":") === key);
+        const expiry = groupRows.find(row => row.status === "active" && row.expires_at)?.expires_at || "";
+        return [key, expiry ? expiry.slice(0, 10) : ""];
       })));
     } catch (error) {
       setRows([]);
@@ -71,6 +78,10 @@ export default function SellerManagementDashboard() {
 
   function reasonFor(key: string) { return (reasons[key] || "").trim(); }
   function updateReason(key: string, value: string) { setReasons(current => ({ ...current, [key]: value })); }
+  function expiryFor(group: SellerGroup) { return expiryDates[group.key] ?? ""; }
+  function updateExpiry(group: SellerGroup, value: string) {
+    setExpiryDates(current => ({ ...current, [group.key]: value }));
+  }
   function draftFor(group: SellerGroup) {
     return profileDrafts[group.key] || {
       full_name: group.profile?.full_name || "",
@@ -186,13 +197,17 @@ export default function SellerManagementDashboard() {
                   {permission}
                 </label>)}
               </div>
+              <label className="mt-4 block max-w-sm text-xs font-bold">Permission expiry (optional)
+                <input type="date" value={expiryFor(group)} min={new Date().toISOString().slice(0, 10)} disabled={isSuspended || saving === group.key} onChange={e => updateExpiry(group,e.target.value)} className="admin-input mt-1 min-h-10 w-full rounded-lg px-3 text-sm"/>
+                <span className="mt-1 block font-normal text-[var(--admin-ink-muted)]">ফাঁকা রাখলে permission-এর নির্দিষ্ট মেয়াদ থাকবে না। নির্বাচিত সব permission-এর জন্য একই তারিখ প্রযোজ্য হবে।</span>
+              </label>
             </div>
 
             <label className="mt-4 block text-xs font-bold">Admin reason (required for every change)
               <textarea value={reasons[group.key] || ""} onChange={e => updateReason(group.key,e.target.value)} minLength={10} maxLength={500} rows={2} placeholder="কমপক্ষে ১০ অক্ষরে পরিবর্তনের কারণ লিখুন" className="admin-input mt-1 w-full rounded-lg px-3 py-2 text-sm"/>
             </label>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" disabled={saving === group.key || isSuspended || !reasonFor(group.key) || reasonFor(group.key).length < 10} onClick={() => void submit(group,{kind:"access",action:"update",permissions:selected[group.key] || []},"Seller permissions আপডেট হয়েছে এবং audit log-এ রেকর্ড হয়েছে।")} className="min-h-10 rounded-lg bg-[var(--admin-primary)] px-4 text-xs font-bold text-white disabled:opacity-50">Save permissions</button>
+              <button type="button" disabled={saving === group.key || isSuspended || !reasonFor(group.key) || reasonFor(group.key).length < 10} onClick={() => void submit(group,{kind:"access",action:"update",permissions:selected[group.key] || [],expires_at:expiryFor(group) || null},"Seller permissions আপডেট হয়েছে এবং audit log-এ রেকর্ড হয়েছে।")} className="min-h-10 rounded-lg bg-[var(--admin-primary)] px-4 text-xs font-bold text-white disabled:opacity-50">Save permissions</button>
               {!isSuspended && isActive && <button type="button" disabled={saving === group.key || reasonFor(group.key).length < 10} onClick={() => void submit(group,{kind:"access",action:"suspend"},"Seller access suspend করা হয়েছে; audit log-এ রেকর্ড হয়েছে।")} className="min-h-10 rounded-lg border border-amber-300 bg-amber-50 px-4 text-xs font-bold text-amber-900 disabled:opacity-50">Suspend seller</button>}
               {isSuspended && <button type="button" disabled={saving === group.key || reasonFor(group.key).length < 10} onClick={() => void submit(group,{kind:"access",action:"reactivate"},"Seller access reactivate করা হয়েছে; audit log-এ রেকর্ড হয়েছে।")} className="min-h-10 rounded-lg border border-emerald-300 bg-emerald-50 px-4 text-xs font-bold text-emerald-900 disabled:opacity-50">Reactivate seller</button>}
               {(isActive || isSuspended) && <button type="button" disabled={saving === group.key || reasonFor(group.key).length < 10} onClick={() => { if (window.confirm("এই module-এর seller access স্থায়ীভাবে revoke করবেন?")) void submit(group,{kind:"access",action:"revoke"},"Seller module access revoke করা হয়েছে; audit log-এ রেকর্ড হয়েছে।"); }} className="min-h-10 rounded-lg border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-800 disabled:opacity-50">Revoke access</button>}
