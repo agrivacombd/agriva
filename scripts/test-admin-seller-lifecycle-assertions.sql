@@ -26,7 +26,7 @@ BEGIN
       RAISE EXCEPTION 'Admin RPC must be SECURITY DEFINER: %',v_fn;
     END IF;
   END LOOP;
-  v_fn := 'public.admin_manage_seller_access(uuid,text,uuid,text,text[],text)'::regprocedure;
+  v_fn := 'public.admin_manage_seller_access(uuid,text,uuid,text,text[],text,timestamptz)'::regprocedure;
   IF position('admin_seller_access_controls' in pg_get_functiondef(v_fn)) = 0 THEN
     RAISE EXCEPTION 'New seller access RPC does not synchronize legacy suspension controls';
   END IF;
