@@ -9,7 +9,7 @@ type SitemapProduct = { slug: string; updated_at?: string | null; image_url?: st
 type SitemapPlantProduct = { slug: string; updated_at?: string | null; image_url?: string | null };
 type SitemapJob = { slug: string; updated_at: string | null };
 type SitemapExchangeListing = { slug: string; updated_at: string | null };
-type SitemapLandingPage = { slug: string; updated_at: string | null };
+type SitemapLandingPage = { slug: string; updated_at: string | null; canonical_url?: string | null };
 type SitemapArticle = { slug: string; updated_at: string | null };
 const isValidSlug = (slug: unknown): slug is string => typeof slug === "string" && /^[a-z0-9\u0980-\u09ff]+(?:-[a-z0-9\u0980-\u09ff]+)*$/.test(slug);
 
@@ -82,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         supabase.from("green_exchange_listings").select("slug,updated_at").eq("status", "active").eq("moderation_status", "approved").order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapLandingPage>(async (from, to) =>
-        supabase.from("seo_landing_pages").select("slug,updated_at").eq("status", "published").eq("noindex", false).order("slug", { ascending: true }).range(from, to),
+        supabase.from("seo_landing_pages").select("slug,updated_at,canonical_url").eq("status", "published").eq("noindex", false).order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapArticle>(async (from, to) =>
         supabase.from("content_drafts").select("slug,updated_at").eq("status", "published").eq("content_type", "article").is("deleted_at",null).order("slug", { ascending: true }).range(from, to),
@@ -103,7 +103,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     plantProducts = plantProductRows.filter((product) => isValidSlug(product.slug));
     jobs = jobRows.filter((job) => isValidSlug(job.slug));
     exchangeListings = exchangeRows.filter((listing) => isValidSlug(listing.slug));
-    landingPages = landingRows.filter((page) => isValidSlug(page.slug));
+    landingPages = landingRows.filter((page) => {
+      if (!isValidSlug(page.slug)) return false;
+      if (!page.canonical_url) return true;
+      try {
+        const canonical = new URL(page.canonical_url, base);
+        return canonical.origin === new URL(base).origin &&
+          canonical.pathname === `/landing/${page.slug}` &&
+          !canonical.search &&
+          !canonical.hash;
+      } catch {
+        return false;
+      }
+    });
     cmsArticles = articleRows.filter((article) => isValidSlug(article.slug));
     products = productRows.filter((product) => isValidSlug(product.slug));
     categoryUrls = MARKETPLACE_CATEGORIES.flatMap((category) => {
@@ -123,6 +135,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/marketplace`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/sell-on-marketplace`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${base}/sell-on-plant-market`, changeFrequency: "monthly", priority: 0.75 },
+    { url: `${base}/become-agro-dealer`, changeFrequency: "monthly", priority: 0.65 },
+    { url: `${base}/agriculture-wholesale-marketplace`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/sell-farm-products`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/sell-seeds-online`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/krishi-bazar`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/plant-market`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/ai`, changeFrequency: "weekly", priority: 0.75 },
