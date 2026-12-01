@@ -87,7 +87,7 @@ const page = readFileSync(new URL("../app/landing/[slug]/page.tsx", import.meta.
 const normalizedSources = seo.normalizeLandingSources([
   { label: "BRRI", url: "https://brri.gov.bd/" },
   { label: "Unsafe", url: "javascript:alert(1)" },
-  { label: "No label", url: "https://example.com/" },
+  { label: "", url: "https://example.com/" },
 ]);
 assert.equal(normalizedSources.length, 1);
 assert.deepEqual(seo.normalizeRelatedLandingUrls(["/marketplace", "//evil.example", "javascript:alert(1)", "/account?secret=1"]), ["/marketplace"]);
