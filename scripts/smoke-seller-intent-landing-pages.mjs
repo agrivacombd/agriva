@@ -9,7 +9,16 @@ assert.equal(routes.length, 7, "All planned intent pages must be covered");
 for (const slug of routes) {
   assert.ok(data.includes(`"${slug}": {`), `Missing seller intent page: ${slug}`);
   assert.ok(data.includes(`slug: "${slug}"`), `Missing canonical slug: ${slug}`);
+  const route = readFileSync(`app/${slug}/page.tsx`, "utf8");
+  assert.match(route, /export const metadata/, `${slug} must export route metadata`);
+  assert.match(route, new RegExp(`SellerIntentLandingPage slug="\\${slug}"`), `${slug} must render the shared SSR landing page`);
 }
+const titles = [...data.matchAll(/title: "([^"]+)"/g)].map((match) => match[1]);
+const descriptions = [...data.matchAll(/description: "([^"]+)"/g)].map((match) => match[1]);
+const headings = [...data.matchAll(/h1: "([^"]+)"/g)].map((match) => match[1]);
+assert.equal(new Set(titles).size, 7, "Each intent page must have a unique title");
+assert.equal(new Set(descriptions).size, 7, "Each intent page must have a unique description");
+assert.equal(new Set(headings).size, 7, "Each intent page must have a unique H1");
 assert.match(data, /alternates: \{ canonical:/, "Every intent page must publish a canonical URL");
 assert.match(data, /robots: \{ index: true, follow: true \}/, "Public intent pages must be indexable");
 assert.match(component, /"@type": "WebPage"/, "Pages must publish WebPage schema");
