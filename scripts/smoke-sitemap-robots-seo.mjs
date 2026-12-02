@@ -8,6 +8,9 @@ const robots = read("app/robots.ts");
 const article = read("app/blog/[slug]/page.tsx");
 const ci = read(".github/workflows/ci.yml");
 const pkg = JSON.parse(read("package.json"));
+const photoFramePage = read("app/photo-frame-maker/page.tsx");
+const photoFrameConfig = read("next.config.mjs");
+const frameCategory = read("components/creative-studio/FrameCategoryLanding.tsx");
 
 const compile = (source, fileName) => {
   const result = ts.transpileModule(source, {
@@ -26,7 +29,7 @@ const compile = (source, fileName) => {
 for (const route of ["/admin/", "/seller/", "/plant-seller/", "/api/", "/auth/", "/orders", "/farms"]) {
   assert.ok(robots.includes(route), "robots must protect private route " + route);
 }
-for (const route of ["/blog", "/marketplace", "/plant-market", "/learn", "/crop-disease"]) {
+for (const route of ["/blog", "/marketplace", "/plant-market", "/learn", "/crop-disease", "/photo-frame-maker", "/farmer-photo-frame", "/plant-photo-frame", "/harvest-photo-frame", "/agriculture-identity-card"]) {
   assert.ok(robots.includes(route), "robots must explicitly allow public route " + route);
 }
 assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
@@ -49,6 +52,9 @@ assert.ok(sitemap.includes("SITEMAP_PAGE_SIZE = 1000") && sitemap.includes(".ran
   "large dynamic sections must be paginated");
 assert.ok(sitemap.includes("Promise.allSettled") && sitemap.includes("Sitemap section"),
   "an unavailable optional table must not make the whole sitemap fail");
+for (const route of ["/photo-frame-maker", "/farmer-photo-frame", "/plant-photo-frame", "/harvest-photo-frame", "/agriculture-identity-card"]) {
+  assert.ok(sitemap.includes(route), "sitemap must include " + route);
+}
 assert.ok(sitemap.includes('url: `${base}/blog/${article.slug}`'),
   "published CMS article URLs must use the canonical blog route");
 
@@ -59,6 +65,12 @@ assert.ok(article.includes('"@type": "Article"') && article.includes('"@type": "
 assert.ok(article.includes('eq("status", "published")') && article.includes('eq("content_type", "article")'));
 assert.ok(article.includes('robots: { index: false, follow: false }'));
 
+assert.ok(photoFrameConfig.includes('source: "/creative-studio"') && photoFrameConfig.includes('destination: "/photo-frame-maker"') && photoFrameConfig.includes("permanent: true"), "legacy Creative Studio URL must permanently redirect to Photo Frame Maker");
+assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker | AGRIVA"));
+assert.ok(photoFramePage.includes("AGRIVA কৃষি ফটো ফ্রেম মেকার ব্যবহার করে"));
+assert.ok(photoFramePage.includes('"@type": "SoftwareApplication"') && photoFramePage.includes('"@type": "BreadcrumbList"'));
+assert.ok(photoFramePage.includes("alternates: { canonical }"));
+assert.ok(frameCategory.includes('"@type": "BreadcrumbList"') && frameCategory.includes("canonical"));
 assert.equal(pkg.scripts["test:sitemap-robots-seo"], "node scripts/smoke-sitemap-robots-seo.mjs");
 assert.ok(ci.includes("test:sitemap-robots-seo"), "CI must execute the sitemap/robots SEO test");
 compile(sitemap, "sitemap.ts");
