@@ -474,11 +474,13 @@ Weekly organic sessions in the report were 23, 36 and 35 for ISO weeks 202647, 2
 
 ## 13. Validation status after code changes
 
-- Source files and CI wiring committed to the existing cleanup branch.
-- GitHub Actions result for the latest commit: pending retrieval; a successful CI run has not yet been confirmed.
-- Local `npm run test:seo-p0-p1-validation`, full lint, TypeScript, production build and browser QA were not executed in this connected GitHub-only session.
-- The Vercel preview rate-limit issue noted earlier may still block preview validation.
-- Production baseline reads were read-only. No release or deployment was initiated.
+- Source files and CI wiring are committed to the existing cleanup branch.
+- On commit `1329af5fbe946d11e3338aafa6ab30d81520443c`, GitHub Actions `Plant Market Release Gate` completed successfully: locked dependency installation, Plant Market release-contract smoke test, TypeScript check and production build all passed.
+- The repository-wide `AGRIVA CI` workflow run has not been returned for this commit. Therefore the new `test:seo-p0-p1-validation` script, full lint suite and complete CI matrix are **not yet verified as passing**.
+- The new smoke script has been reviewed at source level, but has not yet been executed in this connected GitHub-only session.
+- The Vercel status check is failing because the project hit its build rate limit; this is an infrastructure/account limit, not evidence of an application build failure.
+- Rendered preview/browser QA and Google's live Rich Results validation remain pending.
+- Production baseline reads were read-only. No database writes, release, merge or production deployment was initiated.
 
 
 ## Final audit decision
