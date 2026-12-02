@@ -25,8 +25,8 @@ assert.match(page, /api\/identity\/drafts/, "draft data must be saved through au
 assert.match(page, /profilePrefill/, "account details should be prefilled where available");
 assert.match(page, /verifyOtp/, "seller phone verification must use Supabase SMS OTP");
 assert.match(page, /SMS OTP পাঠান/, "Plant Market and Marketplace applicants must be able to request an SMS OTP");
-assert.match(api, /user\\.phone_confirmed_at/, "seller application API must independently require a confirmed Auth phone");
-assert.match(api, /user\\.phone !== normalizedContactPhone/, "the verified phone must exactly match the submitted contact phone");
+assert.match(api, /user\.phone_confirmed_at/, "seller application API must independently require a confirmed Auth phone");
+assert.match(api, /user\.phone !== normalizedContactPhone/, "the verified phone must exactly match the submitted contact phone");
 assert.match(api, /normalizeBangladeshPhone/, "seller contact phones must be normalized before server-side comparison");
 assert.match(page, /sellerLevel/, "basic and verified-business tiers must be captured");
 assert.match(page, /verified_business/, "verified business seller must be a supported tier");
