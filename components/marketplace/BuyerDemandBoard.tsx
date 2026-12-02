@@ -235,11 +235,7 @@ export default function BuyerDemandBoard() {
     // A farmer's complete offer is a qualified supply lead. Never send contact details or free text.
     trackAnalyticsEvent("qualify_lead", {
       lead_source: "buyer_demand_board",
-      lead_id: respondingTo.id,
-      crop_name: respondingTo.crop_name,
-      district: respondingTo.district,
-      quantity: Number(availableQuantity),
-      unit: availableUnit,
+      lead_type: "farmer_supply_response",
     });
     setRespondingTo(null); setAvailableQuantity(""); setOfferedPrice(""); setAvailableDate(""); setFarmerLocation(""); setFarmerPhone(""); setSharePhone(false); setFarmerMessage("");
     setNotice("আপনার আগ্রহ ক্রেতার কাছে পাঠানো হয়েছে। ক্রেতা এখন আপনার দেওয়া ফোন নম্বরে যোগাযোগ করতে পারবেন।");
@@ -256,11 +252,7 @@ export default function BuyerDemandBoard() {
       // Only the buyer's successful fulfilment action closes this lead.
       trackAnalyticsEvent("close_convert_lead", {
         lead_source: "buyer_demand_board",
-        lead_id: demand.id,
-        crop_name: demand.crop_name,
-        district: demand.district,
-        quantity: demand.quantity,
-        unit: demand.unit,
+        conversion_type: "buyer_confirmed_fulfilment",
       });
     }
     setNotice(status === "fulfilled" ? "চাহিদা পূরণ হয়েছে হিসেবে চিহ্নিত করা হয়েছে।" : "চাহিদাটি বন্ধ করা হয়েছে।");
