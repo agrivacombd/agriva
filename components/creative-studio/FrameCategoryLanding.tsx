@@ -11,11 +11,15 @@ export type FrameLandingConfig = {
   templates: { name: string; bangla: string; note: string }[];
   faqs: { q: string; a: string }[];
   keywords: string[];
+  featuredFrameId?: string;
 };
 
 export default function FrameCategoryLanding({ config }: { config: FrameLandingConfig }) {
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
   const canonical = `${site}/${config.slug}`;
+  const editorHref = config.featuredFrameId
+    ? `/photo-frame-maker?frame=${encodeURIComponent(config.featuredFrameId)}#studio-editor`
+    : "/photo-frame-maker#studio-editor";
   const breadcrumb = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: [
@@ -42,7 +46,7 @@ export default function FrameCategoryLanding({ config }: { config: FrameLandingC
             <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-100">AGRIVA PHOTO FRAME MAKER</p>
             <h1 className="mt-3 max-w-4xl text-3xl font-black leading-tight sm:text-5xl">{config.h1}</h1>
             <p className="mt-5 max-w-3xl text-sm leading-8 text-emerald-50 sm:text-base">{config.intro}</p>
-            <TrackedStudioLink href="/photo-frame-maker#studio-editor" className="mt-7 inline-flex min-h-12 items-center rounded-xl bg-[#F4B400] px-6 py-3 font-extrabold text-[#173b26] hover:bg-amber-300">নিজের ছবি দিয়ে ফ্রেম তৈরি করুন →</TrackedStudioLink>
+            <TrackedStudioLink href={editorHref} className="mt-7 inline-flex min-h-12 items-center rounded-xl bg-[#F4B400] px-6 py-3 font-extrabold text-[#173b26] hover:bg-amber-300">নিজের ছবি দিয়ে ফ্রেম তৈরি করুন →</TrackedStudioLink>
           </div>
         </header>
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
@@ -70,7 +74,7 @@ export default function FrameCategoryLanding({ config }: { config: FrameLandingC
               <li>PNG বা JPG হিসেবে ডাউনলোড করে Facebook, WhatsApp বা Instagram-এ নিজে শেয়ার করুন।</li>
             </ol>
             <p className="mt-4 text-sm leading-7 text-slate-600">ছবি সম্পাদনা আপনার ব্রাউজারেই হয়। সামাজিক মাধ্যমে প্রকাশের আগে ছবিটি দেখে নিন; AGRIVA আপনার হয়ে কোনো অ্যাকাউন্টে পোস্ট করে না।</p>
-            <TrackedStudioLink href="/photo-frame-maker#studio-editor" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-950">Free Photo Frame Maker ব্যবহার করুন →</TrackedStudioLink>
+            <TrackedStudioLink href={editorHref} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-950">Free Photo Frame Maker ব্যবহার করুন →</TrackedStudioLink>
           </section>
           <section>
             <h2 className="text-xl font-black">সাধারণ প্রশ্ন</h2>
