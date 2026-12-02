@@ -106,5 +106,3 @@ export function getRoleHome(role: unknown) {
   return canonical ? ROLE_HOME[canonical] : "/auth";
 }
 
-/** Kept as an export for older imports; values now cover the canonical catalogue. */
-export { ROLE_HOME };
