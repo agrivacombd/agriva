@@ -184,7 +184,7 @@ try {
   // Keep the phone provisioned and confirmed by the isolated Supabase Auth fixture.
   // Replacing it with an arbitrary number correctly clears the verified state in the UI.
   const verifiedAuthPhone = await sellerPage.locator('input[name="contactPhone"]').inputValue();
-  assert.match(verifiedAuthPhone, /^\\+8801[3-9]\\d{8}$/, "Seller fixture must load its confirmed Bangladesh Auth phone");
+  assert.match(verifiedAuthPhone, /^\+8801[3-9]\d{8}$/, "Seller fixture must load its confirmed Bangladesh Auth phone");
   await sellerPage.getByText("ফোন নম্বর যাচাই সম্পন্ন", { exact: true }).waitFor({ timeout: 10000 });
   await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
   const plantUpazila = sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]');
