@@ -760,7 +760,7 @@ export default function IdentityVerificationPage() {
                   এই module-এর জন্য আবেদন জমা আছে অথবা অনুমোদিত। Rejected হলে Admin-এর review note অনুযায়ী সংশোধন করে পুনরায় আবেদন করতে পারবেন।
                 </p>
               ) : (
-                <form ref={formRef} noValidate onSubmit={submit} className="mt-7 space-y-6">
+                <form ref={formRef} noValidate onSubmit={submit} data-correction-application={editingApplicationId || ""} className="mt-7 space-y-6">
                   <div className="grid grid-cols-4 gap-2" aria-label="Application progress">
                     {["বিক্রেতা","যোগাযোগ","ব্যবসা","পরিচয়"].map((label,index) => <button key={label} type="button" onClick={() => { if (index + 1 <= step) setStep(index + 1); }} className={`rounded-xl px-2 py-3 text-center text-xs font-bold ${step === index + 1 ? "bg-[#126b4f] text-white" : step > index + 1 ? "bg-[#eaf4eb] text-[#126b4f]" : "bg-slate-100 text-slate-500"}`}><span className="block">{index + 1}</span>{label}</button>)}
                   </div>
