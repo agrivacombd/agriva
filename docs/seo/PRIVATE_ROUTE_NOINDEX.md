@@ -7,3 +7,5 @@ The private-route proxy response adds `X-Robots-Tag: noindex, nofollow` for the 
 These controls are not authorization. Every private page, API and server action must continue to enforce authentication and permissions independently.
 
 After release, sample anonymous responses for dashboard, cart, checkout, profile, orders and seller routes, then verify affected URLs in Search Console. A noindex directive does not instantly remove a URL from search.
+
+Post-release check: test anonymous requests to representative private paths and confirm the noindex response header is present. Then use Search Console URL inspection to verify the removal request has been processed; robots.txt alone is not an access-control mechanism.
