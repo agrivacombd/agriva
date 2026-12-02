@@ -8,13 +8,8 @@ const CATEGORIES:Record<string,string>={"indoor-outdoor-plants":"ইনডোর
 export async function POST(request:NextRequest){
  const supabase=await createSupabaseServerClient();const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)return NextResponse.json({error:"Login required"},{status:401});
- const [{data:profile,error:profileError},access]=await Promise.all([
-  supabase.from("gardener_profiles").select("verification_status").eq("user_id",user.id).maybeSingle(),
-  checkModuleAccess("plant_market","create",{type:"global"})
- ]);
- if(profileError)return NextResponse.json({error:"Gardener verification unavailable"},{status:503});
- if(profile?.verification_status!=="verified")return NextResponse.json({error:"Verified Plant Market gardener identity required."},{status:403});
- if(!access.allowed)return NextResponse.json({error:"Verified Plant Market seller approval required."},{status:access.reason==="authorization_unavailable"?503:access.reason==="unauthenticated"?401:403});
+ const access=await checkModuleAccess("plant_market","create",{type:"global"});
+ if(!access.allowed)return NextResponse.json({error:"Active Plant Market seller approval required."},{status:access.reason==="authorization_unavailable"?503:access.reason==="unauthenticated"?401:403});
  const body=await request.json().catch(()=>null);if(!body||typeof body!=="object")return NextResponse.json({error:"Invalid product"},{status:400});
  const name=typeof body.name==="string"?body.name.trim():"",categorySlug=typeof body.category_slug==="string"?body.category_slug:"",rawDescription=typeof body.description==="string"?body.description.trim():"",description=sanitizeProductDescription(rawDescription),price=Number(body.price),stock=Number(body.stock),unit=typeof body.unit==="string"?body.unit:"piece",imageUrl=typeof body.image_url==="string"&&body.image_url.trim()?body.image_url.trim():null;
  const seoTitle=String(body.seo_title||"").trim(),seoDescription=String(body.seo_description||"").trim(),focusKeyword=String(body.focus_keyword||"").trim(),relatedKeywords=String(body.related_keywords||"").split(",").map((value:string)=>value.trim()).filter(Boolean).slice(0,10),highlights=String(body.highlights||"").split(/\r?\n/).map((value:string)=>value.trim()).filter(Boolean).slice(0,5),brand=String(body.brand||"").trim(),origin=String(body.origin||"").trim(),usageInstructions=String(body.usage_instructions||"").trim(),imageAlt=String(body.image_alt||"").trim();
