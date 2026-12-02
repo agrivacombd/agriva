@@ -7,22 +7,27 @@ import { ArrowLeft, Check, Globe2, LoaderCircle, Save } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
+import {
+  SELF_SERVICE_ROLES,
+  getAgrivaRoleDescription,
+  getAgrivaRoleLabel,
+  getAgrivaRoleLabelEn,
+  isSelfServiceAgrivaRole,
+  normalizeAgrivaRole,
+  type SelfServiceAgrivaRole,
+} from "@/lib/auth/roles";
 
-const roles = [
-  { id: "farmer", bn: "কৃষক", en: "Farmer", description: "খামার ও ফসল পরিচালনা" },
-  { id: "buyer", bn: "ক্রেতা", en: "Buyer", description: "কৃষিপণ্য খুঁজুন" },
-  { id: "transport", bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহন" },
-  { id: "job_seeker", bn: "চাকরিপ্রার্থী", en: "Job seeker", description: "চাকরির সুযোগ খুঁজুন" },
-  { id: "employer", bn: "নিয়োগদাতা", en: "Employer", description: "চাকরি প্রকাশ করুন" },
-  { id: "student", bn: "কৃষি শিক্ষার্থী", en: "Agriculture student", description: "কৃষি বিষয়ে শিখুন" },
-  { id: "agriculturist", bn: "কৃষিবিদ / বিশেষজ্ঞ", en: "Agriculture expert", description: "কৃষি জ্ঞান ও পরামর্শ" },
-  { id: "rooftop_gardener", bn: "ছাদবাগানকারী", en: "Rooftop gardener", description: "নিজের বাগান পরিচালনা" },
-];
+const roles = SELF_SERVICE_ROLES.map((id) => ({
+  id,
+  bn: getAgrivaRoleLabel(id) ?? id,
+  en: getAgrivaRoleLabelEn(id) ?? id,
+  description: getAgrivaRoleDescription(id) ?? "",
+}));
 
 export default function ProfilePage() {
   const router = useRouter();
   const [language, setLanguage] = useState<"bn" | "en">("bn");
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<SelfServiceAgrivaRole[]>([]);
   const [busy, setBusy] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -44,20 +49,16 @@ export default function ProfilePage() {
         ]);
         if (rolesError) throw rolesError;
         const membershipRoles = (data ?? [])
-          .map((item) => item.role)
-          .filter((role) => roles.some((candidate) => candidate.id === role));
-        const legacyRoleAliases: Record<string, string> = {
-          reseller: "seller",
-          transport_provider: "transport",
-          agronomist: "agriculturist",
-          gardener: "rooftop_gardener",
-        };
-        const rawLegacyRole = typeof profile?.role === "string" ? profile.role : "farmer";
-        const normalizedLegacyRole = legacyRoleAliases[rawLegacyRole] ?? rawLegacyRole;
-        const legacyRole = roles.some((candidate) => candidate.id === normalizedLegacyRole)
-          ? normalizedLegacyRole
-          : "farmer";
-        if (active) setSelected(Array.from(new Set(membershipRoles.length ? membershipRoles : [legacyRole])));
+          .map((item) => normalizeAgrivaRole(item.role))
+          .filter((role): role is SelfServiceAgrivaRole => role !== null && isSelfServiceAgrivaRole(role));
+        const normalizedLegacyRole = normalizeAgrivaRole(profile?.role);
+        const legacyRole: SelfServiceAgrivaRole =
+          normalizedLegacyRole && isSelfServiceAgrivaRole(normalizedLegacyRole)
+            ? normalizedLegacyRole
+            : "farmer";
+        if (active) {
+          setSelected(Array.from(new Set(membershipRoles.length ? membershipRoles : [legacyRole])));
+        }
       } catch (cause: unknown) {
         console.error("Profile role load failed", cause);
         const errorCode =
@@ -78,7 +79,7 @@ export default function ProfilePage() {
     return () => { active = false; };
   }, [language, router]);
 
-  function toggle(role: string) {
+  function toggle(role: SelfServiceAgrivaRole) {
     setSelected((current) => current.includes(role) ? current.filter((item) => item !== role) : [...current, role]);
     setMessage("");
   }
