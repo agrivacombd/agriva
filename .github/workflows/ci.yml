@@ -427,8 +427,8 @@ jobs:
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261030110000_identity_verification_workflow.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261030130000_employer_identity_module.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261127190000_admin_application_history_indexes.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261201150000_unify_private_verification_upload_quotas.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202100000_easy_seller_onboarding_workflow.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_unify_private_verification_upload_quotas.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202130000_easy_seller_onboarding_workflow.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Warm up isolated Supabase Storage before private evidence browser tests
