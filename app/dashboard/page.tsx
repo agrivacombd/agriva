@@ -6,7 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
-import { normalizeAgrivaRole } from "@/lib/auth/roles";
+import { normalizeAgrivaRole, type AgrivaRole } from "@/lib/auth/roles";
 
 type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
 
@@ -52,7 +52,7 @@ export default async function DashboardPage() {
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
   const storedRoles = (memberships ?? [])
     .map((item) => normalizeAgrivaRole(item.role))
-    .filter((role): role is Role => role !== null && role in roleInfo);
+    .filter((role): role is AgrivaRole => role !== null);
   const normalizedLegacyRole = normalizeAgrivaRole(profile?.role);
   const legacyRole = normalizedLegacyRole && normalizedLegacyRole in roleInfo
     ? [normalizedLegacyRole as Role]
