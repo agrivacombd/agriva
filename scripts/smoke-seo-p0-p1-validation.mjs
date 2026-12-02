@@ -79,7 +79,7 @@ for (const [name, source, required] of [
   ["root layout", layout, ['"@type": "Organization"', '"@type": "WebSite"', 'replace(/</g, "\\\\u003c")']],
   ["Marketplace product", marketplaceProduct, ['"@type": "Product"', '"@type": "BreadcrumbList"', 'JSON.stringify(jsonLd).replace(/</']],
   ["Plant Market product", plantProduct, ['"@type":"Product"', '"@type":"BreadcrumbList"', 'JSON.stringify(schema).replace(/</']],
-  ["blog article", blogArticle, ['"@type": "Article"', '"@type": "BreadcrumbList"', 'replace(/</g']],
+  ["blog article", blogArticle, ['"@type": "Article"', '"@type": "BreadcrumbList"', 'replace(/</g', '>AGRIVA</span>']],
   ["job detail", jobPage, ['buildJobPostingJsonLd', 'buildJobBreadcrumbJsonLd', 'safeJsonLd']],
   ["job schema helper", jobSeo, ['"@type": "JobPosting"', '"@type": "BreadcrumbList"', 'function safeJsonLd']],
 ]) {
