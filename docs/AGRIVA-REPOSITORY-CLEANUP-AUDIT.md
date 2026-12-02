@@ -70,12 +70,23 @@ Detailed findings: [AGRIVA-SELLER-LANDING-PAGE-AUDIT.md](./AGRIVA-SELLER-LANDING
 - [x] Bangla navigation has five primary and four secondary entries.
 - [x] English navigation has five primary and four secondary entries.
 - [x] Desktop and mobile navigation render the secondary group.
-- [ ] Production build passes.
-- [ ] ESLint passes.
-- [ ] Responsive desktop/mobile browser QA passes.
-- [ ] All nine protected URLs return expected content.
+- [x] Production build passes on Vercel Preview for commit `2365e669849694776401c03380160bd9fb30c3fc` (206 static pages generated).
+- [x] ESLint passes in the successful AGRIVA CI quality job for the same commit.
+- [ ] Responsive desktop/mobile browser QA passes (HTTP smoke checks are not a substitute for visual interaction testing).
+- [x] All nine protected URLs return HTTP 200 on the current Preview: `/marketplace`, `/sell-harvest`, `/buyer-demands`, `/tools`, `/farms`, `/plant-market`, `/jobs`, `/transport`, `/blog`.
 - [x] Seller landing-page and seller component audit completed; no unproven seller deletions made.
-- [ ] Remaining duplicate route and dependency audit completed.
-- [ ] SEO redirect/canonical review completed.
-- [ ] Duplicate-route redirect smoke test passes in CI.
+- [ ] Remaining dependency audit completed. Vercel install log reports 2 npm audit findings (1 high, 1 critical); exact advisory/package details still need `npm audit` output before any dependency changes.
+- [x] SEO canonical mapping checked in Preview HTML for `/contact` → `/contact-us` and `/krishi-calculator` → `/agriculture-calculators`; both legacy paths resolve to the intended canonical route. Confirm actual HTTP 301 response and production Search Console/analytics before release.
+- [ ] Duplicate-route redirect smoke test passes in CI (workflow suite passed; a dedicated status-code assertion still needs explicit evidence).
+
+
+## Latest Preview QA evidence — 2026-12-03
+
+- Vercel Preview deployment: https://agriva-p8g6-5s6bvuob4-agriva1.vercel.app
+- Deployment ID: `dpl_4cmQjsnMEo3rCwknTa9n3pwzMYEn`; state `READY`; source commit `2365e669849694776401c03380160bd9fb30c3fc`.
+- All three GitHub workflows for the source commit completed successfully: AGRIVA CI, Plant Market Release Gate, and AGRIVA Bulk Crop Autocomplete Checks.
+- Preview HTTP smoke checks returned 200 for all nine protected routes. Buyer Demands HTML contains FAQPage JSON-LD; the rice article displays author label `AGRIVA` and retains FAQPage schema.
+- Preview robots.txt and sitemap.xml return 200. Vercel adds `X-Robots-Tag: noindex` to Preview responses; this is expected for a preview environment and is not evidence of Production indexing behavior.
+- Netlify config and README remain present and describe a Node 20 Netlify build path. No evidence was found in this audit that Netlify is actively used or safe to remove; retain both until deployment ownership is confirmed.
+- Vercel build emitted an npm warning for 2 vulnerabilities (1 high, 1 critical). Do not run blanket `npm audit fix`; identify the exact advisory, dependency path, and compatible patch first.
 
