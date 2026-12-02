@@ -1,0 +1,106 @@
+# AGRIVA Phase 0 — API, server action and RLS findings
+
+**Status:** Static source review against `main`; not a live Supabase audit.  
+**Reviewed:** 2026-12-03  
+**No production changes or migrations performed.**
+
+## API and server-action inventory
+
+The App Router tree contains 46 API route files. The role-sensitive routes and actions inspected in detail include:
+
+- `app/api/identity/applications/route.ts`
+- `app/api/admin/seller-permissions/[market]/route.ts`
+- `app/api/admin/seller-permissions/[market]/[userId]/route.ts`
+- `app/api/seller/products/route.ts`
+- `app/api/plant-seller/products/route.ts`
+- `app/api/farmer/products/route.ts`
+- `app/api/reseller/links/route.ts`
+- `app/jobs/post/actions.ts`
+- `app/jobs/[slug]/apply/actions.ts`
+- `components/transport/TransportBooking.tsx` (direct authenticated Supabase browser operations; not a server action)
+- `app/dashboard/page.tsx` and `app/dashboard/farmer/page.tsx`
+
+This list is the focused role-sensitive subset, not a claim that all 46 APIs have been manually reviewed line-by-line.
+
+## Authorization findings by role / journey
+
+### Farmer and harvest selling
+
+- `/api/farmer/products` is intentionally retired with HTTP 410 and points farmers to `/sell-harvest`.
+- Harvest listings use `harvest_listings.owner_id`; authenticated inserts are constrained to the current user. Owners can manage status; public read is limited to available listings.
+- The later harvest migrations intentionally changed the workflow from pending/admin approval to immediate publication. The trigger sets non-admin submissions to approved; phone is removed unless the user opted into public contact.
+- `20261030120000_harvest_direct_posting.sql` explicitly says harvest sellers do not need a separate identity approval grant.
+- **Open policy/product question:** the reviewed final harvest insert policy checks authentication and owner ID, not a `farmer` membership. The UI is branded for farmers, but a logged-in non-farmer can appear able to submit a harvest listing if the form is reachable. Confirm whether this is intentional self-service or whether the UI/API/RLS should require farmer membership. Do not change this before product/security approval.
+- Farmer dashboard checks either legacy `profiles.role='farmer'` or farmer membership. This is a workspace visibility check, not proof of verified farmer identity.
+
+### Marketplace seller
+
+- Marketplace seller application flow creates/updates a pending business organization and a `module_access_applications` row; application status and supporting evidence are owner-scoped.
+- Product submission page and `POST /api/seller/products` both call `findMarketplaceOrganizationWithAccess("create")`.
+- That helper resolves the authenticated user's own verified organizations and active organization memberships, then checks the scoped `user_module_grants` permission through `has_module_access`.
+- Product submissions are saved as drafts. Database seller submission trigger and RLS also constrain owner identity and seller/organization membership; publication/moderation is separate.
+- Do not treat a self-selected `seller` role as permission to create products. The verified organization and scoped grant are the effective gate.
+
+### Plant Market seller / gardener
+
+- `POST /api/plant-seller/products` and the product form require a verified `gardener_profiles` identity **and** active global `plant_market.create` module grant.
+- Plant Market identity is separate from Marketplace business seller identity. The Marketplace grant does not authorize Plant Market product submission.
+- Products are submitted as drafts.
+
+### Transport provider and customer
+
+- Any authenticated user can create a transport booking for themselves. Booking visibility is limited to the customer, selected partner, or verified partners for open bookings.
+- A user may submit a `transport_partners` row only in `pending` status. Verification status is not client-updatable; admin review is required.
+- Only verified partners may read open bookings and create quotes. Quote insertion is owner-bound and quote status begins pending.
+- Booking update grants are limited to booking status/selection fields; quote updates are limited to status. Contact details are restricted to the customer and selected partner.
+- Admin transport verification function still checks legacy `profiles.role='admin'`; this is a compatibility dependency to reconcile with the newer delegated admin permission model.
+- Transport UI uses direct browser Supabase operations, so database RLS and column grants are critical enforcement—not UI checks.
+
+### Employer and job seeker
+
+- `submitJobPost` authenticates the user, sets `employer_id` to that user, and inserts a pending job post. It does **not** call `checkModuleAccess("employer", ...)` or check an employer role membership.
+- The reviewed jobs migration allows authenticated users to create their own draft/pending posts; public readers only see published, in-deadline jobs. The employer module identity was added separately later.
+- **Open policy/product question:** is job posting intended to be open to any authenticated account with admin moderation, or restricted to an approved employer identity? Current action + RLS support the former. If the latter is required, the server action and RLS need coordinated change and regression tests.
+- Job application action authenticates the candidate, fetches a published/non-expired job, and inserts the application with `candidate_id` set to the current user. RLS independently binds the applicant to `auth.uid()` and job state.
+
+### Reseller
+
+- `POST /api/reseller/links` checks the legacy `profiles.role === "reseller"` before calling `create_reseller_link`.
+- This is inconsistent with the membership-based dashboard model. A reseller membership with a non-reseller legacy primary role may see a reseller card but fail link creation. Before changing this, inspect the RPC and payout/attribution invariants; do not replace this with a client-supplied role check.
+
+### Admin seller controls
+
+- Seller permission listing/revocation APIs use delegated `seller_access.read/revoke` capabilities with a legacy `catalog.moderate` fallback.
+- Database functions also validate admin/delegated permission and record audit events.
+- Keep these operations permission-specific; generic `admin` display membership alone must not expose payment, moderation, or seller-grant actions.
+
+## Cross-cutting conclusions
+
+1. Role memberships determine which workspaces can be shown; they are not sufficient authorization for protected business actions.
+2. Module grants are scoped and expiring; preserve the scope and expiry checks.
+3. Identity applications, verified profiles, organization ownership/membership, and resource ownership are separate authorization dimensions.
+4. Dashboard role cards currently used the label “সক্রিয়” for every membership. The implementation branch now says “নির্বাচিত” and explains that selection does not imply verification or special permission.
+5. Legacy primary-role checks remain in at least reseller link creation and transport partner admin verification; a migration to membership-based decisions needs separate server/RPC review.
+6. The job posting and harvest posting rules are currently more permissive than the “role workspace” labels might imply. Confirm product intent before tightening them.
+
+## Canonical role registry implementation in the Phase 1 branch
+
+- `lib/auth/roles.ts` now contains the application-level canonical role catalogue, self-service allow-list, legacy alias normalization, Bengali labels, and workspace destinations.
+- Known read aliases normalized: `transport_provider → transport`, `gardener → rooftop_gardener`.
+- This is a presentation/type utility only. It does not create memberships, change database role values, or authorize an action.
+- Dashboard role membership display now normalizes those aliases and labels the cards “নির্বাচিত”.
+- Existing role-specific route destinations and server-side authorization gates remain unchanged.
+
+## Remaining Phase 0 checks
+
+- [ ] Review remaining role-sensitive API endpoints and all role-related SQL functions/triggers/RLS policies, including reseller payout and harvest update edge cases.
+- [ ] Confirm the intended farmer-only vs authenticated-user harvest posting policy.
+- [ ] Confirm open self-service job posting vs approved-employer-only policy.
+- [ ] Trace transport admin verification through current admin permission model.
+- [ ] Trace every remaining legacy `profiles.role` check, especially reseller, admin, OAuth/post-login, and older admin policies.
+- [ ] Run existing role, API hardening, module access, seller submission, harvest publication, transport, and identity regression scripts in a local checkout/CI environment.
+- [ ] Validate against staging fixtures and real policy behavior before considering any schema/RLS change.
+
+## Safety
+
+No schema, RLS, auth, role grant, production data, or deployment change was made. The canonical role registry and dashboard label change are application-only and remain in draft PR #496. No merge or deployment was performed.
