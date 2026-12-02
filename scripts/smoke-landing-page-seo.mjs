@@ -83,7 +83,7 @@ assert.equal(quality.landingPageReadyForReview(qualityInput), true);
 assert.equal(quality.landingPageReadyForReview({ ...qualityInput, body_markdown: longBody.replace("[BRRI তথ্যসূত্র](https://brri.gov.bd/)", "BRRI") }), false);
 assert.equal(quality.landingPageReadyForReview({ ...qualityInput, noindex: true, meta_title: "", meta_description: "", hero_description: "", body_markdown: "শুধু ত্রিশ শব্দের মতো সংক্ষিপ্ত লেখা দিয়ে noindex draft-ও পরীক্ষা করা যায় এবং প্রয়োজনীয় তথ্য এখানে রাখা হয়েছে। ব্যবহারকারী যেন সহজে পরবর্তী পদক্ষেপ বুঝতে পারেন সেটিও অত্যন্ত গুরুত্বপূর্ণ। প্রয়োজনে সহায়তা নিন।" }), true);
 const adminApi = readFileSync(new URL("../app/api/admin/seo-pages/route.ts", import.meta.url), "utf8");
-const page = readFileSync(new URL("../app/landing/[slug]/page.tsx", import.meta.url), "utf8");
+const page = readFileSync(new URL("../app/landing/[slug]/page.tsx", import.meta.url), "utf8");\nconst framePage = readFileSync(new URL("../app/photo-frame-maker/[slug]/page.tsx", import.meta.url), "utf8");
 const normalizedSources = seo.normalizeLandingSources([
   { label: "BRRI", url: "https://brri.gov.bd/" },
   { label: "Unsafe", url: "javascript:alert(1)" },
@@ -128,12 +128,12 @@ const cms = readFileSync(new URL("../app/admin/seo-pages/seo-pages-client.tsx", 
 assert.match(cms, /SEO \/ AEO Content Checklist/);
 assert.match(cms, /qualityReady/);
 const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
-assert.match(sitemap, /select\("slug,updated_at,canonical_url"\)/);
+assert.match(sitemap, /select\("slug,updated_at,canonical_url,page_type"\)/);
 assert.ok(sitemap.includes("canonical.pathname === `/landing/${page.slug}`") && sitemap.includes("canonical.pathname === `/photo-frame-maker/${page.slug}`"), "only supported canonical landing paths may enter sitemap");
 assert.match(adminApi, /isSafeLandingCanonical/);
 assert.match(adminApi, /Canonical must use AGRIVA/);
 assert.match(page, /resolveLandingCanonical/);
-assert.match(page, /getCmsFramePage/);
+assert.match(framePage, /getCmsFramePage/);\nassert.match(framePage, /buildLandingPageStructuredData/);\nassert.match(framePage, /robots: \{ index: !cms\.noindex, follow: true \}/);\nassert.match(seoAdminUi, /Product landing \/ Frame detail/);
 assert.match(page, /robots:\s*\{\s*index:\s*!page\.noindex,\s*follow:\s*true/);
 assert.match(page, /isSafeLandingCtaUrl/);
 assert.match(page, /Breadcrumb/);
