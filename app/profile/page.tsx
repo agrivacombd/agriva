@@ -14,6 +14,7 @@ import {
   getAgrivaRoleLabelEn,
   isSelfServiceAgrivaRole,
   normalizeAgrivaRole,
+  normalizeLegacyProfileSelfServiceRole,
   type SelfServiceAgrivaRole,
 } from "@/lib/auth/roles";
 
@@ -51,11 +52,7 @@ export default function ProfilePage() {
         const membershipRoles = (data ?? [])
           .map((item) => normalizeAgrivaRole(item.role))
           .filter((role): role is SelfServiceAgrivaRole => role !== null && isSelfServiceAgrivaRole(role));
-        const normalizedLegacyRole = normalizeAgrivaRole(profile?.role);
-        const legacyRole: SelfServiceAgrivaRole =
-          normalizedLegacyRole && isSelfServiceAgrivaRole(normalizedLegacyRole)
-            ? normalizedLegacyRole
-            : "farmer";
+        const legacyRole = normalizeLegacyProfileSelfServiceRole(profile?.role) ?? "farmer";
         if (active) {
           setSelected(Array.from(new Set(membershipRoles.length ? membershipRoles : [legacyRole])));
         }
