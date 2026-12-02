@@ -32,7 +32,7 @@ async function createUser(label, role, fullName) {
   const password = `Local-Plant-Review-${randomUUID()}!aA9`;
   const created = await request("/auth/v1/admin/users", {
     method: "POST", key: serviceKey, token: serviceKey,
-    body: { email, password, email_confirm: true },
+    body: { email, password, email_confirm: true, phone: "+8801700000000", phone_confirm: true },
   });
   assert.ok([200, 201].includes(created.response.status), `Could not create ${label} Auth user: ${created.text}`);
   const id = created.data?.id;
