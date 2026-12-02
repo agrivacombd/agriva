@@ -3,39 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import { Download, ImagePlus, Link2, Share2, Sparkles, Upload, ZoomIn, ZoomOut } from "lucide-react";
 
-type Frame = {
-  id: string;
-  name: string;
-  category: string;
-  label: string;
-  accent: string;
-  tagline: string;
-  bnTitle: string;
-  group: string;
-};
+import { FRAME_CATEGORIES, FRAMES, getFrameById, type Frame } from "./frame-registry";
 
-const FRAMES: Frame[] = [
-  { id: "proud-farmer", name: "Proud Farmer", category: "Farmers & Identity", label: "PROUD FARMER", accent: "#F4B400", tagline: "GROWING WITH PRIDE", bnTitle: "আমি গর্বিত, আমি কৃষক", group: "farmer" },
-  { id: "agri-identity", name: "My Agriculture Identity", category: "Farmers & Identity", label: "MY AGRICULTURE IDENTITY", accent: "#27AE60", tagline: "AGRICULTURE IS MY IDENTITY", bnTitle: "কৃষিই আমার পরিচয়", group: "farmer" },
-  { id: "smart-farmer", name: "Smart Farmer", category: "Farmers & Identity", label: "SMART FARMER", accent: "#F4B400", tagline: "MODERN FARMING, PROSPEROUS BANGLADESH", bnTitle: "আধুনিক কৃষক, সমৃদ্ধ বাংলাদেশ", group: "farmer" },
-  { id: "future-farmer", name: "Farmer of the Future", category: "Farmers & Identity", label: "FARMER OF THE FUTURE", accent: "#27AE60", tagline: "TOMORROW STARTS IN OUR FIELDS", bnTitle: "আগামীর কৃষি, আগামীর সম্ভাবনা", group: "farmer" },
-  { id: "first-harvest", name: "My First Harvest", category: "Harvest & Achievement", label: "MY FIRST HARVEST", accent: "#F4B400", tagline: "THE FRUIT OF MY HARD WORK", bnTitle: "আমার পরিশ্রমের ফসল", group: "harvest" },
-  { id: "harvest-story", name: "My Harvest Story", category: "Harvest & Achievement", label: "MY HARVEST STORY", accent: "#27AE60", tagline: "MY LAND, MY ACHIEVEMENT", bnTitle: "আমার জমি, আমার অর্জন", group: "harvest" },
-  { id: "proud-harvest", name: "Proud Harvest", category: "Harvest & Achievement", label: "PROUD HARVEST", accent: "#F4B400", tagline: "A FARMER'S SMILE, A NATION'S PRIDE", bnTitle: "ফসলের হাসি, কৃষকের গর্ব", group: "harvest" },
-  { id: "plant-lover", name: "Plant Lover", category: "Gardening & Nature", label: "PLANT LOVER", accent: "#27AE60", tagline: "MY LOVE, MY LITTLE GREEN WORLD", bnTitle: "গাছ আমার ভালোবাসা", group: "garden" },
-  { id: "green-garden", name: "My Green Garden", category: "Gardening & Nature", label: "MY GREEN GARDEN", accent: "#27AE60", tagline: "A GREENER WAY OF LIFE", bnTitle: "সবুজে সাজাই জীবন", group: "garden" },
-  { id: "rooftop-garden", name: "My Rooftop Garden", category: "Gardening & Nature", label: "ROOFTOP GARDEN", accent: "#F4B400", tagline: "GREEN TOUCH ABOVE THE CITY", bnTitle: "ছাদবাগানে সবুজের ছোঁয়া", group: "garden" },
-  { id: "nature-lover", name: "Nature Lover", category: "Gardening & Nature", label: "NATURE LOVER", accent: "#27AE60", tagline: "CONNECTED TO NATURE", bnTitle: "প্রকৃতির সঙ্গে আমার বন্ধন", group: "garden" },
-  { id: "agri-entrepreneur", name: "Agri Entrepreneur", category: "Business & Entrepreneurship", label: "AGRI ENTREPRENEUR", accent: "#F4B400", tagline: "GROWING IDEAS INTO IMPACT", bnTitle: "কৃষিই আমার উদ্যোগ", group: "business" },
-  { id: "agri-business", name: "My Agriculture Business", category: "Business & Entrepreneurship", label: "MY AGRICULTURE BUSINESS", accent: "#27AE60", tagline: "BUILDING TOMORROW THROUGH AGRICULTURE", bnTitle: "কৃষিতে গড়ি ভবিষ্যৎ", group: "business" },
-  { id: "nursery-owner", name: "Nursery Owner", category: "Business & Entrepreneurship", label: "NURSERY OWNER", accent: "#F4B400", tagline: "GROWING AND SHARING GREEN DREAMS", bnTitle: "সবুজের স্বপ্ন বিক্রি করি", group: "business" },
-  { id: "future-agriculturist", name: "Future Agriculturist", category: "Education & Innovation", label: "FUTURE AGRICULTURIST", accent: "#27AE60", tagline: "LEARNING TODAY, LEADING TOMORROW", bnTitle: "আমি আগামীর কৃষিবিদ", group: "education" },
-  { id: "agri-student", name: "Agriculture Student", category: "Education & Innovation", label: "AGRICULTURE STUDENT", accent: "#F4B400", tagline: "LEARN • DISCOVER • GROW", bnTitle: "শিখছি, জানছি, এগিয়ে যাচ্ছি", group: "education" },
-  { id: "agri-creator", name: "Agri Creator", category: "Education & Innovation", label: "AGRI CREATOR", accent: "#27AE60", tagline: "SHARING STORIES THAT GROW", bnTitle: "কৃষির গল্প ছড়িয়ে দিই", group: "education" },
-  { id: "smart-agriculture", name: "Smart Agriculture", category: "Education & Innovation", label: "SMART AGRICULTURE", accent: "#F4B400", tagline: "INNOVATION ROOTED IN THE FIELD", bnTitle: "প্রযুক্তির ছোঁয়ায় আধুনিক কৃষি", group: "education" },
-];
-
-const CATEGORIES = ["All Frames", ...Array.from(new Set(FRAMES.map((frame) => frame.category)))];
 const OUTPUTS = [
   { id: "portrait", label: "Portrait", width: 1080, height: 1350, ratio: "4:5" },
   { id: "square", label: "Square", width: 1080, height: 1080, ratio: "1:1" },
@@ -162,7 +131,7 @@ export default function CreativeStudioClient() {
   const [logoReady, setLogoReady] = useState(false);
   const [personal, setPersonal] = useState({ name: "", district: "", upazila: "", identity: "", message: "" });
 
-  const selectedFrame = FRAMES.find((frame) => frame.id === selectedFrameId) ?? FRAMES[0];
+  const selectedFrame = getFrameById(selectedFrameId) ?? FRAMES[0];
   const output = OUTPUTS.find((item) => item.id === outputId) ?? OUTPUTS[0];
   const visibleFrames = useMemo(
     () => selectedCategory === "All Frames" ? FRAMES : FRAMES.filter((frame) => frame.category === selectedCategory),
@@ -171,7 +140,7 @@ export default function CreativeStudioClient() {
 
   useEffect(() => {
     const requestedFrameId = new URLSearchParams(window.location.search).get("frame");
-    const requestedFrame = FRAMES.find((frame) => frame.id === requestedFrameId);
+    const requestedFrame = getFrameById(requestedFrameId);
     if (requestedFrame) {
       setSelectedFrameId(requestedFrame.id);
       setSelectedCategory(requestedFrame.category);
@@ -210,10 +179,19 @@ export default function CreativeStudioClient() {
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
+      const { naturalWidth: width, naturalHeight: height } = image;
+      const pixelCount = width * height;
+      const maxDimension = 12_000;
+      const maxPixels = 40_000_000;
+      if (!width || !height || width > maxDimension || height > maxDimension || !Number.isSafeInteger(pixelCount) || pixelCount > maxPixels) {
+        URL.revokeObjectURL(url);
+        setMessage("This image is too large to edit safely. Choose an image up to 12,000 px per side and 40 megapixels.");
+        return;
+      }
       photoRef.current = image;
       setPhotoUrl(url);
       setPhotoName(file.name);
-      trackStudioEvent("photo_upload", { file_type: file.type });
+      trackStudioEvent("photo_upload", { file_type: file.type, image_width: width, image_height: height });
       setZoom(1);
       setOffset({ x: 0, y: 0 });
       setMessage("Photo ready. Drag the preview or adjust zoom to frame it.");
@@ -262,7 +240,8 @@ export default function CreativeStudioClient() {
       link.href = url;
       link.download = `agriva-creative-studio-${selectedFrame.id}.${format === "png" ? "png" : "jpg"}`;
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
       trackStudioEvent("photo_frame_download", { frame_id: selectedFrame.id, format, output_size: output.id });
       setMessage("Your AGRIVA design has been downloaded.");
     } catch {

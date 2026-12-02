@@ -58,6 +58,8 @@ Do not create separate competing frame IDs in the editor, SEO CMS, embed widget,
 
 ### P1 — Editor stabilization and canonical frame registry
 **Depends on:** P0 green.  
+**Implementation status (2026-12-03):** In progress. First slice centralizes the 18 existing frame definitions and adds decoded-image dimension/pixel-budget validation plus export URL cleanup. Automated source-contract tests are added; real desktop/mobile browser verification remains pending.
+
 **Do in this order:**
 1. Inventory all existing 18 frame IDs, visual outputs, category configs, detail slugs, deep links, optional fields, dimensions and analytics events.
 2. Add one typed registry and automated validation for unique IDs/slugs and valid category/detail references. Preserve IDs, visual output and all existing links.
@@ -189,6 +191,6 @@ If a phase fails, fix and rerun that phase's gates before proceeding. A subseque
 
 ## 7. Immediate next action
 
-1. Finish and inspect all Phase 0 GitHub Actions jobs for `c3ec9fa45f2873360e50b2a03c6cff8ff9f18480`.
-2. If any fail, diagnose and fix only the Phase 0 documentation/CI issue, then rerun.
-3. Once Phase 0 is green, begin P1 inventory and registry design; do not start P2 schema work until the P1 compatibility contract is approved.
+1. Complete P1 inventory, compatibility checks and browser-level editor validation.
+2. Fix any editor regressions and rerun the P1 acceptance gates.
+3. Begin P2 only after the P1 exit gate is green.
