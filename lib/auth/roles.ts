@@ -155,3 +155,13 @@ export function getAgrivaRoleDescription(role: unknown): string | null {
   const canonical = normalizeAgrivaRole(role);
   return canonical ? ROLE_DESCRIPTION_BN[canonical] : null;
 }
+
+/**
+ * Legacy profiles historically used the primary role "reseller" as a seller
+ * persona in the self-service role picker. Keep that compatibility mapping
+ * local to profile migration; reseller membership itself remains distinct.
+ */
+export function normalizeLegacyProfileSelfServiceRole(value: unknown): SelfServiceAgrivaRole | null {
+  const candidate = value === "reseller" ? "seller" : normalizeAgrivaRole(value);
+  return candidate && isSelfServiceAgrivaRole(candidate) ? candidate : null;
+}
