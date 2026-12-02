@@ -7,6 +7,19 @@ DECLARE
   fn record;
   v_count integer := 0;
 BEGIN
+  -- Payment event recording is an internal server-side operation. Keep this
+  -- SECURITY DEFINER RPC unavailable to browser roles while retaining the
+  -- trusted service-role path.
+  IF has_function_privilege('anon',
+       'public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)', 'EXECUTE')
+     OR has_function_privilege('authenticated',
+       'public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role',
+       'public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)', 'EXECUTE')
+  THEN
+    RAISE EXCEPTION 'Payment-event RPC grants must be service_role-only';
+  END IF;
+
   IF has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE')
   THEN
