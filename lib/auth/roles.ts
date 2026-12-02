@@ -42,6 +42,7 @@ export type SelfServiceAgrivaRole = (typeof SELF_SERVICE_ROLES)[number];
 const ROLE_ALIASES: Readonly<Record<string, AgrivaRole>> = {
   transport_provider: "transport",
   gardener: "rooftop_gardener",
+  agronomist: "agriculturist",
 };
 
 const ROLE_HOME: Record<AgrivaRole, string> = {
