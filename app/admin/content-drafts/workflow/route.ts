@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
 import {getEditorialChecks} from "@/lib/content/article-quality";
+import { notifyIndexNowUrls } from "@/lib/seo/indexnow";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const transitions: Record<string, string[]> = {
@@ -108,5 +109,8 @@ export async function PATCH(request: NextRequest) {
 
   if (update.error) return NextResponse.json({ error: "Workflow update failed." }, { status: 500 });
   if (!update.data) return NextResponse.json({ error: "Draft changed; reload and try again." }, { status: 409 });
+  if (current.content_type === "article" && (action === "published" || current.status === "published")) {
+    await notifyIndexNowUrls([`/blog/${update.data.slug}`]);
+  }
   return NextResponse.json({ ok: true, slug: update.data.slug });
 }
