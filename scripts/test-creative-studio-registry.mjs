@@ -23,7 +23,7 @@ test("editor consumes the canonical registry and lookup helper", () => {
   assert.match(editor, /from "\.\/frame-registry"/);
   assert.doesNotMatch(editor, /const FRAMES: Frame\[\] =/);
   assert.match(editor, /FRAME_CATEGORIES\.map/);
-  assert.doesNotMatch(editor, /CATEGORIES\.map/);
+  assert.doesNotMatch(editor, /(^|[^A-Z_])CATEGORIES\.map/);
 });
 
 test("upload validates decoded dimensions and a bounded pixel budget", () => {
