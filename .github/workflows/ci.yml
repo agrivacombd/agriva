@@ -137,6 +137,8 @@ jobs:
         run: npm run test:admin-product-rpc-contract
       - name: Product SEO slug generation, Admin editing and legacy redirect regression test
         run: npm run test:product-slug-management
+      - name: Duplicate contact and calculator route redirect regression test
+        run: npm run test:legacy-marketplace-redirect
       - name: Super Admin operational queue regression test
         run: npm run test:super-admin-operations
       - name: Seller marketplace separation regression test
