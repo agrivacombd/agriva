@@ -23,3 +23,5 @@ For 2026-08-28 to 2026-11-28, connected GA4 reported 59 organic sessions, 27 act
 After a reviewed release, run a consented test checkout in a non-production environment and verify the `purchase` event, transaction ID, item value and currency in GA4 DebugView. Then verify the first real orders in GA4 after sufficient processing time. Do not create test orders or change Production data solely to validate analytics.
 
 The static regression test is part of the existing analytics-instrumentation CI step. It checks that order confirmation is server-backed, replay-safe and still subject to analytics consent.
+
+The COD Meta conversion regression test was aligned to the normalized server-confirmed order ID used by the checkout page. This preserves the existing Meta purchase guard while GA4 adds its own replay-safe event.
