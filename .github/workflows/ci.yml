@@ -381,6 +381,11 @@ jobs:
           cat "$RUNNER_TEMP/agriva-next.log"
           exit 1
 
+      - name: Run AGRIVA Photo Frame Maker desktop and mobile browser acceptance
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: npm run test:creative-studio-browser
+
       - name: Run desktop and mobile browser QA
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
