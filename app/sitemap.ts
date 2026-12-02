@@ -141,6 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/sell-seeds-online`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/krishi-bazar`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/plant-market`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/creative-studio`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/ai`, changeFrequency: "weekly", priority: 0.75 },
     { url: `${base}/jobs`, changeFrequency: "daily", priority: 0.85 },
     { url: `${base}/jobs/cv-builder`, changeFrequency: "monthly", priority: 0.75 },
