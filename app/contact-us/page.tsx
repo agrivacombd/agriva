@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "যোগাযোগ করুন",
-  description: "AGRIVA-র সেবা, কৃষিপণ্য বা ওয়েবসাইট ব্যবহার নিয়ে প্রশ্ন থাকলে ফোন, WhatsApp বা ইমেইলে যোগাযোগ করুন।",
+  description: "AGRIVA অনলাইন-অনলি প্ল্যাটফর্ম। বাংলাদেশজুড়ে ডিজিটাল সেবার বিষয়ে ফোন, WhatsApp বা ইমেইলে যোগাযোগ করুন।",
   alternates: { canonical: "/contact-us" },
 };
 
