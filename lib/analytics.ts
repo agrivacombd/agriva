@@ -12,7 +12,9 @@ export type AnalyticsEventName =
   | "add_to_cart"
   | "sign_up"
   | "purchase"
-  | "calculator_use";
+  | "calculator_use"
+  | "qualify_lead"
+  | "close_convert_lead";
 
 type AnalyticsEventParams = Record<
   string,
