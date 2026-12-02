@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import { Download, ImagePlus, Link2, Share2, Sparkles, Upload, ZoomIn, ZoomOut } from "lucide-react";
 
 type Frame = {
@@ -37,6 +37,7 @@ type OutputId = (typeof OUTPUTS)[number]["id"];
 function drawArtwork(
   canvas: HTMLCanvasElement,
   photo: HTMLImageElement | null,
+  logo: HTMLImageElement | null,
   frame: Frame,
   zoom: number,
   offset: { x: number; y: number },
@@ -96,9 +97,21 @@ function drawArtwork(
   ctx.fillStyle = "#e8f1e8";
   ctx.font = `600 ${Math.round(23 * scale)}px system-ui, sans-serif`;
   ctx.fillText(frame.tagline, Math.round(60 * scale), height - Math.round(83 * scale), width - Math.round(120 * scale));
-  ctx.fillStyle = frame.accent;
-  ctx.font = `900 ${Math.round(34 * scale)}px system-ui, sans-serif`;
-  ctx.fillText("AGRIVA", Math.round(60 * scale), height - Math.round(28 * scale));
+  if (logo) {
+    const logoX = Math.round(58 * scale);
+    const logoY = height - Math.round(59 * scale);
+    const logoWidth = Math.round(142 * scale);
+    const logoHeight = Math.round(35 * scale);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(logoX, logoY, logoWidth + Math.round(16 * scale), logoHeight + Math.round(10 * scale), Math.round(7 * scale));
+    ctx.fill();
+    ctx.drawImage(logo, logoX + Math.round(8 * scale), logoY + Math.round(5 * scale), logoWidth, logoHeight);
+  } else {
+    ctx.fillStyle = frame.accent;
+    ctx.font = `900 ${Math.round(34 * scale)}px system-ui, sans-serif`;
+    ctx.fillText("AGRIVA", Math.round(60 * scale), height - Math.round(28 * scale));
+  }
   ctx.textAlign = "right";
   ctx.fillStyle = "#ffffff";
   ctx.font = `700 ${Math.round(22 * scale)}px system-ui, sans-serif`;
@@ -108,6 +121,7 @@ function drawArtwork(
 export default function CreativeStudioClient() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoRef = useRef<HTMLImageElement | null>(null);
+  const logoRef = useRef<HTMLImageElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ x: number; y: number; offsetX: number; offsetY: number } | null>(null);
   const [photoName, setPhotoName] = useState("");
@@ -130,14 +144,14 @@ export default function CreativeStudioClient() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (canvas) drawArtwork(canvas, photoRef.current, selectedFrame, zoom, offset, output);
+    if (canvas) drawArtwork(canvas, photoRef.current, logoRef.current, selectedFrame, zoom, offset, output);
   }, [selectedFrame, zoom, offset, output, photoUrl]);
 
   useEffect(() => () => {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
   }, [photoUrl]);
 
-  const onFileChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+  const onFileChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -168,7 +182,7 @@ export default function CreativeStudioClient() {
     event.target.value = "";
   }, []);
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!photoRef.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y };
@@ -353,7 +367,7 @@ export default function CreativeStudioClient() {
               ["Can nursery owners promote their plants?", "Yes. Choose a Plant Market frame and upload a photograph of your plants or nursery."],
               ["How can I download my design?", "Choose PNG or JPG and select Download Image. The finished design is exported at the selected dimensions."],
               ["Can I share on WhatsApp?", "Yes. Use Share image on supported devices or open WhatsApp sharing and attach your downloaded design."],
-              ["Does it work on mobile phones?", "Yes. The editor is responsive and works in modern mobile and desktop browsers."],
+              ["What frame categories are available?", "Choose from agriculture, farmer, harvest, plant market, seeds and gardening, smart farming, organic, learning and premium frames."],\n              ["Are my photographs uploaded to AGRIVA?", "No. This editor processes your selected photograph locally in your browser and does not send it to AGRIVA servers."],\n              ["Does it work on mobile phones?", "Yes. The editor is responsive and works in modern mobile and desktop browsers."],
             ].map(([question, answer]) => <article key={question}><h3 className="font-bold text-emerald-900">{question}</h3><p className="mt-2 text-sm leading-7 text-slate-600">{answer}</p></article>)}
           </div>
         </div>
