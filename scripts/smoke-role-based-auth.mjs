@@ -8,9 +8,18 @@ import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 
 const read = (path) => readFileSync(path, "utf8");
+const roleRegistry = read("lib/auth/roles.ts");
 const signupPage = read("app/signup/page.tsx");
 const signup = read("components/auth/SignupExperience.tsx");
 assert.match(signupPage, /SignupExperience/, "Signup route must render the actual shared signup form");
+assert.match(roleRegistry, /export const AGRIVA_ROLES = \[/, "canonical role catalogue must exist");
+assert.match(roleRegistry, /export const SELF_SERVICE_ROLES = \[/, "self-service roles must be explicitly allow-listed");
+assert.match(roleRegistry, /transport_provider: "transport"/, "legacy transport alias must normalize");
+assert.match(roleRegistry, /gardener: "rooftop_gardener"/, "legacy gardener alias must normalize");
+assert.match(roleRegistry, /export function normalizeAgrivaRole/, "role normalization must be centralized");
+assert.match(roleRegistry, /export function isSelfServiceAgrivaRole/, "self-service role membership must be explicit");
+assert.match(dashboard, /normalizeAgrivaRole\(item\.role\)/, "dashboard must normalize stored role aliases");
+assert.match(dashboard, />নির্বাচিত<\/span>/, "dashboard must not imply selected role means verified access");
 const login = read("app/login/page.tsx");
 const dashboard = read("app/dashboard/page.tsx");
 const moduleAccess = read("lib/authz/module-access.ts");
