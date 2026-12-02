@@ -59,7 +59,7 @@ test("desktop and mobile Playwright acceptance is wired into CI", () => {
   const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   assert.ok(browserQa.includes("desktop with real PNG/JPG exports"));
   assert.ok(browserQa.includes("mobile with real PNG/JPG exports"));
-  assert.match(browserQa, /Input\\.dispatchTouchEvent/);
-  assert.match(browserQa, /sharp\\(/);
+  assert.ok(browserQa.includes("Input.dispatchTouchEvent"));
+  assert.ok(browserQa.includes("sharp("));
   assert.match(workflow, /npm run test:creative-studio-browser/);
 });
