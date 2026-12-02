@@ -204,3 +204,51 @@ Do not ship a broad usability redesign until:
 4. Implement homepage/navigation language simplification.
 5. Standardize the five highest-use forms.
 6. Run mobile and rural-user usability testing before release.
+
+
+## 9. Public browser audit — observed 2 December 2026
+
+**Method:** Read-only review of 13 public URLs at desktop 1440px and mobile 390px. No account creation/login, form submission, upload, cart, checkout, payment, cookie acceptance, or content creation. Opening the mobile menu was the only UI-state interaction.
+
+### Confirmed browser findings
+
+| Priority | URL / evidence | User impact | Recommended change |
+|---|---|---|---|
+| P0 | [Marketplace](https://agriva.com.bd/marketplace): fixed privacy panel about 366×319px on a 390px viewport; sticky header, category bar and bottom nav can also be present | Overlay competes with product actions and navigation | Replace with compact dismissible Bangla banner; verify stacking on catalog/product/seller pages |
+| P0 | [Sell on Plant Market](https://agriva.com.bd/sell-on-plant-market), homepage “বিক্রি শুরু করুন”, “ফসল বিক্রি”, Marketplace and Plant Market seller paths lead to separate journeys | Farmer cannot tell which seller route matches crops, goods, seeds, plants | Present three explicit choices: “ফসল বিক্রি”, “বীজ/পণ্য বিক্রি”, “গাছ/চারা বিক্রি”; each with checklist and one CTA |
+| P0 | [Buyer Demands](https://agriva.com.bd/buyer-demands) remains at “চাহিদা লোড হচ্ছে...” with dash counts; [Farms](https://agriva.com.bd/farms) shows “Loading your farm workspace…” beside “My farms 0” | User cannot tell slow network, empty result, or broken page apart | Add timeout, plain Bangla status, retry button, and explicit empty state |
+| P1 | Mixed labels include “Add to Cart”, “Buy Now”, “Custom”, “Seller Dashboard”, “Plant Cart”, “Marketplace Seller”, “CV Builder”, “Cookie Policy”; some controls are 11–12px | Low-confidence readers may not understand actions; small labels are hard to read | Translate action labels; use 14–16px minimum for controls and 16px for task instructions |
+| P1 | Duplicate global search forms and nameless file inputs for image search; on mobile a header search submit can be effectively 1×1px while the visible search is elsewhere | Search affordance is inconsistent and may be inaccessible | Keep one named search field; make image search a clearly explained optional action |
+| P1 | [Plant Market](https://agriva.com.bd/plant-market/cart) uses a separate Plant Cart while global cart is [ /cart ](https://agriva.com.bd/cart) | Users may lose track of their purchases | Unify carts, or clearly explain the separation before adding items |
+| P1 | [Signup](https://agriva.com.bd/signup) shows eight role cards before account action; inspected account fields had blank name attributes and form method GET | Too much choice before signup; GET can expose credentials in URL if native submission is used | Ask minimum account details first, defer role selection, require consent in UI and validation, use POST and named fields |
+
+### Strengths confirmed
+
+- Public pages are strongly Bengali and the 390px samples had no horizontal overflow.
+- Product details show useful quantity, unit, stock, subtotal and delivery charge information. Example: [Black Rice Seed](https://agriva.com.bd/marketplace/black-rice-seeds) shows ৳500/kg, 96kg stock and ৳135 delivery for one kg.
+- Key mobile tap targets were generally around 40–56px.
+- Mobile menu has direct login and registration links.
+- Contact page exposes phone, WhatsApp and email support and warns users not to send passwords, OTPs or full card details.
+- Homepage offers a broad set of services, though the number of choices should be reduced for first-time users.
+
+### URLs visited
+
+- [Homepage](https://agriva.com.bd/)
+- [Plant Market](https://agriva.com.bd/plant-market)
+- [Marketplace](https://agriva.com.bd/marketplace)
+- [Sell on Plant Market](https://agriva.com.bd/sell-on-plant-market)
+- [Sell Harvest](https://agriva.com.bd/sell-harvest)
+- [Contact](https://agriva.com.bd/contact-us)
+- [Login](https://agriva.com.bd/login)
+- [Signup](https://agriva.com.bd/signup)
+- [Buyer Demands](https://agriva.com.bd/buyer-demands)
+- [Farms](https://agriva.com.bd/farms)
+- [Black Rice Seed](https://agriva.com.bd/marketplace/black-rice-seeds)
+- [Costus Igneus](https://agriva.com.bd/plant-market/costus-igneus-24b08b2c)
+- [Marketplace seed category](https://agriva.com.bd/marketplace/seed)
+- [Plant Cart](https://agriva.com.bd/plant-market/cart)
+- [Global Cart](https://agriva.com.bd/cart)
+
+### Revised audit limitations
+
+The public browser pass is now complete, but authenticated workflows remain untested: login, signup submission, OTP, uploads, cart, checkout, payment, seller applications, farm creation, and posting forms. There was no physical low-end Android device, screen-reader session, keyboard-only session, or throttled-network test. Browser findings above are reproducible public-page observations; source-level observations elsewhere in this document remain to be verified against the live UI where noted.
