@@ -47,9 +47,6 @@ export async function PUT(request: NextRequest) {
   if (!validModule(selectedModule) || !draftData || typeof draftData !== "object" || Array.isArray(draftData)) {
     return NextResponse.json({ error: "Invalid draft details" }, { status: 400 });
   }
-  const pilot = await getSellerPilotAccess(supabase, selectedModule);
-  if (pilot.error) return NextResponse.json({ error: "Seller Pilot access could not be verified" }, { status: 503 });
-  if (!pilot.data?.allowed) return NextResponse.json({ error: "এই Seller module-এ Pilot invitation প্রয়োজন।" }, { status: 403 });
   if (JSON.stringify(draftData).length > 24000) {
     return NextResponse.json({ error: "Draft is too large. Shorten the text and save again." }, { status: 413 });
   }
@@ -69,9 +66,6 @@ export async function DELETE(request: NextRequest) {
 
   const selectedModule = request.nextUrl.searchParams.get("module") || "";
   if (!validModule(selectedModule)) return NextResponse.json({ error: "Invalid verification module" }, { status: 400 });
-  const pilot = await getSellerPilotAccess(supabase, selectedModule);
-  if (pilot.error) return NextResponse.json({ error: "Seller Pilot access could not be verified" }, { status: 503 });
-  if (!pilot.data?.allowed) return NextResponse.json({ error: "এই Seller module-এ Pilot invitation প্রয়োজন।" }, { status: 403 });
 
   const { error } = await supabase.from("module_access_application_drafts")
     .delete().eq("user_id", user.id).eq("module", selectedModule);
