@@ -172,3 +172,27 @@ The transport admin RPC is security-definer and explicitly revokes public/anon e
 - [ ] Trace every API and admin UI entry point for payout approval/completion and transport review; confirm the required capability strings and seed grants.
 - [ ] Add focused tests for reseller membership vs legacy primary-role mismatch, duplicate payout reservation, partial settlement, payout state ordering, delegated transport reviewer denial/allow behavior, and audit event creation.
 - [ ] Confirm staging deployed migration history matches the repository before any function or policy migration is authored.
+
+
+## High-priority migration-chain concern: payout RPC wrappers
+
+A sequential source review found a specific item that must be treated as a release blocker until reconciled against the target database:
+
+- `016_payout_settlement.sql` defines public `approve_commission_payout(uuid)` and `complete_commission_payout(uuid,text)` as SECURITY DEFINER functions and grants execution to authenticated users. The original `complete` implementation accepts both `approved` and `requested`, and auto-approves a requested payout before marking it paid.
+- `20261105190000_enforce_financial_admin_capabilities.sql` creates new private functions that require `payouts.approve` and `payouts.complete`, with a stricter approved-before-paid transition and partial commission allocation.
+- However, the inspected migration text only creates/revokes/grants the **private** functions. It says existing public RPC signatures are wrappers, but the inspected migration does not itself replace the public functions with SQL wrappers that call those private functions.
+- The earlier `20261021205215_secure_definer_rpc_permissions.sql` only adjusts EXECUTE grants on the public functions; it does not replace their bodies.
+- The later `20261201180352_harden_security_definer_api_grants.sql` does not mention the payout functions in its explicit grant section.
+
+**Interpretation:** the repository migration chain does not visibly prove that the public authenticated RPC entry points route through the newer private capability-checked implementations. The old public functions may therefore remain callable with their older `is_admin()` check and older state transition. This is a source-chain concern, not a claim about the live database: inspect `pg_proc` definitions, function owners, SECURITY DEFINER flags, ACLs, and migration history in staging before deciding actual exposure.
+
+Also, `20261105190000` seeds `commissions.approve` and `payouts.complete` for `super_admin`, but does not seed `payouts.approve` in that INSERT. The later inspected admin hardening migration seeds seller-access capabilities only. Confirm whether `payouts.approve` is granted by another migration or whether the intended approval capability is unavailable to the default super-admin role.
+
+**Required remediation plan (not applied):**
+1. Inspect deployed function definitions and grants in a read-only staging session.
+2. If confirmed, create explicit public SQL wrapper functions that delegate to the private capability-checked functions, revoke old direct paths, and preserve only intended authenticated/service-role execution.
+3. Decide and seed `payouts.approve` only for the intended admin role(s), with audit coverage.
+4. Add SQL regression tests: non-admin denied; delegated reviewer with approve capability can approve; completion-only capability cannot approve; approval-only capability cannot complete; requested payout cannot be marked paid directly; duplicate/partial payouts cannot over-allocate.
+5. Test transaction rollback and concurrent requests before production approval.
+
+No migration or payout function was changed in this branch.
