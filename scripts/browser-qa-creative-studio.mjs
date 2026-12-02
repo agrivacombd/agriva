@@ -173,7 +173,9 @@ test("static frame detail breadcrumb and JSON-LD describe the same route", async
   try {
     const response = await page.goto(`${baseURL}/photo-frame-maker/proud-farmer-frame`, { waitUntil: "networkidle" });
     assert.ok(response?.ok(), "detail route should load");
-    const visible = await page.locator('nav[aria-label="Breadcrumb"]').innerText();
+    const breadcrumb = page.locator('nav[aria-label="Breadcrumb"]');
+    const visible = await breadcrumb.innerText();
+    const links = await breadcrumb.locator("a").evaluateAll((nodes) => nodes.map((node) => node.href));
     const breadcrumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
       nodes.map((node) => JSON.parse(node.textContent || "{}")).filter((item) => item["@type"] === "BreadcrumbList")
     );
@@ -182,8 +184,9 @@ test("static frame detail breadcrumb and JSON-LD describe the same route", async
     assert.match(visible, /Proud Farmer/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     assert.equal(breadcrumbs[0].itemListElement.at(-1).item, canonical);
-    assert.equal(breadcrumbs[0].itemListElement[1].item, `${baseURL}/photo-frame-maker`);
-    const visibleLeaf = await page.locator('nav[aria-label="Breadcrumb"] [aria-current="page"]').innerText();
+    assert.equal(breadcrumbs[0].itemListElement[0].item, links[0]);
+    assert.equal(breadcrumbs[0].itemListElement[1].item, links[1]);
+    const visibleLeaf = await breadcrumb.locator(' [aria-current="page"]').innerText();
     assert.equal(breadcrumbs[0].itemListElement.at(-1).name, visibleLeaf);
   } finally {
     await browser.close();
