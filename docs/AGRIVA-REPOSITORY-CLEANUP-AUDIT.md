@@ -34,6 +34,15 @@ In `components/site/SiteChrome.tsx`:
 
 No protected route implementation, user data, API, database migration, or production deployment was changed. The cleanup branch adds permanent redirects for the two redundant utility routes described below.
 
+## Seller landing-page audit
+
+Detailed findings: [AGRIVA-SELLER-LANDING-PAGE-AUDIT.md](./AGRIVA-SELLER-LANDING-PAGE-AUDIT.md).
+
+- Inspected all seven seller-intent routes, the seller-intent content registry, sitemap policy, shared landing-page component, and seller application forms.
+- Confirmed four seller-intent pages are indexable and three broad seller-intent pages are intentionally noindex and excluded from the sitemap.
+- Confirmed the shared landing-page component and shared seller application form already avoid duplicated implementations.
+- **No seller landing page or seller component was proven to be an exact duplicate. No seller route or component was deleted.** Distinct harvest, Marketplace, Plant Market, dealer, seed, and wholesale journeys are preserved.
+
 ## Duplicate candidates — audit only, no deletion approved
 
 | Candidate | Initial finding | Next verification |
@@ -65,6 +74,7 @@ No protected route implementation, user data, API, database migration, or produc
 - [ ] ESLint passes.
 - [ ] Responsive desktop/mobile browser QA passes.
 - [ ] All nine protected URLs return expected content.
+- [x] Seller landing-page and seller component audit completed; no unproven seller deletions made.
 - [ ] Remaining duplicate route and dependency audit completed.
 - [ ] SEO redirect/canonical review completed.
 - [ ] Duplicate-route redirect smoke test passes in CI.
