@@ -8,7 +8,7 @@ export type FrameLandingConfig = {
   intro: string;
   audience: string;
   useCases: string[];
-  templates: { name: string; bangla: string; note: string }[];
+  templates: { name: string; bangla: string; note: string; detailSlug?: string }[];
   faqs: { q: string; a: string }[];
   keywords: string[];
   featuredFrameId?: string;
@@ -61,7 +61,7 @@ export default function FrameCategoryLanding({ config }: { config: FrameLandingC
                   <span className="mt-5 text-[10px] font-bold tracking-wider">GROWING LIFE. SHAPING THE FUTURE.</span>
                   <span className="mt-1 text-[10px]">AGRIVA.com.bd</span>
                 </div>
-                <div className="p-4"><h3 className="font-extrabold">{item.name}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{item.note}</p></div>
+                <div className="p-4"><h3 className="font-extrabold">{item.name}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{item.note}</p>{item.detailSlug && <TrackedStudioLink href={`/photo-frame-maker/${item.detailSlug}`} className="mt-3 inline-flex text-xs font-extrabold text-emerald-800 underline underline-offset-4">Frame details & create →</TrackedStudioLink>}</div>
               </article>)}
             </div>
           </section>
