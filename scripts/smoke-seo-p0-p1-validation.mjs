@@ -32,7 +32,7 @@ assert.match(sitemap, /from\("crop_health_feed"\)[\s\S]*?\.order\("slug", \{ asc
 assert.doesNotMatch(sitemap.match(/from\("crop_health_feed"\)[\s\S]*?;\n\s*\}/)?.[0] ?? "", /\.limit\(1000\)/,
   "Crop-health sitemap must not silently truncate at 1,000 rows");
 assert.match(sitemap, /Promise\.allSettled/);
-assert.match(sitemap, /Sitemap section ${name} unavailable/,
+assert.ok(sitemap.includes("Sitemap section ${name} unavailable"),
   "Optional sitemap section failures must be observable in logs");
 
 // Private My Farm workspace remains reachable in navigation but not indexable.
