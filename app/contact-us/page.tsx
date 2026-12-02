@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "যোগাযোগ করুন",
-  description: "AGRIVA-র সেবা, কৃষিপণ্য বা ওয়েবসাইট ব্যবহার নিয়ে প্রশ্ন থাকলে ফোন, WhatsApp বা ইমেইলে যোগাযোগ করুন।",
+  description: "AGRIVA অনলাইন-অনলি প্ল্যাটফর্ম। বাংলাদেশজুড়ে ডিজিটাল সেবার বিষয়ে ফোন, WhatsApp বা ইমেইলে যোগাযোগ করুন।",
   alternates: { canonical: "/contact-us" },
 };
 
@@ -21,7 +21,7 @@ export default function ContactUsPage() {
           <Link href="/" className="text-sm font-semibold text-emerald-100 transition hover:text-white">← AGRIVA হোম</Link>
           <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">আমরা সাহায্য করতে প্রস্তুত</p>
           <h1 className="mt-3 text-3xl font-black sm:text-5xl">যোগাযোগ করুন</h1>
-          <p className="mt-5 max-w-2xl leading-8 text-emerald-50/90">AGRIVA-র কোনো ফিচার, কৃষিপণ্য, মার্কেটপ্লেস বা ওয়েবসাইট ব্যবহার নিয়ে প্রশ্ন আছে? নিচের সুবিধাজনক মাধ্যমটি বেছে নিয়ে আমাদের সঙ্গে যোগাযোগ করুন।</p>
+          <p className="mt-5 max-w-2xl leading-8 text-emerald-50/90">AGRIVA একটি অনলাইন-অনলি প্ল্যাটফর্ম। বাংলাদেশজুড়ে ওয়েবসাইট, ফোন, WhatsApp ও ইমেইলের মাধ্যমে যোগাযোগ করুন; আমাদের কোনো walk-in দোকান বা জনসাধারণের জন্য অফিস নেই। পণ্য ডেলিভারি ও নির্দিষ্ট সেবার প্রাপ্যতা অর্ডার, বিক্রেতা ও গন্তব্য অনুযায়ী নিশ্চিত করা হয়।</p>
         </header>
         <div className="px-6 py-8 sm:px-10 sm:py-10">
           <h2 className="text-xl font-extrabold">যোগাযোগের মাধ্যম</h2>
