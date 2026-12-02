@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSellerPilotAccess } from "@/lib/seller-verification/pilot-access";
 import { isSellerEvidenceType } from "@/lib/seller-verification/catalog";
 
 export const runtime = "nodejs";
@@ -29,10 +30,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   }
 
   const { data: application, error: applicationError } = await supabase.from("module_access_applications")
-    .select("id,status,applicant_data").eq("id", id).eq("user_id", user.id).maybeSingle();
+    .select("id,module,status,applicant_data").eq("id", id).eq("user_id", user.id).maybeSingle();
   if (applicationError || !application || application.status === "withdrawn") {
     return NextResponse.json({ error: "Application could not be found" }, { status: 404 });
   }
+  const pilot = await getSellerPilotAccess(supabase, application.module);
+  if (pilot.error) return NextResponse.json({ error: "Seller Pilot access could not be verified" }, { status: 503 });
+  if (!pilot.data?.allowed) return NextResponse.json({ error: "এই Seller module-এ Pilot invitation প্রয়োজন।" }, { status: 403 });
 
   const current = application.applicant_data as Record<string, unknown>;
   const currentPaths = Array.isArray(current.evidence_paths) ? current.evidence_paths : [];
