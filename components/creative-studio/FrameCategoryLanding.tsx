@@ -63,7 +63,7 @@ export default function FrameCategoryLanding({ config }: { config: FrameLandingC
                   <span className="mt-1 text-[10px]">AGRIVA.com.bd</span>
                 </div>
                 <div className="p-4"><h3 className="font-extrabold">{registeredFrame?.name || item.name}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{item.note}</p>{registeredFrame && <TrackedStudioLink href={`/photo-frame-maker?frame=${encodeURIComponent(registeredFrame.id)}#studio-editor`} className="mt-3 mr-3 inline-flex text-xs font-extrabold text-emerald-800 underline underline-offset-4">Use this frame →</TrackedStudioLink>}{item.detailSlug && <TrackedStudioLink href={`/photo-frame-maker/${item.detailSlug}`} className="mt-3 inline-flex text-xs font-extrabold text-emerald-800 underline underline-offset-4">Frame details & create →</TrackedStudioLink>}</div>
-              </article>)}
+              </article>; })}
             </div>
           </section>
           <section className="rounded-2xl border border-emerald-100 bg-white p-5 sm:p-7">
