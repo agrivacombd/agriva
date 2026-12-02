@@ -310,6 +310,16 @@ try {
   await sellerPage.reload({ waitUntil: "domcontentloaded" });
   await sellerPage.getByText("Admin note: Please clarify the source declaration for this application.", { exact: true }).waitFor({ timeout: 15000 });
   await sellerPage.getByRole("button", { name: "সংশোধন করে আবার জমা দিন" }).click();
+  // startCorrection restores the application into the four-step form via React state.
+  // Wait for that asynchronous hydration before advancing, otherwise the browser
+  // can click through empty required fields and remain on step one.
+  await sellerPage.waitForFunction(() => {
+    const form = document.querySelector("form");
+    const name = form?.querySelector('input[name="contactName"]');
+    const phone = form?.querySelector('input[name="contactPhone"]');
+    const source = form?.querySelector('textarea[name="sourceDeclaration"]');
+    return Boolean(name?.value && phone?.value && source?.value);
+  }, { timeout: 15000 });
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
