@@ -47,7 +47,9 @@ async function createUser(label, role, fullName) {
   });
   assert.equal(confirmed.response.status, 200, `Could not confirm ${label} fixture phone: ${confirmed.text}`);
   assert.ok(confirmed.data?.phone_confirmed_at, `${label} fixture phone must be confirmed by isolated Auth`);
-  assert.equal(confirmed.data?.phone, authPhone, `${label} fixture Auth phone must match the verified phone`);
+  const returnedPhone = String(confirmed.data?.phone || "");
+  const normalizedReturnedPhone = returnedPhone.startsWith("+") ? returnedPhone : returnedPhone.startsWith("8801") ? `+${returnedPhone}` : returnedPhone;
+  assert.equal(normalizedReturnedPhone, authPhone, `${label} fixture Auth phone must match the verified phone after E.164 normalization`);
   assert.match(id || "", /^[0-9a-f-]{36}$/i, "Auth did not return a user UUID");
 
   const profile = await request("/rest/v1/profiles", {
