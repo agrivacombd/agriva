@@ -47,6 +47,11 @@ export default async function LessonPage({ params }: Props) {
       {"@type":"ListItem",position:1,name:"AGRIVA",item:site+"/"},
       {"@type":"ListItem",position:2,name:"কৃষি শেখার কেন্দ্র",item:site+"/learn"},
       {"@type":"ListItem",position:3,name:lesson.title,item:url}]},
+    ...(lesson.faqs?.length ? [{
+      "@type":"FAQPage","@id":url+"#faq",mainEntity:lesson.faqs.map((faq)=>({
+        "@type":"Question",name:faq.question,acceptedAnswer:{"@type":"Answer",text:faq.answer}
+      }))
+    }] : []),
   ]};
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
