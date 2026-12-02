@@ -183,7 +183,7 @@ export default function BuyerDemandBoard() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login?next=%2Fbuyer-demands"); return; }
     if (priceType === "fixed" && (!targetPrice || Number(targetPrice) <= 0)) { setNotice("নির্দিষ্ট দাম দিলে প্রতি এককের সঠিক দাম লিখুন।"); return; }
-if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
+    if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
     if (needMode === "date_range" && (!needStartDate || !needEndDate || needStartDate < todayBD() || needStartDate > needEndDate)) { setNotice("সময়সীমার শুরু ও শেষ তারিখ সঠিকভাবে দিন।"); return; }
     if (responseDeadline && responseDeadline < todayBD()) { setNotice("আগ্রহ জানানোর শেষ তারিখ আজ বা ভবিষ্যতের হতে হবে।"); return; }
     setBusy(true);
@@ -195,7 +195,7 @@ if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNo
       need_start_date: needMode === "date_range" ? needStartDate : null,
       need_end_date: needMode === "date_range" ? needEndDate : null,
       response_deadline: responseDeadline || null, allow_partial: allowPartial, notes: notes.trim(),
-status: "active",
+      status: "active",
     });
     setBusy(false);
     if (error) { setNotice("চাহিদা পোস্ট করা যায়নি। তথ্যগুলো যাচাই করে আবার চেষ্টা করুন।"); return; }
@@ -295,9 +295,9 @@ status: "active",
               {needMode === "specific_date" && <label className={labelClass}>পণ্য লাগার তারিখ<input className={inputClass} type="date" min={todayBD()} required value={needDate} onChange={(e) => setNeedDate(e.target.value)} /></label>}
               {needMode === "date_range" && <><label className={labelClass}>সময়সীমা শুরু<input className={inputClass} type="date" min={todayBD()} required value={needStartDate} onChange={(e) => setNeedStartDate(e.target.value)} /></label><label className={labelClass}>সময়সীমা শেষ<input className={inputClass} type="date" min={needStartDate || todayBD()} required value={needEndDate} onChange={(e) => setNeedEndDate(e.target.value)} /></label></>}
               <label className={labelClass}>আগ্রহ জানানোর শেষ তারিখ (ঐচ্ছিক)<input className={inputClass} type="date" min={todayBD()} value={responseDeadline} onChange={(e) => setResponseDeadline(e.target.value)} /></label>
-phone input            </div>
+            </div>
             <label className="mt-4 flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} className="mt-1 h-4 w-4 accent-emerald-700" /><span><strong>আংশিক সরবরাহ চলবে</strong><span className="block text-slate-500">একজন কৃষকের কাছে পুরো পরিমাণ না থাকলেও আগ্রহ জানাতে পারবেন।</span></span></label>
-phone toggle            <label className={labelClass + " mt-4"}>অতিরিক্ত শর্ত / পণ্যের মান<textarea className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={3} placeholder="যেমন: শুকনা ও পরিষ্কার হতে হবে, একবারে বা কয়েক ধাপে সরবরাহ চলবে" /></label>
+            <label className={labelClass + " mt-4"}>অতিরিক্ত শর্ত / পণ্যের মান<textarea className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={3} placeholder="যেমন: শুকনা ও পরিষ্কার হতে হবে, একবারে বা কয়েক ধাপে সরবরাহ চলবে" /></label>
             <div className="mt-5 flex flex-wrap gap-3"><button disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white disabled:opacity-60" type="submit">{busy ? "পোস্ট হচ্ছে..." : "চাহিদা প্রকাশ করুন"}</button><button type="button" onClick={() => setShowForm(false)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600">বাতিল</button></div>
           </form>
         )}
