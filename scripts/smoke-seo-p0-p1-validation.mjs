@@ -71,11 +71,11 @@ assert.doesNotMatch(serialized, /</, "Serialized JSON-LD must not contain raw le
 assert.equal(JSON.parse(serialized).name, "</script><script>alert(1)</script>",
   "Escaped JSON-LD must remain valid JSON and preserve the original text");
 for (const [name, source] of [
-  ["layout.tsx", layout],
-  ["Marketplace product page", marketplaceProduct],
-  ["Plant Market product page", plantProduct],
-  ["blog article page", blogArticle],
-  ["job schema helper", jobSeo],
+  ["app/layout.tsx", layout],
+  ["app/marketplace/[productId]/page.tsx", marketplaceProduct],
+  ["app/plant-market/[slug]/page.tsx", plantProduct],
+  ["app/blog/[slug]/page.tsx", blogArticle],
+  ["lib/jobs/seo.ts", jobSeo],
 ]) {
   const result = ts.transpileModule(source, {
     fileName: name,
