@@ -277,7 +277,20 @@ export default function SiteChrome() {
                 {link.label}
               </Link>
             ))}
-
+            {!english && (
+              <details className="group relative">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                  আরও সেবা <ChevronDown size={14} className="ml-1 transition group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="absolute left-0 top-full z-20 mt-2 grid w-64 gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  {serviceLinks.map((link) => (
+                    <Link key={link.href} href={link.href} className="flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900">
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            )}
           </nav>
         </div>
 
