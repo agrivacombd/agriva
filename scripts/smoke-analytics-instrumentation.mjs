@@ -36,7 +36,7 @@ const eventBlock = (name) => {
 const leadEventBlocks = ["qualify_lead", "close_convert_lead"].map(eventBlock);
 assert.ok(leadEventBlocks.every(Boolean), "Both lead lifecycle events must have explicit safe payloads");
 for (const eventBlock of leadEventBlocks) {
-  assert.doesNotMatch(eventBlock, /contact_phone|farmerPhone|message:|notes:|email|address:/i,
+  assert.doesNotMatch(eventBlock, /contact_phone|farmerPhone|message:|notes:|email|address:|lead_id|crop_name|district|quantity|unit:/i,
     "Lead analytics must never include contact details or free-text fields");
 }
 assert.match(helper, /Never pass names, phone numbers, addresses, email addresses/, "Analytics helper must document PII exclusion");
