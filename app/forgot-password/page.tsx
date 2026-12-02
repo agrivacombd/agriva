@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
       </div>
       {method === "email" ? <>
         <p className="mt-5 text-sm leading-6 text-[#66776a]">{bn ? "আপনার অ্যাকাউন্টের ইমেইল দিন। রিসেট করার নির্দেশনা পাঠিয়ে দেব।" : "Enter your account email and we'll send reset instructions."}</p>
-        <form onSubmit={submit} className="mt-5 space-y-4">
+        <form onSubmit={submit} aria-label={bn ? "পাসওয়ার্ড রিকভারি ফর্ম" : "Password recovery form"} className="mt-5 space-y-4">
           <label className="block text-sm font-semibold">{bn ? "ইমেইল ঠিকানা" : "Email address"}<input className="mt-2 w-full rounded-xl border border-[#dce5da] bg-[#fcfdfb] px-4 py-3.5 font-normal outline-none focus:border-[#438253] focus:ring-4 focus:ring-[#438253]/10" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required/></label>
           <button disabled={busy} className="w-full rounded-xl bg-[#1c6338] px-5 py-4 font-bold text-white transition hover:bg-[#164f2d] disabled:opacity-60">{busy ? (bn ? "পাঠানো হচ্ছে…" : "Sending…") : (bn ? "রিসেট লিংক পাঠান" : "Send reset link")}</button>
           {message && <p role="status" aria-live="polite" className={`rounded-xl px-4 py-3 text-sm leading-6 ${error ? "bg-red-50 text-red-700" : "bg-[#eef7ec] text-[#245d36]"}`}>{message}</p>}
