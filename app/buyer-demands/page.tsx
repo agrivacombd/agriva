@@ -1,6 +1,45 @@
 import type { Metadata } from "next";
 import BuyerDemandBoard from "@/components/marketplace/BuyerDemandBoard";
 
+const buyerDemandFaqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "কোন চাহিদায় আগ্রহ জানানো উপযুক্ত?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "ফসল ও জাত, পরিমাণ, জেলা, দর নির্ধারণের ধরন, সরবরাহের সময় এবং পরিবহনের শর্ত আপনার সক্ষমতার সঙ্গে মিলিয়ে নিন। আংশিক সরবরাহ গ্রহণ করা হবে কি না, সেটিও পোস্টে দেখে নিন।",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "কৃষক কীভাবে নিজের প্রস্তাব পাঠাবেন?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "লগইন করে একটি সক্রিয় চাহিদা বেছে নিন। আপনার কাছে থাকা পরিমাণ, একক, প্রস্তাবিত দাম, সরবরাহের তারিখ ও অবস্থান দিন। যোগাযোগের নম্বর দিতে হলে সেটি শেয়ার করার সম্মতিও দিতে হবে।",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "ক্রেতার ফোন নম্বর কি সবার জন্য দেখা যায়?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "না। প্রকাশ্য চাহিদার তালিকায় ক্রেতার ব্যক্তিগত ফোন নম্বর দেখানো হয় না। কৃষক নিজের নম্বর শেয়ারে সম্মতি দিয়ে আগ্রহ পাঠালে ক্রেতা সেই প্রস্তাবের মাধ্যমে যোগাযোগ করতে পারেন।",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "চাহিদা পূরণ হলে কী করতে হবে?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "চাহিদার মালিক নিজের পোস্ট থেকে সেটি পূরণ হয়েছে হিসেবে চিহ্নিত করতে পারেন। এতে অন্য বিক্রেতারা বুঝতে পারবেন যে ওই চাহিদায় আর প্রস্তাব পাঠানোর সুযোগ নেই।",
+      },
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   title: "ক্রেতার চাহিদা",
   description: "ক্রেতারা কী ফসল, কত পরিমাণ, কোথায় ও কবে চান তা দেখুন। আপনার কাছে ফসল থাকলে আগ্রহ জানান এবং সরাসরি যোগাযোগ করুন।",
@@ -9,6 +48,7 @@ export const metadata: Metadata = {
 
 export default function BuyerDemandsPage() {
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buyerDemandFaqJsonLd).replace(/</g, "\\u003c") }} />
     <BuyerDemandBoard />
     <section className="mx-auto max-w-5xl space-y-6 px-4 pb-12 text-slate-800 sm:px-6">
       <article className="rounded-2xl border border-emerald-100 bg-white p-5 sm:p-7">
