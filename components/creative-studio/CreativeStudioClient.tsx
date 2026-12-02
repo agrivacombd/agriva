@@ -367,7 +367,7 @@ export default function CreativeStudioClient() {
             <div className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between"><h3 className="font-extrabold">1. Choose a frame</h3><span className="text-xs text-slate-500">{visibleFrames.length} designs</span></div>
               <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
-                {CATEGORIES.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full px-3 py-2 text-xs font-bold transition ${selectedCategory === category ? "bg-emerald-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-emerald-50"}`}>{category}</button>)}
+                {FRAME_CATEGORIES.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full px-3 py-2 text-xs font-bold transition ${selectedCategory === category ? "bg-emerald-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-emerald-50"}`}>{category}</button>)}
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {visibleFrames.map((frame) => <button key={frame.id} type="button" onClick={() => { setSelectedFrameId(frame.id); trackStudioEvent("frame_select", { frame_id: frame.id, frame_category: frame.category }); }} aria-pressed={selectedFrameId === frame.id} className={`rounded-2xl border p-3 text-left transition ${selectedFrameId === frame.id ? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-100" : "border-slate-200 hover:border-emerald-300"}`}>
