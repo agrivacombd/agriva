@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
@@ -68,7 +66,7 @@ async function runEditorJourney({ name, viewport, isMobile = false }) {
     await page.getByRole("button", { name: /Square 1:1/ }).click();
 
     for (const output of outputSpecs) {
-      await page.getByRole("button", { name: new RegExp(`${output.label} ${output.ratio.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}`) }).click();
+      await page.getByRole("button", { name: new RegExp(`${output.label} ${output.ratio}`) }).click();
       const [download] = await Promise.all([
         page.waitForEvent("download"),
         page.getByRole("button", { name: "DOWNLOAD IMAGE" }).click(),
