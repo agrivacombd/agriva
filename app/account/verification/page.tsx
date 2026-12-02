@@ -291,7 +291,7 @@ export default function IdentityVerificationPage() {
       });
       if (verifyError) throw verifyError;
       const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError || !user || user.phone !== phone || !user.phone_confirmed_at) {
+      if (userError || !user || toBangladeshE164(user.phone || "") !== phone || !user.phone_confirmed_at) {
         throw new Error("ফোন নম্বর যাচাই নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
       }
       setVerifiedPhone(phone);
