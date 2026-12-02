@@ -21,6 +21,11 @@ const categoryPages = [
   "app/plant-photo-frame/page.tsx",
   "app/harvest-photo-frame/page.tsx",
   "app/agriculture-identity-card/page.tsx",
+  "app/gardening-photo-frame/page.tsx",
+  "app/agriculture-student-photo-frame/page.tsx",
+  "app/agri-entrepreneur-photo-frame/page.tsx",
+  "app/nursery-photo-frame/page.tsx",
+  "app/smart-farming-photo-frame/page.tsx",
 ].map(read);
 
 const compile = (source, fileName) => {
@@ -40,7 +45,7 @@ const compile = (source, fileName) => {
 for (const route of ["/admin/", "/seller/", "/plant-seller/", "/api/", "/auth/", "/orders", "/farms"]) {
   assert.ok(robots.includes(route), "robots must protect private route " + route);
 }
-for (const route of ["/blog", "/marketplace", "/plant-market", "/learn", "/crop-disease", "/photo-frame-maker", "/farmer-photo-frame", "/plant-photo-frame", "/harvest-photo-frame", "/agriculture-identity-card"]) {
+for (const route of ["/blog", "/marketplace", "/plant-market", "/learn", "/crop-disease", "/photo-frame-maker", "/farmer-photo-frame", "/plant-photo-frame", "/harvest-photo-frame", "/agriculture-identity-card", "/gardening-photo-frame", "/agriculture-student-photo-frame", "/agri-entrepreneur-photo-frame", "/nursery-photo-frame", "/smart-farming-photo-frame"]) {
   assert.ok(robots.includes(route), "robots must explicitly allow public route " + route);
 }
 assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
