@@ -526,3 +526,42 @@ This initial audit found substantial existing SEO/schema/AEO implementation and 
   - `/tools/crop-calendar`: 203 impressions, 4.43% CTR, avg position 7.9.
 - Priority is to map query intent to each existing URL, improve answer-first openings and genuinely useful Bangladesh-specific details, add source-backed FAQs only where the content answers them, and refine titles/descriptions against the actual query mix. Do not create near-duplicate pages or publish/modify live content without the required approval.
 - GSC and GA4 use different reporting time zones; joined page-opportunity scores are directional and should not be treated as exact attribution.
+
+## 15. Follow-up execution — 2026-12-03
+
+### P0 — full CI and regression tests
+- Enabled AGRIVA CI for cleanup/** branch pushes and manual workflow dispatch; renamed the analytics CI step to identify its actual coverage.
+- GitHub Actions AGRIVA CI passed on commit 82bf3e9aa43fa1136ea328034b7d640ce8f1431b for both push run 5056 and pull-request run 5057. The quality job completed lint, TypeScript, all 110+ regression steps (including test:analytics-instrumentation and test:seo-p0-p1-validation), and production build. Both isolated Supabase/browser E2E jobs also passed.
+- A subsequent source-only hardening added assertions for Buyer Demands SSR/metadata and named Tools/Plant Market breadcrumb entries. GA4 lead events were tightened to aggregate-only parameters (no record ID, crop, district, quantity, contact data or free text). These later commits require the newest workflow run to finish before the PR can be called fully green.
+- An earlier isolated local CI replay passed 110 steps and skipped one conditional step; its build collided with a concurrently running Next.js build. This is superseded by the successful full GitHub Actions runs above.
+
+### Buyer Demands — live response and branch SSR
+- Production https://agriva.com.bd/buyer-demands returned HTTP 200 during a read-only check, with a self-canonical URL, index, follow, and Bengali explanatory content in the HTML.
+- The branch adds visible, server-rendered FAQs covering offer suitability, how a farmer responds, buyer-phone privacy, and marking a demand fulfilled. A branch-local Next.js server returned HTTP 200 and all seven checks passed: title, canonical, robots, primary heading, FAQ heading, offer instructions and privacy answer.
+- The live Google URL Inspection result still says Discovered — currently not indexed, and lists the URL in the sitemap plus internal referring URLs from the homepage, /learn/plant-science, and /learn. This is not a missing-sitemap or orphan-page issue. Do not force indexability changes, duplicate the sitemap URL, or expose live/private demand rows just to add server-rendered text.
+- No production deploy or Google indexing request was made. Google has not yet crawled the branch change, so an indexing improvement cannot be claimed.
+
+### Breadcrumb / schema
+- Read-only fetch of the live production pages /tools and /plant-market returned HTTP 200. Their rendered JSON-LD parses successfully and each BreadcrumbList item has an explicit position, non-empty name and canonical item URL.
+- Tools labels: AGRIVA / কৃষি টুলস. Plant Market labels: AGRIVA / Plant Market.
+- This resolves the apparent source/rendering concern: GSC's Unnamed item report comes from older stored crawls (2026-11-08 and 2026-11-01), not the current rendered response. No unnecessary schema rewrite was made.
+- New source regression assertions now protect these breadcrumb labels and URLs.
+
+### Analytics — safe QA path
+- The consent gate remains mandatory: GA4 is not loaded unless the visitor has opted in to analytics. The ?ga_debug=1 query parameter only sets GA4 debug_mode; it does not bypass consent.
+- calculator_use is the safe non-conversion event for a consented DebugView test. Do not generate synthetic lead, purchase, order, or payment events.
+- Buyer-demand lifecycle events are emitted only after the corresponding successful database action: qualify_lead after a farmer offer is saved, and close_convert_lead after the buyer marks the demand fulfilled. Payloads contain only aggregate event labels/source; they deliberately omit demand IDs, crop, district, quantity, contact information and free text.
+- The CI regression test checks the consent gate, debug switch, non-conversion QA event, event placement and payload privacy. No production lead/order/payment was created and no production analytics setting was changed. A real DebugView confirmation still requires the updated branch to be deployed through the normal release process and a consenting tester to open ?ga_debug=1.
+
+### AEO / GEO — query-to-page editorial priorities
+GSC query rows for 2026-11-02 to 2026-11-29 confirm that the three high-impression agriculture guides attract distinct intents:
+- Rice cultivation: ধান চাষ (36 impressions, avg. position 6.4), ধান চাষ পদ্ধতি (28, 4.4), ধানের মৌসুম কয়টি ও কি কি (42, 7.5), and ধান (99, 9.1). Improve the answer-first opening and a clearly sourced Bangladesh Aman/Boro/Aus season table; include planting method and season timing without repeating generic filler.
+- Coriander: ধনেপাতা (69, 10.3), ধনিয়া বীজ বপনের পদ্ধতি (31, 8.7), বিলাতি ধনিয়া পাতা চাষ পদ্ধতি (25, 10.2), and ধনেপাতা চাষ পদ্ধতি (23, 6.0). Clarify common coriander versus bilati coriander (culantro) instead of blending their cultivation needs; add a sourced sowing/germination and pot-growing section.
+- Tomato: টমেটো (80, 8.7), টমেটো চাষ পদ্ধতি (33, 7.2), টমেটো গাছ লাগানোর সময় (3, 7.3), plus seasonal variants. Separate winter and summer cultivation timing, seedling care, staking/pruning and locally relevant disease management with source-backed recommendations.
+- These are editorial briefs, not fabricated crop advice or published copy. The article bodies are stored in the content_drafts CMS table, not repository source. They were not modified because this pass kept the no-production-DB-write boundary; an editor/agronomist must review and publish evidence-backed article revisions through the normal CMS workflow.
+- No AI visibility score is claimed: the connected prompt tracker remains disabled because its last run was blocked by insufficient credits. GEO work here is limited to verifiable entity/schema consistency, answer clarity, and source-backed editorial priorities.
+
+### Release boundary
+- All work remains on the existing cleanup branch / draft PR #491.
+- No production deploy, merge, database write, migration, secret change, paid AI-visibility run, live customer conversion, or indexing request was made.
+- Keep all nine protected routes and the four distinct seller-intent journeys. Keep /farms private/noindex.
