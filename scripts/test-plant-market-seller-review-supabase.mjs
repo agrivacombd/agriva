@@ -32,7 +32,7 @@ async function createUser(label, role, fullName) {
   const password = `Local-Plant-Review-${randomUUID()}!aA9`;
   // Supabase Auth enforces phone uniqueness even in the isolated CI project.
   // Give every synthetic account its own valid Bangladesh mobile number.
-  const authPhone = `+8801${randomInt(0, 1_000_000_000).toString().padStart(9, "0")}`;
+  const authPhone = `+8801${randomInt(300_000_000, 1_000_000_000).toString()}`;
   const contactPhone = `0${authPhone.slice(4)}`;
   const created = await request("/auth/v1/admin/users", {
     method: "POST", key: serviceKey, token: serviceKey,
@@ -40,6 +40,14 @@ async function createUser(label, role, fullName) {
   });
   assert.ok([200, 201].includes(created.response.status), `Could not create ${label} Auth user: ${created.text}`);
   const id = created.data?.id;
+  // Re-assert the local Auth fixture state explicitly and verify the confirmation timestamp.
+  const confirmed = await request(`/auth/v1/admin/users/${id}`, {
+    method: "PUT", key: serviceKey, token: serviceKey,
+    body: { phone: authPhone, phone_confirm: true },
+  });
+  assert.equal(confirmed.response.status, 200, `Could not confirm ${label} fixture phone: ${confirmed.text}`);
+  assert.ok(confirmed.data?.phone_confirmed_at, `${label} fixture phone must be confirmed by isolated Auth`);
+  assert.equal(confirmed.data?.phone, authPhone, `${label} fixture Auth phone must match the verified phone`);
   assert.match(id || "", /^[0-9a-f-]{36}$/i, "Auth did not return a user UUID");
 
   const profile = await request("/rest/v1/profiles", {
