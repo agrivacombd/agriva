@@ -409,7 +409,7 @@ try {
     await sellerPage.locator('select[name="module"]').selectOption(module);
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
     await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
-    await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
+    await sellerPage.locator('input[name="contactPhone"]').fill(verifiedAuthPhone);
     await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
     await sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]').waitFor({ state: "attached", timeout: 10000 });
     await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
