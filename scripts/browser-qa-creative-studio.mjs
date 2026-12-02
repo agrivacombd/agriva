@@ -161,7 +161,6 @@ test("farmer category visible breadcrumb matches its BreadcrumbList JSON-LD", as
     assert.match(visible, /Farmer Photo Frame/i);
     assert.equal(items[1].item, `${baseURL}/photo-frame-maker`);
     assert.equal(items[2].item, `${baseURL}/farmer-photo-frame`);
-    assert.match(visible, new RegExp(items[2].name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\test("static frame detail breadcrumb and JSON-LD describe the same route", async () => {"), "i"));
   } finally {
     await browser.close();
   }
