@@ -8,7 +8,7 @@ const title = "Free Agriculture Photo Frame Maker | AGRIVA";
 const description = "Create free agriculture photo frames with AGRIVA. Add your photo, choose farmer, gardening or harvest frames, personalize your design and download or share it online.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   keywords: [
     "Agriculture Photo Frame Maker", "Free Photo Frame Maker", "Agriculture Photo Frame",
