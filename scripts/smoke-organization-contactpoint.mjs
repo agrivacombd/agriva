@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const layout = readFileSync("app/layout.tsx", "utf8");
 const contact = readFileSync("app/contact-us/page.tsx", "utf8");
+const about = readFileSync("app/about-us/page.tsx", "utf8");
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const ci = readFileSync(".github/workflows/ci.yml", "utf8");
 
