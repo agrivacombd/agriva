@@ -158,7 +158,7 @@ export default function GoogleAnalytics() {
         <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-2xl rounded-2xl border border-[#d7e2d5] bg-white p-4 text-[#193b27] shadow-2xl sm:inset-x-5 sm:bottom-5 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="agriva-consent-title">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#9b7625]">Your privacy matters</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#80601f]">Your privacy matters</p>
               <h2 id="agriva-consent-title" className="mt-1 text-lg font-black">কুকি ও গোপনীয়তা পছন্দ</h2>
             </div>
             {!showBanner && <button type="button" onClick={() => setShowPreferences(false)} className="rounded-lg px-2 py-1 text-sm font-bold text-[#5c6e60]" aria-label="Close preferences">✕</button>}
