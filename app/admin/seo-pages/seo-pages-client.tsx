@@ -137,8 +137,9 @@ export default function SeoPagesClient() {
             {field("meta_description", "Meta description", true)}{field("canonical_url", "Canonical URL", true)}
             <label className="block text-sm font-semibold">Page type
               <select value={form.page_type || "guide"} onChange={(event) => setForm({ ...form, page_type: event.target.value })} className="mt-1 w-full rounded-xl border p-3 font-normal">
-                <option value="guide">Guide / Knowledge</option><option value="category">Category</option><option value="service">Service</option><option value="tool">Tool</option><option value="local_service">Local service</option><option value="product_landing">Product landing</option>
+                <option value="guide">Guide / Knowledge</option><option value="category">Category</option><option value="service">Service</option><option value="tool">Tool</option><option value="local_service">Local service</option><option value="product_landing">Product landing / Frame detail</option>
               </select>
+              <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">Frame detail page: choose “Product landing / Frame detail”, set canonical to /photo-frame-maker/your-frame-slug, and set CTA URL to /photo-frame-maker?frame=your-frame-id#studio-editor. Add verified input/output formats and dimensions in the page content.</span>
             </label>
             <label className="block text-sm font-semibold">Search intent
               <select value={form.search_intent || "informational"} onChange={(event) => setForm({ ...form, search_intent: event.target.value })} className="mt-1 w-full rounded-xl border p-3 font-normal">
@@ -202,12 +203,12 @@ export default function SeoPagesClient() {
             : pages.length === 0 ? <div className="mt-3 rounded-2xl border border-dashed bg-white p-8 text-center"><p className="font-bold">No landing pages yet</p><p className="mt-1 text-sm text-slate-600">Create your first draft using the form above.</p></div>
             : <div className="mt-3 grid gap-3 md:grid-cols-2">{pages.map((page) => <article key={page.id} className="rounded-2xl bg-white p-5 shadow-sm">
               <div className="flex justify-between gap-2"><h3 className="font-black">{page.title}</h3><span className="text-xs font-bold uppercase">{page.status}</span></div>
-              <p className="mt-1 text-sm text-slate-500">/landing/{page.slug}</p>
+              <p className="mt-1 break-all text-sm text-slate-500">{page.canonical_url || `/landing/${page.slug}`}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {page.status === "draft" && <><button disabled={!!busyAction} onClick={() => edit(page)} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">Edit</button><button disabled={!!busyAction} onClick={() => void move(page.id, "review")} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">Send to review</button></>}
                 {page.status === "review" && <><button disabled={!!busyAction} onClick={() => void move(page.id, "approved")} className="rounded-lg bg-emerald-800 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Approve</button><button disabled={!!busyAction} onClick={() => void move(page.id, "draft")} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">Return to draft</button></>}
                 {page.status === "approved" && <><button disabled={!!busyAction} onClick={() => void move(page.id, "published")} className="rounded-lg bg-amber-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{busyAction === page.id ? "Publishing…" : "Publish"}</button><button disabled={!!busyAction} onClick={() => void move(page.id, "review")} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">Return to review</button></>}
-                {page.status === "published" && <><a href={`/landing/${page.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-sm font-bold">View page</a><button disabled={!!busyAction} onClick={() => void move(page.id, "review")} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">{busyAction === page.id ? "Unpublishing…" : "Unpublish"}</button></>}
+                {page.status === "published" && <><a href={page.canonical_url || `/landing/${page.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-sm font-bold">View page</a><button disabled={!!busyAction} onClick={() => void move(page.id, "review")} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">{busyAction === page.id ? "Unpublishing…" : "Unpublish"}</button></>}
               </div>
             </article>)}</div>}
         </section>
