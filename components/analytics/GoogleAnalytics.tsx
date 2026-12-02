@@ -12,6 +12,12 @@ const CONSENT_KEY = "agriva_privacy_consent_v1";
 type Consent = { analytics: boolean; marketing: boolean; updatedAt: string };
 const validMeasurementId = Boolean(measurementId && /^G-[A-Z0-9]+$/.test(measurementId));
 
+function shouldTrackPageView(pathname: string | null): boolean {
+  if (!pathname) return false;
+  const excludedPrefixes = ["/admin"];
+  return !excludedPrefixes.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
+}
+
 function readConsent(): Consent | null {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);
@@ -70,7 +76,7 @@ export default function GoogleAnalytics() {
   }, [consent?.analytics, consent?.marketing, ready]);
 
   useEffect(() => {
-    if (!consent?.analytics || !hasAnalyticsConsent() || !ready || !pathname || typeof window.gtag !== "function") return;
+    if (!consent?.analytics || !hasAnalyticsConsent() || !ready || !shouldTrackPageView(pathname) || typeof window.gtag !== "function") return;
     window.gtag("event", "page_view", {
       page_path: pathname,
       page_location: window.location.href,
