@@ -67,10 +67,18 @@ async function runEditorJourney({ name, viewport, isMobile = false }) {
     assert.notEqual(after, before, `${name}: keyboard reposition and zoom should redraw the preview`);
     const box = await canvas.boundingBox();
     assert.ok(box, `${name}: preview canvas should be visible`);
-    await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.45);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55, { steps: 4 });
-    await page.mouse.up();
+    if (isMobile) {
+      const session = await context.newCDPSession(page);
+      await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width * 0.35, y: box.y + box.height * 0.45 }] });
+      await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: box.x + box.width * 0.55, y: box.y + box.height * 0.55 }] });
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await session.detach();
+    } else {
+      await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.45);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55, { steps: 4 });
+      await page.mouse.up();
+    }
     const afterDrag = await canvas.evaluate((node) => node.toDataURL());
     assert.notEqual(afterDrag, after, `${name}: pointer drag should reposition the photo`);
 
