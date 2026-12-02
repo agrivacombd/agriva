@@ -72,11 +72,11 @@ Detailed findings: [AGRIVA-SELLER-LANDING-PAGE-AUDIT.md](./AGRIVA-SELLER-LANDING
 - [x] Desktop and mobile navigation render the secondary group.
 - [x] Production build passes on Vercel Preview for commit `2365e669849694776401c03380160bd9fb30c3fc` (206 static pages generated).
 - [x] ESLint passes in the successful AGRIVA CI quality job for the same commit.
-- [ ] Responsive desktop/mobile browser QA passes (HTTP smoke checks are not a substitute for visual interaction testing).
+- [x] Admin browser QA passed on 390/768/1024/1440px, including no horizontal overflow and no uncaught browser runtime errors; desktop/mobile screenshots reviewed. This is Admin-only QA, not a full public-site visual audit.
 - [x] All nine protected URLs return HTTP 200 on the current Preview: `/marketplace`, `/sell-harvest`, `/buyer-demands`, `/tools`, `/farms`, `/plant-market`, `/jobs`, `/transport`, `/blog`.
 - [x] Seller landing-page and seller component audit completed; no unproven seller deletions made.
-- [ ] Remaining dependency audit completed. Vercel install log reports 2 npm audit findings (1 high, 1 critical); exact advisory/package details still need `npm audit` output before any dependency changes.
-- [x] SEO canonical mapping checked in Preview HTML for `/contact` → `/contact-us` and `/krishi-calculator` → `/agriculture-calculators`; both legacy paths resolve to the intended canonical route. Confirm actual HTTP 301 response and production Search Console/analytics before release.
+- [ ] Remaining dependency audit remediation completed. Exact dev-tool findings are now identified: `cross-spawn@7.0.6` (critical GHSA-ghv9-86vm-4v8m; patched 7.1.0) and `minimatch@11.0.1` (high GHSA-cf2h-pxjq-68xw, patched 11.0.7; plus moderate GHSA-c859-jr93-m5j4, patched 11.0.8). Both are dev-only lockfile packages; `npm audit --omit=dev` reports 0 production vulnerabilities. Update overrides + regenerate lockfile together in a controlled npm environment, then rerun CI. Do not edit lockfile integrity fields by hand.
+- [ ] SEO redirect destination verified in Preview: `/contact` resolves to `/contact-us` and `/krishi-calculator` to `/agriculture-calculators`. The fetch layer follows same-origin redirects and only exposes final HTTP 200 with `x-matched-path` set to the destination; it does not expose the original status. Confirm the actual Next.js permanent redirect response (normally 308) with an unfollowed HEAD/GET request before release.
 - [ ] Duplicate-route redirect smoke test passes in CI (workflow suite passed; a dedicated status-code assertion still needs explicit evidence).
 
 
@@ -89,4 +89,13 @@ Detailed findings: [AGRIVA-SELLER-LANDING-PAGE-AUDIT.md](./AGRIVA-SELLER-LANDING
 - Preview robots.txt and sitemap.xml return 200. Vercel adds `X-Robots-Tag: noindex` to Preview responses; this is expected for a preview environment and is not evidence of Production indexing behavior.
 - Netlify config and README remain present and describe a Node 20 Netlify build path. No evidence was found in this audit that Netlify is actively used or safe to remove; retain both until deployment ownership is confirmed.
 - Vercel build emitted an npm warning for 2 vulnerabilities (1 high, 1 critical). Do not run blanket `npm audit fix`; identify the exact advisory, dependency path, and compatible patch first.
+
+
+## Accessibility and dependency follow-up — 2026-12-03
+
+- Downloaded and inspected the `agriva-browser-qa-evidence` artifact from successful CI run 46965040928 (source code commit `2365e669849694776401c03380160bd9fb30c3fc`). The Admin route matrix covered 15 routes at 4 widths (60 axe snapshots). Automated axe WCAG 2.2 AA scan reported one serious color-contrast rule violation on 4 snapshots: `/admin/plant-market-applications` and `/admin/seller-applications`, at 390px and 1440px. The shared 10px label color `#779080` on `#f7fbf5` had contrast 3.29:1, below 4.5:1.
+- Fixed the shared Admin application label color in `components/admin/ApplicationManagement.tsx` from `#779080` to `#526b5c` (computed contrast 5.55:1 on `#f7fbf5`). New commit: `9f42b860de7742ea608e11ebb015958cfc090aef`. Re-run the authenticated Admin axe scan in CI to confirm zero violations after this fix.
+- Dependency audit job logs confirm `npm audit --omit=dev --audit-level=moderate` found **0 production vulnerabilities**. Full audit reports 1 critical and 1 high package-level finding, both in development dependencies: `cross-spawn@7.0.6` (Windows batch-file command injection; GHSA-ghv9-86vm-4v8m; fixed in 7.1.0) and `minimatch@11.0.1` (GHSA-cf2h-pxjq-68xw; fixed 11.0.7, and GHSA-c859-jr93-m5j4; fixed 11.0.8). The minimatch override is currently pinned to 11.0.1. The critical cross-spawn issue is Windows-specific; CI's Linux runner is not affected by that exploit path, but the dev dependency should still be updated.
+- The local Supabase Auth + PostgREST integration and Plant Market seller verification E2E jobs both passed. Browser QA covered login mobile/desktop, Admin Command Center, route matrix at 390/768/1024/1440px, WCAG axe artifact generation, and no uncaught browser errors. The screenshots are from synthetic CI users and a disposable local Supabase stack; they are not production data.
+- A separate ephemeral Playwright/axe installation logged 14 high findings during the test job. These were introduced by the temporary `npm install --no-save --package-lock=false playwright@1.56.1 axe-core@4.10.3` tooling step and are not the lockfile audit count for the application. Keep the two audit scopes separate.
 
