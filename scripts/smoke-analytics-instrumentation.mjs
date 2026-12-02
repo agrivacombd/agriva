@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 const layout = readFileSync("app/layout.tsx", "utf8");
 const analytics = readFileSync("components/analytics/GoogleAnalytics.tsx", "utf8");
 const helper = readFileSync("lib/analytics.ts", "utf8");
+const buyerBoard = readFileSync("components/marketplace/BuyerDemandBoard.tsx", "utf8");
+const calculator = readFileSync("components/tools/StandaloneCalculator.tsx", "utf8");
 const privacy = readFileSync("app/privacy-policy/page.tsx", "utf8");
 const terms = readFileSync("app/terms-of-service/page.tsx", "utf8");
 const cookies = readFileSync("app/cookie-policy/page.tsx", "utf8");
@@ -20,6 +22,18 @@ assert.match(analytics, /page_view/, "GA4 must emit page views for client-side n
 assert.match(analytics, /validMeasurementId = Boolean\(measurementId && \/\^G-\[A-Z0-9\]\+\$\//, "Invalid measurement IDs must not load analytics");
 assert.match(helper, /seller_product_submitted/, "Analytics helper must define the seller submission event");
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
+assert.match(helper, /"qualify_lead"/, "Analytics helper must define the qualified lead event");
+assert.match(helper, /"close_convert_lead"/, "Analytics helper must define the closed lead event");
+assert.match(analytics, /debug_mode: new URLSearchParams\\(window\\.location\\.search\\)\\.get\\('ga_debug'\\) === '1'/, "GA4 DebugView must be opt-in through the ga_debug query parameter");
+assert.match(calculator, /trackAnalyticsEvent\\("calculator_use"/, "A non-conversion calculator event must be available for safe end-to-end QA");
+assert.match(buyerBoard, /trackAnalyticsEvent\\("qualify_lead"/, "A successful farmer offer must emit a qualified lead event");
+assert.match(buyerBoard, /trackAnalyticsEvent\\("close_convert_lead"/, "A buyer-confirmed fulfilled demand must emit a closed lead event");
+const leadEventBlocks = buyerBoard.match(/trackAnalyticsEvent\\("(?:qualify_lead|close_convert_lead)",\\s*\\{[\\s\\S]*?\\}\\);/g) ?? [];
+assert.equal(leadEventBlocks.length, 2, "Both lead lifecycle events must have explicit safe payloads");
+for (const eventBlock of leadEventBlocks) {
+  assert.doesNotMatch(eventBlock, /contact_phone|farmerPhone|message:|notes:|email|address:/i,
+    "Lead analytics must never include contact details or free-text fields");
+}
 assert.match(helper, /Never pass names, phone numbers, addresses, email addresses/, "Analytics helper must document PII exclusion");
 
 
