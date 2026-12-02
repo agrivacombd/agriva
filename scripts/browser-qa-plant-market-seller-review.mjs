@@ -225,7 +225,7 @@ try {
   assert.equal(await sellerPage.locator('textarea[name="sourceDeclaration"]').inputValue(), "নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি; প্রতিটি চারার উৎস ও পরিচর্যার তথ্য দিতে পারব।", "Draft must restore source declaration");
   // Evidence inputs are on step 4; keep that step visible while selecting camera/gallery files.
   // Hobby-gardener category deliberately leaves experience and nursery details blank to verify optional/conditional fields.
-  const visibleEvidenceStep = sellerPage.locator('[data-onboarding-step="4"]:visible');
+  const visibleEvidenceStep = sellerPage.locator('section[data-onboarding-step="4"]:visible');
   const mobileCameraInputs = visibleEvidenceStep.locator('input[type="file"][capture="environment"]');
   await mobileCameraInputs.nth(0).setInputFiles({
     name: "synthetic-nid-front.jpg",
@@ -460,12 +460,12 @@ try {
       await sellerPage.locator('textarea[name="employerDescription"]').fill("আমাদের কৃষি প্রতিষ্ঠানে মৌসুমি ও পূর্ণকালীন কর্মী নিয়োগের প্রয়োজন রয়েছে।");
     }
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
-    await sellerPage.locator('[data-onboarding-step="4"]:visible').waitFor({ state: "visible", timeout: 10000 });
+    await sellerPage.locator('section[data-onboarding-step="4"]:visible').waitFor({ state: "visible", timeout: 10000 });
     await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্ব উৎপাদন ও স্থানীয় কৃষি কার্যক্রমের সত্য তথ্য ও উৎস সংরক্ষণ করি।");
-    const camera = sellerPage.locator('[data-onboarding-step="4"]:visible input[type="file"][capture="environment"]');
+    const camera = sellerPage.locator('section[data-onboarding-step="4"]:visible input[type="file"][capture="environment"]');
     await camera.nth(0).setInputFiles({ name: `${module}-nid-front.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
     await camera.nth(1).setInputFiles({ name: `${module}-nid-back.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
-    await sellerPage.locator('[data-onboarding-step="4"]:visible input[name="policyAccepted"]').check();
+    await sellerPage.locator('section[data-onboarding-step="4"]:visible input[name="policyAccepted"]').check();
     const submitResponsePromise = sellerPage.waitForResponse((response) =>
       new URL(response.url()).pathname === "/api/identity/applications" &&
       response.request().method() === "POST", { timeout: 20000 });
