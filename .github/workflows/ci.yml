@@ -73,6 +73,8 @@ jobs:
         run: node scripts/smoke-editorial-workflow.mjs
       - name: Homepage mobile layout regression test
         run: node scripts/smoke-home-mobile-responsive.mjs
+      - name: Protected routes and primary/secondary navigation regression test
+        run: node scripts/smoke-site-navigation.mjs
       - name: Marketplace and Plant Market behavioural ranking regression test
         run: npm run test:product-rankings
       - name: Photo search privacy and matching regressions
