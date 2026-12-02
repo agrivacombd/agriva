@@ -10,6 +10,9 @@ assert.doesNotMatch(source, /ownerDemandColumns/, "no broad owner query may fetc
 assert.match(source, /publicSupabase[\s\S]*?\.select\(demandColumns\)/, "public demand query must use the phone-free allowlist");
 assert.doesNotMatch(source, /from\("buyer_demands"\)\.select\(["\x27][^"\x27]*contact_phone/i, "buyer_demands must never use a literal select list containing buyer phone values");
 assert.match(source, /contact_phone: null/, "public board must never hydrate buyer phone values");
+assert.doesNotMatch(source, /phonePublic|setPhonePublic|contactPhone|setContactPhone/, "buyer demand form must not collect or promise unsupported public phone sharing");
+assert.doesNotMatch(source, /আমার ফোন নম্বর সবাই দেখতে পারবে|শুধু প্রকাশের সম্মতি দিলে সবাই দেখতে পাবেন/, "buyer form must not promise public phone display");
+assert.match(source, /ক্রেতার ব্যক্তিগত ফোন নম্বর চাহিদার সঙ্গে প্রকাশ করা হয় না/, "buyer form must explain that buyer phone numbers are not public");
 assert.match(source, /supabase\.from\("buyer_demands"\)\.select\(demandColumns\)[\s\S]*?\.eq\("buyer_id", user\.id\)/, "buyer-owned query must also use the phone-free allowlist");
 assert.match(source, /buyer_demand_responses"[\s\S]*?contact_phone/, "buyer may still retrieve farmer response contact through the party-scoped RLS query");
 
