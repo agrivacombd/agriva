@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { FRAME_DETAILS } from "@/lib/creative-studio/frame-details";
+import { getFrameById } from "@/components/creative-studio/frame-registry";
 import TrackedStudioLink from "@/components/creative-studio/TrackedStudioLink";
 import {
   buildLandingPageStructuredData,
@@ -68,8 +69,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}) },
     };
   }
-  const frame = FRAME_DETAILS.find((item) => item.slug === slug);
-  if (!frame) return { title: "Frame not found", robots: { index: false, follow: false } };
+  const detail = FRAME_DETAILS.find((item) => item.slug === slug);
+  if (!detail) return { title: "Frame not found", robots: { index: false, follow: false } };
+  const registryFrame = getFrameById(detail.frameId);
+  const frame = { ...detail, ...(registryFrame ? { name: registryFrame.name, category: registryFrame.category, banglaTitle: registryFrame.bnTitle } : {}) };
   const canonical = `${site}/photo-frame-maker/${frame.slug}`;
   return {
     title: { absolute: frame.title }, description: frame.description,
@@ -149,8 +152,10 @@ export default async function FrameDetailPage({ params }: Props) {
   const { slug } = await params;
   const cms = await getCmsFramePage(slug);
   if (cms) return <CmsFrameDetail page={cms} />;
-  const frame = FRAME_DETAILS.find((item) => item.slug === slug);
-  if (!frame) notFound();
+  const detail = FRAME_DETAILS.find((item) => item.slug === slug);
+  if (!detail) notFound();
+  const registryFrame = getFrameById(detail.frameId);
+  const frame = { ...detail, ...(registryFrame ? { name: registryFrame.name, category: registryFrame.category, banglaTitle: registryFrame.bnTitle } : {}) };
   const canonical = `${site}/photo-frame-maker/${frame.slug}`;
   const schemas = [
     { "@context": "https://schema.org", "@type": "WebPage", "@id": canonical + "#webpage", name: frame.title, url: canonical, description: frame.description, inLanguage: "bn-BD", about: { "@id": `${site}/#organization` }, isPartOf: { "@id": `${site}/#website` } },
