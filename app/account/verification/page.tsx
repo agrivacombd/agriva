@@ -234,7 +234,7 @@ export default function IdentityVerificationPage() {
       const supabase = supabaseClient = createSupabaseBrowserClient();
       const auth = await supabase.auth.getUser();
       if (auth.error || !auth.data.user) {
-        router.push("/login?next=/account/verification");
+        router.push("/login?next=" + encodeURIComponent("/account/verification" + window.location.search + window.location.hash));
         return;
       }
 
@@ -346,9 +346,11 @@ export default function IdentityVerificationPage() {
             </div>
           </div>
           <p className="mt-4 text-sm leading-7 text-[#637568]">
-            একটি account থেকে Marketplace এবং Plant Market-এর জন্য আলাদা আবেদন করা যাবে।
-            পরিচয়-সহায়ক নথি, ব্যবসা বা নার্সারির তথ্য Admin review করবেন।
-            আবেদন জমা দিলেই বিক্রির অনুমতি পাওয়া যায় না।
+            {moduleLocked
+              ? (module === "plant_market"
+                ? "Plant Market-এ বিক্রি শুরু করতে নিচের আবেদনটি পূরণ করুন। তথ্য ও পরিচয় যাচাইয়ের পর অনুমোদন দেওয়া হবে।"
+                : "Marketplace-এ বিক্রি শুরু করতে নিচের আবেদনটি পূরণ করুন। তথ্য ও পরিচয় যাচাইয়ের পর অনুমোদন দেওয়া হবে।")
+              : "একটি account থেকে Marketplace এবং Plant Market-এর জন্য আলাদা আবেদন করা যাবে। পরিচয়-সহায়ক নথি, ব্যবসা বা নার্সারির তথ্য Admin review করবেন। আবেদন জমা দিলেই বিক্রির অনুমতি পাওয়া যায় না."}
           </p>
 
           {loading ? (
