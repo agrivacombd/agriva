@@ -27,7 +27,7 @@ const bnPrimaryLinks = [
   { href: "/tools", label: "কৃষি টুলস" },
   { href: "/farms", label: "খামার ব্যবস্থাপনা" },
   { href: "/plant-market", label: "গাছ ও বাগান" },
-  { href: "/creative-studio", label: "ক্রিয়েটিভ স্টুডিও" },
+  { href: "/photo-frame-maker", label: "Photo Frame Maker" },
   { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
   { href: "/transport", label: "কৃষি পরিবহন" },
   { href: "/blog", label: "কৃষি ব্লগ" },
@@ -38,7 +38,7 @@ const enPrimaryLinks = [
   { href: "/en/tools", label: "Tools" },
   { href: "/en/agriculture-calculators", label: "Calculators" },
   { href: "/en/crop-calendar", label: "Crop calendar" },
-  { href: "/creative-studio", label: "Creative Studio" },
+  { href: "/photo-frame-maker", label: "Photo Frame Maker" },
 ];
 
 const bnToEn: Record<string, string> = {
@@ -52,6 +52,7 @@ const bnToEn: Record<string, string> = {
   "/crop-calendar": "/en/crop-calendar",
   "/soil-fertilizer": "/en/soil-fertilizer",
   "/crop-choice": "/en/crop-choice",
+  "/photo-frame-maker": "/photo-frame-maker",
 };
 
 const enToBn: Record<string, string> = {
@@ -64,6 +65,7 @@ const enToBn: Record<string, string> = {
   "/en/crop-calendar": "/crop-calendar",
   "/en/soil-fertilizer": "/soil-fertilizer",
   "/en/crop-choice": "/crop-choice",
+  "/photo-frame-maker": "/photo-frame-maker",
 };
 
 function isEnglishPath(path: string) {
