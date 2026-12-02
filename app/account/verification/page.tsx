@@ -151,6 +151,10 @@ export default function IdentityVerificationPage() {
     for (const [name, value] of Object.entries(draftData)) {
       const field = form.elements.namedItem(name);
       if (!field) continue;
+      if (name === "contactPhone" && typeof value === "string") {
+        setContactPhone(value);
+        setPhoneVerified(Boolean(verifiedPhone && toBangladeshE164(value) === verifiedPhone));
+      }
       if (name === "district" && typeof value === "string") setDistrict(value);
       if (name === "upazila" && typeof value === "string") setUpazila(value);
       if (name === "sellerCategory" && typeof value === "string") setSellerCategory(value);
@@ -183,7 +187,7 @@ export default function IdentityVerificationPage() {
       }
     }
     setDraftNotice("আপনার আগের Draft ফিরিয়ে আনা হয়েছে। প্রয়োজন হলে তথ্য পরিবর্তন করুন।");
-  }, [draftData, loading]);
+  }, [draftData, loading, verifiedPhone]);
 
   async function saveDraft() {
     const form = formRef.current;
