@@ -40,9 +40,6 @@ function normalizeBangladeshPhone(value: string): string | null {
   return null;
 }
 
-function isBangladeshPhone(value: string): boolean {
-  return normalizeBangladeshPhone(value) !== null;
-}
 
 function isHttpsUrl(value: string): boolean {
   if (!value) return true;
