@@ -13,6 +13,7 @@ const config: FrameLandingConfig = {
   templates: [{"name":"Proud Farmer","bangla":"আমি গর্বিত, আমি কৃষক","note":"নিজের কৃষক পরিচয় ও কৃষির প্রতি গর্ব প্রকাশ করুন।","detailSlug":"proud-farmer-frame"},{"name":"My Agriculture Identity","bangla":"কৃষিই আমার পরিচয়","note":"কৃষির সঙ্গে আপনার সম্পর্ককে ছবিতে তুলে ধরুন।"},{"name":"Smart Farmer","bangla":"আধুনিক কৃষক, সমৃদ্ধ বাংলাদেশ","note":"আধুনিক চাষাবাদ ও প্রযুক্তিনির্ভর কৃষির পরিচয় দিন।"},{"name":"Farmer of the Future","bangla":"আগামীর কৃষি, আগামীর সম্ভাবনা","note":"নতুন প্রজন্মের কৃষি ভাবনা ও স্বপ্ন প্রকাশ করুন।"}],
   faqs: [{"q":"AGRIVA Farmer Photo Frame কি ফ্রি?","a":"হ্যাঁ। অনলাইনে ফ্রেম বেছে নিয়ে নিজের ছবি সাজিয়ে PNG বা JPG হিসেবে ডাউনলোড করা যায়।"},{"q":"কৃষক প্রোফাইল ছবির জন্য কোন ফ্রেম আছে?","a":"Proud Farmer, My Agriculture Identity, Smart Farmer ও Farmer of the Future ফ্রেম রয়েছে।"},{"q":"নিজের নাম ও এলাকার নাম যোগ করা যাবে?","a":"হ্যাঁ। নাম, জেলা, উপজেলা, পেশা বা পরিচয় এবং ছোট বার্তা ঐচ্ছিকভাবে যোগ করতে পারবেন।"}],
   keywords: ["Free Farmer Photo Frame Maker | AGRIVA","free photo frame maker","AGRIVA","কৃষি ফটো ফ্রেম"],
+  featuredFrameId: "proud-farmer",
 };
 
 export const metadata: Metadata = {
@@ -30,7 +31,6 @@ export const metadata: Metadata = {
     images: [{ url: `${site}/branding/agriva-brand-social-share-1200x630.png`, width: 1200, height: 630, alt: config.title }],
   },
   twitter: { card: "summary_large_image", title: config.title, description: config.description, images: [`${site}/branding/agriva-brand-social-share-1200x630.png`] },
-  featuredFrameId: "proud-farmer",
 };
 
 export default function CategoryPage() {
