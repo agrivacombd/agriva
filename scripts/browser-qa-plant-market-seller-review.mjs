@@ -421,7 +421,16 @@ try {
   assert.equal(orgRows[0].status, "pending");
   results.push({ test: "authenticated seller independently submits Marketplace application with optional business description, trade licence and website blank", status: "passed" });
   async function submitAdditionalModule(module) {
-    await sellerPage.locator('select[name="module"]').selectOption(module);
+    const moduleSelect = sellerPage.locator('select[name="module"]');
+    await moduleSelect.selectOption(module);
+    // changeModule updates React state and resets the native form in the same event.
+    // Wait for the controlled selector and the module-specific step-three form to
+    // reflect the new module before advancing; otherwise a fast browser can submit
+    // stale form state from the previous module.
+    await sellerPage.waitForFunction((expected) => {
+      const select = document.querySelector('select[name="module"]');
+      return select instanceof HTMLSelectElement && select.value === expected;
+    }, module, { timeout: 10000 });
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
     await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
     await sellerPage.locator('input[name="contactPhone"]').fill(verifiedAuthPhone);
