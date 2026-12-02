@@ -216,6 +216,8 @@ jobs:
         run: node scripts/smoke-learn-seo-aeo.mjs
       - name: Sitemap, robots and published CMS indexability regression
         run: npm run test:sitemap-robots-seo
+      - name: P0/P1 technical SEO, sitemap and structured-data validation
+        run: npm run test:seo-p0-p1-validation
       - name: Learn slug navigation and canonical route regression
         run: node scripts/smoke-learn-route.mjs
       - name: Plant disease case details mobile accessibility regression
