@@ -259,4 +259,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   return dedupeSitemapEntries(entries, base);
-}}
+}
