@@ -673,7 +673,9 @@ export default function IdentityVerificationPage() {
     }
   }
 
-  const hasOpen = applications.some((application) =>
+  // A correction edit is an explicit continuation of the same application. Do not
+  // let a stale/open-application guard hide the form while the applicant is editing it.
+  const hasOpen = !editingApplicationId && applications.some((application) =>
     application.module === module && ["pending", "under_review", "approved"].includes(application.status)
   );
   const plantNurseryFields = module === "plant_market" && sellerCategory === "nursery_owner";
