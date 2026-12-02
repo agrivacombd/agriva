@@ -320,7 +320,7 @@ try {
   await sellerPage.locator('form[novalidate]').waitFor({ state: "visible", timeout: 15000 });
   try {
     await sellerPage.waitForFunction(() => {
-      const form = document.querySelector("form");
+      const form = document.querySelector('form[novalidate]');
       const name = form?.querySelector('input[name="contactName"]');
       const phone = form?.querySelector('input[name="contactPhone"]');
       const source = form?.querySelector('textarea[name="sourceDeclaration"]');
