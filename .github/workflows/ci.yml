@@ -46,7 +46,7 @@ jobs:
         run: node scripts/smoke-bulk-crop-suggestions.mjs
       - name: Invalid Supabase refresh-token cookie regression test
         run: npm run test:auth-refresh-token
-      - name: Persisted privacy consent regression test
+      - name: GA4 consent and analytics instrumentation regression test
         run: npm run test:analytics-instrumentation
       - name: Direct COD shipping and ad landing readiness regression
         run: node scripts/smoke-direct-cod-shipping.mjs
