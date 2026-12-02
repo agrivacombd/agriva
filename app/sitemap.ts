@@ -154,7 +154,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/tools/farm-cost-calculator`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${base}/tools/crop-profit-calculator`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${base}/tools/crop-calendar`, changeFrequency: "weekly", priority: 0.75 },
-    { url: `${base}/krishi-calculator`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/fertilizer-calculator`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/seed-rate-calculator`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/farming-cost-profit-calculator`, changeFrequency: "monthly", priority: 0.8 },
