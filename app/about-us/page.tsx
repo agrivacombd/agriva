@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে",
-  description: "AGRIVA—বাংলাদেশের কৃষক, কৃষি উদ্যোক্তা ও কৃষি-সংশ্লিষ্ট মানুষের জন্য তৈরি একটি ডিজিটাল কৃষি প্ল্যাটফর্ম।",
+  description: "AGRIVA—বাংলাদেশজুড়ে অনলাইনে সেবা দেওয়া কৃষক ও কৃষি উদ্যোক্তাদের ডিজিটাল কৃষি প্ল্যাটফর্ম।",
   alternates: { canonical: "/about-us" },
 };
 
