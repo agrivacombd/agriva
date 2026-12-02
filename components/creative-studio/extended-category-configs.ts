@@ -8,7 +8,7 @@ export const gardeningConfig: FrameLandingConfig = {
   audience: "বাড়ির বাগানপ্রেমী, ছাদবাগানকারী ও শখের চাষিদের জন্য",
   useCases: ["বাগানের অগ্রগতি নথিভুক্ত করা", "ফুল ও সবজির ছবি শেয়ার করা", "বাগানভিত্তিক সামাজিক যোগাযোগমাধ্যমের পোস্ট তৈরি করা"],
   templates: [
-    { name: "My Green Garden", bangla: "সবুজে সাজাই জীবন", note: "বাড়ির বাগান ও গাছের পরিচর্যার মুহূর্ত তুলে ধরুন।" },
+    { name: "My Green Garden", bangla: "সবুজে সাজাই জীবন", note: "বাড়ির বাগান ও গাছের পরিচর্যার মুহূর্ত তুলে ধরুন।", detailSlug: "my-green-garden-frame" },
     { name: "My Rooftop Garden", bangla: "ছাদবাগানে সবুজের ছোঁয়া", note: "ছাদে ফল, সবজি ও শোভাবর্ধক গাছের ছবি সাজান।" },
     { name: "Plant Lover", bangla: "গাছ আমার ভালোবাসা", note: "প্রিয় গাছ বা নতুন চারার ছবি দিয়ে নিজের আগ্রহ প্রকাশ করুন।" },
   ],
