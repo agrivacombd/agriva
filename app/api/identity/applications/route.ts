@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Contact name, valid Bangladesh phone, district, upazila, detailed address and a source declaration (at least 20 characters) are required." }, { status: 400 });
   }
   if (["plant_market", "marketplace"].includes(selectedModule) &&
-    (!user.phone_confirmed_at || user.phone !== normalizedContactPhone)) {
+    (!user.phone_confirmed_at || normalizeBangladeshPhone(user.phone || "") !== normalizedContactPhone)) {
     return NextResponse.json({ error: "Verify this exact mobile number with SMS OTP before submitting the seller application." }, { status: 403 });
   }
   const validIdentityTypes = ["nid", "passport", "driving_license", "birth_registration"];
