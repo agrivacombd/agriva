@@ -3,6 +3,12 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        // Consolidate the older Bengali calculator directory into the canonical bilingual directory.
+        source: "/krishi-calculator",
+        destination: "/agriculture-calculators",
+        permanent: true,
+      },
+      {
         // Keep the legacy placeholder URL working while consolidating contact content.
         source: "/contact",
         destination: "/contact-us",
