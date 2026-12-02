@@ -1,0 +1,35 @@
+name: AGRIVA Dependency Lock Refresh (temporary)
+on:
+  push:
+    branches:
+      - "cleanup/agriva-navigation-and-duplicate-audit"
+    paths:
+      - ".github/workflows/dependency-lock-refresh.yml"
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply audited patched development-tool versions
+        run: |
+          npm pkg set 'overrides.cross-spawn=7.1.0' 'overrides.minimatch=11.0.8'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify production dependency audit
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Capture complete dependency audit
+        shell: bash
+        run: npm audit --json > dependency-audit.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agriva-patched-dependency-lock
+          path: |
+            package.json
+            package-lock.json
+            dependency-audit.json
+          retention-days: 3
