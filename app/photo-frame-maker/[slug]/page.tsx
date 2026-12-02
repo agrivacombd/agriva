@@ -1,14 +1,71 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
 import { FRAME_DETAILS } from "@/lib/creative-studio/frame-details";
 import TrackedStudioLink from "@/components/creative-studio/TrackedStudioLink";
+import {
+  buildLandingPageStructuredData,
+  isSafeLandingCtaUrl,
+  normalizeLandingFaq,
+  normalizeLandingSources,
+  normalizeRelatedLandingUrls,
+  resolveLandingCanonical,
+} from "@/lib/seo/landing-page";
 
 const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
 type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() { return FRAME_DETAILS.map((frame) => ({ slug: frame.slug })); }
+type CmsFramePage = {
+  slug: string; title: string; meta_title: string | null; meta_description: string | null;
+  canonical_url: string | null; noindex: boolean; hero_title: string | null;
+  hero_description: string | null; body_markdown: string; faq: unknown;
+  cta_label: string | null; cta_url: string | null; page_type: string;
+  locale: string; primary_keyword: string | null; audience: string | null;
+  source_links: unknown; related_urls: string[]; author_name: string | null;
+  reviewer_name: string | null; content_reviewed_at: string | null;
+  reviewed_at: string | null; published_at: string | null; updated_at: string | null;
+  hero_image_url: string | null; hero_image_alt: string | null;
+};
+
+export function generateStaticParams() {
+  return FRAME_DETAILS.map((frame) => ({ slug: frame.slug }));
+}
+
+async function getCmsFramePage(slug: string): Promise<CmsFramePage | null> {
+  if (!/^[a-z0-9-]{2,180}$/.test(slug)) return null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const supabase = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+    const { data, error } = await supabase.from("seo_landing_pages")
+      .select("slug,title,meta_title,meta_description,canonical_url,noindex,hero_title,hero_description,body_markdown,faq,cta_label,cta_url,page_type,locale,primary_keyword,audience,source_links,related_urls,author_name,reviewer_name,content_reviewed_at,reviewed_at,published_at,updated_at,hero_image_url,hero_image_alt")
+      .eq("slug", slug).eq("status", "published").maybeSingle();
+    if (error || !data || !["tool", "product_landing"].includes(data.page_type)) return null;
+    const canonical = resolveLandingCanonical(data.slug, data.canonical_url, site);
+    if (new URL(canonical).pathname !== `/photo-frame-maker/${slug}`) return null;
+    return data as CmsFramePage;
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const cms = await getCmsFramePage(slug);
+  if (cms) {
+    const canonical = resolveLandingCanonical(cms.slug, cms.canonical_url, site);
+    const title = (cms.meta_title || cms.title).trim().slice(0, 160);
+    const description = (cms.meta_description || cms.hero_description || "").trim().slice(0, 320);
+    const image = cms.hero_image_url && isSafeLandingCtaUrl(cms.hero_image_url) ? cms.hero_image_url : null;
+    return {
+      title: { absolute: title }, description: description || undefined,
+      alternates: { canonical }, robots: { index: !cms.noindex, follow: true },
+      openGraph: { type: "website", siteName: "AGRIVA", locale: cms.locale === "en-BD" ? "en_BD" : "bn_BD", url: canonical, title, description, ...(image ? { images: [{ url: image, alt: cms.hero_image_alt || cms.title }] } : {}) },
+      twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}) },
+    };
+  }
   const frame = FRAME_DETAILS.find((item) => item.slug === slug);
   if (!frame) return { title: "Frame not found", robots: { index: false, follow: false } };
   const canonical = `${site}/photo-frame-maker/${frame.slug}`;
@@ -20,8 +77,76 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: { card: "summary_large_image", title: frame.title, description: frame.description, images: [`${site}/branding/agriva-brand-social-share-1200x630.png`] },
   };
 }
+
+function safeJsonLd(value: unknown) {
+  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+}
+
+function InlineContent({ value }: { value: string }) {
+  const parts = value.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link && isSafeLandingCtaUrl(link[2])) {
+      if (link[2].startsWith("/") && !link[2].startsWith("//")) return <Link key={index} href={link[2]} className="font-semibold text-emerald-800 underline">{link[1]}</Link>;
+      return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline">{link[1]}</a>;
+    }
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    return part;
+  });
+}
+
+function CmsMarkdown({ value }: { value: string }) {
+  const blocks = (value || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  return <div className="space-y-4">{blocks.map((line, index) => {
+    if (line.startsWith("### ")) return <h3 key={index} className="pt-3 text-lg font-black"><InlineContent value={line.slice(4)} /></h3>;
+    if (line.startsWith("## ") || line.startsWith("# ")) return <h2 key={index} className="pt-4 text-2xl font-black"><InlineContent value={line.slice(line.startsWith("## ") ? 3 : 2)} /></h2>;
+    if (line.startsWith("- ") || line.startsWith("* ")) return <p key={index} className="pl-4 leading-7 text-slate-700">• <InlineContent value={line.slice(2)} /></p>;
+    return <p key={index} className="leading-8 text-slate-700"><InlineContent value={line} /></p>;
+  })}</div>;
+}
+
+function CmsFrameDetail({ page }: { page: CmsFramePage }) {
+  const canonical = resolveLandingCanonical(page.slug, page.canonical_url, site);
+  const faq = normalizeLandingFaq(page.faq);
+  const sources = normalizeLandingSources(page.source_links);
+  const related = normalizeRelatedLandingUrls(page.related_urls);
+  const heroImage = page.hero_image_url && isSafeLandingCtaUrl(page.hero_image_url) ? page.hero_image_url : null;
+  const cta = page.cta_url && isSafeLandingCtaUrl(page.cta_url) ? page.cta_url : null;
+  const ctaExternal = Boolean(cta && /^https:\/\//i.test(cta));
+  const schema = buildLandingPageStructuredData({
+    slug: page.slug, title: page.title, metaTitle: page.meta_title,
+    metaDescription: page.meta_description, heroDescription: page.hero_description,
+    canonicalUrl: page.canonical_url, noindex: page.noindex, faq,
+    datePublished: page.published_at, dateModified: page.updated_at || page.content_reviewed_at || page.reviewed_at,
+    pageType: page.page_type, locale: page.locale, primaryKeyword: page.primary_keyword,
+    authorName: page.author_name, heroImageUrl: heroImage, sourceLinks: sources, audience: page.audience,
+  }, site);
+  return <main className="min-h-screen bg-[#f5f8f3] px-4 py-10 text-[#17351f] sm:px-6">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
+    <article className="mx-auto max-w-4xl">
+      <nav aria-label="Breadcrumb" className="text-sm text-emerald-800"><ol className="flex flex-wrap items-center gap-2"><li><Link href="/">AGRIVA</Link></li><li aria-hidden="true">/</li><li><Link href="/photo-frame-maker">Photo Frame Maker</Link></li><li aria-hidden="true">/</li><li aria-current="page" className="font-semibold">{page.title}</li></ol></nav>
+      <header className="mt-6 rounded-3xl bg-gradient-to-br from-emerald-950 to-emerald-700 p-7 text-white sm:p-12">
+        <h1 className="text-3xl font-black leading-tight sm:text-5xl">{page.hero_title || page.title}</h1>
+        {heroImage && <Image src={heroImage} alt={page.hero_image_alt || page.title} width={1200} height={630} unoptimized className="mt-6 max-h-[420px] w-full rounded-2xl object-cover" />}
+        {page.hero_description && <p className="mt-5 max-w-3xl leading-8 text-emerald-50">{page.hero_description}</p>}
+        {page.audience && <p className="mt-3 text-sm text-emerald-100">যাদের জন্য: {page.audience}</p>}
+        {cta && page.cta_label && (ctaExternal ? <a href={cta} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-emerald-900">{page.cta_label}</a> : <Link href={cta} className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-emerald-900">{page.cta_label}</Link>)}
+      </header>
+      <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10"><CmsMarkdown value={page.body_markdown} /></section>
+      {(page.content_reviewed_at || page.reviewed_at) && <p className="mt-4 text-xs text-slate-500">সর্বশেষ পর্যালোচনা: <time dateTime={page.content_reviewed_at || page.reviewed_at || ""}>{new Date(page.content_reviewed_at || page.reviewed_at || "").toLocaleDateString(page.locale || "bn-BD", { year: "numeric", month: "long", day: "numeric" })}</time></p>}
+      {(page.author_name || page.reviewer_name) && <p className="mt-2 text-xs text-slate-600">{page.author_name && <>লেখক: {page.author_name}</>}{page.author_name && page.reviewer_name && " · "}{page.reviewer_name && <>পর্যালোচক: {page.reviewer_name}</>}</p>}
+      {sources.length > 0 && <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm"><h2 className="font-black">তথ্যসূত্র</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm">{sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 underline">{source.label}</a></li>)}</ul></section>}
+      {related.length > 0 && <nav aria-label="সম্পর্কিত পৃষ্ঠা" className="mt-6 rounded-2xl bg-white p-5 shadow-sm"><h2 className="font-black">সম্পর্কিত পৃষ্ঠা</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm">{related.map((url) => <li key={url}><Link href={url} className="text-emerald-800 underline">{url.replace(/^\//, "").replace(/-/g, " ")}</Link></li>)}</ul></nav>}
+      {faq.length > 0 && <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-10"><h2 className="text-2xl font-black">সাধারণ জিজ্ঞাসা</h2><div className="mt-4 space-y-4">{faq.map((item, index) => <div key={index} className="border-b border-slate-100 pb-4"><h3 className="font-bold">{item.question}</h3><p className="mt-2 leading-7 text-slate-700">{item.answer}</p></div>)}</div></section>}
+      <p className="mt-6 text-xs text-slate-500">কৃষি-সংক্রান্ত তথ্য বা দাবির ক্ষেত্রে নির্ভরযোগ্য উৎস যাচাই করুন।</p>
+    </article>
+  </main>;
+}
+
 export default async function FrameDetailPage({ params }: Props) {
   const { slug } = await params;
+  const cms = await getCmsFramePage(slug);
+  if (cms) return <CmsFrameDetail page={cms} />;
   const frame = FRAME_DETAILS.find((item) => item.slug === slug);
   if (!frame) notFound();
   const canonical = `${site}/photo-frame-maker/${frame.slug}`;
