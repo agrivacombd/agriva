@@ -4,6 +4,7 @@ import { Sprout } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleMarkdown, parseArticleMarkdown } from "@/lib/content/article-markdown";
+import { extractVisibleFaqFromMarkdown } from "@/lib/content/article-faq";
 import { LEGACY_BLOG_LEARN_REDIRECTS } from "@/lib/learn/blog-feed";
 import { ReadingProgress, ShareArticle } from "../../articles/article-reading-tools";
 import { ReadingPreferences } from "./reading-preferences";
@@ -124,6 +125,14 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     inLanguage: "bn-BD", isAccessibleForFree: true,
     isPartOf: { "@id": `${siteUrl}/#website` },
   };
+  const visibleFaq = extractVisibleFaqFromMarkdown(body);
+  const faqJsonLd = visibleFaq.length >= 2 ? {
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: visibleFaq.map(({ question, answer }) => ({
+      "@type": "Question", name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  } : null;
   const breadcrumbJsonLd = {
     "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "হোম", item: siteUrl },
@@ -139,6 +148,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
       <ReadingInterestTracker slug={article.slug} title={article.title} category={article.primary_keyword || "কৃষি প্রবন্ধ"} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: encodeJson(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: encodeJson(breadcrumbJsonLd) }} />
+      {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: encodeJson(faqJsonLd) }} />}
       {related.items.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: encodeJson({
         "@context": "https://schema.org", "@type": "ItemList", name: related.related ? "Related AGRIVA articles" : "More AGRIVA articles",
         itemListElement: related.items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.title, url: `${siteUrl}/blog/${item.slug}` })),
