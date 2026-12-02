@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSellerPilotAccess } from "@/lib/seller-verification/pilot-access";
 import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
   isMarketplaceSellerCategory,
@@ -97,9 +96,6 @@ export async function POST(request: NextRequest) {
   }
 
   const selectedModule = input.module as NewApplicationModule;
-  const pilot = await getSellerPilotAccess(supabase, selectedModule);
-  if (pilot.error) return NextResponse.json({ error: "Seller Pilot access could not be verified" }, { status: 503 });
-  if (!pilot.data?.allowed) return NextResponse.json({ error: "এই Seller module-এ Pilot invitation প্রয়োজন।" }, { status: 403 });
   const { data: openApplication, error: openError } = await supabase.from("module_access_applications")
     .select("id,status").eq("user_id", user.id).eq("module", selectedModule)
     .in("status",["pending","under_review","approved"]).limit(1).maybeSingle();
