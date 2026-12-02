@@ -4,6 +4,8 @@ import test from "node:test";
 
 const registry = readFileSync(new URL("../components/creative-studio/frame-registry.ts", import.meta.url), "utf8");
 const editor = readFileSync(new URL("../components/creative-studio/CreativeStudioClient.tsx", import.meta.url), "utf8");
+const categoryLanding = readFileSync(new URL("../components/creative-studio/FrameCategoryLanding.tsx", import.meta.url), "utf8");
+const detailPage = readFileSync(new URL("../app/photo-frame-maker/[slug]/page.tsx", import.meta.url), "utf8");
 const ids = [...registry.matchAll(/\{ id: "([a-z0-9-]+)"/g)].map((match) => match[1]);
 const categories = [...registry.matchAll(/category: "([^"]+)"/g)].map((match) => match[1]);
 
@@ -27,4 +29,19 @@ test("upload validates decoded dimensions and a bounded pixel budget", () => {
   assert.match(editor, /40_000_000/);
   assert.match(editor, /maxDimension = 12_000/);
   assert.match(editor, /URL\.revokeObjectURL\(url\)/);
+});
+
+test("category cards resolve canonical frame identity and detail pages render CMS content dynamically", () => {
+  assert.match(categoryLanding, /frame-registry/);
+  assert.match(categoryLanding, /FRAMES\.find\(\(frame\) => frame\.name === item\.name\)/);
+  assert.match(categoryLanding, /registeredFrame\?\.bnTitle/);
+  assert.match(categoryLanding, /registeredFrame\.id/);
+  assert.match(detailPage, /export const dynamic = "force-dynamic"/);
+});
+
+test("preview supports keyboard repositioning with accessible instructions", () => {
+  assert.match(editor, /handleCanvasKeyDown/);
+  assert.match(editor, /ArrowLeft/);
+  assert.match(editor, /aria-keyshortcuts/);
+  assert.match(editor, /studio-preview-instructions/);
 });
