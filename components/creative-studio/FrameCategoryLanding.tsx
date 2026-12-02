@@ -14,7 +14,7 @@ export type FrameLandingConfig = {
 };
 
 export default function FrameCategoryLanding({ config }: { config: FrameLandingConfig }) {
-  const site = "https://agriva.com.bd";
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
   const canonical = `${site}/${config.slug}`;
   const breadcrumb = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
