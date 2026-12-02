@@ -108,10 +108,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!page.canonical_url) return true;
       try {
         const canonical = new URL(page.canonical_url, base);
+        const standardLanding = canonical.pathname === `/landing/${page.slug}`;
+        const frameLanding = ["tool", "product_landing"].includes(page.page_type || "") &&
+          canonical.pathname === `/photo-frame-maker/${page.slug}`;
         return canonical.origin === new URL(base).origin &&
-          canonical.pathname === `/landing/${page.slug}` &&
+          (standardLanding || frameLanding) &&
           !canonical.search &&
-          !canonical.hash;
+          !canonical.hash &&
+          !canonical.username &&
+          !canonical.password;
       } catch {
         return false;
       }
