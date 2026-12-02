@@ -27,6 +27,7 @@ const bnPrimaryLinks = [
   { href: "/tools", label: "কৃষি টুলস" },
   { href: "/farms", label: "খামার ব্যবস্থাপনা" },
   { href: "/plant-market", label: "গাছ ও বাগান" },
+  { href: "/creative-studio", label: "ক্রিয়েটিভ স্টুডিও" },
   { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
   { href: "/transport", label: "কৃষি পরিবহন" },
   { href: "/blog", label: "কৃষি ব্লগ" },
@@ -37,6 +38,7 @@ const enPrimaryLinks = [
   { href: "/en/tools", label: "Tools" },
   { href: "/en/agriculture-calculators", label: "Calculators" },
   { href: "/en/crop-calendar", label: "Crop calendar" },
+  { href: "/creative-studio", label: "Creative Studio" },
 ];
 
 const bnToEn: Record<string, string> = {
