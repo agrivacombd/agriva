@@ -1,0 +1,372 @@
+# AGRIVA SEO / AEO / GEO / Schema Audit & Implementation Roadmap
+
+- Repository: `agrivacombd/agriva`
+- Audit branch: `cleanup/agriva-navigation-and-duplicate-audit`
+- Audit type: static source-code and regression-test review
+- Status: initial evidence-based audit; no production changes
+- Scope: Technical SEO & indexation, Schema, AEO, GEO/entity authority, marketplace/programmatic SEO, keyword opportunities, analytics/AI visibility
+- Safety: protected navigation routes retained; no seller page/component deletion; no production database, credentials, Search Console, analytics property, or deployment changes.
+
+## Executive summary
+
+AGRIVA already has a meaningful SEO foundation rather than a blank slate. The repository contains:
+- Root-level `Organization` and `WebSite` JSON-LD entities.
+- Dynamic sitemap generation for active Marketplace and Plant Market products, published jobs, approved Green Exchange listings, published SEO landing pages, and published CMS articles.
+- Canonical metadata and product-level `Product` / `Offer` schema.
+- Article, breadcrumb, job-posting, FAQ, collection and item-list schema on several content types.
+- Dedicated regression scripts for sitemap/robots, Marketplace SEO, product SEO, seller-intent pages, CMS FAQ schema, crop-disease AEO, plant-science AEO, and analytics consent/event instrumentation.
+- GA4 consent-aware instrumentation and a verification-token integration for Google Search Console, Bing Webmaster, Yandex, Pinterest and Facebook.
+
+The main opportunity is not to add generic “GEO hacks” or duplicate pages. It is to close policy/coverage/validation gaps, improve the authority and evidence behind content, and connect repository-level checks to real search and AI visibility data.
+
+**No route or implementation was deleted as part of this audit.** The nine protected routes remain in scope. `/farms` is specifically a personal “My Farm” workspace with `noindex` metadata and crawler disallow rules; it should remain reachable in navigation but should not be promoted as a public search landing page unless the product intent changes.
+
+## Evidence reviewed
+
+Source files and tests inspected on the audit branch:
+- `app/layout.tsx`
+- `app/robots.ts`
+- `app/sitemap.ts`
+- `app/marketplace/page.tsx`
+- `app/marketplace/[productId]/page.tsx`
+- `app/plant-market/[slug]/page.tsx`
+- `app/jobs/page.tsx`, `app/jobs/[slug]/page.tsx`, `lib/jobs/seo.ts`
+- `app/blog/[slug]/page.tsx`, `app/articles/[slug]/page.tsx`
+- `app/tools/page.tsx`
+- `app/buyer-demands/page.tsx`
+- `app/farms/page.tsx`
+- `app/transport/page.tsx`
+- `components/analytics/GoogleAnalytics.tsx`
+- `components/analytics/GrowthVerification.tsx`
+- `scripts/smoke-sitemap-robots-seo.mjs`
+- `scripts/smoke-seo-phase1.mjs`
+- `scripts/smoke-marketplace-seo.mjs`
+- `scripts/smoke-marketplace-product-seo.mjs`
+- `scripts/smoke-cms-faq-schema.mjs`
+- `scripts/smoke-plant-science-seo-aeo.mjs`
+- `scripts/smoke-crop-disease-seo-aeo.mjs`
+- `scripts/smoke-analytics-instrumentation.mjs`
+- `scripts/smoke-seller-intent-landing-pages.mjs`
+- `package.json`
+
+This is a static code audit. It does not establish live HTTP response codes, actual rendered HTML from production, Google/Bing indexing status, real Core Web Vitals, Search Console query performance, GA4 conversion totals, or AI citation frequency.
+
+## 1. Technical SEO & indexation
+
+### Confirmed strengths
+
+1. Root metadata sets `metadataBase`, default title/description, index/follow defaults, Open Graph and Twitter metadata.
+2. The root layout emits stable `Organization` and `WebSite` JSON-LD IDs and connects the website publisher to the organization.
+3. The HTML language is selected server-side from the locale request header; the Marketplace regression test checks the proxy and client route-transition language behavior.
+4. `app/robots.ts` advertises the sitemap and separates an `OAI-SearchBot` rule from the general crawler rule.
+5. The sitemap is request-time dynamic, paginates six database-backed collections in 1,000-row pages, validates slugs, excludes inactive/deleted Marketplace products, includes only active Plant Market products, published/non-expired jobs, approved active Green Exchange listings, published/indexable SEO landing pages and published/non-deleted CMS articles.
+6. Marketplace category URLs are emitted only when active products exist. Product URLs include image sitemap data when valid image URLs exist.
+7. Article, product and calculator tests already guard canonical and language-alternate behavior in selected page pairs.
+
+### Findings / follow-up
+
+| Priority | Finding | Evidence | Recommended action |
+|---|---|---|---|
+| P0 | No live crawl/index evidence is present in the repository. | No Search Console/Bing exports or production crawl report was part of this audit. | Obtain verified Search Console and Bing Webmaster exports before changing index/noindex or redirect policies. |
+| P1 | The sitemap’s crop-disease feed section uses a fixed `.limit(1000)`, unlike the six paginated collections. | `app/sitemap.ts` queries `crop_health_feed` with `.limit(1000)`. | Check current published feed count. If it can exceed 1,000, paginate deterministically or split into sitemap indexes. |
+| P1 | Sitemap sections use `Promise.allSettled` and omit a failed optional collection from the response. This protects sitemap availability but can silently reduce URL coverage unless logs are monitored. | `app/sitemap.ts` logs the failed section and returns an empty array for that section. | Add observable failure reporting (structured log/monitor/alert) and a sitemap completeness check. Do not make the whole sitemap fail simply to expose a single optional table outage. |
+| P1 | The sitemap is one combined response containing static and dynamic URLs; growth may eventually exceed practical sitemap limits. | `app/sitemap.ts` returns a single array. | Measure URL counts first. Add sitemap index/segmentation only when approaching protocol limits or operational thresholds. |
+| P1 | Locale alternates are explicit for selected Bangla/English pairs, but not consistently evidenced for every bilingual content family. | Selected home/calculator pairs have alternates; English blog entries are added independently from `ENGLISH_BLOG_ARTICLES`. | Build an explicit translation-pair registry only for genuinely equivalent translations. Do not create hreflang links between merely similar articles. |
+| P2 | Static metadata and route content need a full rendered-page audit for title length, duplicate descriptions, H1 count, canonical host, robots headers and SSR text visibility. | Existing smoke tests are source assertions, not a full production crawl. | Add Playwright/HTTP crawl tests for representative public routes and dynamic records. |
+
+### Protected routes and robots/sitemap decisions
+
+| Route | Decision | Indexing policy |
+|---|---|---|
+| `/marketplace` | Keep | Public/indexable; included in sitemap |
+| `/sell-harvest` | Keep | Public/indexable; included in sitemap |
+| `/buyer-demands` | Keep | Keep route; validate which board content is public and safe before exposing individual demand records |
+| `/tools` | Keep | Public/indexable; included in sitemap |
+| `/farms` | Keep | Personal farm workspace; currently noindex and blocked to crawlers. Do not put personal records in sitemap |
+| `/plant-market` | Keep | Public/indexable; included in sitemap |
+| `/jobs` | Keep | Public/indexable; included in sitemap |
+| `/transport` | Keep | Keep service route; included in sitemap |
+| `/blog` | Keep | Public/indexable; included in sitemap |
+
+The current `/farms` crawler disallow is not classified as a defect: `app/farms/page.tsx` explicitly sets `robots: { index: false, follow: false }` and renders the personal `FarmWorkspace`. Navigation availability and search indexability are separate decisions.
+
+### Robots policy review
+
+- `OAI-SearchBot` is allowed at the site root and disallowed from private/account/API routes, including `/farms`.
+- General crawlers are allowed at the root and disallowed from private/account/API routes.
+- Keep the distinction between `OAI-SearchBot` (ChatGPT search discovery) and `GPTBot` (model training crawl preference); decide the latter explicitly based on the publisher's policy, not by assuming one controls the other.
+- Verify whether CDN/WAF/bot protection applies rules beyond `robots.txt`.
+- Avoid disallowing public pages that rely on crawler access to read a `noindex` directive.
+
+## 2. Schema / structured-data audit
+
+### Existing coverage confirmed in source
+
+| Page family | Current structured data | Audit note |
+|---|---|---|
+| Site-wide | `Organization`, `WebSite` | Stable `@id` references; organization details should be verified against the real public brand profile |
+| General selected pages | `BreadcrumbList`, `WebPage` | Coverage varies by route |
+| Marketplace product | `Product`, conditional `Offer`, `BreadcrumbList` | Uses actual product data, BDT currency, canonical product URL and uploaded images; sample products are noindex |
+| Plant Market product | `Product`, `Offer`, `BreadcrumbList` | Uses active product details, BDT, stock-based availability and canonical slug |
+| Plant Market catalogue | `ItemList`, `BreadcrumbList` | List entries are derived from active catalogue products |
+| Tools hub | `ItemList`, `BreadcrumbList` | Tool names and URLs come from the tools registry |
+| CMS blog article | `Article`, `BreadcrumbList`, conditional visible-content `FAQPage` | FAQ is extracted from visible Markdown, not hidden metadata |
+| Static article | `Article`, `BreadcrumbList` | Existing schema is covered by Marketplace SEO smoke checks |
+| Job detail | `JobPosting`, `BreadcrumbList` | Helper builds structured data from published job data; expired jobs are excluded from page lookup |
+| Seller intent pages | `WebPage`, `BreadcrumbList`, `Service`, `FAQPage` | Shared registry/template and seller regression test protect per-page uniqueness and indexability |
+| Plant science | `CollectionPage`, `FAQPage`, `BreadcrumbList` | Visible FAQ content is shared with the schema |
+| Crop disease | `FAQPage`, `BreadcrumbList` | Visible user guidance is checked by regression tests |
+
+### Schema risks / work to complete
+
+1. **Machine validation is not the same as regex smoke tests.** Existing scripts verify source fragments and contracts, but this audit did not execute the rendered JSON-LD through Schema.org validator or Google Rich Results Test. Add a test that renders representative pages, parses every JSON-LD script as JSON, checks required fields/types, and detects duplicate/conflicting entities.
+2. **Offer field safety:** verify at runtime that every emitted `Offer.price` is a valid non-negative number and `priceCurrency` is correct. In particular, confirm Plant Market records cannot emit null/invalid price values. Do not invent a price to satisfy schema.
+3. **Product consistency:** verify visible price, stock state, canonical URL, image and JSON-LD values match for both marketplaces. Do not emit aggregate ratings/reviews unless real, visible and policy-compliant reviews exist.
+4. **JobPosting freshness:** ensure `datePosted`, `validThrough`, employment type, location and salary values reflect the actual job record. Expired/closed/filled jobs must not remain eligible or in the sitemap.
+5. **Organization identity:** verify the displayed business name, logo URL, telephone, description, service area and social profiles. Add `sameAs` only for owned/verified public profiles. Do not invent address, social URLs or credentials.
+6. **FAQ policy:** retain FAQ markup only when Q&A is visible and useful. Do not add hidden FAQ content or promise FAQ rich results; Google limits FAQ rich-result display and schema does not guarantee display.
+7. **Page-type coverage:** create a schema inventory test for all indexable route families and document why private pages such as `/farms` intentionally have no public indexing/schema contract.
+8. **Schema graph consistency:** reuse the same Organization `@id` and canonical page IDs across page-level graphs instead of creating conflicting organization entities.
+
+### Recommended schema validation gates
+
+- JSON parse: every emitted JSON-LD block parses.
+- Schema.org type/property validation for each template.
+- Google Rich Results Test for eligible types (Product, JobPosting, Article where applicable); eligibility is not a display guarantee.
+- Search Console Enhancements reports for actual detected/valid/invalid items.
+- Visible-content parity assertions for price, availability, title, dates, author, FAQ and breadcrumbs.
+
+## 3. AEO (Answer Engine Optimization) content audit
+
+### Existing strengths
+
+- Buyer Demands has visible explanatory sections describing what buyers post, what farmers should verify, and how to post a demand.
+- Transport includes practical booking guidance and explicit limitations (for example, it does not claim live GPS tracking or online payment where those are not available).
+- Marketplace and product pages expose product descriptions, prices, availability, category and related content.
+- Plant Market product pages show care-related facts such as sunlight, watering, season and plant dimensions when present.
+- Blog article pages expose an article body, table of contents, publication/update dates and contextual links.
+- Crop disease and Plant Science pages have visible, evidence-aware FAQ content with limitations and safety guidance.
+- Tools hub lists actual tools from a registry, rather than a manually duplicated tool list.
+
+### Gaps / recommendations
+
+1. Build answer-first content templates for public informational pages: short direct answer, conditions/assumptions, step-by-step detail, table/calculation example, sources, author/reviewer and last-reviewed date.
+2. Add expert review metadata only when a real named reviewer has approved the content. The current CMS article header uses a generic “AGRIVA Editorial” label; replace/augment it with accountable author and reviewer profiles when the publishing workflow supports that data.
+3. Establish source citations for agricultural claims, especially crop disease, pesticide safety, fertilizer dosage, seed treatment, yields and market price. Prefer Bangladesh government/agricultural university research and identify publication dates.
+4. Add FAQ blocks only for genuine user questions that are answered in the visible page. FAQ schema should not be the goal; usefulness and clear answers are.
+5. Ensure key tool content and results are available in rendered HTML or server-rendered explanatory text, not only after client interaction.
+6. Improve internal links between guides, tools, products, farms (public farm profiles only, not private workspace), buyer demand, transport and relevant categories.
+7. For dynamic user-generated boards, separate public, moderated, non-sensitive information from account-only details. Do not index personal contact data or private demand fields.
+
+## 4. GEO / entity authority audit
+
+### Current foundation
+
+- Root JSON-LD gives AGRIVA a stable Organization entity and identifies Bangladesh as the area served.
+- The site describes itself consistently as a Bangladeshi agriculture/digital platform in Bangla and English metadata.
+- Public editorial, product and service routes provide several entity contexts (agriculture marketplace, plant products, jobs, tools, crop guidance).
+
+### Recommended work
+
+1. Create one canonical brand fact sheet: official brand name, short/long descriptions in Bangla and English, official logo, public contact channel, service geography, owned social profiles, editorial contact and product/service taxonomy.
+2. Verify all Organization facts against the live About/Contact pages and official profiles before adding `sameAs`, postal address, legal name or additional contact properties.
+3. Create named author/reviewer profiles with relevant real credentials and editorial responsibilities. Add Person schema only when those profiles are visible and verifiable.
+4. Publish distinctive first-party agriculture information: properly sourced district/season crop calendars, crop price observations with collection date/method, product quality/variety guides, and transparent methodology pages.
+5. Build entity relationships through useful internal links (crop ↔ season ↔ disease ↔ calculator ↔ marketplace category ↔ verified seller), not keyword stuffing.
+6. Earn legitimate external citations from agricultural universities, government/extension sources, credible trade bodies and relevant publications. Avoid paid/spammy “AI mentions”.
+7. Keep public text, structured data, social profiles and product feeds consistent.
+8. Do not treat `llms.txt`, artificial chunking, fake author biographies, mass AI pages or synthetic mentions as ranking shortcuts.
+
+## 5. Marketplace & programmatic SEO
+
+### Existing implementation
+
+- Marketplace has a dynamic catalogue and dedicated product detail pages with slug canonicalization and historical slug resolution.
+- Product sitemap records are limited to active Marketplace-channel, non-deleted products.
+- Category/subcategory sitemap URLs are emitted only when corresponding active inventory exists.
+- Product pages provide SEO title/description fields, canonical slug, social preview metadata, product schema and breadcrumb schema.
+- Plant Market has its own product route, canonical slug resolution, active-product sitemap and product schema.
+- Jobs have a dynamic listing and individual published-job pages with JobPosting schema and deadline checks.
+
+### Recommendations
+
+**Marketplace**
+- Define an indexability contract for products: index only when public, active, not deleted, canonical slug stable, useful unique description, valid price/availability, and sufficient product information.
+- Review thin/near-empty seller-generated descriptions; provide structured attribute fields and helpful category-specific prompts rather than auto-generating generic copy.
+- Add useful category landing copy and FAQs to high-demand taxonomy pages, but only for categories with real inventory and search demand.
+- Validate canonical handling for slug aliases and historical slugs; sitemap must contain only canonical slugs.
+- Review filter/search query URLs for crawl traps and duplicate indexation. Keep internal search result pages noindex while allowing crawlers to read the noindex directive.
+- Consider Google Merchant Center product feed diagnostics as a separate channel from organic SEO.
+
+**Plant Market**
+- Maintain separate taxonomy and distinct plant-specific attributes (scientific name, sunlight, watering, flowering season, pot/plant size).
+- Add plant care content only when supported by reliable product/curation data.
+- Confirm price is valid before emitting Offer schema.
+- Avoid treating every plant listing as a useful landing page if the record has no meaningful product details.
+
+**Jobs**
+- Keep expired/closed jobs out of sitemap and public schema.
+- Validate JobPosting data and update/remove stale postings promptly.
+- Consider district/upazila landing pages only when there is sustained job inventory and unique local context, not empty location templates.
+
+**Buyer Demands and Sell Harvest**
+- Preserve the operational pages. Do not create indexable URLs for private demand records or farmer account content without a privacy/moderation review.
+- If public demand pages are introduced, index only approved, active, non-sensitive listings with a stable canonical slug, clear expiry and no exposed personal contact details.
+- Keep guide/landing pages distinct from transaction workflows.
+
+**Farms**
+- Keep `/farms` as a private noindex workspace. A separate public farm-profile feature would require a distinct route, explicit owner consent, field-level privacy controls, moderation and an indexability policy.
+
+## 6. Content and keyword opportunity research
+
+No Search Console, Bing query export, keyword-tool export, or competitor SERP dataset was available in this source audit. The following are **intent hypotheses**, not verified search-volume or ranking claims.
+
+| Topic cluster | Example Bangla query intent | Example English query intent | Best AGRIVA destination |
+|---|---|---|---|
+| Buy agricultural inputs | বাংলাদেশে কৃষি বীজ কোথায় কিনব; সার ও কৃষিযন্ত্রের দাম | buy agricultural seeds Bangladesh; fertilizer price Bangladesh | Marketplace categories/products |
+| Sell harvest | কৃষক ধান/আলু/পেঁয়াজ কোথায় বিক্রি করবেন | where to sell crops in Bangladesh | Sell Harvest |
+| Wholesale sourcing | পাইকারি সবজি/ধান/আলু সরবরাহকারী | wholesale agricultural suppliers Bangladesh | Buyer Demands + wholesale guide |
+| Buyer matching | আলু/ধান/পেঁয়াজের ক্রেতা খুঁজুন | find bulk buyers for crops Bangladesh | Buyer Demands |
+| Seeds & nursery | ভালো বীজ চেনার উপায়; ফলের চারা কেনা | seed quality guide; fruit saplings Bangladesh | Plant Market + seed guides |
+| Crop disease | ধানের পাতায় দাগ রোগের লক্ষণ ও করণীয় | rice leaf disease symptoms Bangladesh | Crop Disease / Learn |
+| Farm calculations | প্রতি বিঘায় বীজ/সার কত লাগে | seed rate per bigha; fertilizer calculator | Tools |
+| Crop economics | ফসল চাষে খরচ ও লাভ হিসাব | crop production cost and profit calculator | Tools |
+| Seasonal planning | বাংলাদেশে কোন মৌসুমে কোন ফসল | Bangladesh crop calendar | Crop Calendar / Learn |
+| Agricultural jobs | কৃষিশ্রমিক/খামারের চাকরি | farm jobs Bangladesh | Jobs |
+| Crop logistics | কৃষিপণ্য পরিবহনের ভাড়া | agricultural transport Bangladesh | Transport |
+
+### Research method
+
+1. Export 12–16 months of Search Console queries/pages/country/device data.
+2. Separate Bangla, English and transliterated Bangla queries.
+3. Cluster by intent: learn, compare, buy, sell, find buyer, hire, calculate, local.
+4. Map each query cluster to one existing canonical page first.
+5. Create a new page only when the intent is distinct, the content can be genuinely useful, and AGRIVA has enough first-party information.
+6. Validate candidate topics with SERP review, competitor content gaps, seasonality and conversion value.
+7. Record the target query, supporting queries, page owner, evidence source, refresh cadence and conversion event in a content brief.
+
+## 7. Analytics & AI visibility measurement
+
+### Current instrumentation found
+
+- GA4 loads only when a valid `NEXT_PUBLIC_GA_MEASUREMENT_ID` exists.
+- Automatic page views are disabled; App Router path changes are tracked manually.
+- IP anonymization is requested.
+- Consent Mode defaults analytics/ad storage to denied and updates after user consent.
+- Custom analytics events include seller submission and Marketplace order events, with a documented PII exclusion rule.
+- Growth verification reads enabled verification tokens from `site_integrations` for Google Search Console, Bing Webmaster and other providers.
+- A regression test covers consent, route pageviews, event PII rules and privacy/cookie policy references.
+
+### Data not available in this audit
+
+- Whether GA4 measurement ID is configured in production.
+- Whether GSC/Bing site ownership is verified.
+- Whether consented pageviews and ecommerce/conversion events are arriving.
+- Search queries, clicks, impressions, CTR, average position and index coverage.
+- Bing AI Performance citations/grounding queries.
+- ChatGPT referral sessions and conversions.
+- Actual production Core Web Vitals field data.
+
+### Measurement plan
+
+| Source | Metrics | Cadence |
+|---|---|---|
+| Google Search Console | Clicks, impressions, CTR, position, indexed pages, sitemap status, enhancements, query/page/country | Weekly |
+| Bing Webmaster Tools | Search performance, crawl/index diagnostics, AI Performance cited pages and grounding queries | Weekly/monthly |
+| GA4 | Organic sessions, engaged sessions, seller leads, buyer enquiries, checkout starts, purchases, tool usage | Weekly |
+| Server/CDN logs | Googlebot, Bingbot, OAI-SearchBot request volume, status codes, crawl errors | Weekly |
+| Core Web Vitals | LCP, INP, CLS field data by template/device | Monthly |
+| Manual AI citation panel | Fixed prompt set across ChatGPT Search, Gemini, Perplexity; cited AGRIVA URL, competitor sources, date, market/language | Monthly |
+
+AI citation tracking must distinguish citation visibility from traffic and ranking. Bing AI Performance reports citations and grouped grounding queries for supported Microsoft AI surfaces; it does not represent clicks, ranking or a complete record of all AI answers. ChatGPT referrals should be measured separately in analytics (including the `utm_source=chatgpt.com` referral where present).
+
+### Event taxonomy to verify
+
+- `view_item`, `view_item_list`, `select_item`
+- `seller_application_started`, `seller_product_submitted`, `seller_application_completed`
+- `buyer_demand_viewed`, `buyer_enquiry_submitted`
+- `sell_harvest_started`, `harvest_listing_published`
+- `tool_used` with a non-sensitive tool identifier
+- `job_application_started`
+- `transport_request_submitted`
+- `purchase` with validated value/currency and no personal data
+
+Do not send names, phone numbers, addresses, emails, private demand details or other personal information to analytics.
+
+## 8. Implementation roadmap
+
+### Phase 0 — Data access and baseline (before code changes)
+- Confirm production domain and canonical host.
+- Obtain read-only GSC, Bing Webmaster and GA4 exports/access.
+- Export current sitemap URL counts and index coverage.
+- Capture a production crawl of the nine protected routes and representative product/article/job pages.
+- Record current conversion events and baseline performance.
+- No production settings or data are changed.
+
+### Phase 1 — P0 technical and policy hardening
+- Add route policy tests for all nine protected routes, distinguishing public/indexable routes from the private `/farms` workspace.
+- Add deterministic pagination/threshold tests for crop-disease feed sitemap.
+- Add observable sitemap-section failure monitoring.
+- Validate canonical URLs, redirects, metadata and noindex on rendered representative pages.
+- Confirm OAI-SearchBot/GPTBot policy with the site owner; keep private surfaces blocked.
+
+### Phase 2 — Schema validation and coverage
+- Build a page-family schema inventory.
+- Add JSON-LD parser and required-field contract tests.
+- Add dynamic parity tests for Product/Offer, JobPosting and Article fields.
+- Run Schema.org and Google Rich Results validation for eligible types.
+- Verify Organization facts and add only owned/verified social references.
+
+### Phase 3 — AEO content quality
+- Prioritize high-intent guides from Search Console query clusters.
+- Add visible answer-first blocks, citations, expert review and last-reviewed dates.
+- Improve buyer/seller workflows with useful, non-sensitive explanatory content.
+- Ensure tools provide crawlable explanatory content and results where practical.
+
+### Phase 4 — Marketplace/programmatic SEO
+- Define indexability rules per product and listing family.
+- Audit thin, duplicate, expired, unavailable and alias product URLs.
+- Improve category pages only where active inventory and unique search intent exist.
+- Review product feed/Merchant Center diagnostics.
+- Add location pages only after local inventory and demand evidence exists.
+
+### Phase 5 — GEO/entity authority
+- Verify Organization entity details and public brand consistency.
+- Establish author/reviewer profiles and editorial policy.
+- Publish original, source-backed agriculture data and methodology.
+- Develop legitimate third-party references and expert partnerships.
+- Track citations and referral visits separately.
+
+### Phase 6 — Continuous optimization
+- Weekly GSC/Bing/GA4 review.
+- Monthly AI citation sample and content refresh.
+- Quarterly schema, technical crawl and competitor gap review.
+- Tie content updates to organic conversions, not only traffic.
+
+## 9. Acceptance criteria
+
+- All nine protected routes remain reachable; no redirect/delete of these routes.
+- `/farms` remains private/noindex unless a separately approved public profile product is designed.
+- No unproven seller page/component/API deletion.
+- Every sitemap URL is canonical, public, indexable and returns the intended status.
+- Sitemap section failures are observable and testable.
+- Every emitted JSON-LD block parses and matches visible content.
+- Product prices, availability and job status are current and truthful.
+- Every new AEO answer has visible evidence/source and an accountable reviewer where required.
+- No personal or private data leaks into crawlable pages or analytics.
+- GSC/Bing/GA4 baselines exist before any claims of traffic or citation improvement.
+- Build, lint, typecheck, regression tests and browser QA pass before merge.
+- No production deployment, database write, secret change or external account setting change without explicit authorization.
+
+## 10. External policy references
+
+- Google Search Central — AI features and your website: https://developers.google.com/search/docs/appearance/ai-features
+- Google Search Central — Generative AI optimization guide: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+- Google Search Central — AI-generated content guidance: https://developers.google.com/search/docs/fundamentals/using-gen-ai-content
+- OpenAI — Overview of OpenAI Crawlers: https://developers.openai.com/api/docs/bots
+- OpenAI — Publishers and Developers FAQ: https://help.openai.com/en/articles/12627856-publishers-and-developers-faq
+- Bing Webmaster Tools — AI Performance: https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c
+
+## Final audit decision
+
+This initial audit found substantial existing SEO/schema/AEO implementation and several high-value validation/measurement gaps. It does **not** justify deleting routes, seller pages, schema helpers or components. Next changes should be small, test-backed and prioritized by the evidence above, with live search/analytics data reviewed before indexation or content consolidation decisions.
