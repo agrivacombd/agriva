@@ -249,6 +249,7 @@ export default function CreativeStudioClient() {
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Image export failed")), format === "png" ? "image/png" : "image/jpeg", 0.94);
       });
+      trackStudioEvent("photo_frame_created", { frame_id: selectedFrame.id, format, output_size: output.id });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -274,6 +275,7 @@ export default function CreativeStudioClient() {
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Image export failed")), "image/png");
       });
+      trackStudioEvent("photo_frame_created", { frame_id: selectedFrame.id, format: "png", output_size: output.id });
       const file = new File([blob], "agriva-creative.png", { type: "image/png" });
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({ title: "My AGRIVA Creative", text: "Create your own free agriculture photo frame with AGRIVA.", files: [file] });
@@ -428,7 +430,7 @@ export default function CreativeStudioClient() {
               ["What frame categories are available?", "Choose from 18 identity frames across Farmers, Harvest, Gardening & Nature, Agriculture Business, and Education & Innovation."],
               ["Are my photographs uploaded to AGRIVA?", "No. This editor processes your selected photograph locally in your browser and does not send it to AGRIVA servers."],
               ["Does it work on mobile phones?", "Yes. The editor is responsive and works in modern mobile and desktop browsers."],
-            ].map(([question, answer]) => <article key={question}><h3 className="font-bold text-emerald-900">{question}</h3><p className="mt-2 text-sm leading-7 text-slate-600">{answer}</p></article>)}
+            ].map(([question, answer]) => <details key={question} open className="rounded-xl border border-emerald-100 p-4" onToggle={(event) => { if (event.currentTarget.open) trackStudioEvent("faq_open", { faq_question: question }); }}><summary className="cursor-pointer list-none font-bold text-emerald-900">{question}</summary><p className="mt-2 text-sm leading-7 text-slate-600">{answer}</p></details>)}
           </div>
         </div>
       </section>
