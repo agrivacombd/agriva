@@ -11,6 +11,12 @@ const pkg = JSON.parse(read("package.json"));
 const photoFramePage = read("app/photo-frame-maker/page.tsx");
 const photoFrameConfig = read("next.config.mjs");
 const frameCategory = read("components/creative-studio/FrameCategoryLanding.tsx");
+const categoryPages = [
+  "app/farmer-photo-frame/page.tsx",
+  "app/plant-photo-frame/page.tsx",
+  "app/harvest-photo-frame/page.tsx",
+  "app/agriculture-identity-card/page.tsx",
+].map(read);
 
 const compile = (source, fileName) => {
   const result = ts.transpileModule(source, {
@@ -70,11 +76,16 @@ assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker | AGRIVA")
 assert.ok(photoFramePage.includes("AGRIVA কৃষি ফটো ফ্রেম মেকার ব্যবহার করে"));
 assert.ok(photoFramePage.includes('"@type": "SoftwareApplication"') && photoFramePage.includes('"@type": "BreadcrumbList"'));
 assert.ok(photoFramePage.includes("alternates: { canonical }"));
+assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker – Create Your Own AGRIVA Photo Frame"));
+assert.ok(photoFramePage.includes("photo_frame_") === false, "analytics implementation belongs in the interactive editor");
 assert.ok(frameCategory.includes('"@type": "BreadcrumbList"') && frameCategory.includes("canonical"));
 assert.equal(pkg.scripts["test:sitemap-robots-seo"], "node scripts/smoke-sitemap-robots-seo.mjs");
 assert.ok(ci.includes("test:sitemap-robots-seo"), "CI must execute the sitemap/robots SEO test");
 compile(sitemap, "sitemap.ts");
 compile(robots, "robots.ts");
 compile(article, "blog-article.tsx");
+compile(photoFramePage, "photo-frame-maker.tsx");
+compile(frameCategory, "frame-category-landing.tsx");
+categoryPages.forEach((source, index) => compile(source, "photo-frame-category-" + index + ".tsx"));
 
 console.log("Sitemap, robots, published CMS indexability, canonical metadata and schema regression checks passed.");
