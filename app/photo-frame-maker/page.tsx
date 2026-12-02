@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     "Harvest Photo Frame", "Agriculture Photo Editor", "Facebook Photo Frame Maker",
     "Gardening Photo Frame", "Farmer Profile Photo Frame", "Free Online Photo Frame Editor",
     "কৃষি ফটো ফ্রেম", "কৃষকের ছবি ফ্রেম", "ফ্রি ফটো ফ্রেম মেকার", "কৃষি ছবি এডিটর",
+    "krishi photo frame", "krishok photo frame", "chashi photo frame", "gacher photo frame",
   ],
   alternates: { canonical },
   openGraph: {
