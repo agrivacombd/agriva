@@ -9,3 +9,6 @@ These controls are not authorization. Every private page, API and server action 
 After release, sample anonymous responses for dashboard, cart, checkout, profile, orders and seller routes, then verify affected URLs in Search Console. A noindex directive does not instantly remove a URL from search.
 
 Post-release check: test anonymous requests to representative private paths and confirm the noindex response header is present. Then use Search Console URL inspection to verify the removal request has been processed; robots.txt alone is not an access-control mechanism.
+
+
+Post-sync validation: this branch includes the current main baseline; run the full CI suite against the updated head before merge.
