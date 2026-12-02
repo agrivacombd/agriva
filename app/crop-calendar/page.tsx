@@ -3,7 +3,7 @@ import Link from "next/link";
 import CropCalendarPanel from "@/components/crop-calendar/CropCalendarPanel";
 
 export const metadata: Metadata = {
-  title: "ব্যক্তিগত ফসল ক্যালেন্ডার ও চাষের কাজের তালিকা",
+  title: "চাষের কাজের তালিকা ও ব্যক্তিগত ফসল ক্যালেন্ডার",
   description: "ফসলের বপন, পরিচর্যা ও কাটার কাজ checklist-এ সাজান এবং অগ্রগতি এই ব্রাউজারে সংরক্ষণ করুন।",
   alternates: { canonical: "/crop-calendar", languages: { "bn-BD": "/crop-calendar", en: "/en/crop-calendar", "x-default": "/crop-calendar" } },
   openGraph: { title: "ব্যক্তিগত ফসল ক্যালেন্ডার ও চাষের কাজের তালিকা | AGRIVA", description: "ফসলের কাজ সাজান, checklist-এ অগ্রগতি চিহ্নিত করুন এবং ব্রাউজারে সংরক্ষণ করুন।", url: "/crop-calendar", type: "website", locale: "bn_BD" },
