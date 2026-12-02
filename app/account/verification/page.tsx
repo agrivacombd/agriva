@@ -113,10 +113,25 @@ export default function IdentityVerificationPage() {
   }, [router]);
 
   useEffect(() => {
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      if (!active) return;
+      setError(true);
+      setMessage("আবেদন লোড হতে বেশি সময় লাগছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+      setLoading(false);
+    }, 15000);
     load().catch((cause: unknown) => {
+      if (!active) return;
       setError(true);
       setMessage(cause instanceof Error ? cause.message : "আবেদন লোড করা যায়নি");
-    }).finally(() => setLoading(false));
+    }).finally(() => {
+      window.clearTimeout(timeout);
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
   }, [load]);
 
   useEffect(() => {
@@ -221,6 +236,13 @@ export default function IdentityVerificationPage() {
       setDraftData(draft);
       setDraftSavedAt(result.draft.updated_at);
       setDraftNotice("আপনার ফর্মের তথ্য নিরাপদে Draft হিসেবে সংরক্ষণ হয়েছে। নির্বাচিত ছবি/PDF নিরাপত্তার কারণে Draft-এ আপলোড করা হয়নি; পরে আবেদন জমা দেওয়ার সময় আবার নির্বাচন করুন।");
+      setError(false);
+      setMessage("");
+    } catch (cause) {
+      const reason = cause instanceof Error ? cause.message : "Draft সংরক্ষণ করা যায়নি";
+      setDraftNotice("Draft সংরক্ষণ হয়নি। " + reason);
+      setError(true);
+      setMessage("Draft সংরক্ষণ করা যায়নি। তথ্য আবার চেষ্টা করুন; সমস্যা থাকলে support-এ জানান।");
     } finally {
       setDraftSaving(false);
     }
