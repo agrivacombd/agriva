@@ -41,6 +41,9 @@ jobs:
         run: npm run lint -- --no-cache
       - name: TypeScript check
         run: npx tsc --noEmit
+
+      - name: AGRIVA Creative Studio registry and accessibility contract tests
+        run: npm run test:creative-studio-registry
       - name: Bulk order agricultural product autocomplete regression
         run: node scripts/smoke-bulk-crop-suggestions.mjs
       - name: Invalid Supabase refresh-token cookie regression test
