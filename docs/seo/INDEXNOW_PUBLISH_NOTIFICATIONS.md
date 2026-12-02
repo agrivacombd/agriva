@@ -24,3 +24,5 @@ IndexNow is a crawl notification protocol for participating search engines. A su
 ## Regression coverage
 
 Run `npm run test:indexnow` to verify the key file, URL restrictions and publication hooks. CI runs this test in the Quality job.
+
+Release check: verify the key file returns the exact configured key over HTTPS and confirm the public page is still present in the sitemap. IndexNow submission is only a notification, not an indexing guarantee.
