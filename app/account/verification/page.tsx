@@ -17,6 +17,12 @@ import {
 } from "@/lib/seller-verification/catalog";
 
 type Module = "plant_market" | "marketplace" | "sell_harvest" | "transport" | "farm_management" | "employer";
+const ALL_SELLER_MODULES: Module[] = ["plant_market", "marketplace", "sell_harvest", "transport", "farm_management", "employer"];
+const SELLER_MODULE_LABELS: Record<Module, string> = {
+  plant_market: "Plant Market — গাছ, চারা ও নার্সারি", marketplace: "Marketplace — কৃষি পণ্য ও ব্যবসা",
+  sell_harvest: "Sell Harvest — নিজের ফসল বিক্রি", transport: "Transport — কৃষিপণ্য পরিবহন সেবা",
+  farm_management: "Farm Management — খামার পরিচালনা", employer: "Employer — কর্মী নিয়োগ ও প্রতিষ্ঠান",
+};
 type Application = { id: string; module: Module; status: string; review_note: string | null; applicant_data?: Record<string, unknown>; events?: { id: string; event_type: string; note: string | null; created_at: string }[]; created_at: string };
 type EvidenceFile = { file: File; type: string };
 
@@ -65,6 +71,9 @@ const defaultCategory = (selectedModule: Module) =>
 export default function IdentityVerificationPage() {
   const router = useRouter();
   const [module, setModule] = useState<Module>("plant_market");
+  const [pilotModules, setPilotModules] = useState<Module[]>(ALL_SELLER_MODULES);
+  const [pilotEnabled, setPilotEnabled] = useState(false);
+  const [pilotReady, setPilotReady] = useState(false);
   const [sellerCategory, setSellerCategory] = useState<string>("hobby_gardener");
   const [sellerLevel, setSellerLevel] = useState<"basic" | "verified_business">("basic");
   const [step, setStep] = useState(1);
@@ -99,6 +108,20 @@ export default function IdentityVerificationPage() {
     const { data: { user } } = await supabase.auth.getUser();
     const normalizedAuthPhone = user?.phone ? toBangladeshE164(user.phone) : null;
     if (normalizedAuthPhone) setContactPhone(normalizedAuthPhone);
+    const pilotResponse = await fetch("/api/identity/pilot-access", { cache: "no-store" });
+    const pilotData = await pilotResponse.json();
+    if (!pilotResponse.ok) throw new Error(pilotData.error || "Pilot access could not be verified");
+    const allowed = Array.isArray(pilotData.allowed_modules)
+      ? pilotData.allowed_modules.filter((value: unknown): value is Module => ALL_SELLER_MODULES.includes(value as Module))
+      : [];
+    setPilotModules(allowed);
+    setPilotEnabled(pilotData.pilot_enabled === true);
+    setPilotReady(true);
+    if (allowed.length && !allowed.includes(module)) {
+      setModule(allowed[0]);
+      setSellerCategory(defaultCategory(allowed[0]));
+      setSellerLevel(allowed[0] === "marketplace" ? "verified_business" : "basic");
+    }
     const confirmedPhone = user?.phone_confirmed_at && normalizedAuthPhone ? normalizedAuthPhone : null;
     setVerifiedPhone(confirmedPhone);
     setPhoneVerified(Boolean(confirmedPhone));
@@ -135,15 +158,16 @@ export default function IdentityVerificationPage() {
   }, [load]);
 
   useEffect(() => {
+    if (!pilotReady) return;
     const requested = new URLSearchParams(window.location.search).get("module");
-    const supportedModules: Module[] = ["marketplace", "plant_market", "sell_harvest", "transport", "farm_management", "employer"];
+    const supportedModules = pilotModules;
     if (requested && supportedModules.includes(requested as Module)) {
       const selectedModule = requested as Module;
       setModule(selectedModule);
       setSellerCategory(defaultCategory(selectedModule));
       setSellerLevel(selectedModule === "marketplace" ? "verified_business" : "basic");
     }
-  }, []);
+  }, [pilotReady, pilotModules]);
 
   useEffect(() => {
     let active = true;
@@ -748,14 +772,11 @@ export default function IdentityVerificationPage() {
           ) : (
             <>
               <label className="mt-7 block text-sm font-semibold">কোন সেবার জন্য আবেদন করবেন?
-                <select name="module" value={module} onChange={(event) => changeModule(event.target.value as Module)} className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white p-3">
-                  <option value="plant_market">Plant Market — গাছ, চারা ও নার্সারি</option>
-                  <option value="marketplace">Marketplace — কৃষি পণ্য ও ব্যবসা</option>
-                  <option value="sell_harvest">Sell Harvest — নিজের ফসল বিক্রি</option>
-                  <option value="transport">Transport — কৃষিপণ্য পরিবহন সেবা</option>
-                  <option value="farm_management">Farm Management — খামার পরিচালনা</option>
-                  <option value="employer">Employer — কর্মী নিয়োগ ও প্রতিষ্ঠান</option>
+                <select name="module" value={module} onChange={(event) => changeModule(event.target.value as Module)} className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white p-3" disabled={pilotEnabled && pilotModules.length === 0}>
+                  {pilotModules.map((item) => <option key={item} value={item}>{SELLER_MODULE_LABELS[item]}</option>)}
                 </select>
+                {pilotEnabled && pilotModules.length === 0 && <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">এই Seller account-এ Pilot invitation নেই। Pilot-এ যোগ দিতে AGRIVA Admin-এর সঙ্গে যোগাযোগ করুন।</p>}
+                {pilotEnabled && pilotModules.length > 0 && <p className="mt-2 text-xs text-slate-500">আপনার Pilot invitation-এ অনুমোদিত module-গুলোই দেখানো হচ্ছে।</p>}
               </label>
 
               {applications.length > 0 && (
