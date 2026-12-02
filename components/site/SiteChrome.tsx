@@ -229,6 +229,12 @@ export default function SiteChrome() {
   const secondaryActive = secondaryLinks.some((link) => isActivePath(pathname, link.href));
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only fixed left-3 top-3 z-[120] rounded-lg bg-white px-4 py-3 font-bold text-emerald-950 shadow-lg focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+      >
+        {english ? "Skip to main content" : "মূল কনটেন্টে যান"}
+      </a>
       <div aria-hidden="true" className="fixed left-0 top-0 z-[80] h-1 bg-emerald-600 transition-[width] duration-100" style={{ width: progress + "%" }} />
       <header className="sticky top-0 z-[70] border-b border-emerald-100/80 bg-white/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90">
         <div className="mx-auto flex min-h-16 max-w-7xl min-w-0 items-center gap-1.5 px-3 min-[380px]:gap-2 min-[380px]:px-4 sm:min-h-[68px] sm:gap-5 sm:px-6 lg:px-8">
