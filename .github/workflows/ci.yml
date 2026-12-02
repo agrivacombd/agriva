@@ -61,6 +61,8 @@ jobs:
         run: npm run test:landing-page-seo
       - name: CMS visible FAQ schema regression
         run: npm run test:cms-faq-schema
+      - name: Editorial transparency and sourcing policy regression
+        run: npm run test:editorial-policy
       - name: Safe Markdown editor and publication integrity regression
         run: node scripts/smoke-article-markdown-editor.mjs
       - name: SECURITY DEFINER grants and search_path regression

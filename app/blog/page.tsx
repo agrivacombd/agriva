@@ -80,6 +80,11 @@ export default async function BlogPage() {
         </div>
         <ArticlesBrowser articles={articles} />
         <KnowledgeNetwork current="/blog" className="mt-12" />
+        <aside className="mt-6 rounded-2xl border border-emerald-100 bg-white p-5">
+          <h2 className="font-extrabold text-slate-900">কনটেন্ট সম্পর্কে স্বচ্ছতা</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-600">লেখার উৎস, তথ্য যাচাই, লেখক-পর্যালোচকের পরিচয় এবং সংশোধনের নিয়ম জানতে আমাদের সম্পাদকীয় নীতি পড়ুন।</p>
+          <Link href="/editorial-policy" className="mt-3 inline-flex min-h-10 items-center font-bold text-emerald-800 underline underline-offset-4">AGRIVA সম্পাদকীয় নীতি</Link>
+        </aside>
         <aside className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950">মাটি, জাত, মৌসুম ও স্থানীয় আবহাওয়ার ওপর কৃষি পরামর্শ নির্ভর করে। নির্দিষ্ট সিদ্ধান্তের আগে সরকারি বা স্থানীয় কৃষি পরামর্শ যাচাই করুন।</aside>
       </section>
     </main>
