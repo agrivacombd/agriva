@@ -367,6 +367,120 @@ Do not send names, phone numbers, addresses, emails, private demand details or o
 - OpenAI — Publishers and Developers FAQ: https://help.openai.com/en/articles/12627856-publishers-and-developers-faq
 - Bing Webmaster Tools — AI Performance: https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c
 
+
+## 11. P0 baseline — connected production search and analytics data (read-only)
+
+Baseline captured on 2026-12-03 through the connected AGRIVA OpenSEO project. No account settings, site settings, tags, analytics events or production data were changed.
+
+### Property connection
+
+- Google Search Console property: `https://agriva.com.bd/` is visible with site-owner permission and selected for the AGRIVA project.
+- GA4 property: `Agriva`, timezone `Asia/Dhaka`, currency `BDT`.
+- GA4 measurement health: 1 web stream, 1 web measurement stream, 3 configured key events, 0 reported measurement-health issues, enhanced measurement enabled.
+- Bing Webmaster / Bing AI Performance: no connected data source was available to this audit, so no Bing indexing or AI citation claim is made.
+
+### Search Console performance
+
+GSC's last-28-day report returned dates **2026-11-02 through 2026-11-29** (the most recent few days are omitted by Google's reporting lag). Query and page rows are top rows, not a complete export.
+
+Representative query results:
+| Query | Clicks | Impressions | CTR | Avg. position |
+|---|---:|---:|---:|---:|
+| agriva | 12 | 19 | 63.16% | 4.1 |
+| black rice seed price in bangladesh | 4 | 22 | 18.18% | 8.2 |
+| crop calendar of bangladesh | 3 | 33 | 9.09% | 6.2 |
+| ধান চাষ | 2 | 36 | 5.56% | 6.4 |
+| কালো ধান বীজ | 1 | 22 | 4.55% | 7.4 |
+| টমেটো | 1 | 80 | 1.25% | 8.7 |
+
+Representative page results:
+| Page | Clicks | Impressions | CTR | Avg. position |
+|---|---:|---:|---:|---:|
+| `/blog/black-rice-seed-price-in-bangladesh` | 35 | 536 | 6.53% | 4.6 |
+| `/en` | 13 | 35 | 37.14% | 7.6 |
+| `/tools/crop-calendar` | 9 | 203 | 4.43% | 7.9 |
+| `/blog/dhan-chash-poddhoti` | 8 | 814 | 0.98% | 6.6 |
+| `/blog/kalo-dhan-bikri-korbo-kothay` | 6 | 49 | 12.24% | 4.9 |
+| `/marketplace` | 5 | 21 | 23.81% | 5.0 |
+| `/marketplace/black-rice-seeds` | 5 | 47 | 10.64% | 3.9 |
+| `/blog/tomato-cultivation-guide-bangladesh` | 3 | 449 | 0.67% | 7.3 |
+| `/blog/coriander-leaf-cultivation-bangladesh` | 2 | 666 | 0.30% | 7.2 |
+
+Opportunity: improve the title/snippet and answer completeness of high-impression, low-CTR guides (rice cultivation, tomato cultivation, coriander cultivation) after reviewing actual SERPs and query/page mapping. Do not rewrite or consolidate these pages solely from the CTR figure.
+
+### Google index inspection of required routes
+
+Inspection checked 10 URLs (homepage plus the nine protected routes) using Google's stored URL Inspection data; it is not a fresh live crawl.
+
+| URL | Google status | Decision |
+|---|---|---|
+| `/` | Submitted and indexed | Healthy |
+| `/marketplace` | Submitted and indexed | Healthy |
+| `/sell-harvest` | Submitted and indexed | Healthy |
+| `/buyer-demands` | Discovered — currently not indexed | P1 investigation; keep route, no redirect/noindex change |
+| `/tools` | Submitted and indexed | Healthy; Breadcrumb rich result detected with an unnamed item |
+| `/farms` | Excluded by `noindex` tag | Expected private workspace behavior |
+| `/plant-market` | Submitted and indexed | Healthy; Breadcrumb rich result detected with an unnamed item |
+| `/jobs` | Submitted and indexed | Healthy |
+| `/transport` | Submitted and indexed | Healthy |
+| `/blog` | Submitted and indexed | Healthy |
+
+Seven of the eight public required service routes were indexed at inspection time; Buyer Demands was discovered but not indexed. The private Farms workspace is correctly excluded. The two “Unnamed item” breadcrumb detections warrant rendered JSON-LD inspection to confirm whether list items expose both `name` and `item` consistently.
+
+### GA4 organic baseline
+
+GA4 report window: **2026-11-05 through 2026-12-02**, with the property timezone Asia/Dhaka.
+
+- Organic Search sessions: **94**
+- Active users: **41**
+- Engaged sessions: **64**
+- Engagement rate: **68.1%**
+- Key events: **0**
+- Transactions: **0**
+- Purchase revenue: **BDT 0**
+- The API returned no previous-period aggregate (`previous: null`), so no trend percentage is reported.
+- The three configured key events are `close_convert_lead`, `qualify_lead`, and `purchase`. Their presence in GA4 Admin does not prove events are firing. The zero observed key events require a controlled test conversion and DebugView/Realtime verification before changing event definitions.
+
+Weekly organic sessions in the report were 23, 36 and 35 for ISO weeks 202647, 202648 and 202649 respectively. These are descriptive values, not a statistically meaningful growth claim.
+
+## 12. P1 implementation completed on the audit branch
+
+### Fix: paginate the crop-health sitemap feed
+
+- Replaced the fixed `.limit(1000)` crop-health feed query with the existing shared `fetchAllSitemapRows` pagination helper.
+- Added deterministic slug ordering and range pagination.
+- Kept the existing failure isolation and server-side log if the optional crop feed section cannot be read.
+- This does not expose private data or change database state; it only prevents a public feed sitemap section from silently truncating after 1,000 rows.
+
+### Fix: prevent invalid Plant Market Offer schema
+
+- Plant Market Product schema previously emitted an `Offer` unconditionally, passing through `product.price` even when null, malformed, or negative.
+- It now emits `Offer` only when the source price converts to a finite, non-negative number.
+- The emitted price is normalized to a number and retains BDT currency; no placeholder price is invented.
+- Marketplace already had a corresponding real-price guard and was left unchanged.
+
+### CI regression protection added
+
+- Added `scripts/smoke-seo-p0-p1-validation.mjs`.
+- Registered `test:seo-p0-p1-validation` in `package.json` and the CI workflow.
+- The new test checks protected route presence, Farms noindex policy, crop-feed pagination, sitemap failure observability, Marketplace and Plant Market Offer guards, required page-family schema contracts, JSON-LD less-than escaping, and TypeScript parse diagnostics.
+- This is a source-contract regression test, not a substitute for executing rendered HTML through Google's Rich Results Test or Schema.org Validator.
+
+### Not changed
+
+- No required route, seller page, component, API, migration, schema table, private page policy, or production integration was deleted or redirected.
+- No GSC/GA4/Bing configuration, tracking tags, key-event definitions, robots settings or production data were modified.
+- Buyer Demands was not forced into the index: the route is preserved and currently indexable in source, but Google has not indexed it. Next step is to inspect the rendered response, internal link prominence, uniqueness and board content freshness, then request reindexing only after technical validation.
+
+## 13. Validation status after code changes
+
+- Source files and CI wiring committed to the existing cleanup branch.
+- GitHub Actions result for the latest commit: pending retrieval; a successful CI run has not yet been confirmed.
+- Local `npm run test:seo-p0-p1-validation`, full lint, TypeScript, production build and browser QA were not executed in this connected GitHub-only session.
+- The Vercel preview rate-limit issue noted earlier may still block preview validation.
+- Production baseline reads were read-only. No release or deployment was initiated.
+
+
 ## Final audit decision
 
 This initial audit found substantial existing SEO/schema/AEO implementation and several high-value validation/measurement gaps. It does **not** justify deleting routes, seller pages, schema helpers or components. Next changes should be small, test-backed and prioritized by the evidence above, with live search/analytics data reviewed before indexation or content consolidation decisions.
