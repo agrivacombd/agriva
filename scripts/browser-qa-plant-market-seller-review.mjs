@@ -423,15 +423,15 @@ try {
   async function submitAdditionalModule(module) {
     const moduleSelect = sellerPage.locator('select[name="module"]');
     await moduleSelect.selectOption(module);
-    // changeModule updates React state and resets the native form in the same event.
-    // Wait for the controlled selector and the module-specific step-three form to
-    // reflect the new module before advancing; otherwise a fast browser can submit
-    // stale form state from the previous module.
-    await sellerPage.waitForFunction((expected) => {
-      const select = document.querySelector('select[name="module"]');
-      return select instanceof HTMLSelectElement && select.value === expected;
-    }, module, { timeout: 10000 });
+    // The native select value changes before React commits the controlled state.
+    // Wait for the actual module-specific DOM, not the select's already-mutated value.
+    const stepThreeField = module === "sell_harvest" ? 'input[name="farmingTypes"][value="rice"]'
+      : module === "transport" ? 'select[name="vehicleType"]'
+      : module === "farm_management" ? 'input[name="farmName"]'
+      : 'input[name="employerName"]';
+    await sellerPage.locator(stepThreeField).waitFor({ state: "attached", timeout: 10000 });
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+    await sellerPage.locator('[data-onboarding-step="2"]:visible').waitFor({ state: "visible", timeout: 10000 });
     await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
     await sellerPage.locator('input[name="contactPhone"]').fill(verifiedAuthPhone);
     await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
@@ -439,6 +439,8 @@ try {
     await sellerPage.locator('select[name="upazila"]').selectOption({ value: "দিনাজপুর সদর" });
     await sellerPage.locator('textarea[name="fullAddress"]').fill(`দিনাজপুর সদর, দিনাজপুর — ${module} mobile verification test`);
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+    await sellerPage.locator('[data-onboarding-step="3"]:visible').waitFor({ state: "visible", timeout: 10000 });
+    await sellerPage.locator(stepThreeField).waitFor({ state: "visible", timeout: 10000 });
     if (module === "sell_harvest") {
       await sellerPage.locator('input[name="farmingTypes"][value="rice"]').check();
       await sellerPage.locator('textarea[name="farmDescription"]').fill("আমরা নিজস্ব জমিতে মৌসুমি ধান উৎপাদন করি এবং ফসলের পরিমাণ ও সংগ্রহের তথ্য সংরক্ষণ করি।");
@@ -458,12 +460,26 @@ try {
       await sellerPage.locator('textarea[name="employerDescription"]').fill("আমাদের কৃষি প্রতিষ্ঠানে মৌসুমি ও পূর্ণকালীন কর্মী নিয়োগের প্রয়োজন রয়েছে।");
     }
     await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
+    await sellerPage.locator('[data-onboarding-step="4"]:visible').waitFor({ state: "visible", timeout: 10000 });
     await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("নিজস্ব উৎপাদন ও স্থানীয় কৃষি কার্যক্রমের সত্য তথ্য ও উৎস সংরক্ষণ করি।");
-    const camera = sellerPage.locator('input[type="file"][capture="environment"]');
+    const camera = sellerPage.locator('[data-onboarding-step="4"]:visible input[type="file"][capture="environment"]');
     await camera.nth(0).setInputFiles({ name: `${module}-nid-front.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
     await camera.nth(1).setInputFiles({ name: `${module}-nid-back.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
-    await sellerPage.locator('input[name="policyAccepted"]').check();
+    await sellerPage.locator('[data-onboarding-step="4"]:visible input[name="policyAccepted"]').check();
+    const submitResponsePromise = sellerPage.waitForResponse((response) =>
+      new URL(response.url()).pathname === "/api/identity/applications" &&
+      response.request().method() === "POST", { timeout: 20000 });
     await sellerPage.getByRole("button", { name: "আবেদন জমা দিন" }).click();
+    let submitResponse;
+    try {
+      submitResponse = await submitResponsePromise;
+    } catch (cause) {
+      const pageText = (await sellerPage.locator("main").innerText()).slice(-2500);
+      await sellerPage.screenshot({ path: `test-results/plant-market-seller-review/${module}-submit-failure.png`, fullPage: true });
+      throw new Error(`${module} did not call the application API. Page state: ${pageText}. Cause: ${cause instanceof Error ? cause.message : String(cause)}`);
+    }
+    const responseBody = await submitResponse.json().catch(() => null);
+    assert.ok(submitResponse.ok(), `${module} application API failed: ${submitResponse.status()} ${JSON.stringify(responseBody)}`);
     await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
     const rows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.${module}&select=id,user_id,module,status,applicant_type,applicant_data`);
     assert.equal(rows.length, 1, `${module} must create one application`);
