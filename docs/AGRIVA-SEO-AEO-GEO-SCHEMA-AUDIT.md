@@ -486,3 +486,43 @@ Weekly organic sessions in the report were 23, 36 and 35 for ISO weeks 202647, 2
 ## Final audit decision
 
 This initial audit found substantial existing SEO/schema/AEO implementation and several high-value validation/measurement gaps. It does **not** justify deleting routes, seller pages, schema helpers or components. Next changes should be small, test-backed and prioritized by the evidence above, with live search/analytics data reviewed before indexation or content consolidation decisions.
+
+
+## 14. Follow-up verification — 2026-12-03
+
+### P0 CI execution status
+- The latest source commit before this follow-up had a successful GitHub Actions Plant Market Release Gate: dependency installation, Plant Market release smoke, TypeScript and production build passed.
+- A repository-wide AGRIVA CI run for the cleanup branch could not be triggered or retrieved through the connected GitHub actions available in this session. No workflow-dispatch action is exposed; the new SEO smoke script and full lint/CI matrix therefore remain unverified.
+- Vercel reported a build-rate-limit failure. Treat it as an infrastructure quota issue, not a source build result.
+- Do not mark PR #491 merge-ready until the complete CI workflow and new smoke test have a successful run.
+
+### Buyer Demands indexation diagnosis
+- Google Search Console URL Inspection on 2026-12-03 still reports `/buyer-demands` as **Discovered — currently not indexed**.
+- Google reports the URL in `sitemap.xml` and lists referring URLs from the homepage, `/learn/plant-science`, and `/learn`. This makes a missing sitemap entry or zero internal discovery an unlikely explanation.
+- The route source has a self-referencing canonical, no explicit noindex, and useful Bengali explanatory copy describing buyer posts, seller response criteria, posting steps and transaction checks. The interactive demand board fetches live records client-side; its public-list availability and useful server-rendered content density should be tested on the deployed HTML.
+- The source sitemap includes `/buyer-demands` as a daily URL. Do not add another duplicate entry.
+- Web page fetch was inaccessible in this session, so rendered HTML, response headers, live canonical, robots meta, and server-rendered text could not be independently verified. No indexing request was submitted because the current branch is not deployed and the live response has not been verified.
+- Next safe action: deploy only after normal approval/release flow, then verify the production response and request indexing only if the live page is crawlable, self-canonical, indexable, and has meaningful rendered content.
+
+### Breadcrumb / structured-data diagnosis
+- Google URL Inspection for `/tools` (last recorded crawl 2026-11-08) and `/plant-market` (last recorded crawl 2026-11-01) reports Breadcrumb rich results as PASS but includes an item named “Unnamed item”.
+- The inspected branch source for both routes contains BreadcrumbList ListItems with explicit `position`, `name`, and `item` URL values. `/tools` has AGRIVA and কৃষি টুলস; `/plant-market` has AGRIVA and Plant Market.
+- The GSC crawl dates predate this inspection and may represent stale rendered markup. Since live HTML could not be fetched and the branch is not deployed, do not change correct source markup based only on this stale report.
+- After release, re-inspect both URLs and test the exact rendered JSON-LD. If “Unnamed item” persists, isolate every BreadcrumbList emitted by the page and identify which list contains the missing name/item before editing.
+
+### Analytics measurement verification
+- GA4 property timezone: Asia/Dhaka. Latest complete report returned 2026-11-05 through 2026-12-02.
+- Measurement health: one web stream, enhanced measurement enabled, three configured key events (`close_convert_lead`, `qualify_lead`, `purchase`), and zero Admin measurement-health issues.
+- GA4 returned zero key-event rows across all channels for the period; organic search overview returned 94 sessions, 41 active users, 64 engaged sessions, 68.1% engagement, zero key events, zero transactions and BDT 0 purchase revenue.
+- Configuration is not proof of event firing. No live lead, order or payment was created. Controlled DebugView/Realtime testing still requires a safe test path and must not create real customer transactions.
+- GA4 landing-page reporting included `/admin`, `/admin/content-studio`, and `/admin/users` as organic landing pages (12 combined sessions in this report). This is a measurement hygiene signal; confirm admin traffic filtering/exclusion and ensure no personal or sensitive information is sent in analytics.
+
+### AEO / GEO prioritization from first-party data
+- The AI visibility tracker is configured for 15 Bengali prompts across crop disease, calculators and agriculture marketplace, but is disabled and has no completed runs. The last skip reason is `INSUFFICIENT_CREDITS`. No observed AI mention or citation rate can be claimed; no paid check was started.
+- GSC 2026-11-02 to 2026-11-29 highlights high-impression opportunities:
+  - `/blog/dhan-chash-poddhoti`: 814 impressions, 0.98% CTR, avg position 6.6.
+  - `/blog/coriander-leaf-cultivation-bangladesh`: 666 impressions, 0.30% CTR, avg position 7.2.
+  - `/blog/tomato-cultivation-guide-bangladesh`: 449 impressions, 0.67% CTR, avg position 7.3.
+  - `/tools/crop-calendar`: 203 impressions, 4.43% CTR, avg position 7.9.
+- Priority is to map query intent to each existing URL, improve answer-first openings and genuinely useful Bangladesh-specific details, add source-backed FAQs only where the content answers them, and refine titles/descriptions against the actual query mix. Do not create near-duplicate pages or publish/modify live content without the required approval.
+- GSC and GA4 use different reporting time zones; joined page-opportunity scores are directional and should not be treated as exact attribution.
