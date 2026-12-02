@@ -19,6 +19,7 @@ assert.match(layout, /areaServed: \{ "@type": "Country", name: "Bangladesh" \}/)
 assert.doesNotMatch(layout, /"@type": "LocalBusiness"|"@type": "PostalAddress"/);
 assert.match(contact, /অনলাইন-অনলি প্ল্যাটফর্ম/);
 assert.match(contact, /walk-in দোকান/);
+assert.match(about, /অনলাইন-অনলি প্ল্যাটফর্ম/);
 assert.ok(contact.includes('const internationalPhoneNumber = "8801717504028"'));
 assert.ok(contact.includes('const emailAddress = "Agriva.com.bd@gmail.com"'));
 assert.equal(pkg.scripts["test:organization-contactpoint"], "node scripts/smoke-organization-contactpoint.mjs");
