@@ -32,6 +32,7 @@ export default function GoogleAnalytics() {
   const [showPreferences, setShowPreferences] = useState(false);
   const [ready, setReady] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
 
   useEffect(() => {
     const syncConsent = () => {
@@ -49,10 +50,17 @@ export default function GoogleAnalytics() {
     };
 
     syncConsent();
+    const syncMobileNavigation = (event: Event) => {
+      const detail = (event as CustomEvent<{ open?: boolean }>).detail;
+      setMobileNavigationOpen(detail?.open === true);
+    };
+
     window.addEventListener("storage", syncConsent);
+    window.addEventListener("agriva:mobile-navigation-state", syncMobileNavigation);
     window.addEventListener("agriva:open-cookie-settings", openPreferences);
     return () => {
       window.removeEventListener("storage", syncConsent);
+      window.removeEventListener("agriva:mobile-navigation-state", syncMobileNavigation);
       window.removeEventListener("agriva:open-cookie-settings", openPreferences);
     };
   }, []);
@@ -106,6 +114,7 @@ export default function GoogleAnalytics() {
   // Do not render the banner until the saved choice has been read. This prevents
   // a consent prompt flash on every reload for returning visitors.
   const showBanner = consentChecked && consent === null;
+  const showConsentDialog = (showBanner || showPreferences) && !mobileNavigationOpen;
 
   return (
     <>
@@ -145,7 +154,7 @@ export default function GoogleAnalytics() {
         </>
       )}
 
-      {(showBanner || showPreferences) && (
+      {showConsentDialog && (
         <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-2xl rounded-2xl border border-[#d7e2d5] bg-white p-4 text-[#193b27] shadow-2xl sm:inset-x-5 sm:bottom-5 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="agriva-consent-title">
           <div className="flex items-start justify-between gap-3">
             <div>
