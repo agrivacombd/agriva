@@ -504,6 +504,7 @@ export default function IdentityVerificationPage() {
     event.preventDefault();
     const formElement = event.currentTarget;
     if (busy) return;
+    const wasCorrection = Boolean(editingApplicationId);
     if (["plant_market", "marketplace"].includes(module) && !phoneVerified) {
       setStep(2);
       setError(true);
@@ -681,8 +682,18 @@ export default function IdentityVerificationPage() {
       setSellerCategory(defaultCategory(module));
       setSellerLevel(module === "marketplace" ? "verified_business" : "basic");
       setStep(1);
-      setMessage(editingApplicationId ? "সংশোধিত আবেদন আবার জমা হয়েছে।" : "আপনার আবেদন জমা হয়েছে। Admin review সম্পন্ন না হওয়া পর্যন্ত সংশ্লিষ্ট module-এ অনুমতি সক্রিয় হবে না।");
-      await load();
+      const successMessage = wasCorrection
+        ? "সংশোধিত আবেদন আবার জমা হয়েছে।"
+        : "আপনার আবেদন জমা হয়েছে। Admin review সম্পন্ন না হওয়া পর্যন্ত সংশ্লিষ্ট module-এ অনুমতি সক্রিয় হবে না।";
+      setMessage(successMessage);
+      // The POST has already committed at this point. A follow-up GET must never
+      // turn a successful submission into a displayed failure (or trigger cleanup).
+      try {
+        await load();
+      } catch (refreshError) {
+        console.error("Application submitted, but status refresh failed:", refreshError);
+        setMessage(successMessage + " আবেদনের বর্তমান অবস্থা দেখতে পৃষ্ঠা রিফ্রেশ করুন।");
+      }
     } catch (cause) {
       if (supabaseClient && uploadedPaths.length) {
         const cleanup = await supabaseClient.storage.from("identity-verification").remove(uploadedPaths);
