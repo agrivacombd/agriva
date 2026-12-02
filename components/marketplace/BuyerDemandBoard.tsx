@@ -88,9 +88,7 @@ export default function BuyerDemandBoard() {
   const [responseDeadline, setResponseDeadline] = useState("");
   const [allowPartial, setAllowPartial] = useState(true);
   const [notes, setNotes] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
-  const [phonePublic, setPhonePublic] = useState(false);
-
+phone state
   const [availableQuantity, setAvailableQuantity] = useState("");
   const [availableUnit, setAvailableUnit] = useState<Unit>("maund");
   const [offeredPrice, setOfferedPrice] = useState("");
@@ -186,8 +184,7 @@ export default function BuyerDemandBoard() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login?next=%2Fbuyer-demands"); return; }
     if (priceType === "fixed" && (!targetPrice || Number(targetPrice) <= 0)) { setNotice("নির্দিষ্ট দাম দিলে প্রতি এককের সঠিক দাম লিখুন।"); return; }
-    if (phonePublic && contactPhone.trim().length < 6) { setNotice("নম্বর প্রকাশ করতে চাইলে ফোন নম্বর লিখুন।"); return; }
-    if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
+phone validation    if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
     if (needMode === "date_range" && (!needStartDate || !needEndDate || needStartDate < todayBD() || needStartDate > needEndDate)) { setNotice("সময়সীমার শুরু ও শেষ তারিখ সঠিকভাবে দিন।"); return; }
     if (responseDeadline && responseDeadline < todayBD()) { setNotice("আগ্রহ জানানোর শেষ তারিখ আজ বা ভবিষ্যতের হতে হবে।"); return; }
     setBusy(true);
@@ -199,8 +196,7 @@ export default function BuyerDemandBoard() {
       need_start_date: needMode === "date_range" ? needStartDate : null,
       need_end_date: needMode === "date_range" ? needEndDate : null,
       response_deadline: responseDeadline || null, allow_partial: allowPartial, notes: notes.trim(),
-      contact_phone: phonePublic ? contactPhone.trim() || null : null, contact_phone_public: phonePublic,
-      status: "active",
+phone insert      status: "active",
     });
     setBusy(false);
     if (error) { setNotice("চাহিদা পোস্ট করা যায়নি। তথ্যগুলো যাচাই করে আবার চেষ্টা করুন।"); return; }
@@ -208,7 +204,7 @@ export default function BuyerDemandBoard() {
     setShowForm(false); setMineOnly(true);
     setCropName("ধান"); setVariety(""); setQuantity(""); setUnit("maund"); setPriceType("negotiable"); setTargetPrice("");
     setNeedMode("flexible"); setNeedDate(""); setNeedStartDate(""); setNeedEndDate(""); setResponseDeadline("");
-    setNotes(""); setContactPhone(""); setPhonePublic(false);
+    setNotes("");
     await loadBoard();
   }
 
@@ -285,7 +281,7 @@ export default function BuyerDemandBoard() {
 
         {showForm && (
           <form onSubmit={submitDemand} className="mb-8 rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-7">
-            <div className="mb-5 flex items-start justify-between gap-3"><div><h2 className="text-xl font-black">নতুন ক্রেতা চাহিদা</h2><p className="mt-1 text-sm text-slate-500">আপনার যোগাযোগের নম্বর শুধু প্রকাশের সম্মতি দিলে সবাই দেখতে পাবেন।</p></div><button type="button" aria-label="ফর্ম বন্ধ করুন" onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={18} /></button></div>
+            <div className="mb-5 flex items-start justify-between gap-3"><div><h2 className="text-xl font-black">নতুন ক্রেতা চাহিদা</h2><p className="mt-1 text-sm text-slate-500">ক্রেতার ব্যক্তিগত ফোন নম্বর চাহিদার সঙ্গে প্রকাশ করা হয় না।</p></div><button type="button" aria-label="ফর্ম বন্ধ করুন" onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={18} /></button></div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <label className={labelClass}>ফসলের নাম<select className={inputClass} value={cropName} onChange={(e) => setCropName(e.target.value)}>{crops.map((crop) => <option key={crop}>{crop}</option>)}</select></label>
               <label className={labelClass}>জাত / মান (ঐচ্ছিক)<input className={inputClass} value={variety} onChange={(e) => setVariety(e.target.value)} maxLength={100} placeholder="যেমন: শুকনা ধান" /></label>
@@ -300,11 +296,9 @@ export default function BuyerDemandBoard() {
               {needMode === "specific_date" && <label className={labelClass}>পণ্য লাগার তারিখ<input className={inputClass} type="date" min={todayBD()} required value={needDate} onChange={(e) => setNeedDate(e.target.value)} /></label>}
               {needMode === "date_range" && <><label className={labelClass}>সময়সীমা শুরু<input className={inputClass} type="date" min={todayBD()} required value={needStartDate} onChange={(e) => setNeedStartDate(e.target.value)} /></label><label className={labelClass}>সময়সীমা শেষ<input className={inputClass} type="date" min={needStartDate || todayBD()} required value={needEndDate} onChange={(e) => setNeedEndDate(e.target.value)} /></label></>}
               <label className={labelClass}>আগ্রহ জানানোর শেষ তারিখ (ঐচ্ছিক)<input className={inputClass} type="date" min={todayBD()} value={responseDeadline} onChange={(e) => setResponseDeadline(e.target.value)} /></label>
-              <label className={labelClass}>যোগাযোগের ফোন (ঐচ্ছিক)<input className={inputClass} type="tel" maxLength={30} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="01XXXXXXXXX" /></label>
-            </div>
+phone input            </div>
             <label className="mt-4 flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} className="mt-1 h-4 w-4 accent-emerald-700" /><span><strong>আংশিক সরবরাহ চলবে</strong><span className="block text-slate-500">একজন কৃষকের কাছে পুরো পরিমাণ না থাকলেও আগ্রহ জানাতে পারবেন।</span></span></label>
-            <label className="mt-3 flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" checked={phonePublic} onChange={(e) => setPhonePublic(e.target.checked)} className="mt-1 h-4 w-4 accent-emerald-700" /><span><strong>আমার ফোন নম্বর সবাই দেখতে পারবে</strong><span className="block text-slate-500">টিক না দিলে নম্বরটি প্রকাশ করা হবে না।</span></span></label>
-            <label className={labelClass + " mt-4"}>অতিরিক্ত শর্ত / পণ্যের মান<textarea className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={3} placeholder="যেমন: শুকনা ও পরিষ্কার হতে হবে, একবারে বা কয়েক ধাপে সরবরাহ চলবে" /></label>
+phone toggle            <label className={labelClass + " mt-4"}>অতিরিক্ত শর্ত / পণ্যের মান<textarea className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={3} placeholder="যেমন: শুকনা ও পরিষ্কার হতে হবে, একবারে বা কয়েক ধাপে সরবরাহ চলবে" /></label>
             <div className="mt-5 flex flex-wrap gap-3"><button disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white disabled:opacity-60" type="submit">{busy ? "পোস্ট হচ্ছে..." : "চাহিদা প্রকাশ করুন"}</button><button type="button" onClick={() => setShowForm(false)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600">বাতিল</button></div>
           </form>
         )}
