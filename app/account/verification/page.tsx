@@ -97,8 +97,9 @@ export default function IdentityVerificationPage() {
   const load = useCallback(async () => {
     const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
-    if (user?.phone) setContactPhone(user.phone);
-    const confirmedPhone = user?.phone_confirmed_at && user.phone && toBangladeshE164(user.phone) === user.phone ? user.phone : null;
+    const normalizedAuthPhone = user?.phone ? toBangladeshE164(user.phone) : null;
+    if (normalizedAuthPhone) setContactPhone(normalizedAuthPhone);
+    const confirmedPhone = user?.phone_confirmed_at && normalizedAuthPhone ? normalizedAuthPhone : null;
     setVerifiedPhone(confirmedPhone);
     setPhoneVerified(Boolean(confirmedPhone));
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
@@ -248,7 +249,7 @@ export default function IdentityVerificationPage() {
       const supabase = createSupabaseBrowserClient();
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) throw new Error("আবার লগইন করে ফোন নম্বর যাচাই করুন।");
-      if (user.phone === phone && user.phone_confirmed_at) {
+      if (toBangladeshE164(user.phone || "") === phone && user.phone_confirmed_at) {
         setPhoneVerified(true);
         setPhoneOtpSent(false);
         setMessage("এই ফোন নম্বরটি আগে থেকেই যাচাইকৃত।");
