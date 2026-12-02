@@ -136,7 +136,9 @@ export default function GoogleAnalytics() {
               });
               window.gtag('config', '${measurementId}', {
                 anonymize_ip: true,
-                send_page_view: false
+                send_page_view: false,
+                // Opt-in debug mode for consented, non-conversion QA (e.g. calculator_use).
+                debug_mode: new URLSearchParams(window.location.search).get('ga_debug') === '1'
               });
             `}
           </Script>
