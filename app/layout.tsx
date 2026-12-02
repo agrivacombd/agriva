@@ -77,6 +77,16 @@ const organizationJsonLd = {
   url: siteUrl,
   logo: { "@type": "ImageObject", "@id": `${siteUrl}/#logo`, url: `${siteUrl}/branding/agriva-agriculture-brand-logo.svg`, width: 640, height: 158, caption: "AGRIVA — Growing a Better Tomorrow" },
   telephone: "+8801717504028",
+  email: "agriva.com.bd@gmail.com",
+  contactPoint: [{
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    telephone: "+8801717504028",
+    email: "agriva.com.bd@gmail.com",
+    url: `${siteUrl}/contact-us`,
+    areaServed: { "@type": "Country", name: "Bangladesh" },
+    availableLanguage: ["Bengali", "English"],
+  }],
   description:
     "বাংলাদেশের কৃষক ও কৃষি উদ্যোক্তাদের জন্য কৃষি পণ্য, কৃষি তথ্য এবং ডিজিটাল কৃষি সেবা।",
   areaServed: {
