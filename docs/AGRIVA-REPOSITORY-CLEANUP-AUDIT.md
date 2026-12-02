@@ -127,3 +127,11 @@ Detailed findings: [AGRIVA-SELLER-LANDING-PAGE-AUDIT.md](./AGRIVA-SELLER-LANDING
 - Latest branch head may include a later documentation-only commit; the last fully green code commit remains `56ced03`. Do not label the doc-only head as newly built or browser-tested.
 
 - Artifact inspection detail: the browser QA artifact is retained by GitHub Actions until 2026-12-16; `admin-wcag-audit.json` reported 60/60 audits with zero violations. Responsive overflow and screenshots were also generated for the authenticated Admin route matrix at 390, 768, 1024 and 1440px. This is CI evidence on code SHA `56ced03`, not a fresh run on the latest documentation-only branch head.
+
+
+## Latest continuation check — 2026-12-03
+
+- Re-read `next.config.mjs` at the current PR branch ref. Both legacy utility routes are explicitly declared with `permanent: true`: `/contact` → `/contact-us` and `/krishi-calculator` → `/agriculture-calculators`. The config also retains the indexed legacy marketplace product redirect.
+- Rechecked the older READY Preview (source commit `2365e669849694776401c03380160bd9fb30c3fc`). A request to `/contact` returned final HTTP 200 with `x-matched-path: /contact-us` and canonical `https://agriva.com.bd/contact-us`. A request to `/krishi-calculator` returned final HTTP 200 with `x-matched-path: /agriculture-calculators` and canonical `https://agriva.com.bd/agriculture-calculators`. The fetch integration follows the redirects, so neither response establishes the original 308 status. These are destination checks on the old Preview only, not current-head validation.
+- GitHub combined status for documentation head `f2fd7a37ba2f6d7c6848ffa29df4b683c5b681b5` reports Vercel failure target `build-rate-limit`. This is a deployment/build quota blocker, not a reported application build failure. No additional deployment was attempted.
+- The SEO P0/P1 smoke script still checks FAQ/schema and protected route contracts; redirect smoke script is a source/config declaration test, not an HTTP status assertion. Keep the explicit 308 status check open until an unfollowed request can be run against a current Preview or Production without changing Production.
