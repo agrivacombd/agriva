@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 const read=(path)=>readFileSync(path,"utf8");
 const migration=read("supabase/migrations/20261030110000_identity_verification_workflow.sql");
-const quotaMigration=read("supabase/migrations/20261201150000_unify_private_verification_upload_quotas.sql");
+const quotaMigration=read("supabase/migrations/20261202120000_unify_private_verification_upload_quotas.sql");
 const api=read("app/api/identity/applications/route.ts");
 const ui=read("app/account/verification/page.tsx");
 const admin=read("components/admin/ApplicationManagement.tsx");
