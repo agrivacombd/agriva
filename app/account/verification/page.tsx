@@ -290,6 +290,7 @@ export default function IdentityVerificationPage() {
         throw new Error("ফোন নম্বর যাচাই নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
       }
       setVerifiedPhone(phone);
+      setVerifiedPhone(phone);
       setPhoneVerified(true);
       setPhoneOtpSent(false);
       setPhoneOtp("");
