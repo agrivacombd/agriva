@@ -78,7 +78,7 @@ assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker | AGRIVA")
 assert.ok(photoFramePage.includes("AGRIVA কৃষি ফটো ফ্রেম মেকার ব্যবহার করে"));
 assert.ok(photoFramePage.includes('"@type": "SoftwareApplication"') && photoFramePage.includes('"@type": "BreadcrumbList"'));
 assert.ok(photoFramePage.includes("alternates: { canonical }"));
-assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker – Create Your Own AGRIVA Photo Frame"));
+assert.ok(photoFrameClient.includes("Free Agriculture Photo Frame Maker – Create Your Own AGRIVA Photo Frame"));
 assert.ok(photoFrameClient.includes("photo_frame_download") && photoFrameClient.includes("photo_frame_share") && photoFrameClient.includes("frame_select") && photoFrameClient.includes("photo_upload") && photoFrameClient.includes("faq_open"), "photo frame interactions must be instrumented");
 assert.ok(photoFrameClient.includes("https://agriva.com.bd/photo-frame-maker"), "social sharing must use the canonical tool URL");
 assert.ok(frameCategory.includes('"@type": "BreadcrumbList"') && frameCategory.includes("canonical"));
