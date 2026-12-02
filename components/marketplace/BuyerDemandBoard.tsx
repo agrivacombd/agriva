@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 import BuyerDemandRfqConversion from "@/components/marketplace/BuyerDemandRfqConversion";
 import { CalendarDays, CheckCircle2, Clock3, MapPin, PackageSearch, Phone, Plus, Search, Wheat, X } from "lucide-react";
 
@@ -231,6 +232,15 @@ export default function BuyerDemandBoard() {
     });
     setBusy(false);
     if (error) { setNotice(error.code === "23505" ? "এই চাহিদায় আপনি আগেই আগ্রহ জানিয়েছেন। একই চাহিদায় একবারই আগ্রহ পাঠানো যাবে।" : "আগ্রহ পাঠানো যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।"); return; }
+    // A farmer's complete offer is a qualified supply lead. Never send contact details or free text.
+    trackAnalyticsEvent("qualify_lead", {
+      lead_source: "buyer_demand_board",
+      lead_id: respondingTo.id,
+      crop_name: respondingTo.crop_name,
+      district: respondingTo.district,
+      quantity: Number(availableQuantity),
+      unit: availableUnit,
+    });
     setRespondingTo(null); setAvailableQuantity(""); setOfferedPrice(""); setAvailableDate(""); setFarmerLocation(""); setFarmerPhone(""); setSharePhone(false); setFarmerMessage("");
     setNotice("আপনার আগ্রহ ক্রেতার কাছে পাঠানো হয়েছে। ক্রেতা এখন আপনার দেওয়া ফোন নম্বরে যোগাযোগ করতে পারবেন।");
     await loadBoard();
@@ -242,6 +252,17 @@ export default function BuyerDemandBoard() {
     const { error } = await supabase.from("buyer_demands").update({ status }).eq("id", demand.id).eq("buyer_id", userId);
     setBusy(false);
     if (error) { setNotice("চাহিদার অবস্থা বদলানো যায়নি। আবার চেষ্টা করুন।"); return; }
+    if (status === "fulfilled" && demand.status !== "fulfilled") {
+      // Only the buyer's successful fulfilment action closes this lead.
+      trackAnalyticsEvent("close_convert_lead", {
+        lead_source: "buyer_demand_board",
+        lead_id: demand.id,
+        crop_name: demand.crop_name,
+        district: demand.district,
+        quantity: demand.quantity,
+        unit: demand.unit,
+      });
+    }
     setNotice(status === "fulfilled" ? "চাহিদা পূরণ হয়েছে হিসেবে চিহ্নিত করা হয়েছে।" : "চাহিদাটি বন্ধ করা হয়েছে।");
     await loadBoard();
   }
