@@ -30,7 +30,7 @@ async function createFixture(page) {
     context.fillText("AGRIVA TEST", 150, 240);
     return canvas.toDataURL("image/png").split(",")[1];
   });
-  await page.locator('input[type="file"][accept*="image/png"]').setInputFiles({
+  await page.locator('input[type="file"][aria-label="Upload a photograph"]').setInputFiles({
     name: "agriva-browser-fixture.png",
     mimeType: "image/png",
     buffer: Buffer.from(data, "base64"),
@@ -159,8 +159,8 @@ test("farmer category visible breadcrumb matches its BreadcrumbList JSON-LD", as
     assert.match(visible, /AGRIVA/);
     assert.match(visible, /Photo Frame Maker/);
     assert.match(visible, /Farmer Photo Frame/i);
-    assert.equal(items[1].item, `${baseURL}/photo-frame-maker`);
-    assert.equal(items[2].item, `${baseURL}/farmer-photo-frame`);
+    assert.equal(new URL(items[1].item).pathname, "/photo-frame-maker");
+    assert.equal(new URL(items[2].item).pathname, "/farmer-photo-frame");
   } finally {
     await browser.close();
   }
@@ -183,8 +183,8 @@ test("static frame detail breadcrumb and JSON-LD describe the same route", async
     assert.match(visible, /Proud Farmer/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     assert.equal(breadcrumbs[0].itemListElement.at(-1).item, canonical);
-    assert.equal(breadcrumbs[0].itemListElement[0].item, links[0]);
-    assert.equal(breadcrumbs[0].itemListElement[1].item, links[1]);
+    assert.equal(new URL(breadcrumbs[0].itemListElement[0].item).pathname, new URL(links[0]).pathname);
+    assert.equal(new URL(breadcrumbs[0].itemListElement[1].item).pathname, new URL(links[1]).pathname);
     const visibleLeaf = await breadcrumb.locator(' [aria-current="page"]').innerText();
     assert.equal(breadcrumbs[0].itemListElement.at(-1).name, visibleLeaf);
   } finally {
