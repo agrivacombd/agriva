@@ -26,13 +26,13 @@ assert.match(dashboard, /normalizeAgrivaRole\(item\.role\)/, "dashboard must nor
 assert.match(dashboard, />নির্বাচিত<\/span>/, "dashboard must not imply selected role means verified access");
 assert.match(dashboard, /const roleInfo: Record<AgrivaRole,/, "dashboard role metadata must be exhaustive against the canonical role type");
 assert.doesNotMatch(dashboard, /type Role =/, "dashboard must not maintain a duplicate role union");
+const moduleAccess = read("lib/authz/module-access.ts");
+const profile = read("app/profile/page.tsx");
 assert.match(profile, /SELF_SERVICE_ROLES\.map\(\(id\)/, "profile role picker must derive options from the canonical self-service allow-list");
 assert.match(profile, /normalizeAgrivaRole\(item\.role\)/, "profile must normalize legacy membership aliases centrally");
 assert.match(profile, /normalizeLegacyProfileSelfServiceRole\(profile\?\.role\)/, "profile must use the centralized legacy primary-role compatibility rule");
 assert.match(profile, /isSelfServiceAgrivaRole\(role\)/, "profile must only allow self-service roles to be edited");
 assert.doesNotMatch(profile, /legacyRoleAliases/, "profile must not maintain a duplicate legacy alias map");
-const moduleAccess = read("lib/authz/module-access.ts");
-const profile = read("app/profile/page.tsx");
 const callback = read("app/auth/callback/route.ts");
 const enumMigration = read("supabase/migrations/20261027212516_expand_public_user_roles.sql");
 const triggerMigration = read("supabase/migrations/20261027212523_secure_signup_role_assignment.sql");
