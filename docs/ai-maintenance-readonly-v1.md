@@ -13,7 +13,7 @@ This first slice adds an admin-only maintenance overview and an optional AI anal
 - Provider-key presence indicators (never expose key values)
 - Server-side admin authorization using the existing `system.health.read` capability
 - Private/no-store responses and bounded request body for AI analysis
-- Shared Redis-backed per-admin rate limiting: 5 AI analyses per 60-second window
+- Shared Redis-backed per-admin rate limiting: 5 AI analyses per fixed 60-second window
 
 ## Required Preview/Production environment configuration
 
@@ -39,7 +39,7 @@ Do not commit these values or put them in client-side variables. Configure Previ
 - The admin page also uses `requireAdminPage("system.health.read")`.
 - AI analysis receives only aggregate counts, status flags, and an optional operator note capped at 800 characters.
 - The AI endpoint has no tools and cannot execute maintenance actions.
-- The AI route applies a shared per-admin limit of 5 requests per 60 seconds before reading the snapshot or calling OpenAI.
+- The AI route applies a shared per-admin limit of 5 requests per fixed 60-second window before reading the snapshot or calling OpenAI.
 - Rate-limit service errors fail closed; no in-memory fallback is used because it would not be reliable across serverless instances.
 - OpenAI model calls are bounded by a 15-second timeout and 650 output tokens.
 - Every endpoint response is marked private and non-cacheable.
