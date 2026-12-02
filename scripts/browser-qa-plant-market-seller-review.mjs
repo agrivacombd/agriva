@@ -318,6 +318,11 @@ try {
   // Wait for that asynchronous hydration before advancing, otherwise the browser
   // can click through empty required fields and remain on step one.
   await sellerPage.locator('form[novalidate]').waitFor({ state: "visible", timeout: 15000 });
+  assert.equal(
+    await sellerPage.locator('form[novalidate]').getAttribute("data-correction-application"),
+    submittedRows[0].id,
+    "Correction mode must retain the original application ID throughout resubmission",
+  );
   try {
     await sellerPage.waitForFunction(() => {
       const form = document.querySelector('form[novalidate]');
