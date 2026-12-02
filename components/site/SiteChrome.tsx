@@ -277,7 +277,7 @@ export default function SiteChrome() {
                 {link.label}
               </Link>
             ))}
-            {!english && (
+
               <details className="group relative">
                 <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
                   {english ? "More services" : "আরও সেবা"} <ChevronDown size={14} className="ml-1 transition group-open:rotate-180" aria-hidden="true" />
@@ -290,7 +290,7 @@ export default function SiteChrome() {
                   ))}
                 </div>
               </details>
-            )}
+
           </nav>
         </div>
 
