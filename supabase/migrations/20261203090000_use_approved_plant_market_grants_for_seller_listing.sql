@@ -43,7 +43,26 @@ BEGIN
   END IF;
 
   -- A listing can only be activated by a seller who still has an active grant.
-  IF NEW.status = 'active' AND NOT public.has_module_access('plant_market','create','global',NULL::uuid) THEN
+  IF NEW.status = 'active' AND (
+    NOT EXISTS (
+      SELECT 1 FROM public.user_module_grants g
+      WHERE g.user_id = NEW.seller_id
+        AND g.module = 'plant_market'
+        AND g.permission = 'create'
+        AND g.scope_type = 'global'
+        AND g.scope_id IS NULL
+        AND g.status = 'active'
+        AND (g.expires_at IS NULL OR g.expires_at > now())
+    )
+    OR EXISTS (
+      SELECT 1 FROM public.admin_seller_access_controls c
+      WHERE c.user_id = NEW.seller_id
+        AND c.module = 'plant_market'
+        AND c.scope_type = 'global'
+        AND c.scope_id IS NULL
+        AND c.suspended = true
+    )
+  ) THEN
     RAISE EXCEPTION 'Active Plant Market create grant required'
       USING ERRCODE = '42501';
   END IF;
