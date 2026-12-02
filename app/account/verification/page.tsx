@@ -820,7 +820,7 @@ export default function IdentityVerificationPage() {
                               className="rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">Verify</button>
                           </div>}
                           <p className="w-full text-xs font-normal text-slate-500">Plant Market ও Marketplace আবেদন জমা দেওয়ার আগে এই নম্বরে SMS OTP যাচাই বাধ্যতামূলক।</p>
-                        </div>
+                        </div>}
                       </label>
                       <label className="block text-sm font-semibold">জেলা <span className="text-rose-600">*</span>
                         <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
