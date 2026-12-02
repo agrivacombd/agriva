@@ -13,3 +13,5 @@ A passing smoke check does not prove that every production URL is reachable or i
 ## Release-time verification
 
 After a reviewed release, sample canonical URLs from each public sitemap section and confirm HTTP status, canonical target, index directive and sitemap membership. Check Search Console indexing for private routes and representative published content. This static regression test does not replace those live checks.
+
+Coverage note: the static test checks route contracts and sitemap query filters. It does not crawl every generated URL or prove Google has indexed the result. Keep the runtime sampling and Search Console release checks in the checklist above.
