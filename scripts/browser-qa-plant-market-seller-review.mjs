@@ -181,7 +181,10 @@ try {
   await sellerPage.locator('select[name="sellerCategory"]').selectOption("hobby_gardener");
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('input[name="contactName"]').fill("Synthetic Authenticated Seller");
-  await sellerPage.locator('input[name="contactPhone"]').fill("01700000000");
+  // Keep the phone provisioned and confirmed by the isolated Supabase Auth fixture.
+  // Replacing it with an arbitrary number correctly clears the verified state in the UI.
+  const verifiedAuthPhone = await sellerPage.locator('input[name="contactPhone"]').inputValue();
+  assert.match(verifiedAuthPhone, /^\\+8801[3-9]\\d{8}$/, "Seller fixture must load its confirmed Bangladesh Auth phone");
   await sellerPage.getByText("ফোন নম্বর যাচাই সম্পন্ন", { exact: true }).waitFor({ timeout: 10000 });
   await sellerPage.locator('select[name="district"]').selectOption({ label: "দিনাজপুর (Dinajpur)" });
   const plantUpazila = sellerPage.locator('select[name="upazila"] option[value="দিনাজপুর সদর"]');
@@ -198,7 +201,7 @@ try {
   await sellerPage.reload({ waitUntil: "domcontentloaded" });
   await sellerPage.getByText("আপনার আগের Draft ফিরিয়ে আনা হয়েছে", { exact: false }).waitFor({ timeout: 20000 });
   assert.equal(await sellerPage.locator('input[name="contactName"]').inputValue(), "Synthetic Authenticated Seller", "Draft must restore applicant contact details");
-  assert.equal(await sellerPage.locator('input[name="contactPhone"]').inputValue(), "01700000000", "Draft must restore the phone number");
+  assert.equal(await sellerPage.locator('input[name="contactPhone"]').inputValue(), verifiedAuthPhone, "Draft must restore the Auth-verified phone number");
   assert.equal(await sellerPage.locator('input[name="gardeningTypes"][value="fruit_saplings"]').isChecked(), true, "Draft must restore selected Plant Market checkbox groups");
   assert.equal(await sellerPage.locator('select[name="operatingModel"]').inputValue(), "own_grown", "Draft must restore the selected operating model");
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
