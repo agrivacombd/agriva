@@ -343,7 +343,7 @@ try {
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.locator('textarea[name="sourceDeclaration"]').fill("সংশোধিত তথ্য: নিজস্বভাবে উৎপাদিত ফলের চারা ও কলম বিক্রি করি এবং প্রতিটি চারার উৎসের রেকর্ড সংরক্ষণ করি।");
-  const correctionSubmitButton = sellerPage.locator('form[novalidate] button[type="submit"]');
+  const correctionSubmitButton = sellerPage.getByRole("button", { name: "সংশোধিত আবেদন জমা দিন" });
   const correctionSubmitDebug = await correctionSubmitButton.evaluate((button) => ({
     text: button.innerText,
     disabled: button.disabled,
