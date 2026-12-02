@@ -317,7 +317,7 @@ try {
   // startCorrection restores the application into the four-step form via React state.
   // Wait for that asynchronous hydration before advancing, otherwise the browser
   // can click through empty required fields and remain on step one.
-  await sellerPage.locator("form").waitFor({ state: "visible", timeout: 15000 });
+  await sellerPage.locator('form[novalidate]').waitFor({ state: "visible", timeout: 15000 });
   try {
     await sellerPage.waitForFunction(() => {
       const form = document.querySelector("form");
@@ -328,7 +328,7 @@ try {
     }, { timeout: 15000 });
   } catch (cause) {
     await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/correction-hydration-failure.png", fullPage: true });
-    const formState = await sellerPage.locator("form").evaluate((form) => ({
+    const formState = await sellerPage.locator('form[novalidate]').evaluate((form) => ({
       text: form.innerText.slice(0, 1600),
       fields: Array.from(form.querySelectorAll('input[name="contactName"],input[name="contactPhone"],textarea[name="sourceDeclaration"]')).map((field) => ({ name: field.name, value: field.value })),
     })).catch(() => null);
