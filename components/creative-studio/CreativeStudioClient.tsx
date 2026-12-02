@@ -53,7 +53,7 @@ function drawArtwork(
   zoom: number,
   offset: { x: number; y: number },
   output: (typeof OUTPUTS)[number],
-  personal: { name: string; district: string; identity: string; message: string },
+  personal: { name: string; district: string; upazila: string; identity: string; message: string },
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -97,6 +97,8 @@ function drawArtwork(
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(31 * scale)}px system-ui, sans-serif`;
   ctx.fillText(frame.category.toUpperCase(), Math.round(78 * scale), Math.round(68 * scale), width - Math.round(130 * scale));
+  const motif = frame.group === "farmer" ? "🌾" : frame.group === "harvest" ? "🌽" : frame.group === "garden" ? "🌿" : frame.group === "business" ? "🌱" : "🔬";
+  ctx.textAlign = "right"; ctx.font = `${Math.round(38 * scale)}px system-ui, sans-serif`; ctx.fillText(motif, width - Math.round(55 * scale), Math.round(76 * scale));
 
   ctx.fillStyle = "rgba(7, 48, 30, 0.94)";
   ctx.fillRect(0, height - footerHeight, width, footerHeight);
