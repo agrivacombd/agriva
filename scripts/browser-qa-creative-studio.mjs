@@ -135,6 +135,30 @@ test("Photo Frame Maker editor works on mobile with real PNG/JPG exports", async
   assert.equal(result.outputs.length, 4);
 });
 
+test("farmer category visible breadcrumb matches its BreadcrumbList JSON-LD", async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  try {
+    const response = await page.goto(`${baseURL}/farmer-photo-frame`, { waitUntil: "networkidle" });
+    assert.ok(response?.ok(), "farmer category route should load");
+    const visible = await page.locator('nav[aria-label="Breadcrumb"]').innerText();
+    const breadcrumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+      nodes.map((node) => JSON.parse(node.textContent || "{}")).filter((item) => item["@type"] === "BreadcrumbList")
+    );
+    assert.equal(breadcrumbs.length, 1);
+    const items = breadcrumbs[0].itemListElement;
+    assert.equal(items.length, 3);
+    assert.match(visible, /AGRIVA/);
+    assert.match(visible, /Photo Frame Maker/);
+    assert.match(visible, /Farmer Photo Frame/i);
+    assert.equal(items[1].item, `${baseURL}/photo-frame-maker`);
+    assert.equal(items[2].item, `${baseURL}/farmer-photo-frame`);
+    assert.match(visible, new RegExp(items[2].name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\test("static frame detail breadcrumb and JSON-LD describe the same route", async () => {"), "i"));
+  } finally {
+    await browser.close();
+  }
+});
+
 test("static frame detail breadcrumb and JSON-LD describe the same route", async () => {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
@@ -148,8 +172,11 @@ test("static frame detail breadcrumb and JSON-LD describe the same route", async
     assert.equal(breadcrumbs.length, 1, "detail page should publish one breadcrumb schema");
     assert.match(visible, /Photo Frame Maker/);
     assert.match(visible, /Proud Farmer/i);
-    assert.equal(breadcrumbs[0].itemListElement.at(-1).item, `${baseURL}/photo-frame-maker/proud-farmer`);
-    assert.match(breadcrumbs[0].itemListElement[1].name, /Photo Frame Maker/);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+    assert.equal(breadcrumbs[0].itemListElement.at(-1).item, canonical);
+    assert.equal(breadcrumbs[0].itemListElement[1].item, `${baseURL}/photo-frame-maker`);
+    const visibleLeaf = await page.locator('nav[aria-label="Breadcrumb"] [aria-current="page"]').innerText();
+    assert.equal(breadcrumbs[0].itemListElement.at(-1).name, visibleLeaf);
   } finally {
     await browser.close();
   }
