@@ -111,6 +111,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const standardLanding = canonical.pathname === `/landing/${page.slug}`;
         const frameLanding = ["tool", "product_landing"].includes(page.page_type || "") &&
           canonical.pathname === `/photo-frame-maker/${page.slug}`;
+        const alreadyListedFrame = frameLanding && [
+          "proud-farmer-frame", "my-first-harvest-frame", "plant-lover-frame", "my-green-garden-frame",
+        ].includes(page.slug);
+        if (alreadyListedFrame) return false;
         return canonical.origin === new URL(base).origin &&
           (standardLanding || frameLanding) &&
           !canonical.search &&
