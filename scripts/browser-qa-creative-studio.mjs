@@ -171,7 +171,7 @@ test("static frame detail breadcrumb and JSON-LD describe the same route", async
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   try {
-    const response = await page.goto(`${baseURL}/photo-frame-maker/proud-farmer`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${baseURL}/photo-frame-maker/proud-farmer-frame`, { waitUntil: "networkidle" });
     assert.ok(response?.ok(), "detail route should load");
     const visible = await page.locator('nav[aria-label="Breadcrumb"]').innerText();
     const breadcrumbs = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
