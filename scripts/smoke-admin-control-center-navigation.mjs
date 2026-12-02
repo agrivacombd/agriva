@@ -79,7 +79,8 @@ assert.match(shell, /event\.key\s*===\s*"Escape"/, "Command palette must close o
 assert.match(shell, /drawerTriggerRef\s*=\s*useRef<HTMLButtonElement>\(null\)/, "Mobile navigation must retain its trigger for focus restoration");
 assert.match(shell, /drawerCloseRef\s*=\s*useRef<HTMLButtonElement>\(null\)/, "Mobile navigation must expose a focus target on open");
 assert.match(shell, /drawerCloseRef\.current\?\.focus\(\)/, "Opening mobile navigation must move focus into the dialog");
-assert.match(shell, /drawerTriggerRef\.current\?\.focus\(\)/, "Closing mobile navigation must restore focus to its trigger");
+assert.match(shell, /const drawerTrigger = drawerTriggerRef\.current/, "Mobile navigation must capture its trigger before the effect cleanup");
+assert.match(shell, /drawerTrigger\?\.focus\(\)/, "Closing mobile navigation must restore focus to its captured trigger");
 assert.match(shell, /document\.body\.style\.overflow\s*=\s*"hidden"/, "Mobile navigation must prevent background scrolling while open");
 assert.match(shell, /aria-controls="admin-mobile-navigation"/, "Mobile navigation trigger must identify its controlled dialog");
 assert.match(shell, /id="admin-mobile-navigation"\s+role="dialog"\s+aria-modal="true"/, "Mobile navigation must expose a named modal dialog");
