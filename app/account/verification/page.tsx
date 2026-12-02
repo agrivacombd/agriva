@@ -224,8 +224,8 @@ export default function IdentityVerificationPage() {
     const nameField = form.elements.namedItem("contactName") as HTMLInputElement | null;
     const phoneField = form.elements.namedItem("contactPhone") as HTMLInputElement | null;
     if (nameField && !nameField.value) nameField.value = profilePrefill.name;
-    if (phoneField && !phoneField.value) phoneField.value = profilePrefill.phone;
-  }, [profilePrefill, loading, draftData]);
+    if (phoneField && !contactPhone) setContactPhone(profilePrefill.phone);
+  }, [profilePrefill, loading, draftData, contactPhone]);
 
   async function sendPhoneOtp() {
     const phone = toBangladeshE164(contactPhone);
