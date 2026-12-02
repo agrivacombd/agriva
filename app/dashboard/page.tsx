@@ -96,7 +96,7 @@ export default async function DashboardPage() {
 
         <section className="mt-9">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><h2 className="text-xl font-black sm:text-2xl">আপনার নির্বাচিত ভূমিকা</h2><p className="mt-1 text-sm text-[#6a7b6e]">একই account-এ একাধিক ভূমিকা ব্যবহার করতে পারবেন।</p></div>
+            <div><h2 className="text-xl font-black sm:text-2xl">আপনার নির্বাচিত ভূমিকা</h2><p className="mt-1 text-sm text-[#6a7b6e]">একই account-এ একাধিক ভূমিকা ব্যবহার করতে পারবেন। ভূমিকা নির্বাচন মানেই পরিচয় যাচাই বা বিশেষ কাজের অনুমতি নয়।</p></div>
             <span className="rounded-full border border-[#dce6da] bg-white px-3 py-1.5 text-xs font-bold text-[#3c6b4e]">{roles.length}টি ভূমিকা</span>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
               const RoleIcon = role === "farmer" ? Wheat : role === "buyer" ? ShoppingCart : role === "seller" || role === "reseller" || role === "organization" ? Store : role === "transport_provider" || role === "transport" ? Truck : role === "job_seeker" || role === "worker" || role === "employer" ? Briefcase : role === "student" || role === "educator" ? GraduationCap : role === "rooftop_gardener" ? Flower2 : role === "admin" ? ShieldCheck : BookOpen;
               return (
               <article key={role} className="rounded-2xl border border-[#e1e9df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                <div className="flex items-start justify-between gap-3"><div><span className="inline-flex rounded-xl bg-[#edf5eb] px-3 py-2 text-lg"> <RoleIcon size={22} aria-hidden="true" /> </span><h3 className="mt-3 text-lg font-extrabold">{info.bn}</h3></div><span className="rounded-full bg-[#eaf4eb] px-2.5 py-1 text-xs font-bold text-[#26734d]">সক্রিয়</span></div>
+                <div className="flex items-start justify-between gap-3"><div><span className="inline-flex rounded-xl bg-[#edf5eb] px-3 py-2 text-lg"> <RoleIcon size={22} aria-hidden="true" /> </span><h3 className="mt-3 text-lg font-extrabold">{info.bn}</h3></div><span className="rounded-full bg-[#eaf4eb] px-2.5 py-1 text-xs font-bold text-[#26734d]">নির্বাচিত</span></div>
                 <p className="mt-2 min-h-12 text-sm leading-6 text-[#647568]">{info.description}</p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">{info.links.map((item) => <Link key={item.href + item.label} href={item.href} className="rounded-xl border border-[#e6ece3] bg-[#fbfcfa] px-3 py-3 text-sm font-bold transition hover:border-[#a8c9aa] hover:bg-[#f0f7ee]"><item.icon size={17} aria-hidden="true" className="inline-block align-middle" /> <span className="ml-1">{item.label}</span></Link>)}</div>
               </article>
