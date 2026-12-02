@@ -82,6 +82,43 @@ const ROLE_LABEL_BN: Record<AgrivaRole, string> = {
   admin: "অ্যাডমিন",
 };
 
+
+const ROLE_LABEL_EN: Record<AgrivaRole, string> = {
+  farmer: "Farmer",
+  buyer: "Buyer",
+  seller: "Business / Company / Dealer",
+  reseller: "Reseller",
+  transport: "Transport provider",
+  job_seeker: "Job seeker",
+  worker: "Agricultural worker",
+  employer: "Employer",
+  student: "Agriculture student",
+  educator: "Educator",
+  expert: "Agriculture expert",
+  agriculturist: "Agriculturist",
+  rooftop_gardener: "Rooftop gardener",
+  organization: "Organization",
+  admin: "Administrator",
+};
+
+const ROLE_DESCRIPTION_BN: Record<AgrivaRole, string> = {
+  farmer: "খামার ও ফসল পরিচালনা",
+  buyer: "কৃষিপণ্য খুঁজুন ও অর্ডার করুন",
+  seller: "ব্যবসার পণ্য ও অর্ডার পরিচালনা",
+  reseller: "রেফারেল ও কমিশন পরিচালনা",
+  transport: "কৃষিপণ্য পরিবহন",
+  job_seeker: "চাকরির সুযোগ খুঁজুন",
+  worker: "কৃষি খাতে কাজের সুযোগ খুঁজুন",
+  employer: "চাকরি ও কর্মী ব্যবস্থাপনা",
+  student: "কৃষি বিষয়ে শিখুন",
+  educator: "শিক্ষা ও প্রশিক্ষণ কার্যক্রম",
+  expert: "কৃষি জ্ঞান ও পরামর্শ",
+  agriculturist: "কৃষি জ্ঞান ও পরামর্শ",
+  rooftop_gardener: "নিজের বাগান পরিচালনা",
+  organization: "প্রতিষ্ঠানের কার্যক্রম পরিচালনা",
+  admin: "অনুমোদিত প্রশাসনিক কাজ",
+};
+
 const ROLE_SET: ReadonlySet<string> = new Set(AGRIVA_ROLES);
 
 export function normalizeAgrivaRole(value: unknown): AgrivaRole | null {
@@ -108,3 +145,13 @@ export function getRoleHome(role: unknown) {
   return canonical ? ROLE_HOME[canonical] : "/auth";
 }
 
+
+export function getAgrivaRoleLabelEn(role: unknown): string | null {
+  const canonical = normalizeAgrivaRole(role);
+  return canonical ? ROLE_LABEL_EN[canonical] : null;
+}
+
+export function getAgrivaRoleDescription(role: unknown): string | null {
+  const canonical = normalizeAgrivaRole(role);
+  return canonical ? ROLE_DESCRIPTION_BN[canonical] : null;
+}
