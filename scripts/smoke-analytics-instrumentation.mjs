@@ -24,12 +24,17 @@ assert.match(helper, /seller_product_submitted/, "Analytics helper must define t
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
 assert.match(helper, /"qualify_lead"/, "Analytics helper must define the qualified lead event");
 assert.match(helper, /"close_convert_lead"/, "Analytics helper must define the closed lead event");
-assert.match(analytics, /debug_mode: new URLSearchParams\\(window\\.location\\.search\\)\\.get\\('ga_debug'\\) === '1'/, "GA4 DebugView must be opt-in through the ga_debug query parameter");
-assert.match(calculator, /trackAnalyticsEvent\\("calculator_use"/, "A non-conversion calculator event must be available for safe end-to-end QA");
-assert.match(buyerBoard, /trackAnalyticsEvent\\("qualify_lead"/, "A successful farmer offer must emit a qualified lead event");
-assert.match(buyerBoard, /trackAnalyticsEvent\\("close_convert_lead"/, "A buyer-confirmed fulfilled demand must emit a closed lead event");
-const leadEventBlocks = buyerBoard.match(/trackAnalyticsEvent\\("(?:qualify_lead|close_convert_lead)",\\s*\\{[\\s\\S]*?\\}\\);/g) ?? [];
-assert.equal(leadEventBlocks.length, 2, "Both lead lifecycle events must have explicit safe payloads");
+assert.ok(analytics.includes("debug_mode: new URLSearchParams(window.location.search).get('ga_debug') === '1'"), "GA4 DebugView must be opt-in through the ga_debug query parameter");
+assert.ok(calculator.includes('trackAnalyticsEvent("calculator_use"'), "A non-conversion calculator event must be available for safe end-to-end QA");
+assert.ok(buyerBoard.includes('trackAnalyticsEvent("qualify_lead"'), "A successful farmer offer must emit a qualified lead event");
+assert.ok(buyerBoard.includes('trackAnalyticsEvent("close_convert_lead"'), "A buyer-confirmed fulfilled demand must emit a closed lead event");
+const eventBlock = (name) => {
+  const start = buyerBoard.indexOf(`trackAnalyticsEvent("${name}"`);
+  const end = buyerBoard.indexOf("});", start);
+  return start < 0 || end < 0 ? "" : buyerBoard.slice(start, end + 3);
+};
+const leadEventBlocks = ["qualify_lead", "close_convert_lead"].map(eventBlock);
+assert.ok(leadEventBlocks.every(Boolean), "Both lead lifecycle events must have explicit safe payloads");
 for (const eventBlock of leadEventBlocks) {
   assert.doesNotMatch(eventBlock, /contact_phone|farmerPhone|message:|notes:|email|address:/i,
     "Lead analytics must never include contact details or free-text fields");
