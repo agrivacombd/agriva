@@ -194,6 +194,8 @@ jobs:
         run: npm run test:green-living-platform
       - name: Phase 1 SEO architecture regression test
         run: npm run test:seo-phase1
+      - name: English calculator FAQ and breadcrumb schema regression test
+        run: npm run test:english-calculator-seo
       - name: CV Builder versioned storage migration regression test
         run: npm run test:cv-builder-migration
       - name: Plant science catalogue integrity regression test
