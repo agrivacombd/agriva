@@ -54,6 +54,9 @@ assert.match(plantProduct, /availability:Number\(product\.stock\)>0\?/);
 
 // Buyer Demands must retain crawlable server-rendered explanatory content without exposing live/private RFQs.
 assert.ok(buyerDemandPage.includes("ক্রেতার চাহিদা বোর্ড সম্পর্কে সাধারণ প্রশ্ন"), "Buyer Demands must render its visible FAQ heading");
+assert.match(buyerDemandPage, /"@type": "FAQPage"/, "Buyer Demands must publish FAQPage structured data for its visible FAQ");
+assert.match(buyerDemandPage, /acceptedAnswer: \{[\s\S]*?"@type": "Answer"/, "Buyer Demands FAQ schema must include answers");
+assert.match(buyerDemandPage, /JSON\.stringify\(buyerDemandFaqJsonLd\)\.replace\(\/</, "Buyer Demands FAQ JSON-LD must escape HTML-sensitive characters");
 assert.match(buyerDemandPage, /কৃষক কীভাবে নিজের প্রস্তাব পাঠাবেন/);
 assert.match(buyerDemandPage, /ক্রেতার ফোন নম্বর কি সবার জন্য দেখা যায়/);
 assert.ok(buyerDemandPage.includes('canonical: "/buyer-demands"'), "Buyer Demands must declare its self-canonical URL");
