@@ -493,7 +493,7 @@ try {
   await submitAdditionalModule("transport");
   await submitAdditionalModule("farm_management");
   await submitAdditionalModule("employer");
-  const laterEvidenceInput = sellerPage.locator('input[type="file"][multiple][accept="image/*,.pdf"]').first();
+  const laterEvidenceInput = sellerPage.locator('[data-application-module="employer"] input[type="file"][multiple][accept="image/*,.pdf"]');
   await laterEvidenceInput.setInputFiles({
     name: "additional-employer-proof.pdf",
     mimeType: "application/pdf",
