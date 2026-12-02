@@ -25,7 +25,10 @@ const bnPrimaryLinks = [
   { href: "/sell-harvest", label: "ফসল বিক্রি" },
   { href: "/buyer-demands", label: "চাহিদা বোর্ড" },
   { href: "/tools", label: "কৃষি টুলস" },
-  { href: "/farms", label: "খামার ব্যবস্থাপনা" },
+  { href: "/farms", label: "আমার খামার" },
+];
+
+const bnSecondaryLinks = [
   { href: "/plant-market", label: "গাছ ও বাগান" },
   { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
   { href: "/transport", label: "কৃষি পরিবহন" },
@@ -33,10 +36,18 @@ const bnPrimaryLinks = [
 ];
 
 const enPrimaryLinks = [
-  { href: "/en", label: "Home" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/sell-harvest", label: "Sell harvest" },
+  { href: "/buyer-demands", label: "Buyer demands" },
   { href: "/en/tools", label: "Tools" },
-  { href: "/en/agriculture-calculators", label: "Calculators" },
-  { href: "/en/crop-calendar", label: "Crop calendar" },
+  { href: "/farms", label: "My farm" },
+];
+
+const enSecondaryLinks = [
+  { href: "/plant-market", label: "Plant market" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/transport", label: "Transport" },
+  { href: "/blog", label: "Blog" },
 ];
 
 const bnToEn: Record<string, string> = {
@@ -209,6 +220,8 @@ export default function SiteChrome() {
 
   const languageTarget = english ? (enToBn[pathname] || "/") : (bnToEn[pathname] || "/en");
   const primaryLinks = english ? enPrimaryLinks : bnPrimaryLinks;
+  const secondaryLinks = english ? enSecondaryLinks : bnSecondaryLinks;
+  const secondaryActive = secondaryLinks.some((link) => isActivePath(pathname, link.href));
   return (
     <>
       <div aria-hidden="true" className="fixed left-0 top-0 z-[80] h-1 bg-emerald-600 transition-[width] duration-100" style={{ width: progress + "%" }} />
@@ -259,7 +272,19 @@ export default function SiteChrome() {
                 {link.label}
               </Link>
             ))}
-
+            <details className="group relative ml-1 shrink-0">
+              <summary className={"flex cursor-pointer list-none items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-bold transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 [&::-webkit-details-marker]:hidden " + (secondaryActive ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
+                {english ? "More services" : "আরও সেবা"}
+                <ChevronDown size={15} aria-hidden="true" className="transition group-open:rotate-180" />
+              </summary>
+              <div className="absolute right-0 top-full z-20 mt-2 min-w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                {secondaryLinks.map((link) => (
+                  <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"block rounded-xl px-3 py-2.5 text-sm font-semibold transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
           </nav>
         </div>
 
@@ -289,6 +314,17 @@ export default function SiteChrome() {
                   </Link>
                 ))}
               </div>
+
+              <section aria-label={english ? "More services" : "আরও সেবা"} className="mt-5 border-t border-slate-100 pt-4">
+                <h2 className="px-3 text-xs font-extrabold uppercase tracking-wide text-slate-500">{english ? "More services" : "আরও সেবা"}</h2>
+                <div className="mt-2 grid gap-1">
+                  {secondaryLinks.map((link) => (
+                    <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700 hover:bg-slate-50")}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </section>
 
               <div className="mt-5 grid gap-2 border-t border-slate-100 pt-4">
                 <Link href={english ? "/en" : "/sell-harvest"} onClick={() => setMenuOpen(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
