@@ -53,11 +53,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let categoryUrls: MetadataRoute.Sitemap = [];
   const now = new Date();
   // Only explicitly published feed entries belong in the public sitemap.
+  // Use the same deterministic pagination as other dynamic sections so feeds
+  // beyond the PostgREST 1,000-row response cap are not silently omitted.
   if (url && key) {
     try {
       const publicDb = createClient(url, key);
-      const { data, error } = await publicDb.from("crop_health_feed").select("slug,published_at").order("published_at", { ascending: false }).limit(1000);
-      if (!error) publishedCropFeed = data || [];
+      publishedCropFeed = await fetchAllSitemapRows<{ slug: string; published_at: string }>(
+        async (from, to) =>
+          publicDb.from("crop_health_feed")
+            .select("slug,published_at")
+            .order("slug", { ascending: true })
+            .range(from, to),
+      );
     } catch (error) {
       console.error("Public crop feed sitemap unavailable:", error);
     }
