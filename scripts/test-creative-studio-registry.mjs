@@ -40,8 +40,9 @@ test("category cards resolve canonical frame identity and detail pages render CM
 });
 
 test("preview supports keyboard repositioning with accessible instructions", () => {
-  assert.match(editor, /handleCanvasKeyDown/);
-  assert.match(editor, /ArrowLeft/);
-  assert.match(editor, /aria-keyshortcuts/);
+  assert.match(editor, /nudgePhoto/);
+  assert.match(editor, /Move photo left/);
+  assert.match(editor, /Move photo up/);
+  assert.match(editor, /role="group" aria-label="Move photo position"/);
   assert.match(editor, /studio-preview-instructions/);
 });
