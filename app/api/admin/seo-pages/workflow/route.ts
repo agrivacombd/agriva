@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { getLandingPageQualityChecks } from "@/lib/seo/landing-page-quality";
+import { notifyIndexNowUrls } from "@/lib/seo/indexnow";
 
 const transitions: Record<string, string[]> = { draft: ["review"], review: ["draft", "approved"], approved: ["review", "published"], published: ["review"] };
 export async function PATCH(request: NextRequest) {
@@ -40,5 +41,6 @@ export async function PATCH(request: NextRequest) {
   }).eq("id", current.id).eq("status", current.status).select("id,status,slug").maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update page workflow." }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Page changed; reload before trying again." }, { status: 409 });
+  if (current.noindex === false && (data.status === "published" || current.status === "published")) await notifyIndexNowUrls([`/landing/${data.slug}`]);
   return NextResponse.json({ page: data });
 }

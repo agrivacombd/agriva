@@ -12,6 +12,7 @@ import AdminProductAiSeo from "@/components/admin/AdminProductAiSeo";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 import { MAX_PRODUCT_DESCRIPTION_HTML_LENGTH, sanitizeProductDescription } from "@/lib/marketplace/product-description";
 import { getCategory, getSubcategory } from "@/lib/marketplace/taxonomy";
+import { notifyIndexNowUrls } from "@/lib/seo/indexnow";
 
 async function requireAdmin(capability: AdminCapability = "catalog.read") {
   const { supabase } = await requireAdminPage(capability);
@@ -47,6 +48,7 @@ async function saveProduct(formData: FormData) {
   }
 
   const supabase = await requireAdmin("catalog.edit");
+  const { data: existingProduct } = await supabase.from("products").select("status,slug").eq("id", productId).maybeSingle();
   const { error: productError } = await supabase.rpc("admin_update_product", {
     p_product_id: productId, p_name: name, p_slug: slug, p_description: description || null,
     p_price: price, p_stock: stock, p_commission_percent: commission, p_status: status,
@@ -59,6 +61,9 @@ async function saveProduct(formData: FormData) {
   revalidatePath("/marketplace");
   revalidatePath("/sitemap.xml");
   const { error: shippingError } = productError || categoryError ? { error: productError || categoryError } : await supabase.rpc("admin_set_product_shipping", { p_product_id: productId, p_shipping_class: shippingClass, p_shipping_weight_grams: shippingWeight });
+  if (!productError && (status === "active" || existingProduct?.status === "active")) {
+    await notifyIndexNowUrls([`/marketplace/${existingProduct?.slug || slug}`, `/marketplace/${slug}`]);
+  }
   redirect(productError || categoryError || shippingError ? "/admin/products?notice=error" : "/admin/products?notice=saved");
 }
 
@@ -69,12 +74,22 @@ async function manageProduct(formData: FormData) {
   const confirmSlug = String(formData.get("confirmSlug") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId) || !["trash", "restore", "permanent"].includes(intent)) redirect("/admin/products?notice=invalid");
   const supabase = await requireAdmin("catalog.delete");
+  const { data: productBefore } = await supabase.from("products").select("slug,status").eq("id", productId).maybeSingle();
   if (intent === "permanent") {
     const { data: target, error: lookupError } = await supabase.from("products").select("slug,deleted_at").eq("id", productId).maybeSingle();
     if (lookupError || !target?.deleted_at || target.slug !== confirmSlug) redirect("/admin/products?status=trash&notice=invalid-confirmation");
   }
   const rpc = intent === "trash" ? "admin_trash_marketplace_product" : intent === "restore" ? "admin_restore_marketplace_product" : "admin_permanently_delete_marketplace_product";
   const { error } = await supabase.rpc(rpc, { p_product_id: productId });
+  if (!error && intent === "trash" && productBefore?.status === "active" && productBefore.slug) {
+    await notifyIndexNowUrls([`/marketplace/${productBefore.slug}`]);
+  }
+  if (!error && intent === "restore") {
+    const { data: restoredProduct } = await supabase.from("products").select("slug,status").eq("id", productId).maybeSingle();
+    if (restoredProduct?.status === "active" && restoredProduct.slug) {
+      await notifyIndexNowUrls([`/marketplace/${restoredProduct.slug}`]);
+    }
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/products");
   revalidatePath("/marketplace");

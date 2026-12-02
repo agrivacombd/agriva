@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {revalidatePath} from "next/cache";
 import {requireAdminApi} from "@/lib/admin/authz";
+import {notifyIndexNowUrls} from "@/lib/seo/indexnow";
 
 export const dynamic="force-dynamic";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +55,9 @@ export async function POST(request:NextRequest){
       .eq("id",id).eq("deleted_at",entry.deleted_at).select("id").maybeSingle();
     if(error)return NextResponse.json({error:"Permanent deletion failed; related data may still be protected."},{status:500});
     if(!data)return NextResponse.json({error:"Content changed; reload and try again."},{status:409});
+  }
+  if (action === "trash" && entry.status === "published" && entry.content_type === "article") {
+    await notifyIndexNowUrls([`/blog/${entry.slug}`]);
   }
   revalidatePath("/admin/articles");
   revalidatePath("/admin/content-drafts");

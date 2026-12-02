@@ -101,6 +101,8 @@ jobs:
         run: npm run test:marketplace-seo
       - name: Google Merchant product feed regression test
         run: npm run test:google-merchant-feed
+      - name: IndexNow publication notification regression test
+        run: npm run test:indexnow
       - name: Sales-focused Related Products and Cart regression test
         run: node scripts/smoke-related-product-upsell.mjs
       - name: Private route indexing and buyer demands SEO regression test

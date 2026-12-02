@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { notifyIndexNowUrls } from "@/lib/seo/indexnow";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -61,5 +62,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  await notifyIndexNowUrls([`/blog/${published.slug}`]);
   return NextResponse.json({ ok: true, slug: published.slug });
 }

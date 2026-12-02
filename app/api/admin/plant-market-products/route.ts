@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { sanitizeProductDescription } from "@/lib/marketplace/product-description";
+import { canonicalPlantProductSlug } from "@/lib/plant-market/product-slugs";
+import { notifyIndexNowUrls } from "@/lib/seo/indexnow";
 
 const STATUSES = ["draft", "active", "paused", "rejected", "suspended"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -59,6 +61,9 @@ export async function PATCH(request: NextRequest) {
       .update({ status, moderation_note: note || null, moderated_by: access.user.id, moderated_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq("id", id).eq("status", current.status).select("id,name,status").maybeSingle();
     if (error || !data) return NextResponse.json({ error: "পণ্যের অবস্থা বদলানো যায়নি; রিফ্রেশ করে চেষ্টা করুন।" }, { status: 409 });
+    if (current.slug && (current.status === "active" || status === "active")) {
+      await notifyIndexNowUrls(["/plant-market/" + canonicalPlantProductSlug(current.slug)]);
+    }
     return NextResponse.json({ product: data });
   }
 
@@ -87,5 +92,12 @@ export async function PATCH(request: NextRequest) {
   const { data, error } = await supabase.from("plant_market_products").update({ ...patch, updated_at: new Date().toISOString() })
     .eq("id", id).eq("status", current.status).select("id,name,slug,status,updated_at").maybeSingle();
   if (error || !data) return NextResponse.json({ error: error?.code === "23505" ? "এই URL Slug আগে থেকেই ব্যবহৃত হচ্ছে। অন্য Slug দিন।" : "পণ্য আপডেট করা যায়নি। অন্য কেউ পরিবর্তন করে থাকলে রিফ্রেশ করুন।" }, { status: 409 });
+  if (data.status === "active") {
+    const publicPaths = ["/plant-market/" + canonicalPlantProductSlug(data.slug)];
+    if (current.slug && current.slug !== data.slug) {
+      publicPaths.push("/plant-market/" + canonicalPlantProductSlug(current.slug));
+    }
+    await notifyIndexNowUrls(publicPaths);
+  }
   return NextResponse.json({ product: data });
 }

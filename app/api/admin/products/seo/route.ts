@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { notifyIndexNowUrls } from "@/lib/seo/indexnow";
 
 export async function PATCH(request: NextRequest) {
   const access = await requireAdminApi("catalog.edit");
@@ -25,6 +26,8 @@ export async function PATCH(request: NextRequest) {
   }
   if (!data || typeof data.slug !== "string") return NextResponse.json({ error: "SEO update returned no product." }, { status: 500 });
   revalidatePath("/marketplace/" + data.slug);
+  const { data: publishedProduct } = await access.supabase.from("products").select("status").eq("id", id).maybeSingle();
+  if (publishedProduct?.status === "active") await notifyIndexNowUrls([`/marketplace/${data.slug}`]);
   revalidatePath("/admin/products");
   revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true, updated_at: data.updated_at }, { headers: { "Cache-Control": "no-store" } });

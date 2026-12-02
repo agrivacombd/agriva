@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const helper = readFileSync("lib/seo/indexnow.ts", "utf8");
+const keyMatch = helper.match(/INDEXNOW_KEY = "([^"]+)"/);
+assert.ok(keyMatch, "IndexNow key must be declared");
+assert.match(helper, /^import "server-only";/);
+const key = keyMatch[1];
+assert.ok(/^[A-Za-z0-9-]{8,128}$/.test(key), "IndexNow key must follow protocol constraints");
+assert.equal(readFileSync(`public/${key}.txt`, "utf8").trim(), key, "public key file must match configured key");
+assert.match(helper, /https:\/\/api\.indexnow\.org\/indexnow/);
+assert.match(helper, /url\.origin !== INDEXNOW_ORIGIN/);
+assert.match(helper, /AbortSignal\.timeout\(2500\)/);
+assert.match(helper, /\.slice\(0, 10000\)/);
+assert.match(helper, /response\.ok/);
+
+const marketplace = readFileSync("app/api/admin/products/seo/route.ts", "utf8");
+const marketplaceAdmin = readFileSync("app/admin/products/page.tsx", "utf8");
+const plantMarket = readFileSync("app/api/admin/plant-market-products/route.ts", "utf8");
+const landingWorkflow = readFileSync("app/api/admin/seo-pages/workflow/route.ts", "utf8");
+const articlePublish = readFileSync("app/admin/content-drafts/publish/route.ts", "utf8");
+const articleWorkflow = readFileSync("app/admin/content-drafts/workflow/route.ts", "utf8");
+const articleTrash = readFileSync("app/admin/content-drafts/trash/route.ts", "utf8");
+assert.match(marketplace, /notifyIndexNowUrls/);
+assert.match(marketplaceAdmin, /notifyIndexNowUrls/);
+assert.match(marketplaceAdmin, /existingProduct\?\.status === "active"/);
+assert.match(marketplaceAdmin, /productBefore\?\.status === "active"/);
+assert.match(plantMarket, /notifyIndexNowUrls/);
+assert.match(plantMarket, /canonicalPlantProductSlug\(data\.slug\)/);
+assert.match(landingWorkflow, /notifyIndexNowUrls/);
+assert.match(landingWorkflow, /current\.status === "published"/);
+assert.match(articlePublish, /notifyIndexNowUrls/);
+assert.match(articleWorkflow, /current\.content_type === "article"/);
+assert.match(articleTrash, /entry\.status === "published"/);
+console.log("IndexNow publication notification contract checks passed.");
