@@ -34,6 +34,7 @@ async function serviceRead(path) {
 const browser = await chromium.launch({ headless: true });
 const results = [];
 const pageErrors = [];
+const draftApiResponses = [];
 await mkdir("test-results/plant-market-seller-review", { recursive: true });
 
 try {
@@ -157,6 +158,13 @@ try {
   }, consentStorage);
   const sellerPage = await sellerContext.newPage();
   sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
+  sellerPage.on("response", async (response) => {
+    if (new URL(response.url()).pathname === "/api/identity/drafts" && response.request().method() === "PUT") {
+      let body = "";
+      try { body = await response.text(); } catch {}
+      draftApiResponses.push({ status: response.status(), body });
+    }
+  });
   sellerPage.on("request", (request) => {
     if (request.url().includes("/storage/v1/object/identity-verification/")) {
       console.log("verification storage request started", request.method(), request.url());
@@ -469,7 +477,7 @@ try {
   results.push({ test: "no uncaught browser runtime errors", status: "passed" });
   console.log(JSON.stringify({ status: "passed", results }, null, 2));
 } catch (error) {
-  console.error(JSON.stringify({ status: "failed", results, error: error?.stack ?? String(error) }, null, 2));
+  console.error(JSON.stringify({ status: "failed", results, draftApiResponses, error: error?.stack ?? String(error) }, null, 2));
   throw error;
 } finally {
   await browser.close();
