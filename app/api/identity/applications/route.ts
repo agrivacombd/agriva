@@ -32,9 +32,16 @@ function evidencePaths(value: unknown, userId: string): string[] | null {
   ) ? paths : null;
 }
 
-function isBangladeshPhone(value: string): boolean {
+function normalizeBangladeshPhone(value: string): string | null {
   const normalized = value.replace(/[\s()-]/g, "");
-  return /^(?:\+?8801|01)[3-9]\d{8}$/.test(normalized);
+  if (/^\+8801[3-9]\d{8}$/.test(normalized)) return normalized;
+  if (/^8801[3-9]\d{8}$/.test(normalized)) return "+" + normalized;
+  if (/^01[3-9]\d{8}$/.test(normalized)) return "+88" + normalized;
+  return null;
+}
+
+function isBangladeshPhone(value: string): boolean {
+  return normalizeBangladeshPhone(value) !== null;
 }
 
 function isHttpsUrl(value: string): boolean {
@@ -141,6 +148,7 @@ export async function POST(request: NextRequest) {
 
   const contactName = clean(input.contactName, 120);
   const contactPhone = clean(input.contactPhone, 30);
+  const normalizedContactPhone = normalizeBangladeshPhone(contactPhone);
   const district = clean(input.district, 80);
   const upazila = clean(input.upazila, 80);
   const fullAddress = clean(input.fullAddress, 500);
@@ -148,8 +156,12 @@ export async function POST(request: NextRequest) {
   const validUpazila = districtRecord?.upazilas.some((item) => item.name === upazila) === true;
   const sourceDeclaration = clean(input.sourceDeclaration, 2000);
   const identityDocumentType = clean(input.identityDocumentType, 40);
-  if (!contactName || !isBangladeshPhone(contactPhone) || !districtRecord || !validUpazila || fullAddress.length < 5 || sourceDeclaration.length < 20) {
+  if (!contactName || !normalizedContactPhone || !districtRecord || !validUpazila || fullAddress.length < 5 || sourceDeclaration.length < 20) {
     return NextResponse.json({ error: "Contact name, valid Bangladesh phone, district, upazila, detailed address and a source declaration (at least 20 characters) are required." }, { status: 400 });
+  }
+  if (["plant_market", "marketplace"].includes(selectedModule) &&
+    (!user.phone_confirmed_at || user.phone !== normalizedContactPhone)) {
+    return NextResponse.json({ error: "Verify this exact mobile number with SMS OTP before submitting the seller application." }, { status: 403 });
   }
   const validIdentityTypes = ["nid", "passport", "driving_license", "birth_registration"];
   if (!validIdentityTypes.includes(identityDocumentType)) return NextResponse.json({ error: "Select a valid identity document type." }, { status: 400 });
@@ -203,7 +215,7 @@ export async function POST(request: NextRequest) {
     applicantData = {
             seller_category: category,
       contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\s()-]/g, ""),
+      contact_phone: normalizedContactPhone,
       district,
       upazila,
       full_address: fullAddress,
@@ -283,7 +295,7 @@ export async function POST(request: NextRequest) {
       business_description: businessDescription,
       website,
       contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\s()-]/g, ""),
+      contact_phone: normalizedContactPhone,
       district,
       upazila,
       full_address: fullAddress,
@@ -304,7 +316,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "farmer";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      contact_phone: normalizedContactPhone, district, upazila, full_address: fullAddress,
       identity_document_type: identityDocumentType, farming_types: farmingTypes, farm_description: farmDescription,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
@@ -328,7 +340,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "transport_partner";
     applicantData = { schema_version: 2, seller_level: sellerLevel, contact_name: contactName,
-      contact_phone: contactPhone.replace(/[\s()-]/g, ""), district, upazila, full_address: fullAddress,
+      contact_phone: normalizedContactPhone, district, upazila, full_address: fullAddress,
       identity_document_type: identityDocumentType, service_area: serviceArea, vehicle_type: vehicleType,
       capacity_kg: capacityKg, vehicle_registration: vehicleRegistration,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
@@ -342,7 +354,7 @@ export async function POST(request: NextRequest) {
     }
     applicantType = "farm_operator";
     applicantData = { schema_version: 2, seller_level: sellerLevel, farm_name: farmName, farm_size: farmSize || null,
-      farm_description: farmDescription, contact_name: contactName, contact_phone: contactPhone.replace(/[\s()-]/g, ""),
+      farm_description: farmDescription, contact_name: contactName, contact_phone: normalizedContactPhone,
       district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
@@ -359,7 +371,7 @@ export async function POST(request: NextRequest) {
     applicantType = "employer";
     applicantData = { schema_version: 2, seller_level: sellerLevel, employer_name: employerName,
       employer_address: employerAddress, employer_description: employerDescription, hiring_types: hiringTypes,
-      contact_name: contactName, contact_phone: contactPhone.replace(/[\s()-]/g, ""),
+      contact_name: contactName, contact_phone: normalizedContactPhone,
       district, upazila, full_address: fullAddress, identity_document_type: identityDocumentType,
       source_declaration: sourceDeclaration, policy_accepted: true, policy_version: "seller-v1",
       policy_accepted_at: new Date().toISOString(), evidence_paths: paths, evidence_types: types };
