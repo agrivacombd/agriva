@@ -91,13 +91,16 @@ export default function IdentityVerificationPage() {
   const [phoneOtp, setPhoneOtp] = useState("");
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
+  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
   const [phoneBusy, setPhoneBusy] = useState(false);
 
   const load = useCallback(async () => {
     const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (user?.phone) setContactPhone(user.phone);
-    setPhoneVerified(Boolean(user?.phone_confirmed_at && user.phone && toBangladeshE164(user.phone) === user.phone));
+    const confirmedPhone = user?.phone_confirmed_at && user.phone && toBangladeshE164(user.phone) === user.phone ? user.phone : null;
+    setVerifiedPhone(confirmedPhone);
+    setPhoneVerified(Boolean(confirmedPhone));
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
     if (response.status === 401) {
       router.push("/login?next=/account/verification");
@@ -286,6 +289,7 @@ export default function IdentityVerificationPage() {
       if (userError || !user || user.phone !== phone || !user.phone_confirmed_at) {
         throw new Error("ফোন নম্বর যাচাই নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
       }
+      setVerifiedPhone(phone);
       setPhoneVerified(true);
       setPhoneOtpSent(false);
       setPhoneOtp("");
@@ -787,8 +791,9 @@ export default function IdentityVerificationPage() {
                       <label className="block text-sm font-semibold">মোবাইল নম্বর <span className="text-rose-600">*</span>
                         <input name="contactPhone" type="tel" required maxLength={30} value={contactPhone}
                           onChange={(event) => {
-                            setContactPhone(event.target.value);
-                            setPhoneVerified(false);
+                            const nextPhone = event.target.value;
+                            setContactPhone(nextPhone);
+                            setPhoneVerified(Boolean(verifiedPhone && toBangladeshE164(nextPhone) === verifiedPhone));
                             setPhoneOtpSent(false);
                             setPhoneOtp("");
                           }}
