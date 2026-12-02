@@ -42,6 +42,7 @@ function toBangladeshE164(value: string): string | null {
 export default function IdentityVerificationPage() {
   const router = useRouter();
   const [module, setModule] = useState<Module>("plant_market");
+  const [moduleLocked, setModuleLocked] = useState(false);
   const [sellerCategory, setSellerCategory] = useState<string>("hobby_gardener");
   const [applications, setApplications] = useState<Application[]>([]);
   const [files, setFiles] = useState<EvidenceFile[]>([]);
@@ -67,7 +68,7 @@ export default function IdentityVerificationPage() {
     }
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
     if (response.status === 401) {
-      router.push("/login?next=/account/verification");
+      router.push("/login?next=" + encodeURIComponent("/account/verification" + window.location.search + window.location.hash));
       return;
     }
     const data = await response.json();
@@ -85,10 +86,16 @@ export default function IdentityVerificationPage() {
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("module");
     if (requested === "marketplace" || requested === "plant_market") {
+      setModuleLocked(true);
       setModule(requested);
       setSellerCategory(defaultCategory(requested));
     }
   }, []);
+
+  useEffect(() => {
+    if (loading || typeof window === "undefined" || window.location.hash !== "#application-form") return;
+    document.getElementById("application-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [loading]);
 
   async function sendPhoneOtp() {
     const phone = toBangladeshE164(contactPhone);
@@ -335,7 +342,7 @@ export default function IdentityVerificationPage() {
             <span className="rounded-2xl bg-[#eaf4eb] p-3 text-[#126b4f]"><ShieldCheck size={25}/></span>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-[#a67f25]">Seller onboarding & access</p>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl">বিক্রেতা আবেদন ও যাচাই</h1>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">{moduleLocked ? (module === "plant_market" ? "Plant Seller আবেদন ফর্ম" : "Marketplace Seller আবেদন ফর্ম") : "বিক্রেতা আবেদন ও যাচাই"}</h1>
             </div>
           </div>
           <p className="mt-4 text-sm leading-7 text-[#637568]">
@@ -350,7 +357,7 @@ export default function IdentityVerificationPage() {
             </div>
           ) : (
             <>
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              {!moduleLocked && <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 <button type="button" onClick={() => changeModule("plant_market")}
                   aria-pressed={module === "plant_market"}
                   className={"flex items-center gap-3 rounded-2xl border p-4 text-left transition " + (module === "plant_market" ? "border-[#167453] bg-[#eef7ef] ring-1 ring-[#167453]" : "border-slate-200 hover:border-[#9bb8a3]")}>
@@ -363,7 +370,7 @@ export default function IdentityVerificationPage() {
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e4f2e6] text-[#167453]"><Store size={25}/></span>
                   <span><b className="block">Marketplace</b><span className="mt-1 block text-xs text-slate-500">দোকান, পাইকার, ডিলার ও প্রতিষ্ঠান</span></span>
                 </button>
-              </div>
+              </div>}
 
               {applications.length > 0 && (
                 <div className="mt-6 rounded-2xl border border-[#e5ece2] p-4">
@@ -380,6 +387,7 @@ export default function IdentityVerificationPage() {
                 </div>
               )}
 
+              <div id="application-form" className="scroll-mt-24">
               {hasOpen ? (
                 <p className="mt-6 rounded-xl bg-[#f7faf5] p-4 text-sm text-[#647568]">
                   এই module-এর জন্য আবেদন জমা আছে অথবা অনুমোদিত। Rejected হলে Admin-এর review note অনুযায়ী সংশোধন করে পুনরায় আবেদন করতে পারবেন।
@@ -573,6 +581,7 @@ export default function IdentityVerificationPage() {
                   <p className="text-center text-xs text-[#7a897e]">Admin review শেষ না হওয়া পর্যন্ত seller access সক্রিয় হবে না।</p>
                 </form>
               )}
+              </div>
             </>
           )}
 
