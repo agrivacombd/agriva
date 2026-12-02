@@ -134,6 +134,7 @@ export default function CreativeStudioClient() {
   const [format, setFormat] = useState<"png" | "jpeg">("png");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [logoReady, setLogoReady] = useState(false);
 
   const selectedFrame = FRAMES.find((frame) => frame.id === selectedFrameId) ?? FRAMES[0];
   const output = OUTPUTS.find((item) => item.id === outputId) ?? OUTPUTS[0];
@@ -143,9 +144,18 @@ export default function CreativeStudioClient() {
   );
 
   useEffect(() => {
+    const logo = new Image();
+    logo.onload = () => {
+      logoRef.current = logo;
+      setLogoReady(true);
+    };
+    logo.src = "/branding/agriva-agriculture-brand-logo.svg";
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas) drawArtwork(canvas, photoRef.current, logoRef.current, selectedFrame, zoom, offset, output);
-  }, [selectedFrame, zoom, offset, output, photoUrl]);
+  }, [selectedFrame, zoom, offset, output, photoUrl, logoReady]);
 
   useEffect(() => () => {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
