@@ -188,7 +188,7 @@ export default function IdentityVerificationPage() {
       }
     }
     setDraftNotice("আপনার আগের Draft ফিরিয়ে আনা হয়েছে। প্রয়োজন হলে তথ্য পরিবর্তন করুন।");
-  }, [draftData, loading, verifiedPhone]);
+  }, [draftData, loading, verifiedPhone, editingApplicationId]);
 
   async function saveDraft() {
     const form = formRef.current;
