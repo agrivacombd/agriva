@@ -237,19 +237,28 @@ export default function CheckoutButton({
       const confirmedId = String(data.orderId || "");
       setOrderId(confirmedId);
       const orderTotal = Number(data.total);
+      const shippingFee = Number(data.deliveryFee);
+      const orderSubtotal = Number.isFinite(orderTotal) && Number.isFinite(shippingFee)
+        ? Math.max(0, orderTotal - shippingFee)
+        : unitPrice * quantity;
       trackAnalyticsEvent("marketplace_order_placed", {
         currency: "BDT",
-        ...(Number.isFinite(orderTotal) ? { value: orderTotal } : {}),
+        ...(Number.isFinite(orderSubtotal) ? { value: orderSubtotal } : {}),
+        ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
+        transaction_id: confirmedId,
         item_id: productId,
         quantity,
       });
-      if (confirmedId && Number.isFinite(orderTotal)) {
+      if (confirmedId && Number.isFinite(orderSubtotal)) {
         trackAnalyticsEvent("purchase", {
           transaction_id: confirmedId,
-          value: orderTotal,
+          value: orderSubtotal,
           currency: "BDT",
+          ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
           items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
         });
+      }
+      if (confirmedId && Number.isFinite(orderTotal)) {
         trackMetaEvent("Purchase", { currency: "BDT", value: orderTotal, content_type: "product", content_ids: [productId], num_items: quantity }, confirmedId);
       }
       setMessage("অর্ডার সফল হয়েছে। " + (Number.isFinite(orderTotal) ? "মোট মূল্য ৳" + numberBN(orderTotal) + "।" : "অর্ডার নম্বরটি সংরক্ষণ করুন।"));
