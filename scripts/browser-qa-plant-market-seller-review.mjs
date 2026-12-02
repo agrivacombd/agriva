@@ -317,13 +317,23 @@ try {
   // startCorrection restores the application into the four-step form via React state.
   // Wait for that asynchronous hydration before advancing, otherwise the browser
   // can click through empty required fields and remain on step one.
-  await sellerPage.waitForFunction(() => {
-    const form = document.querySelector("form");
-    const name = form?.querySelector('input[name="contactName"]');
-    const phone = form?.querySelector('input[name="contactPhone"]');
-    const source = form?.querySelector('textarea[name="sourceDeclaration"]');
-    return Boolean(name?.value && phone?.value && source?.value);
-  }, { timeout: 15000 });
+  await sellerPage.locator("form").waitFor({ state: "visible", timeout: 15000 });
+  try {
+    await sellerPage.waitForFunction(() => {
+      const form = document.querySelector("form");
+      const name = form?.querySelector('input[name="contactName"]');
+      const phone = form?.querySelector('input[name="contactPhone"]');
+      const source = form?.querySelector('textarea[name="sourceDeclaration"]');
+      return Boolean(name?.value && phone?.value && source?.value);
+    }, { timeout: 15000 });
+  } catch (cause) {
+    await sellerPage.screenshot({ path: "test-results/plant-market-seller-review/correction-hydration-failure.png", fullPage: true });
+    const formState = await sellerPage.locator("form").evaluate((form) => ({
+      text: form.innerText.slice(0, 1600),
+      fields: Array.from(form.querySelectorAll('input[name="contactName"],input[name="contactPhone"],textarea[name="sourceDeclaration"]')).map((field) => ({ name: field.name, value: field.value })),
+    })).catch(() => null);
+    throw new Error(`Correction form did not hydrate: ${JSON.stringify(formState)}. Page: ${(await sellerPage.locator("main").innerText()).slice(-2500)}. Cause: ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
   await sellerPage.getByRole("button", { name: "পরবর্তী ধাপ" }).click();
