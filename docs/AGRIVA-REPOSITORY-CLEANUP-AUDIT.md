@@ -109,3 +109,12 @@ Detailed findings: [AGRIVA-SELLER-LANDING-PAGE-AUDIT.md](./AGRIVA-SELLER-LANDING
 - Latest public Preview remains unavailable for the newer PR commits due Vercel's daily deployment API limit. The existing READY Preview is still for commit `2365e66`, not the current branch head.
 - Legacy route smoke tests confirm the Next.js permanent redirect declarations and destination routes. The Vercel fetch layer follows same-origin redirects, so it exposed final HTTP 200 and destination `x-matched-path`, not the original 308 status; direct unfollowed HTTP status verification remains pending.
 
+
+## Follow-up verification — 2026-12-03 (latest PR head)
+
+- Latest PR head at verification time: `56ced03c3f9c6feac9d5ea11d4dd127a394883f8`. All three GitHub workflows completed successfully on this SHA: AGRIVA CI (run 46970722017), Plant Market Release Gate (46970722135), and Bulk Crop Autocomplete Checks (46970721990). AGRIVA CI's Local Supabase Auth + PostgREST integration, quality job, and authenticated Plant Market seller verification E2E all passed. The quality job confirms lint, TypeScript, admin navigation regression (including updated focus assertion), and Next.js production build passed.
+- Dependency security remediation was separately verified by run 46969861105: exact `npm ci`, full `npm audit` and production-only audit, targeted regression tests, lint, TypeScript and production build succeeded; audit output was zero vulnerabilities. `package.json` overrides and lockfile contain `cross-spawn@7.1.0` and `minimatch@11.0.8`.
+- Vercel deployment lookup for latest PR head `56ced03` returns no deployment. Do not treat an older READY Preview as verification of this head. Vercel's published Hobby limit is 100 deployments per rolling 86,400-second day; the earlier API error matched `api-deployments-free-per-day`. See https://vercel.com/docs/limits. No further deployment attempts should be made until Vercel reports availability or account quota is resolved.
+- Vercel deployment history includes a READY deployment for intermediate commit `da303fd`, but that commit is not the latest PR head and must not be used as final QA evidence.
+- Production remains unchanged. PR #491 remains open and draft. Browser responsive/visual QA, post-fix browser axe scan, direct unfollowed 308 status verification, GA4 DebugView, Search Console/analytics redirect follow-up, and OpenSEO paid visibility tracking remain outstanding.
+
