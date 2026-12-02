@@ -90,6 +90,7 @@ function SearchForm({ english }: { english: boolean }) {
       action="/search"
       method="get"
       role="search"
+      aria-label={english ? "Site search" : "সাইট সার্চ"}
       className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-100"
     >
       <Search size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
