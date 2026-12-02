@@ -170,6 +170,13 @@ export default function CreativeStudioClient() {
   );
 
   useEffect(() => {
+    const requestedFrameId = new URLSearchParams(window.location.search).get("frame");
+    const requestedFrame = FRAMES.find((frame) => frame.id === requestedFrameId);
+    if (requestedFrame) {
+      setSelectedFrameId(requestedFrame.id);
+      setSelectedCategory(requestedFrame.category);
+      trackStudioEvent("frame_select", { frame_id: requestedFrame.id, source: "landing_page" });
+    }
     const logo = new Image();
     logo.onload = () => {
       logoRef.current = logo;
