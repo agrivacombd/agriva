@@ -35,6 +35,7 @@ const browser = await chromium.launch({ headless: true });
 const results = [];
 const pageErrors = [];
 const draftApiResponses = [];
+const applicationApiResponses = [];
 await mkdir("test-results/plant-market-seller-review", { recursive: true });
 
 try {
@@ -159,7 +160,13 @@ try {
   const sellerPage = await sellerContext.newPage();
   sellerPage.on("pageerror", (error) => pageErrors.push(error.message));
   sellerPage.on("response", async (response) => {
-    if (new URL(response.url()).pathname === "/api/identity/drafts" && response.request().method() === "PUT") {
+    const pathname = new URL(response.url()).pathname;
+    if (pathname === "/api/identity/applications" && response.request().method() === "POST") {
+      let body = "";
+      try { body = await response.text(); } catch {}
+      applicationApiResponses.push({ status: response.status(), body });
+    }
+    if (pathname === "/api/identity/drafts" && response.request().method() === "PUT") {
       let body = "";
       try { body = await response.text(); } catch {}
       draftApiResponses.push({ status: response.status(), body });
@@ -477,7 +484,7 @@ try {
   results.push({ test: "no uncaught browser runtime errors", status: "passed" });
   console.log(JSON.stringify({ status: "passed", results }, null, 2));
 } catch (error) {
-  console.error(JSON.stringify({ status: "failed", results, draftApiResponses, error: error?.stack ?? String(error) }, null, 2));
+  console.error(JSON.stringify({ status: "failed", results, draftApiResponses, applicationApiResponses, error: error?.stack ?? String(error) }, null, 2));
   throw error;
 } finally {
   await browser.close();
