@@ -16,7 +16,7 @@ const config: FrameLandingConfig = {
 };
 
 export const metadata: Metadata = {
-  title: config.title,
+  title: { absolute: config.title },
   description: config.description,
   keywords: config.keywords,
   alternates: { canonical: `${site}/${config.slug}` },
