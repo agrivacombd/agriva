@@ -84,7 +84,7 @@ assert.ok(article.includes('robots: { index: false, follow: false }'));
 assert.ok(photoFrameConfig.includes('source: "/creative-studio"') && photoFrameConfig.includes('destination: "/photo-frame-maker"') && photoFrameConfig.includes("permanent: true"), "legacy Creative Studio URL must permanently redirect to Photo Frame Maker");
 assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker | AGRIVA"));
 assert.ok(photoFramePage.includes("AGRIVA কৃষি ফটো ফ্রেম মেকার ব্যবহার করে"));
-assert.ok(frameDetailPage.includes("generateStaticParams") && frameDetailPage.includes("Create This Photo Frame"));
+assert.ok(frameDetailPage.includes('export const dynamic = "force-dynamic"') && !frameDetailPage.includes("generateStaticParams") && frameDetailPage.includes("Create This Photo Frame"), "CMS-backed frame details must stay dynamic for publish/unpublish freshness");
 assert.ok(frameDetails.includes("proud-farmer-frame") && frameDetails.includes("my-first-harvest-frame") && frameDetails.includes("plant-lover-frame") && frameDetails.includes("my-green-garden-frame"));
 assert.ok(extendedCategoryConfigs.includes("gardeningConfig") && extendedCategoryConfigs.includes("studentConfig") && extendedCategoryConfigs.includes("entrepreneurConfig") && extendedCategoryConfigs.includes("nurseryConfig") && extendedCategoryConfigs.includes("smartFarmingConfig"));
 assert.ok(photoFramePage.includes('"@type": "SoftwareApplication"') && photoFramePage.includes('"@type": "BreadcrumbList"'));
