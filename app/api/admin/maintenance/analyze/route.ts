@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
 import { getMaintenanceSnapshot } from "@/lib/admin/maintenance/snapshot";
+import { consumeMaintenanceAiRateLimit } from "@/lib/admin/maintenance/rate-limit";
 import { readLimitedBody } from "@/lib/http/read-limited-body.mjs";
 
 export const runtime = "nodejs";
@@ -41,6 +42,19 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    // Shared Redis-backed limit: 5 AI analyses per admin per rolling 60-second window.
+    // Fail closed if Redis is missing, unavailable, or returns an invalid response.
+    const rateLimit = await consumeMaintenanceAiRateLimit(access.user.id);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "AI analysis rate limit reached. Please try again shortly." },
+        {
+          status: 429,
+          headers: { ...privateHeaders, "Retry-After": String(rateLimit.retryAfterSeconds) },
+        },
+      );
+    }
+
     const snapshot = await getMaintenanceSnapshot(access.supabase);
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -97,8 +111,8 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("AGRIVA maintenance AI analysis failed:", error);
     return NextResponse.json(
-      { error: "AI analysis could not be completed. No maintenance action was executed." },
-      { status: 502, headers: privateHeaders },
+      { error: "AI analysis is unavailable because a required service could not be verified. No maintenance action was executed." },
+      { status: 503, headers: privateHeaders },
     );
   }
 }
