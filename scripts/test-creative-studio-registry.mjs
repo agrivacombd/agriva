@@ -40,6 +40,9 @@ test("category cards resolve canonical frame identity and detail pages render CM
   assert.match(categoryLanding, /registeredFrame\.id/);
   assert.match(detailPage, /export const dynamic = "force-dynamic"/);
   assert.match(detailPage, /getFrameById\(detail\.frameId\)/);
+  assert.match(detailPage, /const frameSchema =/);
+  assert.match(detailPage, /name: "Photo Frame Maker"/);
+  assert.match(detailPage, /item: canonical/);
 });
 
 test("preview supports keyboard repositioning with accessible instructions", () => {
