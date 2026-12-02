@@ -57,9 +57,22 @@ async function runEditorJourney({ name, viewport, isMobile = false }) {
     const canvas = page.locator("#studio-editor canvas");
     const before = await canvas.evaluate((node) => node.toDataURL());
     await page.getByRole("button", { name: "Move photo right" }).click();
-    await page.locator("#photo-zoom").fill("1.5");
+    await page.locator("#photo-zoom").evaluate((element) => {
+      const input = element;
+      input.value = "1.5";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     const after = await canvas.evaluate((node) => node.toDataURL());
-    assert.notEqual(after, before, `${name}: reposition and zoom should redraw the preview`);
+    assert.notEqual(after, before, `${name}: keyboard reposition and zoom should redraw the preview`);
+    const box = await canvas.boundingBox();
+    assert.ok(box, `${name}: preview canvas should be visible`);
+    await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.45);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55, { steps: 4 });
+    await page.mouse.up();
+    const afterDrag = await canvas.evaluate((node) => node.toDataURL());
+    assert.notEqual(afterDrag, after, `${name}: pointer drag should reposition the photo`);
 
     await page.getByLabel("Name", { exact: true }).fill("AGRIVA QA");
     await page.getByLabel("District", { exact: true }).fill("Dinajpur");
@@ -80,13 +93,19 @@ async function runEditorJourney({ name, viewport, isMobile = false }) {
     }
 
     await page.getByRole("button", { name: "JPG", exact: true }).click();
-    const [jpgDownload] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByRole("button", { name: "DOWNLOAD IMAGE" }).click(),
-    ]);
-    const jpgPath = await jpgDownload.path();
-    const jpgMetadata = await sharp(await readFile(jpgPath)).metadata();
-    assert.equal(jpgMetadata.format, "jpeg", `${name}: JPG output MIME/encoding`);
+    let jpgMetadata;
+    for (const output of outputSpecs) {
+      await page.getByRole("button", { name: new RegExp(`${output.label} ${output.ratio}`) }).click();
+      const [jpgDownload] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "DOWNLOAD IMAGE" }).click(),
+      ]);
+      const jpgPath = await jpgDownload.path();
+      jpgMetadata = await sharp(await readFile(jpgPath)).metadata();
+      assert.equal(jpgMetadata.width, output.width, `${name}: JPG ${output.label} width`);
+      assert.equal(jpgMetadata.height, output.height, `${name}: JPG ${output.label} height`);
+      assert.equal(jpgMetadata.format, "jpeg", `${name}: JPG ${output.label} MIME/encoding`);
+    }
 
     await page.addScriptTag({ path: axePath });
     const axe = await page.evaluate(async () => window.axe.run(document.querySelector("#studio-editor"), {
