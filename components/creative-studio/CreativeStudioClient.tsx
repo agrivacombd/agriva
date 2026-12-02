@@ -290,7 +290,8 @@ export default function CreativeStudioClient() {
   };
 
   const shareFacebook = () => {
-    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent("https://agriva.com.bd/creative-studio"), "_blank", "noopener,noreferrer");
+    trackStudioEvent("photo_frame_share", { method: "facebook", frame_id: selectedFrame.id });
+    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent("https://agriva.com.bd/photo-frame-maker"), "_blank", "noopener,noreferrer");
     setMessage("Facebook share opened. Download your design and attach the image to your post.");
   };
 
@@ -400,7 +401,7 @@ export default function CreativeStudioClient() {
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={shareFacebook} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Facebook</button>
                 <button type="button" onClick={shareDesign} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><Share2 size={14} className="mr-1 inline" />Share image</button>
-                <button type="button" onClick={() => { window.open("https://wa.me/?text=" + encodeURIComponent("Create your own free agriculture photo frame with AGRIVA: https://agriva.com.bd/creative-studio"), "_blank", "noopener,noreferrer"); }} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50">WhatsApp</button>
+                <button type="button" onClick={() => { trackStudioEvent("photo_frame_share", { method: "whatsapp", frame_id: selectedFrame.id }); window.open("https://wa.me/?text=" + encodeURIComponent("Create your own free agriculture photo frame with AGRIVA: https://agriva.com.bd/photo-frame-maker"), "_blank", "noopener,noreferrer"); }} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50">WhatsApp</button>
                 <button type="button" onClick={copyLink} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><Link2 size={14} className="mr-1 inline" />Copy link</button>
                 <button type="button" onClick={() => { trackStudioEvent("share_caption_copy", { language: "bn", frame_id: selectedFrame.id }); copyCaption(shareCaption); }} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">বাংলা ক্যাপশন কপি</button>
                 <button type="button" onClick={() => { trackStudioEvent("share_caption_copy", { language: "en", frame_id: selectedFrame.id }); copyCaption(englishCaption); }} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">Copy English caption</button>
