@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 
 const baseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -30,12 +30,26 @@ async function request(path, { method = "GET", key = anonKey, token = key, body,
 async function createUser(label, role, fullName) {
   const email = `agriva-plant-review-${label}-${randomUUID()}@example.test`;
   const password = `Local-Plant-Review-${randomUUID()}!aA9`;
+  // Supabase Auth enforces phone uniqueness even in the isolated CI project.
+  // Give every synthetic account its own valid Bangladesh mobile number.
+  const authPhone = `+8801${randomInt(300_000_000, 1_000_000_000).toString()}`;
+  const contactPhone = `0${authPhone.slice(4)}`;
   const created = await request("/auth/v1/admin/users", {
     method: "POST", key: serviceKey, token: serviceKey,
-    body: { email, password, email_confirm: true },
+    body: { email, password, email_confirm: true, phone: authPhone, phone_confirm: true },
   });
   assert.ok([200, 201].includes(created.response.status), `Could not create ${label} Auth user: ${created.text}`);
   const id = created.data?.id;
+  // Re-assert the local Auth fixture state explicitly and verify the confirmation timestamp.
+  const confirmed = await request(`/auth/v1/admin/users/${id}`, {
+    method: "PUT", key: serviceKey, token: serviceKey,
+    body: { phone: authPhone, phone_confirm: true },
+  });
+  assert.equal(confirmed.response.status, 200, `Could not confirm ${label} fixture phone: ${confirmed.text}`);
+  assert.ok(confirmed.data?.phone_confirmed_at, `${label} fixture phone must be confirmed by isolated Auth`);
+  const returnedPhone = String(confirmed.data?.phone || "");
+  const normalizedReturnedPhone = returnedPhone.startsWith("+") ? returnedPhone : returnedPhone.startsWith("8801") ? `+${returnedPhone}` : returnedPhone;
+  assert.equal(normalizedReturnedPhone, authPhone, `${label} fixture Auth phone must match the verified phone after E.164 normalization`);
   assert.match(id || "", /^[0-9a-f-]{36}$/i, "Auth did not return a user UUID");
 
   const profile = await request("/rest/v1/profiles", {
@@ -49,7 +63,7 @@ async function createUser(label, role, fullName) {
     method: "POST", body: { email, password },
   });
   assert.equal(signedIn.response.status, 200, `Could not sign in ${label}: ${signedIn.text}`);
-  return { id, email, password, token: signedIn.data.access_token };
+  return { id, email, password, authPhone, contactPhone, token: signedIn.data.access_token };
 }
 
 async function submitPlantApplication(user, { category, nurseryName, nurseryAddress }) {
@@ -80,7 +94,7 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
         schema_version: 1,
         seller_category: category,
         contact_name: user.fullName,
-        contact_phone: "01700000000",
+        contact_phone: user.contactPhone,
         district: "দিনাজপুর",
         upazila: "দিনাজপুর সদর",
         full_address: "দিনাজপুর সদর, দিনাজপুর — CI synthetic address",

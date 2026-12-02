@@ -5,12 +5,13 @@ import AdminConfirmSubmitButton from "@/components/admin/AdminConfirmSubmitButto
 import { AdminPage, AdminErrorState, AdminEmptyState } from "@/components/admin/ui/AdminPrimitives";
 
 type Scope = "identity" | "seller" | "plant";
-type StatusFilter = "pending" | "approved" | "rejected" | "all";
+type StatusFilter = "pending" | "needs_correction" | "approved" | "rejected" | "all";
 type Props = { scope: Scope; status?: string; q?: string; category?: string };
 
-const STATUS_FILTERS: StatusFilter[] = ["pending", "approved", "rejected", "all"];
+const STATUS_FILTERS: StatusFilter[] = ["pending", "needs_correction", "approved", "rejected", "all"];
 const STATUS_LABELS: Record<StatusFilter, string> = {
   pending: "Pending",
+  needs_correction: "Needs correction",
   approved: "Approved",
   rejected: "Rejected",
   all: "All applications",
@@ -20,6 +21,7 @@ const STATUS_STYLES: Record<string, string> = {
   under_review: "bg-sky-50 text-sky-800",
   approved: "bg-emerald-50 text-emerald-800",
   rejected: "bg-rose-50 text-rose-800",
+  needs_correction: "bg-orange-50 text-orange-800",
   withdrawn: "bg-slate-100 text-slate-700",
 };
 const MODULE_LABELS: Record<string, string> = {
@@ -93,16 +95,18 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
     .order("created_at", { ascending: false }).limit(500);
   if (moduleKey) query = query.eq("module", moduleKey);
   if (activeStatus === "pending") query = query.in("status", ["pending", "under_review"]);
-  if (activeStatus === "approved" || activeStatus === "rejected") query = query.eq("status", activeStatus);
+  if (activeStatus === "needs_correction" || activeStatus === "approved" || activeStatus === "rejected") query = query.eq("status", activeStatus);
 
   const { data, error } = await query;
   const applications = data || [];
   const ids = applications.map((item) => item.id);
   const userIds = [...new Set(applications.map((item) => item.user_id))];
 
-  const [pendingCount, approvedCount, rejectedCount, allCount, profilesResult, eventsResult] = await Promise.all([
+  const [pendingCount, correctionCount, approvedCount, rejectedCount, allCount, profilesResult, eventsResult] = await Promise.all([
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
       .in("status", ["pending", "under_review"]).match(moduleKey ? { module: moduleKey } : {}),
+    supabase.from("module_access_applications").select("id", { count: "exact", head: true })
+      .eq("status", "needs_correction").match(moduleKey ? { module: moduleKey } : {}),
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
       .eq("status", "approved").match(moduleKey ? { module: moduleKey } : {}),
     supabase.from("module_access_applications").select("id", { count: "exact", head: true })
@@ -128,7 +132,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
     const details = (app.applicant_data || {}) as Record<string, unknown>;
     const paths = Array.isArray(details.evidence_paths)
       ? details.evidence_paths.filter((path): path is string =>
-          typeof path === "string" && path.startsWith(app.user_id + "/")).slice(0, 5)
+          typeof path === "string" && path.startsWith(app.user_id + "/")).slice(0, 20)
       : [];
     const evidenceTypes = Array.isArray(details.evidence_types)
       ? details.evidence_types.filter((type): type is string => typeof type === "string")
@@ -166,6 +170,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
 
   const counts: Record<StatusFilter, number | null> = {
     pending: pendingCount.error ? null : pendingCount.count,
+    needs_correction: correctionCount.error ? null : correctionCount.count,
     approved: approvedCount.error ? null : approvedCount.count,
     rejected: rejectedCount.error ? null : rejectedCount.count,
     all: allCount.error ? null : allCount.count,
@@ -238,7 +243,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
                   <p className="mt-1 break-all text-[11px] text-[#9aa49b]">Application ID: {app.id}</p>
                 </div>
                 {app.reviewed_at && <div className="rounded-xl bg-[#f5f8f3] px-3 py-2 text-right text-xs">
-                  <p className="font-bold text-[#41634d]">{app.status === "approved" ? "Approved" : "Rejected"}</p>
+                  <p className="font-bold text-[#41634d]">{app.status === "approved" ? "Approved" : app.status === "needs_correction" ? "Correction requested" : app.status === "rejected" ? "Rejected" : "Reviewed"}</p>
                   <p className="mt-1 text-[#718174]">{new Date(app.reviewed_at).toLocaleString("en-GB")}</p>
                   <p className="mt-1 break-all text-[#718174]">By: {app.reviewed_by || "Admin"}</p>
                 </div>}
@@ -247,13 +252,14 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
               <dl className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {Object.entries(app.details).filter(([key]) => key !== "evidence_paths" && key !== "schema_version" && !(isPlant && ["nursery_name","nursery_address","gardening_types","experience_note","operating_model","source_declaration"].includes(key))).map(([key, value]) => (
                   <div key={key} className="min-w-0 rounded-xl bg-[#f8faf6] p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wide text-[#718174]">{key === "seller_category" ? "Seller category" : key.replaceAll("_", " ")}</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-[#718174]">{key === "seller_category" ? "Seller category" : key === "seller_level" ? "Seller level" : key.replaceAll("_", " ")}</dt>
                     <dd className="mt-1 break-words text-sm font-medium">
                       {key === "seller_category"
                         ? SELLER_CATEGORY_LABELS[String(value)] || textValue(value)
                         : key === "evidence_types" && Array.isArray(value)
                           ? value.map((type) => EVIDENCE_TYPE_LABELS[String(type)] || String(type)).join(", ")
-                          : textValue(value)}
+                          : key === "seller_level" ? (value === "verified_business" ? "Verified Business Seller" : "Basic Seller")
+                            : textValue(value)}
                     </dd>
                   </div>
                 ))}
@@ -275,7 +281,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
               </div>}
 
               {app.review_note && <div className="mt-4 rounded-xl border border-rose-100 bg-rose-50 p-3">
-                <p className="text-xs font-bold text-rose-800">Review note / rejection reason</p>
+                <p className="text-xs font-bold text-rose-800">Admin review note / correction request</p>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-rose-900">{app.review_note}</p>
               </div>}
 
@@ -292,9 +298,10 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
 
               {canReview && <form action={reviewModuleApplication} className="mt-5 grid gap-3 border-t border-[#edf1ea] pt-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
                 <input type="hidden" name="applicationId" value={app.id}/>
-                {(isSeller || isPlant) && <input type="hidden" name="expectedModule" value={isPlant ? "plant_market" : "marketplace"}/>}
+                <input type="hidden" name="expectedModule" value={app.module}/>
                 <input name="reviewNote" maxLength={1000} placeholder="Review note (required when rejecting)" aria-label="Review note"
                   className="min-h-11 rounded-xl border border-slate-200 px-3 text-sm"/>
+                <AdminConfirmSubmitButton name="decision" value="request_correction" requiredFieldName="reviewNote" requiredWhenValue="request_correction" confirmMessage="আবেদনকারীকে সংশোধনের জন্য ফেরত পাঠাবেন? Review note-এ প্রয়োজনীয় পরিবর্তন লিখুন।" className="min-h-11 rounded-xl border border-orange-200 px-4 text-sm font-bold text-orange-800 hover:bg-orange-50">Request correction</AdminConfirmSubmitButton>
                 <AdminConfirmSubmitButton name="decision" value="rejected" requiredFieldName="reviewNote" requiredWhenValue="rejected" confirmMessage="এই application প্রত্যাখ্যান করবেন? Rejection note যাচাই করুন।" className="min-h-11 rounded-xl border border-rose-200 px-4 text-sm font-bold text-rose-700 hover:bg-rose-50">Reject</AdminConfirmSubmitButton>
                 <AdminConfirmSubmitButton name="decision" value="approved" confirmMessage="এই application approve করে seller access grant করবেন?" className="min-h-11 rounded-xl bg-[#126b4f] px-4 text-sm font-bold text-white hover:bg-[#0f5942]">Approve & grant access</AdminConfirmSubmitButton>
               </form>}

@@ -17,11 +17,13 @@ assert.match(catalog, /isPlantMarketSellerCategory/);
 assert.match(catalog, /SELLER_EVIDENCE_TYPES/);
 
 assert.match(api, /supabase\.auth\.getUser\(\)/, "server derives applicant from authenticated session");
-assert.match(api, /SUBMIT_MODULES = \["plant_market","marketplace"\]/, "only seller modules can submit");
+assert.match(api, /SUBMIT_MODULES = MODULES/, "all supported verification modules use the shared submission flow");
 assert.match(api, /isMarketplaceSellerCategory/);
 assert.match(api, /isPlantMarketSellerCategory/);
 assert.match(api, /marketplaceOrganizationType\(category\)/, "category maps to existing organization type");
-assert.match(api, /isBangladeshPhone/);
+assert.match(api, /normalizeBangladeshPhone/);
+assert.ok(api.includes("user.phone_confirmed_at"));
+assert.ok(api.includes('normalizeBangladeshPhone(user.phone || "") !== normalizedContactPhone'));
 assert.match(api, /BANGLADESH_LOCATIONS/);
 assert.match(api, /validUpazila/);
 assert.match(api, /fullAddress/);

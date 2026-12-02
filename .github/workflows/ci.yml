@@ -161,6 +161,10 @@ jobs:
         run: npm run test:module-access
       - name: Identity verification workflow regression test
         run: npm run test:identity-verification
+      - name: Shared private verification document upload security regression test
+        run: npm run test:verification-document-uploads
+      - name: Easy Seller Onboarding 2.0 regression test
+        run: npm run test:easy-seller-onboarding
       - name: Seller verification Phase 1 contract regression test
         run: npm run test:seller-verification-phase1
       - name: Admin application history and seller approval regression test
@@ -262,10 +266,17 @@ jobs:
         run: |
           supabase start -x studio,realtime,storage,functions,analytics,pooler,mail
 
+      - name: Install PostgreSQL client for isolated schema tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
       - name: Export local-only connection details
         run: |
           supabase status --env > "$RUNNER_TEMP/supabase.env"
           source "$RUNNER_TEMP/supabase.env"
+          echo "::add-mask::$DB_URL"
+          printf 'DB_URL=%s\n' "$DB_URL" >> "$GITHUB_ENV"
           printf 'SUPABASE_URL=%s\n' "$API_URL" >> "$GITHUB_ENV"
           printf 'SUPABASE_ANON_KEY=%s\n' "$ANON_KEY" >> "$GITHUB_ENV"
           echo "::add-mask::$SERVICE_ROLE_KEY"
@@ -277,12 +288,10 @@ jobs:
         run: |
           rm -rf supabase/migrations
           mv "$RUNNER_TEMP/agriva-migrations" supabase/migrations
-          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
-          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; docker ps -a; exit 1; }
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-buyer-demand-rfq-supabase-fixture.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261128030000_buyer_demand_to_bulk_rfq_transaction.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261128040000_restrict_buyer_demand_phone_column_after_app_rollout.sql
-          docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-buyer-demand-rfq-supabase-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261128030000_buyer_demand_to_bulk_rfq_transaction.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261128040000_restrict_buyer_demand_phone_column_after_app_rollout.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Verify real Auth and PostgREST behavior
         run: node scripts/test-buyer-demand-rfq-supabase.mjs
@@ -290,28 +299,23 @@ jobs:
 
       - name: Prepare synthetic Admin P0 migration schema
         run: |
-          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
-          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-p0-migrations-fixture.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-delegated-permission-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-admin-p0-migrations-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-admin-delegated-permission-fixture.sql
 
       - name: Validate Admin P0 migrations against isolated Supabase
         run: |
-          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
           for migration in supabase/migrations/20261128160000_admin_p0_permission_hardening.sql supabase/migrations/20261128170000_admin_green_exchange_audit.sql supabase/migrations/20261128180000_admin_bulk_operations_audit.sql supabase/migrations/20261129010000_admin_security_definer_search_path_hardening.sql supabase/migrations/20261129130000_production_bulk_rpc_search_path_hardening.sql; do
             echo "Applying $migration to disposable local Supabase"
-            docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$migration"
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
           done
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-p0-migrations-assertions.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-admin-delegated-permission-assertions.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-admin-p0-migrations-assertions.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-admin-delegated-permission-assertions.sql
 
       - name: Validate SECURITY DEFINER API grants and search_path hardening
         run: |
-          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
-          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-security-definer-api-grants-fixture.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261129120000_harden_security_definer_api_grants.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/security_definer_api_grants.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-security-definer-api-grants-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261129120000_harden_security_definer_api_grants.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_definer_api_grants.sql
 
       - name: Install Node.js and locked app dependencies
         uses: actions/setup-node@v4
@@ -395,10 +399,17 @@ jobs:
       - name: Start isolated Supabase Auth, PostgREST and Storage
         run: supabase start -x studio,realtime,functions,analytics,pooler,mail
 
+      - name: Install PostgreSQL client for seller verification schema tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
       - name: Export isolated Supabase connection details
         run: |
           supabase status --env > "$RUNNER_TEMP/seller-review-supabase.env"
           source "$RUNNER_TEMP/seller-review-supabase.env"
+          echo "::add-mask::$DB_URL"
+          printf 'DB_URL=%s\n' "$DB_URL" >> "$GITHUB_ENV"
           printf 'SUPABASE_URL=%s\n' "$API_URL" >> "$GITHUB_ENV"
           printf 'SUPABASE_ANON_KEY=%s\n' "$ANON_KEY" >> "$GITHUB_ENV"
           printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
@@ -409,13 +420,30 @@ jobs:
         run: |
           rm -rf supabase/migrations
           mv "$RUNNER_TEMP/agriva-seller-review-migrations" supabase/migrations
-          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
-          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; docker ps -a; exit 1; }
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-plant-market-seller-review-fixture.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030100000_module_access_foundation.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030110000_identity_verification_workflow.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261127190000_admin_application_history_indexes.sql
-          docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-plant-market-seller-review-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261022100000_transport_booking_mvp.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261022130000_admin_transport_partner_verification.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261030100000_module_access_foundation.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261030110000_identity_verification_workflow.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261030130000_employer_identity_module.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261127190000_admin_application_history_indexes.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_unify_private_verification_upload_quotas.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202130000_easy_seller_onboarding_workflow.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
+
+      - name: Warm up isolated Supabase Storage before private evidence browser tests
+        env:
+          SUPABASE_URL: ${{ env.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          # The ephemeral Storage container is lazy-started by Supabase CLI.
+          # Warm its authenticated bucket API before Playwright starts the first
+          # upload, otherwise the first evidence request can stall during boot.
+          curl --fail-with-body --silent --show-error \
+            --retry 10 --retry-all-errors --retry-delay 2 --max-time 15 \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            "$SUPABASE_URL/storage/v1/bucket"
 
       - name: Install Node.js and locked application dependencies
         uses: actions/setup-node@v4
@@ -455,6 +483,14 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
         run: npm run test:plant-market-seller-review-browser
+      - name: Capture local Supabase Storage logs when seller upload E2E fails
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/agriva-storage-diagnostics"
+          for container in $(docker ps -aq --filter "name=storage"); do
+            docker logs "$container" --tail 300 > "$RUNNER_TEMP/agriva-storage-diagnostics/storage-$container.log" 2>&1 || true
+          done
+          docker ps -a --format '{{.Names}} {{.Status}}' > "$RUNNER_TEMP/agriva-storage-diagnostics/containers.txt"
 
       - name: Upload Plant Market seller review evidence
         if: always()
@@ -464,6 +500,7 @@ jobs:
           path: |
             test-results/plant-market-seller-review/
             ${{ runner.temp }}/plant-market-seller-review-next.log
+            ${{ runner.temp }}/agriva-storage-diagnostics/
           if-no-files-found: ignore
           retention-days: 14
 
