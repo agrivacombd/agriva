@@ -5,7 +5,7 @@ import { strict as assert } from "node:assert";
 const read = (path) => readFileSync(path, "utf8");
 const ui = read("app/account/verification/page.tsx");
 const api = read("app/api/identity/applications/route.ts");
-const migration = read("supabase/migrations/20261201150000_unify_private_verification_upload_quotas.sql");
+const migration = read("supabase/migrations/20261202120000_unify_private_verification_upload_quotas.sql");
 const admin = read("components/admin/ApplicationManagement.tsx");
 const browser = read("scripts/browser-qa-plant-market-seller-review.mjs");
 
