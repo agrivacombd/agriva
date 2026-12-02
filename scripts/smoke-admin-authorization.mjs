@@ -237,7 +237,7 @@ const seoWorkflowApi = read("app/api/admin/seo-pages/workflow/route.ts");
 assert.ok(seoWorkflowApi.includes('requireAdminApi("content.publish")'), "SEO page approval and publication must require content publish capability");
 assert.ok(seoWorkflowApi.includes('.eq("id", current.id).eq("status", current.status)'), "SEO page transitions must reject stale updates");
 assert.ok(read("app/admin/seo-pages/page.tsx").includes('requireAdminPage("content.read")'), "SEO page editor must be protected by the shared page guard");
-assert.ok(read("app/landing/[slug]/page.tsx").includes('.eq("status","published")'), "public landing route must only resolve published pages");
+assert.match(read("app/landing/[slug]/page.tsx"), /\.eq\("status",\s*"published"\)/, "public landing route must only resolve published pages");
 const cmsBlogPage = read("app/blog/[slug]/page.tsx");
 assert.ok(cmsBlogPage.includes('.eq("status","published")') && cmsBlogPage.includes('.eq("content_type","article")'), "public blog route must only resolve published article content");
 const sitemap = read("app/sitemap.ts");
