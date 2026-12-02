@@ -18,10 +18,10 @@ assert.match(roleRegistry, /transport_provider: "transport"/, "legacy transport 
 assert.match(roleRegistry, /gardener: "rooftop_gardener"/, "legacy gardener alias must normalize");
 assert.match(roleRegistry, /export function normalizeAgrivaRole/, "role normalization must be centralized");
 assert.match(roleRegistry, /export function isSelfServiceAgrivaRole/, "self-service role membership must be explicit");
-assert.match(dashboard, /normalizeAgrivaRole\(item\.role\)/, "dashboard must normalize stored role aliases");
-assert.match(dashboard, />নির্বাচিত<\/span>/, "dashboard must not imply selected role means verified access");
 const login = read("app/login/page.tsx");
 const dashboard = read("app/dashboard/page.tsx");
+assert.match(dashboard, /normalizeAgrivaRole\(item\.role\)/, "dashboard must normalize stored role aliases");
+assert.match(dashboard, />নির্বাচিত<\/span>/, "dashboard must not imply selected role means verified access");
 const moduleAccess = read("lib/authz/module-access.ts");
 const profile = read("app/profile/page.tsx");
 const callback = read("app/auth/callback/route.ts");
