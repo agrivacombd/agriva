@@ -126,8 +126,20 @@ function CmsFrameDetail({ page }: { page: CmsFramePage }) {
     pageType: page.page_type, locale: page.locale, primaryKeyword: page.primary_keyword,
     authorName: page.author_name, heroImageUrl: heroImage, sourceLinks: sources, audience: page.audience,
   }, site);
+  const schemaGraph = schema["@graph"] as Record<string, unknown>[];
+  const frameSchema = {
+    ...schema,
+    "@graph": schemaGraph.map((entry) => entry["@type"] === "BreadcrumbList" ? {
+      ...entry,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: page.locale === "en-BD" ? "Home" : "হোম", item: site },
+        { "@type": "ListItem", position: 2, name: "Photo Frame Maker", item: `${site}/photo-frame-maker` },
+        { "@type": "ListItem", position: 3, name: page.title, item: canonical },
+      ],
+    } : entry),
+  };
   return <main className="min-h-screen bg-[#f5f8f3] px-4 py-10 text-[#17351f] sm:px-6">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(frameSchema) }} />
     <article className="mx-auto max-w-4xl">
       <nav aria-label="Breadcrumb" className="text-sm text-emerald-800"><ol className="flex flex-wrap items-center gap-2"><li><Link href="/">AGRIVA</Link></li><li aria-hidden="true">/</li><li><Link href="/photo-frame-maker">Photo Frame Maker</Link></li><li aria-hidden="true">/</li><li aria-current="page" className="font-semibold">{page.title}</li></ol></nav>
       <header className="mt-6 rounded-3xl bg-gradient-to-br from-emerald-950 to-emerald-700 p-7 text-white sm:p-12">
