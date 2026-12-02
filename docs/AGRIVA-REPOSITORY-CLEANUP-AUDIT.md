@@ -32,14 +32,14 @@ In `components/site/SiteChrome.tsx`:
 - Active route highlighting is retained for primary and secondary destinations.
 - Bangla and English labels are provided for both tiers.
 
-No route implementation, data, API, database migration, or production configuration was changed.
+No protected route implementation, user data, API, database migration, or production deployment was changed. The cleanup branch adds permanent redirects for the two redundant utility routes described below.
 
 ## Duplicate candidates — audit only, no deletion approved
 
 | Candidate | Initial finding | Next verification |
 |---|---|---|
-| `/contact` vs `/contact-us` | Earlier inspection found a generic placeholder at `/contact` and a fuller Bangla contact page at `/contact-us`. | Search internal/external references, sitemap, canonical metadata, analytics and indexed URLs before redirect decision. |
-| `/krishi-calculator`, `/agriculture-calculators`, `/tools` | Overlapping directory/navigation purpose, but not proven to be identical. | Compare calculator inventory, unique content, inbound links, canonical URLs and traffic. Keep `/tools` as the primary hub. |
+| `/contact` vs `/contact-us` | `/contact` was a 782-character generic placeholder; `/contact-us` is the full contact page and is the only contact route in the sitemap. | **Resolved in this branch:** remove placeholder page and permanently redirect `/contact` to `/contact-us`. Check production analytics/Search Console before release. |
+| `/krishi-calculator`, `/agriculture-calculators`, `/tools` | `/krishi-calculator` and `/agriculture-calculators` list the same six calculators with near-identical guidance; `/tools` is a broader hub with AI, farm and market tools. | **Resolved in this branch:** keep `/tools` and the bilingual `/agriculture-calculators` directory; remove `/krishi-calculator` page, add a permanent redirect to `/agriculture-calculators`, and remove its sitemap entry. Verify production analytics/Search Console before release. |
 | Seller landing pages | Multiple seller-intent routes exist. | Compare page content, conversion intent, canonical metadata, campaign links and organic search performance. Preserve unique SEO landing pages. |
 | PostCSS config files | Both `postcss.config.js` and `postcss.config.cjs` were observed with different configuration details. | Determine which config the active build resolves; test build before removing either. |
 | ESLint config files | Both legacy `.eslintrc.json` and flat `eslint.config.mjs` were observed. | Confirm ESLint 9 flat-config behavior and CI scripts before removing legacy config. |
@@ -65,6 +65,6 @@ No route implementation, data, API, database migration, or production configurat
 - [ ] ESLint passes.
 - [ ] Responsive desktop/mobile browser QA passes.
 - [ ] All nine protected URLs return expected content.
-- [ ] Duplicate route and dependency audit completed.
+- [ ] Remaining duplicate route and dependency audit completed.
 - [ ] SEO redirect/canonical review completed.
 
