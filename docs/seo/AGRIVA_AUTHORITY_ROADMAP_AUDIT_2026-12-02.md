@@ -81,3 +81,6 @@ Record a baseline before release, then compare the same GSC date windows after s
 ## Structured data publication check
 
 After this Draft PR is reviewed and released, validate the Organization entity and ContactPoint against the visible /contact-us page. Do not add a street address, sameAs profile, review rating or certification until AGRIVA confirms the exact public source.
+
+
+Post-sync validation: this branch includes the current main baseline; run the full CI suite against the updated head before merge.
