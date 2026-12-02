@@ -88,7 +88,6 @@ export default function BuyerDemandBoard() {
   const [responseDeadline, setResponseDeadline] = useState("");
   const [allowPartial, setAllowPartial] = useState(true);
   const [notes, setNotes] = useState("");
-phone state
   const [availableQuantity, setAvailableQuantity] = useState("");
   const [availableUnit, setAvailableUnit] = useState<Unit>("maund");
   const [offeredPrice, setOfferedPrice] = useState("");
@@ -184,7 +183,7 @@ phone state
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.push("/login?next=%2Fbuyer-demands"); return; }
     if (priceType === "fixed" && (!targetPrice || Number(targetPrice) <= 0)) { setNotice("নির্দিষ্ট দাম দিলে প্রতি এককের সঠিক দাম লিখুন।"); return; }
-phone validation    if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
+if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
     if (needMode === "date_range" && (!needStartDate || !needEndDate || needStartDate < todayBD() || needStartDate > needEndDate)) { setNotice("সময়সীমার শুরু ও শেষ তারিখ সঠিকভাবে দিন।"); return; }
     if (responseDeadline && responseDeadline < todayBD()) { setNotice("আগ্রহ জানানোর শেষ তারিখ আজ বা ভবিষ্যতের হতে হবে।"); return; }
     setBusy(true);
@@ -196,7 +195,7 @@ phone validation    if (needMode === "specific_date" && (!needDate || needDate <
       need_start_date: needMode === "date_range" ? needStartDate : null,
       need_end_date: needMode === "date_range" ? needEndDate : null,
       response_deadline: responseDeadline || null, allow_partial: allowPartial, notes: notes.trim(),
-phone insert      status: "active",
+status: "active",
     });
     setBusy(false);
     if (error) { setNotice("চাহিদা পোস্ট করা যায়নি। তথ্যগুলো যাচাই করে আবার চেষ্টা করুন।"); return; }
