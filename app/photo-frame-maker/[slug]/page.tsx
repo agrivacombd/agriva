@@ -31,9 +31,6 @@ type CmsFramePage = {
   hero_image_url: string | null; hero_image_alt: string | null;
 };
 
-export function generateStaticParams() {
-  return FRAME_DETAILS.map((frame) => ({ slug: frame.slug }));
-}
 
 async function getCmsFramePage(slug: string): Promise<CmsFramePage | null> {
   if (!/^[a-z0-9-]{2,180}$/.test(slug)) return null;
