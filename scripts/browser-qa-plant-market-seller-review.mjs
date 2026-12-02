@@ -465,7 +465,7 @@ try {
     const camera = sellerPage.locator('section[data-onboarding-step="4"]:visible input[type="file"][capture="environment"]');
     await camera.nth(0).setInputFiles({ name: `${module}-nid-front.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
     await camera.nth(1).setInputFiles({ name: `${module}-nid-back.jpg`, mimeType: "image/jpeg", buffer: Buffer.from([0xff,0xd8,0xff,0xd9]) });
-    await sellerPage.locator('section[data-onboarding-step="4"]:visible input[name="policyAccepted"]').check();
+    await sellerPage.locator('div[data-onboarding-step="4"]:visible input[name="policyAccepted"]').check();
     const submitResponsePromise = sellerPage.waitForResponse((response) =>
       new URL(response.url()).pathname === "/api/identity/applications" &&
       response.request().method() === "POST", { timeout: 20000 });
