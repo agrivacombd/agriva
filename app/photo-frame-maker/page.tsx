@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import TrackedStudioLink from "@/components/creative-studio/TrackedStudioLink";
 import CreativeStudioClient from "@/components/creative-studio/CreativeStudioClient";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
@@ -89,23 +89,23 @@ export default function PhotoFrameMakerPage() {
           </ol>
           <h2 className="mt-8 text-xl font-black text-slate-900">আপনার কৃষি পরিচয়ের জন্য ফ্রেম বেছে নিন</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Link className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/farmer-photo-frame"><strong className="text-emerald-900">কৃষক ও কৃষি পরিচয়ের ফ্রেম</strong><p className="mt-1 text-sm text-slate-600">কৃষক, স্মার্ট কৃষক ও আগামীর কৃষিবিদের পরিচয় তুলে ধরুন।</p></Link>
-            <Link className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/plant-photo-frame"><strong className="text-emerald-900">গাছ ও বাগানের ফ্রেম</strong><p className="mt-1 text-sm text-slate-600">Plant lover, সবুজ বাগান ও ছাদবাগানের ছবি সাজান।</p></Link>
-            <Link className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/harvest-photo-frame"><strong className="text-emerald-900">ফসল ও Harvest ফ্রেম</strong><p className="mt-1 text-sm text-slate-600">নিজের পরিশ্রম, প্রথম ফসল ও অর্জনের গল্প শেয়ার করুন।</p></Link>
-            <Link className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/agriculture-identity-card"><strong className="text-emerald-900">Agriculture Identity Card</strong><p className="mt-1 text-sm text-slate-600">কৃষি উদ্যোক্তা, শিক্ষার্থী ও কৃষি কনটেন্ট নির্মাতার পরিচয় জানান।</p></Link>
+            <TrackedStudioLink className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/farmer-photo-frame"><strong className="text-emerald-900">কৃষক ও কৃষি পরিচয়ের ফ্রেম</strong><p className="mt-1 text-sm text-slate-600">কৃষক, স্মার্ট কৃষক ও আগামীর কৃষিবিদের পরিচয় তুলে ধরুন।</p></TrackedStudioLink>
+            <TrackedStudioLink className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/plant-photo-frame"><strong className="text-emerald-900">গাছ ও বাগানের ফ্রেম</strong><p className="mt-1 text-sm text-slate-600">Plant lover, সবুজ বাগান ও ছাদবাগানের ছবি সাজান।</p></TrackedStudioLink>
+            <TrackedStudioLink className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/harvest-photo-frame"><strong className="text-emerald-900">ফসল ও Harvest ফ্রেম</strong><p className="mt-1 text-sm text-slate-600">নিজের পরিশ্রম, প্রথম ফসল ও অর্জনের গল্প শেয়ার করুন।</p></TrackedStudioLink>
+            <TrackedStudioLink className="rounded-2xl border border-emerald-100 p-4 transition hover:bg-emerald-50" href="/agriculture-identity-card"><strong className="text-emerald-900">Agriculture Identity Card</strong><p className="mt-1 text-sm text-slate-600">কৃষি উদ্যোক্তা, শিক্ষার্থী ও কৃষি কনটেন্ট নির্মাতার পরিচয় জানান।</p></TrackedStudioLink>
           </div>
           <h2 className="mt-8 text-xl font-black text-slate-900">AGRIVA সম্পর্কে</h2>
           <p className="mt-3 text-sm leading-8 text-slate-700">AGRIVA বাংলাদেশের কৃষক, কৃষি উদ্যোক্তা ও কৃষি-সম্পর্কিত কমিউনিটির জন্য একটি ডিজিটাল কৃষি প্ল্যাটফর্ম। AGRIVA Creative Studio সেই কমিউনিটির জন্য একটি কৃষিভিত্তিক creative tool—যেখানে ফসল, চাষাবাদ, বাগান, নার্সারি, কৃষি উদ্যোগ ও কৃষিশিক্ষার পরিচয়কে ব্যক্তিগত ছবির মাধ্যমে প্রকাশ করা যায়।</p>
           <p className="mt-2 text-sm font-semibold text-emerald-800">Growing Life. Shaping The Future.</p>
           <h2 className="mt-8 text-xl font-black text-slate-900">আরও AGRIVA কৃষি সেবা</h2>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-emerald-800">
-            <Link href="/sell-harvest">ফসল বিক্রি করুন</Link>
-            <Link href="/plant-market">Plant Market</Link>
-            <Link href="/marketplace">কৃষি Marketplace</Link>
-            <Link href="/blog">কৃষি ব্লগ</Link>
-            <Link href="/learn">কৃষি শিক্ষা</Link>
-            <Link href="/tools">কৃষি টুলস</Link>
-            <Link href="/jobs/cv-builder">Agriculture Jobs & CV Builder</Link>
+            <TrackedStudioLink href="/sell-harvest">ফসল বিক্রি করুন</TrackedStudioLink>
+            <TrackedStudioLink href="/plant-market">Plant Market</TrackedStudioLink>
+            <TrackedStudioLink href="/marketplace">কৃষি Marketplace</TrackedStudioLink>
+            <TrackedStudioLink href="/blog">কৃষি ব্লগ</TrackedStudioLink>
+            <TrackedStudioLink href="/learn">কৃষি শিক্ষা</TrackedStudioLink>
+            <TrackedStudioLink href="/tools">কৃষি টুলস</TrackedStudioLink>
+            <TrackedStudioLink href="/jobs/cv-builder">Agriculture Jobs & CV Builder</TrackedStudioLink>
           </div>
           <h2 className="mt-8 text-xl font-black text-slate-900">সাধারণ প্রশ্ন</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
