@@ -379,7 +379,7 @@ export default function CreativeStudioClient() {
 
             <div className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm">
               <h3 className="mb-4 font-extrabold">2. Upload your photograph</h3>
-              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} className="sr-only" />
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload a photograph" onChange={onFileChange} className="sr-only" />
               <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-24 w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-4 text-left transition hover:bg-emerald-50"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-emerald-800 shadow-sm"><ImagePlus size={22} /></span><span><strong className="block text-sm text-emerald-950">{photoName || "Choose a photo"}</strong><span className="mt-1 block text-xs text-slate-500">JPG, PNG or WEBP · Up to 12 MB</span></span><Upload className="ml-auto text-emerald-700" size={18} /></button>
               {photoUrl && <p className="mt-2 truncate text-xs text-emerald-700">✓ Photo loaded locally in your browser.</p>}
               <div className="mt-5 border-t border-slate-100 pt-5">
