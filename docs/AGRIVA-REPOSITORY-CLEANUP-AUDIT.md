@@ -67,4 +67,5 @@ No protected route implementation, user data, API, database migration, or produc
 - [ ] All nine protected URLs return expected content.
 - [ ] Remaining duplicate route and dependency audit completed.
 - [ ] SEO redirect/canonical review completed.
+- [ ] Duplicate-route redirect smoke test passes in CI.
 
