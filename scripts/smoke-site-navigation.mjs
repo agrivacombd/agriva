@@ -7,7 +7,7 @@ const siteChrome = read("../components/site/SiteChrome.tsx");
 function getLinks(name) {
   const match = siteChrome.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`));
   assert.ok(match, `navigation definition ${name} must exist`);
-  return [...match[1].matchAll(/href:\\s*"([^"]+)"/g)].map((item) => item[1]);
+  return [...match[1].matchAll(/href:\s*"([^"]+)"/g)].map((item) => item[1]);
 }
 
 const primary = [
