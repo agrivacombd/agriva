@@ -13,10 +13,10 @@ The same four-step, mobile-first verification experience is used by all supporte
 
 ## Four steps
 
-1. **Account and contact** — prefill the applicant name and phone from their AGRIVA profile; collect or confirm district, upazila and address.
-2. **Activity details** — show only the fields relevant to the selected module. Optional experience and business-description fields remain optional unless the selected category requires them.
-3. **Identity and evidence** — accept NID front/back or an allowed alternative identity document. Applicants can use a mobile camera, gallery or file manager, and PDF files where supported.
-4. **Review and consent** — show a final review and require acceptance of the seller declaration before submission.
+1. **Seller profile** — choose the seller category and, for Plant Market / Marketplace, Basic Seller or Verified Business Seller.
+2. **Contact and location** — prefill account details where available; confirm the applicant name, phone, district, upazila and full address. Plant Market and Marketplace applications require SMS OTP verification of the exact contact phone.
+3. **Activity details** — show only the fields relevant to the selected module. Optional experience and business-description fields remain optional unless the selected category requires them.
+4. **Source, identity, evidence and consent** — declare the product / service source, provide NID front/back or an allowed alternative identity document, attach supporting evidence using camera, gallery or PDF, and accept the seller declaration.
 
 ## Seller levels
 
