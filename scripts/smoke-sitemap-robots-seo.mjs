@@ -12,6 +12,7 @@ const photoFramePage = read("app/photo-frame-maker/page.tsx");
 const photoFrameClient = read("components/creative-studio/CreativeStudioClient.tsx");
 const photoFrameConfig = read("next.config.mjs");
 const frameCategory = read("components/creative-studio/FrameCategoryLanding.tsx");
+const trackedStudioLink = read("components/creative-studio/TrackedStudioLink.tsx");
 const categoryPages = [
   "app/farmer-photo-frame/page.tsx",
   "app/plant-photo-frame/page.tsx",
@@ -81,6 +82,7 @@ assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker – Create
 assert.ok(photoFrameClient.includes("photo_frame_download") && photoFrameClient.includes("photo_frame_share") && photoFrameClient.includes("frame_select") && photoFrameClient.includes("photo_upload") && photoFrameClient.includes("faq_open"), "photo frame interactions must be instrumented");
 assert.ok(photoFrameClient.includes("https://agriva.com.bd/photo-frame-maker"), "social sharing must use the canonical tool URL");
 assert.ok(frameCategory.includes('"@type": "BreadcrumbList"') && frameCategory.includes("canonical"));
+assert.ok(trackedStudioLink.includes("agriva_internal_navigation"), "internal AGRIVA links must be tracked");
 assert.equal(pkg.scripts["test:sitemap-robots-seo"], "node scripts/smoke-sitemap-robots-seo.mjs");
 assert.ok(ci.includes("test:sitemap-robots-seo"), "CI must execute the sitemap/robots SEO test");
 compile(sitemap, "sitemap.ts");
@@ -89,6 +91,7 @@ compile(article, "blog-article.tsx");
 compile(photoFramePage, "photo-frame-maker.tsx");
 compile(photoFrameClient, "creative-studio-client.tsx");
 compile(frameCategory, "frame-category-landing.tsx");
+compile(trackedStudioLink, "tracked-studio-link.tsx");
 categoryPages.forEach((source, index) => compile(source, "photo-frame-category-" + index + ".tsx"));
 
 console.log("Sitemap, robots, published CMS indexability, canonical metadata and schema regression checks passed.");
