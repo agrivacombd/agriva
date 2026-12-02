@@ -87,7 +87,7 @@ function drawArtwork(
   }
 
   const scale = width / 1080;
-  const footerHeight = Math.round(206 * scale);
+  const footerHeight = Math.round(260 * scale);
   const headerHeight = Math.round(118 * scale);
   ctx.fillStyle = "rgba(7, 48, 30, 0.86)";
   ctx.fillRect(0, 0, width, headerHeight);
@@ -105,14 +105,14 @@ function drawArtwork(
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(39 * scale)}px "Noto Sans Bengali", system-ui, sans-serif`;
-  ctx.fillText(frame.bnTitle, Math.round(58 * scale), height - Math.round(133 * scale), width - Math.round(116 * scale));
+  ctx.fillText(frame.bnTitle, Math.round(58 * scale), height - Math.round(160 * scale), width - Math.round(116 * scale));
   ctx.fillStyle = "#e8f1e8";
   ctx.font = `600 ${Math.round(23 * scale)}px system-ui, sans-serif`;
-  ctx.fillText("GROWING LIFE. SHAPING THE FUTURE.", Math.round(60 * scale), height - Math.round(91 * scale), width - Math.round(120 * scale));
-  if (personal.name || personal.district || personal.identity || personal.message) {
-    const details = [personal.name, [personal.district, personal.identity].filter(Boolean).join(" · "), personal.message].filter(Boolean);
+  ctx.fillText("GROWING LIFE. SHAPING THE FUTURE.", Math.round(60 * scale), height - Math.round(105 * scale), width - Math.round(120 * scale));
+  if (personal.name || personal.district || personal.upazila || personal.identity || personal.message) {
+    const details = [personal.name, [personal.district, personal.upazila, personal.identity].filter(Boolean).join(" · "), personal.message].filter(Boolean);
     ctx.textAlign = "left"; ctx.fillStyle = "#ffffff"; ctx.font = `600 ${Math.round(20 * scale)}px "Noto Sans Bengali", system-ui, sans-serif`;
-    details.slice(0, 3).forEach((line, index) => ctx.fillText(line, Math.round(60 * scale), height - Math.round(170 * scale) - index * Math.round(25 * scale), width - Math.round(120 * scale)));
+    details.slice(0, 3).forEach((line, index) => ctx.fillText(line, Math.round(60 * scale), height - Math.round(225 * scale) + index * Math.round(25 * scale), width - Math.round(120 * scale)));
   }
   if (logo) {
     const logoX = Math.round(58 * scale);
@@ -152,7 +152,7 @@ export default function CreativeStudioClient() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [logoReady, setLogoReady] = useState(false);
-  const [personal, setPersonal] = useState({ name: "", district: "", identity: "", message: "" });
+  const [personal, setPersonal] = useState({ name: "", district: "", upazila: "", identity: "", message: "" });
 
   const selectedFrame = FRAMES.find((frame) => frame.id === selectedFrameId) ?? FRAMES[0];
   const output = OUTPUTS.find((item) => item.id === outputId) ?? OUTPUTS[0];
@@ -295,11 +295,12 @@ export default function CreativeStudioClient() {
   const resetPhoto = () => { setZoom(1); setOffset({ x: 0, y: 0 }); };
 
   const shareCaption = `আমি গর্বিত — ${selectedFrame.bnTitle}।\nআমার পরিচয়, আমার গর্ব, আমার কৃষি।\nCreated with AGRIVA Creative Studio.\nAGRIVA\nGROWING LIFE. SHAPING THE FUTURE.\nAGRIVA.com.bd`;
-  const copyCaption = async () => { try { await navigator.clipboard.writeText(shareCaption); setMessage("Sharing caption copied."); } catch { setMessage("Copy is unavailable in this browser."); } };
+  const englishCaption = `Proud to be part of agriculture. ${selectedFrame.name}.\nMy identity, my pride, my agriculture.\nCreated with AGRIVA Creative Studio.\nAGRIVA — GROWING LIFE. SHAPING THE FUTURE.\nAGRIVA.com.bd`;
+  const copyCaption = async (caption: string) => { try { await navigator.clipboard.writeText(caption); setMessage("Sharing caption copied."); } catch { setMessage("Copy is unavailable in this browser."); } };
 
   return (
     <main className="min-h-screen bg-[#f5f8f3] pb-16 text-slate-900">
-      <section className="relative overflow-hidden bg-[#0b4f32] px-4 py-12 text-white sm:py-16">
+      <section className="relative overflow-hidden bg-[#0B6B3A] px-4 py-12 text-white sm:py-16">
         <div className="mx-auto max-w-7xl">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-100"><Sparkles size={15} /> Free agriculture design tool</p>
           <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -364,6 +365,7 @@ export default function CreativeStudioClient() {
                 <div className="grid grid-cols-2 gap-3">
                   <label className="text-xs font-semibold text-slate-600">Name<input value={personal.name} onChange={(e) => setPersonal((p) => ({ ...p, name: e.target.value }))} maxLength={35} placeholder="Your name" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal" /></label>
                   <label className="text-xs font-semibold text-slate-600">District<input value={personal.district} onChange={(e) => setPersonal((p) => ({ ...p, district: e.target.value }))} maxLength={30} placeholder="e.g. Dinajpur" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal" /></label>
+                  <label className="text-xs font-semibold text-slate-600">Upazila<input value={personal.upazila} onChange={(e) => setPersonal((p) => ({ ...p, upazila: e.target.value }))} maxLength={30} placeholder="Your upazila" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal" /></label>
                   <label className="col-span-2 text-xs font-semibold text-slate-600">Profession / identity<input value={personal.identity} onChange={(e) => setPersonal((p) => ({ ...p, identity: e.target.value }))} maxLength={40} placeholder="e.g. Proud Farmer" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal" /></label>
                   <label className="col-span-2 text-xs font-semibold text-slate-600">Short personal message<input value={personal.message} onChange={(e) => setPersonal((p) => ({ ...p, message: e.target.value }))} maxLength={55} placeholder="A message from you (optional)" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal" /></label>
                 </div>
@@ -388,7 +390,8 @@ export default function CreativeStudioClient() {
                 <button type="button" onClick={shareDesign} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><Share2 size={14} className="mr-1 inline" />Share image</button>
                 <button type="button" onClick={() => { window.open("https://wa.me/?text=" + encodeURIComponent("Create your own free agriculture photo frame with AGRIVA: https://agriva.com.bd/creative-studio"), "_blank", "noopener,noreferrer"); }} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50">WhatsApp</button>
                 <button type="button" onClick={copyLink} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><Link2 size={14} className="mr-1 inline" />Copy link</button>
-                <button type="button" onClick={copyCaption} className="col-span-2 rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">Copy AGRIVA sharing caption</button>
+                <button type="button" onClick={() => copyCaption(shareCaption)} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">বাংলা ক্যাপশন কপি</button>
+                <button type="button" onClick={() => copyCaption(englishCaption)} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">Copy English caption</button>
               </div>
               {message && <p role="status" aria-live="polite" className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">{message}</p>}
               <p className="mt-4 text-xs leading-6 text-slate-500">আপনার তৈরি ডিজাইনটি Facebook-এ শেয়ার করুন এবং অন্যদেরও AGRIVA Creative Studio ব্যবহার করতে উৎসাহিত করুন।</p>
