@@ -30,9 +30,13 @@ async function request(path, { method = "GET", key = anonKey, token = key, body,
 async function createUser(label, role, fullName) {
   const email = `agriva-plant-review-${label}-${randomUUID()}@example.test`;
   const password = `Local-Plant-Review-${randomUUID()}!aA9`;
+  // Supabase Auth enforces phone uniqueness even in the isolated CI project.
+  // Give every synthetic account its own valid Bangladesh mobile number.
+  const authPhone = `+8801${randomUUID().replaceAll("-", "").slice(0, 9)}`;
+  const contactPhone = `0${authPhone.slice(4)}`;
   const created = await request("/auth/v1/admin/users", {
     method: "POST", key: serviceKey, token: serviceKey,
-    body: { email, password, email_confirm: true, phone: "+8801700000000", phone_confirm: true },
+    body: { email, password, email_confirm: true, phone: authPhone, phone_confirm: true },
   });
   assert.ok([200, 201].includes(created.response.status), `Could not create ${label} Auth user: ${created.text}`);
   const id = created.data?.id;
@@ -49,7 +53,7 @@ async function createUser(label, role, fullName) {
     method: "POST", body: { email, password },
   });
   assert.equal(signedIn.response.status, 200, `Could not sign in ${label}: ${signedIn.text}`);
-  return { id, email, password, token: signedIn.data.access_token };
+  return { id, email, password, authPhone, contactPhone, token: signedIn.data.access_token };
 }
 
 async function submitPlantApplication(user, { category, nurseryName, nurseryAddress }) {
@@ -80,7 +84,7 @@ async function submitPlantApplication(user, { category, nurseryName, nurseryAddr
         schema_version: 1,
         seller_category: category,
         contact_name: user.fullName,
-        contact_phone: "01700000000",
+        contact_phone: user.contactPhone,
         district: "দিনাজপুর",
         upazila: "দিনাজপুর সদর",
         full_address: "দিনাজপুর সদর, দিনাজপুর — CI synthetic address",
