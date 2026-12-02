@@ -5,6 +5,9 @@ import ts from "typescript";
 
 const read = (path) => readFileSync(path, "utf8");
 const sitemap = read("app/sitemap.ts");
+const buyerDemandPage = read("app/buyer-demands/page.tsx");
+const toolsPage = read("app/tools/page.tsx");
+const plantMarketPage = read("app/plant-market/page.tsx");
 const robots = read("app/robots.ts");
 const layout = read("app/layout.tsx");
 const marketplaceProduct = read("app/marketplace/[productId]/page.tsx");
@@ -48,6 +51,25 @@ assert.match(plantProduct, /offers:\s*hasValidOfferPrice\s*\?/,
   "Plant Market must omit Offer when the source price is null, invalid or negative");
 assert.match(plantProduct, /priceCurrency:"BDT",price:numericPrice/);
 assert.match(plantProduct, /availability:Number\(product\.stock\)>0\?/);
+
+// Buyer Demands must retain crawlable server-rendered explanatory content without exposing live/private RFQs.
+assert.match(buyerDemandPage, /<h2[^>]*>ক্রেতার চাহিদা বোর্ড সম্পর্কে সাধারণ প্রশ্ন<\\/h2>/);
+assert.match(buyerDemandPage, /কৃষক কীভাবে নিজের প্রস্তাব পাঠাবেন/);
+assert.match(buyerDemandPage, /ক্রেতার ফোন নম্বর কি সবার জন্য দেখা যায়/);
+assert.match(buyerDemandPage, /alternates:\\s*\\{\\s*canonical:\\s*["']\\/buyer-demands["']/);
+assert.doesNotMatch(buyerDemandPage, /robots:\\s*\\{[^}]*index:\\s*false/);
+
+// Breadcrumbs must carry both a visible label and a canonical item URL.
+for (const [name, source, labels] of [
+  ["Tools", toolsPage, ["AGRIVA", "কৃষি টুলস"]],
+  ["Plant Market", plantMarketPage, ["AGRIVA", "Plant Market"]],
+]) {
+  assert.match(source, /"@type": "BreadcrumbList"/, name + " must emit BreadcrumbList");
+  assert.match(source, /position:\\s*1,\\s*name:/, name + " first breadcrumb needs a name");
+  assert.match(source, /position:\\s*2,\\s*name:/, name + " second breadcrumb needs a name");
+  assert.match(source, /item:\\s*siteUrl \\+ ["']\\/|item:\\s*base/, name + " breadcrumb items need canonical URLs");
+  for (const label of labels) assert.ok(source.includes(label), name + " breadcrumb must name " + label);
+}
 
 // Schema coverage and safe JSON-LD serialization contracts.
 for (const [name, source, required] of [
