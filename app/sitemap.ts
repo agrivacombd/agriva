@@ -9,7 +9,7 @@ type SitemapProduct = { slug: string; updated_at?: string | null; image_url?: st
 type SitemapPlantProduct = { slug: string; updated_at?: string | null; image_url?: string | null };
 type SitemapJob = { slug: string; updated_at: string | null };
 type SitemapExchangeListing = { slug: string; updated_at: string | null };
-type SitemapLandingPage = { slug: string; updated_at: string | null; canonical_url?: string | null };
+type SitemapLandingPage = { slug: string; updated_at: string | null; canonical_url?: string | null; page_type?: string | null };
 type SitemapArticle = { slug: string; updated_at: string | null };
 const isValidSlug = (slug: unknown): slug is string => typeof slug === "string" && /^[a-z0-9\u0980-\u09ff]+(?:-[a-z0-9\u0980-\u09ff]+)*$/.test(slug);
 
@@ -82,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         supabase.from("green_exchange_listings").select("slug,updated_at").eq("status", "active").eq("moderation_status", "approved").order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapLandingPage>(async (from, to) =>
-        supabase.from("seo_landing_pages").select("slug,updated_at,canonical_url").eq("status", "published").eq("noindex", false).order("slug", { ascending: true }).range(from, to),
+        supabase.from("seo_landing_pages").select("slug,updated_at,canonical_url,page_type").eq("status", "published").eq("noindex", false).order("slug", { ascending: true }).range(from, to),
       ),
       fetchAllSitemapRows<SitemapArticle>(async (from, to) =>
         supabase.from("content_drafts").select("slug,updated_at").eq("status", "published").eq("content_type", "article").is("deleted_at",null).order("slug", { ascending: true }).range(from, to),
@@ -242,7 +242,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     ...landingPages.map((page) => ({
-      url: `${base}/landing/${page.slug}`,
+      url: page.canonical_url ? new URL(page.canonical_url, base).toString() : `${base}/landing/${page.slug}`,
       ...(page.updated_at ? { lastModified: new Date(page.updated_at) } : {}),
       changeFrequency: "monthly" as const,
       priority: 0.75,
