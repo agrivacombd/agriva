@@ -18,6 +18,7 @@ assert.match(roleRegistry, /"seller"/, "marketplace seller must be included in t
 assert.match(roleRegistry, /transport_provider: "transport"/, "legacy transport alias must normalize");
 assert.match(roleRegistry, /gardener: "rooftop_gardener"/, "legacy gardener alias must normalize");
 assert.match(roleRegistry, /export function normalizeAgrivaRole/, "role normalization must be centralized");
+assert.match(roleRegistry, /export function normalizeLegacyProfileSelfServiceRole/, "legacy profile role compatibility must be centralized");
 assert.match(roleRegistry, /export function isSelfServiceAgrivaRole/, "self-service role membership must be explicit");
 const login = read("app/login/page.tsx");
 const dashboard = read("app/dashboard/page.tsx");
@@ -27,6 +28,7 @@ assert.match(dashboard, /const roleInfo: Record<AgrivaRole,/, "dashboard role me
 assert.doesNotMatch(dashboard, /type Role =/, "dashboard must not maintain a duplicate role union");
 assert.match(profile, /SELF_SERVICE_ROLES\.map\(\(id\)/, "profile role picker must derive options from the canonical self-service allow-list");
 assert.match(profile, /normalizeAgrivaRole\(item\.role\)/, "profile must normalize legacy membership aliases centrally");
+assert.match(profile, /normalizeLegacyProfileSelfServiceRole\(profile\?\.role\)/, "profile must use the centralized legacy primary-role compatibility rule");
 assert.match(profile, /isSelfServiceAgrivaRole\(role\)/, "profile must only allow self-service roles to be edited");
 assert.doesNotMatch(profile, /legacyRoleAliases/, "profile must not maintain a duplicate legacy alias map");
 const moduleAccess = read("lib/authz/module-access.ts");
