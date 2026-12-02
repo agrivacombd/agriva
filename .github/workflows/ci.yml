@@ -59,6 +59,8 @@ jobs:
         run: node scripts/smoke-article-quality.mjs
       - name: Landing page canonical, CTA and schema safety regression
         run: npm run test:landing-page-seo
+      - name: CMS visible FAQ schema regression
+        run: npm run test:cms-faq-schema
       - name: Editorial transparency and sourcing policy regression
         run: npm run test:editorial-policy
       - name: Safe Markdown editor and publication integrity regression
