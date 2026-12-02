@@ -28,6 +28,7 @@ export type AgrivaRole = (typeof AGRIVA_ROLES)[number];
 export const SELF_SERVICE_ROLES = [
   "farmer",
   "buyer",
+  "seller",
   "transport",
   "job_seeker",
   "employer",
