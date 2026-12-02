@@ -412,7 +412,9 @@ export default function CreativeStudioClient() {
               ["Can nursery owners promote their plants?", "Yes. Choose a Plant Market frame and upload a photograph of your plants or nursery."],
               ["How can I download my design?", "Choose PNG or JPG and select Download Image. The finished design is exported at the selected dimensions."],
               ["Can I share on WhatsApp?", "Yes. Use Share image on supported devices or open WhatsApp sharing and attach your downloaded design."],
-              ["What frame categories are available?", "Choose from agriculture, farmer, harvest, plant market, seeds and gardening, smart farming, organic, learning and premium frames."],\n              ["Are my photographs uploaded to AGRIVA?", "No. This editor processes your selected photograph locally in your browser and does not send it to AGRIVA servers."],\n              ["Does it work on mobile phones?", "Yes. The editor is responsive and works in modern mobile and desktop browsers."],
+              ["What frame categories are available?", "Choose from 18 identity frames across Farmers, Harvest, Gardening & Nature, Agriculture Business, and Education & Innovation."],
+              ["Are my photographs uploaded to AGRIVA?", "No. This editor processes your selected photograph locally in your browser and does not send it to AGRIVA servers."],
+              ["Does it work on mobile phones?", "Yes. The editor is responsive and works in modern mobile and desktop browsers."],
             ].map(([question, answer]) => <article key={question}><h3 className="font-bold text-emerald-900">{question}</h3><p className="mt-2 text-sm leading-7 text-slate-600">{answer}</p></article>)}
           </div>
         </div>
