@@ -1,4 +1,5 @@
 import TrackedStudioLink from "@/components/creative-studio/TrackedStudioLink";
+import { FRAMES } from "@/components/creative-studio/frame-registry";
 
 export type FrameLandingConfig = {
   slug: string;
@@ -53,15 +54,15 @@ export default function FrameCategoryLanding({ config }: { config: FrameLandingC
           <section>
             <h2 className="text-2xl font-black">{config.audience}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {config.templates.map((item, index) => <article key={item.name} className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
+              {config.templates.map((item, index) => { const registeredFrame = FRAMES.find((frame) => frame.name === item.name); return <article key={item.name} className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
                 <div className="flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-[#0B6B3A] to-[#06452b] p-5 text-center text-white">
                   <span className="text-xs font-bold tracking-widest text-emerald-100">AGRIVA • {String(index + 1).padStart(2, "0")}</span>
-                  <strong className="mt-5 text-xl font-black text-[#F4B400]">{item.bangla}</strong>
-                  <span className="mt-3 text-xs text-emerald-50">{item.name}</span>
+                  <strong className="mt-5 text-xl font-black text-[#F4B400]">{registeredFrame?.bnTitle || item.bangla}</strong>
+                  <span className="mt-3 text-xs text-emerald-50">{registeredFrame?.name || item.name}</span>
                   <span className="mt-5 text-[10px] font-bold tracking-wider">GROWING LIFE. SHAPING THE FUTURE.</span>
                   <span className="mt-1 text-[10px]">AGRIVA.com.bd</span>
                 </div>
-                <div className="p-4"><h3 className="font-extrabold">{item.name}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{item.note}</p>{item.detailSlug && <TrackedStudioLink href={`/photo-frame-maker/${item.detailSlug}`} className="mt-3 inline-flex text-xs font-extrabold text-emerald-800 underline underline-offset-4">Frame details & create →</TrackedStudioLink>}</div>
+                <div className="p-4"><h3 className="font-extrabold">{registeredFrame?.name || item.name}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{item.note}</p>{registeredFrame && <TrackedStudioLink href={`/photo-frame-maker?frame=${encodeURIComponent(registeredFrame.id)}#studio-editor`} className="mt-3 mr-3 inline-flex text-xs font-extrabold text-emerald-800 underline underline-offset-4">Use this frame →</TrackedStudioLink>}{item.detailSlug && <TrackedStudioLink href={`/photo-frame-maker/${item.detailSlug}`} className="mt-3 inline-flex text-xs font-extrabold text-emerald-800 underline underline-offset-4">Frame details & create →</TrackedStudioLink>}</div>
               </article>)}
             </div>
           </section>
