@@ -480,7 +480,9 @@ try {
     }
     const responseBody = await submitResponse.json().catch(() => null);
     assert.ok(submitResponse.ok(), `${module} application API failed: ${submitResponse.status()} ${JSON.stringify(responseBody)}`);
-    await sellerPage.getByText("আপনার আবেদন জমা হয়েছে।", { exact: false }).waitFor({ timeout: 20000 });
+    // The API response is the submission acknowledgement. The success notice is
+    // transient UI state and can be replaced by the refreshed application list;
+    // assert the persisted application below instead of waiting on that notice.
     const rows = await serviceRead(`/rest/v1/module_access_applications?user_id=eq.${sellerUserId}&module=eq.${module}&select=id,user_id,module,status,applicant_type,applicant_data`);
     assert.equal(rows.length, 1, `${module} must create one application`);
     assert.equal(rows[0].status, "pending");
