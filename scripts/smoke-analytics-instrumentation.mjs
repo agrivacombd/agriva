@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 const layout = readFileSync("app/layout.tsx", "utf8");
 const analytics = readFileSync("components/analytics/GoogleAnalytics.tsx", "utf8");
+const siteChrome = readFileSync("components/site/SiteChrome.tsx", "utf8");
 const helper = readFileSync("lib/analytics.ts", "utf8");
 const buyerBoard = readFileSync("components/marketplace/BuyerDemandBoard.tsx", "utf8");
 const calculator = readFileSync("components/tools/StandaloneCalculator.tsx", "utf8");
@@ -44,6 +45,9 @@ assert.match(helper, /Never pass names, phone numbers, addresses, email addresse
 
 assert.match(analytics, /consentChecked/, "Consent UI must wait until the saved preference has been read");
 assert.match(analytics, /const showBanner = consentChecked && consent === null/, "Returning visitors must not see the consent banner while preferences hydrate");
+assert.match(siteChrome, /agriva:mobile-navigation-state/, "Mobile navigation must publish its open/closed state to the consent UI");
+assert.match(analytics, /agriva:mobile-navigation-state/, "Consent UI must observe mobile navigation state");
+assert.match(analytics, /const showConsentDialog = \(showBanner \|\| showPreferences\) && !mobileNavigationOpen/, "Consent dialogs must be hidden while the mobile navigation modal is open");
 assert.match(analytics, /addEventListener\("storage", syncConsent\)/, "Consent choices must stay in sync across browser tabs");
 assert.match(analytics, /window\.gtag\('consent', 'default', \{[\s\S]*?analytics_storage: 'denied'/, "Consent Mode v2 must default to denied");
 assert.match(analytics, /window\.gtag\('consent', 'update', \{[\s\S]*?analytics_storage: 'granted'/, "Consent Mode v2 must update to granted after opt-in");
