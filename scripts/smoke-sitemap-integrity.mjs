@@ -12,3 +12,5 @@ assert.match(sitemap, /publishedCropFeed = \(data \|\| \[\]\)\.filter\(\(item\) 
 assert.match(sitemap, /publishedCropFeed\.map\(\(item\) => \(\{ url:/);
 
 console.log("SEO sitemap integrity contracts passed.");
+
+// Re-run CI against the branch after synchronizing its main baseline.
