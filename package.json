@@ -98,7 +98,8 @@
     "test:admin-security-regression": "node scripts/smoke-admin-security-regression.mjs",
     "test:crop-disease-seo-aeo": "node scripts/smoke-crop-disease-seo-aeo.mjs",
     "test:english-calculator-seo": "node scripts/smoke-english-calculator-seo.mjs",
-    "test:cms-faq-schema": "node scripts/smoke-cms-faq-schema.mjs"
+    "test:cms-faq-schema": "node scripts/smoke-cms-faq-schema.mjs",
+    "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
