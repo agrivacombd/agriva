@@ -45,6 +45,12 @@ const OUTPUTS = [
 
 type OutputId = (typeof OUTPUTS)[number]["id"];
 
+function trackStudioEvent(eventName: string, parameters: Record<string, string | number | boolean> = {}) {
+  if (typeof window === "undefined") return;
+  const analyticsWindow = window as Window & { gtag?: (...args: unknown[]) => void };
+  analyticsWindow.gtag?.("event", eventName, { event_category: "photo_frame_maker", ...parameters });
+}
+
 function drawArtwork(
   canvas: HTMLCanvasElement,
   photo: HTMLImageElement | null,
@@ -200,6 +206,7 @@ export default function CreativeStudioClient() {
       photoRef.current = image;
       setPhotoUrl(url);
       setPhotoName(file.name);
+      trackStudioEvent("photo_upload", { file_type: file.type });
       setZoom(1);
       setOffset({ x: 0, y: 0 });
       setMessage("Photo ready. Drag the preview or adjust zoom to frame it.");
@@ -248,6 +255,7 @@ export default function CreativeStudioClient() {
       link.download = `agriva-creative-studio-${selectedFrame.id}.${format === "png" ? "png" : "jpg"}`;
       link.click();
       URL.revokeObjectURL(url);
+      trackStudioEvent("photo_frame_download", { frame_id: selectedFrame.id, format, output_size: output.id });
       setMessage("Your AGRIVA design has been downloaded.");
     } catch {
       setMessage("Could not export this image. Please try again.");
@@ -269,9 +277,10 @@ export default function CreativeStudioClient() {
       const file = new File([blob], "agriva-creative.png", { type: "image/png" });
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({ title: "My AGRIVA Creative", text: "Create your own free agriculture photo frame with AGRIVA.", files: [file] });
+        trackStudioEvent("photo_frame_share", { method: "native_share", frame_id: selectedFrame.id });
         setMessage("Share sheet opened. Choose your app to share the image.");
       } else {
-        await navigator.clipboard.writeText("Create your own free agriculture photo frame: https://agriva.com.bd/creative-studio");
+        await navigator.clipboard.writeText("Create your own free agriculture photo frame: https://agriva.com.bd/photo-frame-maker");
         setMessage("Studio link copied. Download your design and attach it in your social post.");
       }
     } catch (error) {
@@ -287,10 +296,11 @@ export default function CreativeStudioClient() {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText("https://agriva.com.bd/creative-studio");
-      setMessage("AGRIVA Creative Studio link copied.");
+      await navigator.clipboard.writeText("https://agriva.com.bd/photo-frame-maker");
+      trackStudioEvent("photo_frame_share", { method: "copy_link" });
+      setMessage("AGRIVA Photo Frame Maker link copied.");
     } catch {
-      setMessage("Copy is unavailable in this browser. Use https://agriva.com.bd/creative-studio");
+      setMessage("Copy is unavailable in this browser. Use https://agriva.com.bd/photo-frame-maker");
     }
   };
 
@@ -307,7 +317,7 @@ export default function CreativeStudioClient() {
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-100"><Sparkles size={15} /> Free agriculture design tool</p>
           <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">Free Agriculture Photo Frame Maker – AGRIVA Creative Studio</h1>
+              <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">Free Agriculture Photo Frame Maker – Create Your Own AGRIVA Photo Frame</h1>
               <p className="mt-5 max-w-2xl text-base leading-8 text-emerald-50 sm:text-lg">My identity, my pride, my agriculture. Create a design that celebrates your connection with farming, nature and growth.</p>
               <p className="mt-2 max-w-2xl text-sm leading-7 text-emerald-100 sm:text-base">আপনার কৃষি, ফসল, গাছপালা কিংবা খামারের ছবি দিয়ে তৈরি করুন সুন্দর AGRIVA ব্র্যান্ডেড সোশ্যাল মিডিয়া পোস্ট।</p>
               <a href="#studio-editor" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#f4b400] px-6 py-3 font-extrabold text-[#173b26] shadow-lg transition hover:bg-amber-300">CREATE YOUR DESIGN <span aria-hidden="true">→</span></a>
@@ -350,7 +360,7 @@ export default function CreativeStudioClient() {
                 {CATEGORIES.map((category) => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full px-3 py-2 text-xs font-bold transition ${selectedCategory === category ? "bg-emerald-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-emerald-50"}`}>{category}</button>)}
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-                {visibleFrames.map((frame) => <button key={frame.id} type="button" onClick={() => setSelectedFrameId(frame.id)} aria-pressed={selectedFrameId === frame.id} className={`rounded-2xl border p-3 text-left transition ${selectedFrameId === frame.id ? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-100" : "border-slate-200 hover:border-emerald-300"}`}>
+                {visibleFrames.map((frame) => <button key={frame.id} type="button" onClick={() => { setSelectedFrameId(frame.id); trackStudioEvent("frame_select", { frame_id: frame.id, frame_category: frame.category }); }} aria-pressed={selectedFrameId === frame.id} className={`rounded-2xl border p-3 text-left transition ${selectedFrameId === frame.id ? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-100" : "border-slate-200 hover:border-emerald-300"}`}>
                   <span className="mb-2 flex aspect-[4/5] flex-col items-center justify-center rounded-lg bg-[#0B6B3A] px-2 text-center text-white"><span className="text-[9px] font-bold tracking-widest text-emerald-100">{frame.category.toUpperCase()}</span><strong className="mt-3 text-xs font-black" style={{ color: frame.accent }}>{frame.bnTitle}</strong><span className="mt-1 text-[8px]">{frame.tagline}</span><span className="mt-5 text-sm font-black">AGRIVA</span><span className="text-[8px]">AGRIVA.com.bd</span></span>
                   <span className="block text-xs font-bold text-slate-800">{frame.name}</span><span className="mt-1 block text-[10px] text-slate-500">{frame.category}</span>
                 </button>)}
@@ -392,8 +402,8 @@ export default function CreativeStudioClient() {
                 <button type="button" onClick={shareDesign} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><Share2 size={14} className="mr-1 inline" />Share image</button>
                 <button type="button" onClick={() => { window.open("https://wa.me/?text=" + encodeURIComponent("Create your own free agriculture photo frame with AGRIVA: https://agriva.com.bd/creative-studio"), "_blank", "noopener,noreferrer"); }} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50">WhatsApp</button>
                 <button type="button" onClick={copyLink} className="rounded-xl border border-slate-200 px-3 py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><Link2 size={14} className="mr-1 inline" />Copy link</button>
-                <button type="button" onClick={() => copyCaption(shareCaption)} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">বাংলা ক্যাপশন কপি</button>
-                <button type="button" onClick={() => copyCaption(englishCaption)} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">Copy English caption</button>
+                <button type="button" onClick={() => { trackStudioEvent("share_caption_copy", { language: "bn", frame_id: selectedFrame.id }); copyCaption(shareCaption); }} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">বাংলা ক্যাপশন কপি</button>
+                <button type="button" onClick={() => { trackStudioEvent("share_caption_copy", { language: "en", frame_id: selectedFrame.id }); copyCaption(englishCaption); }} className="rounded-xl border border-[#F4B400] bg-amber-50 px-3 py-3 text-xs font-bold text-emerald-950 transition hover:bg-amber-100">Copy English caption</button>
               </div>
               {message && <p role="status" aria-live="polite" className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-6 text-emerald-900">{message}</p>}
               <p className="mt-4 text-xs leading-6 text-slate-500">আপনার তৈরি ডিজাইনটি Facebook-এ শেয়ার করুন এবং অন্যদেরও AGRIVA Creative Studio ব্যবহার করতে উৎসাহিত করুন।</p>
