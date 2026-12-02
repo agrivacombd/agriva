@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-
-export const dynamic = "force-dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +13,8 @@ import {
   normalizeRelatedLandingUrls,
   resolveLandingCanonical,
 } from "@/lib/seo/landing-page";
+
+export const dynamic = "force-dynamic";
 
 const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
 type Props = { params: Promise<{ slug: string }> };
