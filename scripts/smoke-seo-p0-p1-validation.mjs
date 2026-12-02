@@ -65,8 +65,8 @@ for (const [name, source, labels] of [
   ["Plant Market", plantMarketPage, ["AGRIVA", "Plant Market"]],
 ]) {
   assert.match(source, /"@type": "BreadcrumbList"/, name + " must emit BreadcrumbList");
-  assert.match(source, /position:\\s*1,\\s*name:/, name + " first breadcrumb needs a name");
-  assert.match(source, /position:\\s*2,\\s*name:/, name + " second breadcrumb needs a name");
+  assert.ok(source.includes("position: 1, name:") || source.includes("position: 1,\n    name:"), name + " first breadcrumb needs a name");
+  assert.ok(source.includes("position: 2, name:") || source.includes("position: 2,\n    name:"), name + " second breadcrumb needs a name");
   assert.ok(source.includes("item: siteUrl +") || source.includes("item: base"), name + " breadcrumb items need canonical URLs");
   for (const label of labels) assert.ok(source.includes(label), name + " breadcrumb must name " + label);
 }
