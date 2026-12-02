@@ -104,3 +104,71 @@ This list is the focused role-sensitive subset, not a claim that all 46 APIs hav
 ## Safety
 
 No schema, RLS, auth, role grant, production data, or deployment change was made. The canonical role registry and dashboard label change are application-only and remain in draft PR #496. No merge or deployment was performed.
+
+
+## Expanded legacy-primary-role and reseller payout trace
+
+### Confirmed legacy `profiles.role` authorization call sites
+
+| Call site | Legacy condition | Protected operation / impact |
+|---|---|---|
+| `app/api/reseller/links/route.ts` | `profile.role === 'reseller'` | API referral-link creation |
+| `supabase/migrations/004_referral_order_commission_rpc.sql` — `create_referral` | `profiles.role='reseller'` | Older referral creation RPC; later migrations add/replace other referral routines, so verify which function signature is still called in the deployed schema |
+| `supabase/migrations/004_referral_order_commission_rpc.sql` — `set_order_status` | `profiles.role='admin'` | Legacy order status mutation function |
+| `supabase/migrations/20261022130000_admin_transport_partner_verification.sql` | `profiles.role='admin'` | Transport partner list visibility and verification RPC |
+| `supabase/migrations/20261026233434_harden_harvest_moderation.sql` | `profiles.role='admin'` | Harvest moderation trigger and moderation RPC |
+| `supabase/migrations/20261026233500_harden_marketplace_order_transitions.sql` | `profiles.role='admin'` | Marketplace order transition branch |
+| `lib/admin/authz.ts` | `profile.role === 'admin'` | Legacy admin console page/API capabilities |
+| `supabase/migrations/20261105190000_enforce_financial_admin_capabilities.sql` | Replaces public payout/commission functions with private capability-checked implementations | Financial approval and completion; must preserve wrapper/function privilege boundaries |
+
+This is the confirmed subset from inspected call sites and migrations, not a guarantee that every historical migration/function is still deployed or reachable. Older migration files are migration history; latest effective function definitions must be reconciled in order against the actual deployed migration ledger before changes.
+
+### Reseller payout lifecycle
+
+1. Reseller reads their own `reseller_commissions` and `commission_payouts` rows in the dashboard; products/referral links are separately loaded.
+2. `request_commission_payout(amount, method)` is an authenticated-user RPC. It locks the user's profile row, calculates approved commission less already reserved requested/approved payouts, and creates a requested payout. It does not itself rely on `profiles.role='reseller'`; the balance is scoped to `auth.uid()`.
+3. `approve_commission_payout` is moved to private `private.approve_commission_payout` and requires `has_admin_permission('payouts.approve')`.
+4. `complete_commission_payout` is moved to private `private.complete_commission_payout` and requires `has_admin_permission('payouts.complete')`; it requires an already approved payout, locks the reseller profile and commission rows, allocates partial payments, and stores a payment reference.
+5. `approve_reseller_commission` is moved to a private function requiring `has_admin_permission('commissions.approve')`.
+6. The 2026-11-05 migration explicitly seeds `commissions.approve` and `payouts.complete` for `super_admin`; inspect the later role-permission seed history before assuming `payouts.approve` is also assigned to a given admin role.
+
+**Payout safety invariant:** do not replace the private capability checks with `profiles.role='admin'`, do not permit client writes to financial ledger tables, and do not bypass the separate requested → approved → paid sequence. Verify the public wrapper functions call the private routines and are the only executable authenticated entry points after the latest migrations.
+
+### Admin authorization has two parallel models
+
+- `lib/admin/authz.ts` supports the legacy admin console only when `profiles.role='admin'`, and only for a fixed allow-list of lower-risk console capabilities. High-risk financial and recovery capabilities are intentionally excluded.
+- `lib/admin/permission-service.ts` calls `has_admin_permission(capability)` for delegated admin permissions and fails closed if the RPC errors or does not return a boolean.
+- Some SQL functions use `is_admin()`; some newer functions use `has_admin_permission()`; transport verification and older harvest/order workflows still have direct profile-role predicates.
+- These models must not be merged by simply treating any admin role membership as global admin. Scope, capability, expiry/revocation and audit requirements must be retained.
+
+### Transport verification and access matrix
+
+| Operation | Current gate observed |
+|---|---|
+| Apply as transport partner | Authenticated owner submits own partner row, initially pending |
+| Read own partner record | Owner |
+| Read verified partners | Verified status |
+| Read as admin | Legacy `profiles.role='admin'` in the inspected transport policy |
+| Verify/reject/suspend partner | `admin_set_transport_partner_verification`; legacy admin profile check |
+| Read open bookings | Verified partner |
+| Create quote | Verified partner + quote owner set to authenticated user |
+| Read booking contact details | Customer and selected partner, not all providers |
+
+The transport admin RPC is security-definer and explicitly revokes public/anon execution, granting authenticated execution; its internal legacy admin predicate is therefore the decisive authorization check. The later delegated admin model does not automatically grant access to this RPC.
+
+### Additional implementation risks found
+
+- `components/dashboard/ResellerDashboard.tsx` calls `create_reseller_link` directly from the browser, whereas `app/api/reseller/links/route.ts` checks the legacy primary role. The database RPC remains the final enforcement boundary and must be inspected in its latest definition before treating either UI or API as authoritative.
+- `components/dashboard/ResellerEarnings.tsx` contains hard-coded sample commission rows and sample performance figures. It is not a reliable production payout ledger and should not be used as a financial source of truth.
+- The reseller dashboard's commission query is user-filtered by `reseller_id=auth.uid()`; the products list is public active/stock-positive inventory. This relies on RLS to prevent cross-reseller commission leakage.
+- Legacy order status functions and marketplace order transition functions have multiple historical definitions. Do not edit the earliest migration in isolation; determine the final installed function body and grants first.
+
+## Remaining call-site reconciliation before Phase 0 sign-off
+
+- [ ] Enumerate every SQL function body and RLS policy in the complete migration chain that references `profiles.role`, `is_admin()`, or `has_admin_permission()`, including later replacement migrations.
+- [ ] Inspect the latest definitions and execute grants for `create_reseller_link`, `request_commission_payout`, public payout wrappers, and `admin_set_transport_partner_verification`.
+- [ ] Inspect reseller commission/payout table RLS policies and direct client write grants.
+- [ ] Inspect all transport partner and quote table policies, including column-level UPDATE restrictions and later policy replacements.
+- [ ] Trace every API and admin UI entry point for payout approval/completion and transport review; confirm the required capability strings and seed grants.
+- [ ] Add focused tests for reseller membership vs legacy primary-role mismatch, duplicate payout reservation, partial settlement, payout state ordering, delegated transport reviewer denial/allow behavior, and audit event creation.
+- [ ] Confirm staging deployed migration history matches the repository before any function or policy migration is authored.
