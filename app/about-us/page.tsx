@@ -21,7 +21,7 @@ export default function AboutUsPage() {
           <Link href="/" className="text-sm font-semibold text-emerald-100 transition hover:text-white">← AGRIVA হোম</Link>
           <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">আমাদের পরিচয়</p>
           <h1 className="mt-3 text-3xl font-black sm:text-5xl">কৃষির প্রতিটি ধাপে, আপনার পাশে</h1>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-emerald-50/90 sm:text-lg">AGRIVA বাংলাদেশের কৃষি-সংশ্লিষ্ট মানুষের জন্য তৈরি একটি ডিজিটাল প্ল্যাটফর্ম। কৃষির প্রয়োজনীয় তথ্য, পরিকল্পনার টুলস এবং কৃষিপণ্য ও বাজার-সংক্রান্ত সুবিধা এক জায়গায় সহজে খুঁজে পেতে আমরা কাজ করছি।</p>
+          <p className="mt-5 max-w-2xl text-base leading-8 text-emerald-50/90 sm:text-lg">AGRIVA বাংলাদেশের কৃষি-সংশ্লিষ্ট মানুষের জন্য তৈরি একটি ডিজিটাল প্ল্যাটফর্ম। কৃষির প্রয়োজনীয় তথ্য, পরিকল্পনার টুলস এবং কৃষিপণ্য ও বাজার-সংক্রান্ত সুবিধা এক জায়গায় সহজে খুঁজে পেতে আমরা কাজ করছি। আমরা অনলাইন-অনলি প্ল্যাটফর্ম; বাংলাদেশজুড়ে ওয়েবসাইট ও ডিজিটাল যোগাযোগের মাধ্যমে সেবা দিই, কোনো walk-in দোকান বা জনসাধারণের জন্য অফিস নেই। পণ্যভিত্তিক ডেলিভারি ও সেবার প্রাপ্যতা বিক্রেতা, পণ্য এবং গন্তব্য অনুযায়ী যাচাই করতে হবে।</p>
         </header>
         <div className="space-y-10 px-6 py-8 sm:px-10 sm:py-10">
           <section>
