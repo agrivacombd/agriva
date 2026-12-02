@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import { Download, ImagePlus, Link2, Share2, Sparkles, Upload, ZoomIn, ZoomOut } from "lucide-react";
 
 import { FRAME_CATEGORIES, FRAMES, getFrameById, type Frame } from "./frame-registry";
@@ -223,18 +223,15 @@ export default function CreativeStudioClient() {
 
   const handlePointerUp = () => { dragRef.current = null; };
 
-  const handleCanvasKeyDown = (event: KeyboardEvent<HTMLCanvasElement>) => {
+  const nudgePhoto = (direction: "left" | "right" | "up" | "down") => {
     if (!photoRef.current) return;
-    const step = event.shiftKey ? 50 : 15;
-    const deltas: Record<string, { x: number; y: number }> = {
-      ArrowLeft: { x: -step, y: 0 },
-      ArrowRight: { x: step, y: 0 },
-      ArrowUp: { x: 0, y: -step },
-      ArrowDown: { x: 0, y: step },
-    };
-    const delta = deltas[event.key];
-    if (!delta) return;
-    event.preventDefault();
+    const step = 15;
+    const delta = {
+      left: { x: -step, y: 0 },
+      right: { x: step, y: 0 },
+      up: { x: 0, y: -step },
+      down: { x: 0, y: step },
+    }[direction];
     setOffset((current) => ({
       x: Math.max(-output.width, Math.min(output.width, current.x + delta.x)),
       y: Math.max(-output.height, Math.min(output.height, current.y + delta.y)),
@@ -352,9 +349,15 @@ export default function CreativeStudioClient() {
           <div className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Live preview</h3><span className="text-xs text-slate-500">{output.width} × {output.height}px</span></div>
             <div className="mx-auto max-w-[430px] overflow-hidden rounded-xl bg-slate-100 shadow-inner">
-              <canvas ref={canvasRef} role="img" tabIndex={0} aria-label="Interactive live AGRIVA creative preview. Use arrow keys to reposition your photo; hold Shift to move faster." aria-describedby="studio-preview-instructions" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" onKeyDown={handleCanvasKeyDown} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} className="block h-auto w-full touch-none cursor-grab active:cursor-grabbing" style={{ aspectRatio: `${output.width} / ${output.height}` }} />
+              <canvas ref={canvasRef} aria-label="Live AGRIVA creative preview" aria-describedby="studio-preview-instructions" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} className="block h-auto w-full touch-none cursor-grab active:cursor-grabbing" style={{ aspectRatio: `${output.width} / ${output.height}` }} />
             </div>
-            <p id="studio-preview-instructions" className="mt-3 text-center text-xs text-slate-500">Drag your photo to reposition it, or focus the preview and use the arrow keys. Hold Shift with an arrow key for larger adjustments.</p>
+            <p id="studio-preview-instructions" className="mt-3 text-center text-xs text-slate-500">Drag your photo to reposition it, or use the accessible move controls below.</p>
+            <div role="group" aria-label="Move photo position" className="mx-auto mt-3 flex w-fit items-center gap-2">
+              <button type="button" onClick={() => nudgePhoto("left")} disabled={!photoUrl} aria-label="Move photo left" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">←</button>
+              <button type="button" onClick={() => nudgePhoto("up")} disabled={!photoUrl} aria-label="Move photo up" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">↑</button>
+              <button type="button" onClick={() => nudgePhoto("down")} disabled={!photoUrl} aria-label="Move photo down" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">↓</button>
+              <button type="button" onClick={() => nudgePhoto("right")} disabled={!photoUrl} aria-label="Move photo right" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">→</button>
+            </div>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {OUTPUTS.map((item) => <button key={item.id} type="button" onClick={() => { setOutputId(item.id); resetPhoto(); }} aria-pressed={outputId === item.id} className={`rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition ${outputId === item.id ? "border-emerald-700 bg-emerald-50 text-emerald-900" : "border-slate-200 text-slate-600 hover:border-emerald-300"}`}><span className="block">{item.label}</span><span className="mt-1 block font-medium opacity-70">{item.ratio}</span></button>)}
             </div>
