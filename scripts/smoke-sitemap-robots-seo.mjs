@@ -13,6 +13,9 @@ const photoFrameClient = read("components/creative-studio/CreativeStudioClient.t
 const photoFrameConfig = read("next.config.mjs");
 const frameCategory = read("components/creative-studio/FrameCategoryLanding.tsx");
 const trackedStudioLink = read("components/creative-studio/TrackedStudioLink.tsx");
+const frameDetailPage = read("app/photo-frame-maker/[slug]/page.tsx");
+const frameDetails = read("lib/creative-studio/frame-details.ts");
+const extendedCategoryConfigs = read("components/creative-studio/extended-category-configs.ts");
 const categoryPages = [
   "app/farmer-photo-frame/page.tsx",
   "app/plant-photo-frame/page.tsx",
@@ -60,7 +63,7 @@ assert.ok(sitemap.includes("SITEMAP_PAGE_SIZE = 1000") && sitemap.includes(".ran
   "large dynamic sections must be paginated");
 assert.ok(sitemap.includes("Promise.allSettled") && sitemap.includes("Sitemap section"),
   "an unavailable optional table must not make the whole sitemap fail");
-for (const route of ["/photo-frame-maker", "/farmer-photo-frame", "/plant-photo-frame", "/harvest-photo-frame", "/agriculture-identity-card"]) {
+for (const route of ["/photo-frame-maker", "/farmer-photo-frame", "/plant-photo-frame", "/harvest-photo-frame", "/agriculture-identity-card", "/gardening-photo-frame", "/agriculture-student-photo-frame", "/agri-entrepreneur-photo-frame", "/nursery-photo-frame", "/smart-farming-photo-frame", "/photo-frame-maker/proud-farmer-frame", "/photo-frame-maker/my-first-harvest-frame", "/photo-frame-maker/plant-lover-frame", "/photo-frame-maker/my-green-garden-frame"]) {
   assert.ok(sitemap.includes(route), "sitemap must include " + route);
 }
 assert.ok(sitemap.includes('url: `${base}/blog/${article.slug}`'),
@@ -76,6 +79,9 @@ assert.ok(article.includes('robots: { index: false, follow: false }'));
 assert.ok(photoFrameConfig.includes('source: "/creative-studio"') && photoFrameConfig.includes('destination: "/photo-frame-maker"') && photoFrameConfig.includes("permanent: true"), "legacy Creative Studio URL must permanently redirect to Photo Frame Maker");
 assert.ok(photoFramePage.includes("Free Agriculture Photo Frame Maker | AGRIVA"));
 assert.ok(photoFramePage.includes("AGRIVA কৃষি ফটো ফ্রেম মেকার ব্যবহার করে"));
+assert.ok(frameDetailPage.includes("generateStaticParams") && frameDetailPage.includes("Create This Photo Frame"));
+assert.ok(frameDetails.includes("proud-farmer-frame") && frameDetails.includes("my-first-harvest-frame") && frameDetails.includes("plant-lover-frame") && frameDetails.includes("my-green-garden-frame"));
+assert.ok(extendedCategoryConfigs.includes("gardeningConfig") && extendedCategoryConfigs.includes("studentConfig") && extendedCategoryConfigs.includes("entrepreneurConfig") && extendedCategoryConfigs.includes("nurseryConfig") && extendedCategoryConfigs.includes("smartFarmingConfig"));
 assert.ok(photoFramePage.includes('"@type": "SoftwareApplication"') && photoFramePage.includes('"@type": "BreadcrumbList"'));
 assert.ok(photoFramePage.includes("alternates: { canonical }"));
 assert.ok(photoFrameClient.includes("Free Agriculture Photo Frame Maker – Create Your Own AGRIVA Photo Frame"));
@@ -90,6 +96,9 @@ compile(robots, "robots.ts");
 compile(article, "blog-article.tsx");
 compile(photoFramePage, "photo-frame-maker.tsx");
 compile(photoFrameClient, "creative-studio-client.tsx");
+compile(frameDetailPage, "photo-frame-detail.tsx");
+compile(frameDetails, "frame-details.ts");
+compile(extendedCategoryConfigs, "extended-category-configs.ts");
 compile(frameCategory, "frame-category-landing.tsx");
 compile(trackedStudioLink, "tracked-studio-link.tsx");
 categoryPages.forEach((source, index) => compile(source, "photo-frame-category-" + index + ".tsx"));
