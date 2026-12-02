@@ -54,8 +54,8 @@ test("preview supports keyboard repositioning with accessible instructions", () 
 test("desktop and mobile Playwright acceptance is wired into CI", () => {
   const browserQa = readFileSync(new URL("../scripts/browser-qa-creative-studio.mjs", import.meta.url), "utf8");
   const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
-  assert.match(browserQa, /desktop with real PNG\\/JPG exports/);
-  assert.match(browserQa, /mobile with real PNG\\/JPG exports/);
+  assert.ok(browserQa.includes("desktop with real PNG/JPG exports"));
+  assert.ok(browserQa.includes("mobile with real PNG/JPG exports"));
   assert.match(browserQa, /Input\\.dispatchTouchEvent/);
   assert.match(browserQa, /sharp\\(/);
   assert.match(workflow, /npm run test:creative-studio-browser/);
