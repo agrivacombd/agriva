@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 
 const baseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -32,7 +32,7 @@ async function createUser(label, role, fullName) {
   const password = `Local-Plant-Review-${randomUUID()}!aA9`;
   // Supabase Auth enforces phone uniqueness even in the isolated CI project.
   // Give every synthetic account its own valid Bangladesh mobile number.
-  const authPhone = `+8801${randomUUID().replaceAll("-", "").slice(0, 9)}`;
+  const authPhone = `+8801${randomInt(0, 1_000_000_000).toString().padStart(9, "0")}`;
   const contactPhone = `0${authPhone.slice(4)}`;
   const created = await request("/auth/v1/admin/users", {
     method: "POST", key: serviceKey, token: serviceKey,
