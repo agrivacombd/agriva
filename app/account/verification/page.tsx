@@ -1062,7 +1062,7 @@ export default function IdentityVerificationPage() {
                     {step < 4 ? (
                       <button type="button" onClick={nextStep} className="min-h-12 flex-1 rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white">পরবর্তী ধাপ</button>
                     ) : (
-                      <button type="submit" disabled={busy} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
+                      <button type="button" onClick={() => formRef.current?.requestSubmit()} disabled={busy} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
                         {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
                         {busy ? "আবেদন জমা হচ্ছে…" : editingApplicationId ? "সংশোধিত আবেদন জমা দিন" : "আবেদন জমা দিন"}
                       </button>
