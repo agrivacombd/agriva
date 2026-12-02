@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     images: [{ url: `${site}/branding/agriva-brand-social-share-1200x630.png`, width: 1200, height: 630, alt: config.title }],
   },
   twitter: { card: "summary_large_image", title: config.title, description: config.description, images: [`${site}/branding/agriva-brand-social-share-1200x630.png`] },
+  featuredFrameId: "agri-entrepreneur",
 };
 
 export default function CategoryPage() {
