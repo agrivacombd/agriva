@@ -184,6 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/en/blog`, changeFrequency: "weekly", priority: 0.75, alternates: { languages: { "bn-BD": `${base}/blog`, en: `${base}/en/blog` } } },
     { url: `${base}/crop-disease`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/about-us`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${base}/editorial-policy`, changeFrequency: "yearly", priority: 0.45 },
     { url: `${base}/contact-us`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${base}/privacy-policy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/cookie-policy`, changeFrequency: "yearly", priority: 0.3 },
