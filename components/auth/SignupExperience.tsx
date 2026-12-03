@@ -9,6 +9,8 @@ import BrandLogo from "@/components/BrandLogo";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import PhoneOtpAuth from "@/components/auth/PhoneOtpAuth";
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
+import { safeAuthNextPath } from "@/lib/auth/safe-next";
+import { getPostLoginRedirect } from "@/lib/auth/post-login";
 
 type RoleId = "farmer" | "buyer" | "transport" | "job_seeker" | "employer" | "student" | "agriculturist" | "rooftop_gardener";
 type Language = "bn" | "en";
@@ -88,7 +90,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
   onSwitchToLogin?: () => void;
 }) {
   const router = useRouter();
-  const safeReturnTo = returnTo && returnTo.startsWith("/marketplace/") && !returnTo.startsWith("//") && !returnTo.includes("\\") ? returnTo : null;
+  const safeReturnTo = safeAuthNextPath(returnTo, "/dashboard");
   const [language, setLanguage] = useState<Language>("bn");
   const [method, setMethod] = useState<"email" | "phone">("email");
   const [fullName, setFullName] = useState("");
@@ -142,8 +144,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
         setMessage(language === "bn" ? "অ্যাকাউন্ট তৈরি হয়েছে। আপনার নির্বাচিত পণ্যে ফিরে যাচ্ছেন…" : "Account created. Returning to your product…");
         if (onAuthenticated) onAuthenticated();
         else {
-          router.replace(safeReturnTo || "/dashboard");
-          router.refresh();
+          void getPostLoginRedirect(safeReturnTo).then((target) => { router.replace(target); router.refresh(); }).catch(() => setMessage(t.error));
         }
         return;
       }
@@ -228,7 +229,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
             <PhoneOtpAuth mode="signup"
               onAuthenticated={() => {
                 if (onAuthenticated) onAuthenticated();
-                else { router.replace(safeReturnTo || "/dashboard"); router.refresh(); }
+                else { void getPostLoginRedirect(safeReturnTo).then((target) => { router.replace(target); router.refresh(); }).catch(() => setMessage(t.error)); }
               }} />
           ) : <form onSubmit={signUp} className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">

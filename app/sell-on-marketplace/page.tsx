@@ -151,6 +151,31 @@ const structuredData = {
   },
 };
 
+const structuredDataGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    structuredData,
+    {
+      "@type": "Service",
+      name: "AGRIVA Marketplace Seller onboarding",
+      serviceType: "AGRIVA Marketplace Seller onboarding",
+      description: "Agricultural goods and farm supply seller application, identity verification and onboarding on AGRIVA.",
+      provider: { "@type": "Organization", name: "AGRIVA", url: siteUrl },
+      areaServed: { "@type": "Country", name: "Bangladesh" },
+      url: pageUrl,
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
+  ],
+};
+
+
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
     <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-800">
@@ -165,7 +190,7 @@ export default function SellOnMarketplacePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(structuredDataGraph).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -194,7 +219,7 @@ export default function SellOnMarketplacePage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
-                href="#seller-application"
+                href="/account/verification?module=marketplace"
                 className="inline-flex min-h-13 items-center justify-center rounded-xl bg-[#145b3b] px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-[#104a30] focus:outline-none focus:ring-4 focus:ring-emerald-700/20"
               >
                 Seller আবেদন শুরু করুন <span className="ml-2" aria-hidden="true">→</span>
@@ -304,7 +329,7 @@ export default function SellOnMarketplacePage() {
               পরবর্তী কাজের সুযোগ পাবেন। আবেদন করলেই listing স্বয়ংক্রিয়ভাবে
               প্রকাশিত হয় না।
             </p>
-            <a href="#seller-application" className="mt-7 inline-flex items-center gap-2 font-extrabold text-emerald-900 hover:underline">
+            <a href="/account/verification?module=marketplace" className="mt-7 inline-flex items-center gap-2 font-extrabold text-emerald-900 hover:underline">
               এখনই আবেদন করুন <span aria-hidden="true">→</span>
             </a>
           </div>
