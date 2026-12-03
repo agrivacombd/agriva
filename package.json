@@ -106,7 +106,8 @@
     "test:role-service-directory": "node scripts/smoke-role-service-directory.mjs",
     "test:continue-where-left-off": "node scripts/smoke-continue-where-left-off.mjs",
     "test:my-activity": "node scripts/smoke-my-activity.mjs",
-    "test:seller-onboarding-guidance": "node scripts/smoke-seller-onboarding-guidance.mjs"
+    "test:seller-onboarding-guidance": "node scripts/smoke-seller-onboarding-guidance.mjs",
+    "test:low-bandwidth-guidance": "node scripts/smoke-low-bandwidth-guidance.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
