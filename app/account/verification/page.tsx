@@ -412,7 +412,7 @@ export default function IdentityVerificationPage() {
               ) : (
                 <form onSubmit={submit} onInvalidCapture={(event) => {
                   const field = event.target as HTMLInputElement;
-                  const fieldLabel = field.labels?.[0]?.innerText?.replace(/\\*/g, "").trim() || field.name || "একটি বাধ্যতামূলক তথ্য";
+                  const fieldLabel = field.labels?.[0]?.innerText?.replace(/\*/g, "").trim() || field.name || "একটি বাধ্যতামূলক তথ্য";
                   setError(true);
                   setMessage(field.validity.valueMissing
                     ? fieldLabel + " পূরণ করা হয়নি। এই তথ্যটি পূরণ করে আবার চেষ্টা করুন।"
