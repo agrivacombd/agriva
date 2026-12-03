@@ -11,6 +11,9 @@ concurrency:
 
 jobs:
   quality:
+      - name: Rice cultivation guide SEO and AEO regression test
+        run: npm run test:rice-cultivation-seo-aeo
+
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
