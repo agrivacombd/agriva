@@ -91,7 +91,9 @@ export default function CheckoutButton({
       return storedKey;
     }
 
-    const key = globalThis.crypto.randomUUID().replace(/[^A-Za-z0-9_-]/g, "");
+    const key = typeof globalThis.crypto.randomUUID === "function"
+      ? globalThis.crypto.randomUUID().replace(/[^A-Za-z0-9_-]/g, "")
+      : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
     directCheckoutIdempotencyKeyRef.current = key;
     try {
       window.sessionStorage.setItem(directCheckoutStorageKey, key);
