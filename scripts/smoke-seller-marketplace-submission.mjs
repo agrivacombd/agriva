@@ -10,6 +10,7 @@ const legacyRoute = readFileSync("app/api/farmer/products/route.ts", "utf8");
 const sellerPage = readFileSync("app/seller/products/new/page.tsx", "utf8");
 const moduleAccess = readFileSync("lib/authz/module-access.ts", "utf8");
 const sellerProductsPage = readFileSync("app/seller/products/page.tsx", "utf8");
+const sellerOrdersPage = readFileSync("app/seller/orders/page.tsx", "utf8");
 const farmerPage = readFileSync("app/farmer/products/new/page.tsx", "utf8");
 const dashboard = readFileSync("app/dashboard/page.tsx", "utf8");
 const migration = readFileSync("supabase/migrations/20261029120000_separate_seller_marketplace_from_harvest.sql", "utf8");
@@ -45,6 +46,8 @@ assert.match(sellerPage, /findMarketplaceOrganizationWithAccess/, "seller produc
 assert.match(sellerPage, /hasPersonalMarketplaceSellerAccess/, "new product page must allow verified individual sellers");
 assert.match(sellerProductsPage, /findMarketplaceOrganizationWithAccess/, "seller product management page must require Marketplace module access");
 assert.match(sellerProductsPage, /hasPersonalMarketplaceSellerAccess/, "seller product page must preserve individual seller access");
+assert.match(sellerOrdersPage, /hasPersonalMarketplaceSellerAccess/, "seller order page must preserve individual seller access");
+assert.match(sellerOrdersPage, /orderFilters\.join\(","\)/, "seller order page must scope both organization and personal orders");
 assert.match(sellerProductsPage, /sellerFilters\.join\(","\)/, "seller product page must scope both organization and personal listings");
 assert.match(sellerProductsPage, /eq\("marketplace_channel", "marketplace"\)/, "seller product management must exclude Plant Market products");
 assert.match(dashboard, /href: "\/seller\/products"/, "seller dashboard must link to seller product management");
