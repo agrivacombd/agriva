@@ -60,6 +60,7 @@ const groups: NavGroup[] = [
   { label: "System & governance", items: [
     { label: "Access control", href: "/admin/access-control", icon: ShieldCheck },
     { label: "Audit log", href: "/admin/audit", icon: ClipboardCheck },
+    { label: "AI Maintenance", href: "/admin/maintenance", icon: Activity },
     { label: "Settings", href: "/admin/settings", icon: Settings },
   ]},
 ];
