@@ -224,9 +224,6 @@ export default function Checkout() {
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
       setOrderId(String(result.orderId ?? ""));
-      if (result.orderId && Number.isFinite(Number(result.total))) {
-        trackMetaEvent("Purchase", { currency: "BDT", value: Number(result.total), content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits }, String(result.orderId));
-      }
       setItems([]);
       const billedTotal = Number(result.total);
       setMessage(Number.isFinite(billedTotal)
