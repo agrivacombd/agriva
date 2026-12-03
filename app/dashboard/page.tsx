@@ -56,7 +56,7 @@ export default async function DashboardPage() {
   const legacyRole = normalizedLegacyRole && roleInfo[normalizedLegacyRole]
     ? [normalizedLegacyRole]
     : [];
-  const roles: AgrivaRole[] = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer"]));
+  const roles: AgrivaRole[] = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as AgrivaRole]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
 
   return (
