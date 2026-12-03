@@ -17,11 +17,8 @@ export default async function NewPlantSellerProductPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/plant-seller/products/new");
 
-  const [{ data: profile, error: profileError }, access] = await Promise.all([
-    supabase.from("gardener_profiles").select("verification_status").eq("user_id", user.id).maybeSingle(),
-    checkModuleAccess("plant_market", "create", { type: "global" }),
-  ]);
-  const approved = !profileError && profile?.verification_status === "verified" && access.allowed;
+  const access = await checkModuleAccess("plant_market", "create", { type: "global" });
+  const approved = access.allowed;
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-16 text-[#183d2e]">
@@ -70,7 +67,7 @@ export default async function NewPlantSellerProductPage() {
             </div>
             <h2 className="mt-4 text-2xl font-black">Plant Seller অনুমোদন প্রয়োজন</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
-              পণ্য যোগ করতে Gardener পরিচয় যাচাই ও Plant Market-এর আলাদা অনুমোদন প্রয়োজন। সাধারণ Marketplace Seller permission এখানে কার্যকর নয়।
+              পণ্য যোগ করতে সক্রিয় Plant Market Seller অনুমোদন প্রয়োজন। আপনার অনুমতি সক্রিয় থাকলে ফর্মটি এখানে দেখাবে; সাধারণ Marketplace অনুমতি আলাদা।
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/account/verification?module=plant_market" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-800">

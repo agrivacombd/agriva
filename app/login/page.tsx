@@ -160,7 +160,7 @@ function LoginForm() {
                   }).catch(() => setMessage(t.failed));
                 }} />
               </div>
-            ) : <form onSubmit={signIn} className="mt-8 space-y-5">
+            ) : <form onSubmit={signIn} aria-label={language === "bn" ? "লগইন ফর্ম" : "Sign-in form"} className="mt-8 space-y-5">
               <label className="block space-y-2 text-sm font-semibold text-slate-700">
                 {t.email}
                 <input className="w-full rounded-xl border border-slate-200 bg-[#fbfcfa] px-4 py-3.5 outline-none transition placeholder:text-slate-400 focus:border-[#167453] focus:ring-4 focus:ring-[#167453]/10" type="email" autoComplete="email" placeholder={t.emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} required />

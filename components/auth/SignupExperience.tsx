@@ -230,7 +230,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
                 if (onAuthenticated) onAuthenticated();
                 else { router.replace(safeReturnTo || "/dashboard"); router.refresh(); }
               }} />
-          ) : <form onSubmit={signUp} className="space-y-6">
+          ) : <form onSubmit={signUp} aria-label={language === "bn" ? "অ্যাকাউন্ট তৈরির ফর্ম" : "Account creation form"} className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-2 text-sm font-semibold text-slate-700">
                 {t.name}
@@ -276,7 +276,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
             </fieldset>
 
             <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-600">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#167453]" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} />
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#167453]" checked={acceptedTerms} required onChange={(e) => setAcceptedTerms(e.target.checked)} />
               <span>{language === "bn" ? <>আমি AGRIVA-র <Link className="font-semibold text-[#167453] underline underline-offset-2" href="/terms-of-service">শর্তাবলি</Link> ও <Link className="font-semibold text-[#167453] underline underline-offset-2" href="/privacy-policy">গোপনীয়তা নীতি</Link>-তে সম্মত।</> : <>I agree to AGRIVA's <Link className="font-semibold text-[#167453] underline underline-offset-2" href="/terms-of-service">Terms</Link> and <Link className="font-semibold text-[#167453] underline underline-offset-2" href="/privacy-policy">Privacy Policy</Link>.</>}</span>
             </label>
             <p className="text-xs leading-5 text-slate-500">{t.privacy}</p>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Briefcase, Building2, CloudSun, FileText, Flower2, GraduationCap, Megaphone, Microscope, Package, Plus, Settings, ShieldCheck, ShoppingBasket, ShoppingCart, Sprout, Store, TrendingUp, Truck, Wheat, ClipboardList, Newspaper, Sparkles } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
@@ -43,9 +44,11 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, marketplaceReadAccess, marketplaceCreateAccess] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+    findMarketplaceOrganizationWithAccess("read"),
+    findMarketplaceOrganizationWithAccess("create"),
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
@@ -111,6 +114,12 @@ export default async function DashboardPage() {
           <div><h2 className="text-xl font-black sm:text-2xl">দ্রুত প্রবেশ</h2><p className="mt-1 text-sm text-[#6a7b6e]">আপনার account-এর জন্য দরকারি AGRIVA সেবাগুলো।</p></div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {commonLinks.map((item) => <Link key={item.href} href={item.href} className="group flex items-center gap-4 rounded-2xl border border-[#e1e9df] bg-white p-4 transition hover:border-[#a8c9aa] hover:shadow-sm"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#edf5eb] text-emerald-800"><item.icon size={22} aria-hidden="true" /></span><span><span className="block font-bold">{item.label}</span><span className="mt-1 block text-xs text-[#6a7b6e]">{item.description}</span></span><span className="ml-auto text-[#a67f25] transition group-hover:translate-x-1">→</span></Link>)}
+            {marketplaceReadAccess.allowed && !roles.some((role) => role === "seller" || role === "organization") && (
+              <article className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
+                <div className="flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800"><Store size={22} aria-hidden="true" /></span><div><h3 className="font-bold">Marketplace Seller Centre</h3><p className="mt-1 text-xs text-[#6a7b6e]">আপনার ব্যবসার পণ্য ও বিক্রির কাজ পরিচালনা করুন।</p></div></div>
+                <div className="mt-4 flex flex-wrap gap-2"><Link href="/seller/products" className="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-900">আমার পণ্য</Link>{marketplaceCreateAccess.allowed && <Link href="/seller/products/new" className="rounded-lg bg-emerald-900 px-3 py-2 text-sm font-bold text-white">+ পণ্য যোগ করুন</Link>}</div>
+              </article>
+            )}
           </div>
         </section>
         <footer className="mt-10 border-t border-[#e0e8dd] py-6 text-center text-xs text-[#718174]">AGRIVA • কৃষি, বাজার, জ্ঞান ও কাজ—একসাথে।</footer>
