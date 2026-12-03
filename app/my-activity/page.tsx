@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight, BookOpen, BriefcaseBusiness, ClipboardList, FileText,
   Flower2, GraduationCap, Package, ShieldCheck, ShoppingCart, Sprout,
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type ActivityLink = { label: string; description: string; href: string; icon: typeof ClipboardList };
+type ActivityLink = { label: string; description: string; href: string; icon: LucideIcon };
 
 const roleActivity: Record<AgrivaRole, ActivityLink[]> = {
   farmer: [
