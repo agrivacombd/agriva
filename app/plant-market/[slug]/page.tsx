@@ -32,10 +32,56 @@ export default async function PlantMarketProductPage({params}:Props){
   if(!product)notFound();
   const canonicalSlug=canonicalPlantProductSlug(product.slug);
   if (slug !== canonicalSlug) permanentRedirect(`/plant-market/${encodeURIComponent(canonicalSlug)}`);
-  const { data: relatedProducts } = await supabase.from("plant_market_products")
-    .select("id,name,slug,price,stock,unit,image_url")
-    .eq("status","active").eq("category_slug",product.category_slug).neq("id",product.id)
-    .order("created_at",{ascending:false}).limit(4);
+  // Fetch a bounded candidate pool, then rank by product relevance instead of
+  // requiring an exact category_slug match (which often hides useful matches).
+  const { data: recommendationCandidates } = await supabase.from("plant_market_products")
+    .select("id,name,slug,price,stock,unit,image_url,category,category_slug,scientific_name,seo_keywords,focus_keyword,brand,origin,sunlight,watering,plant_size,pot_size,highlights")
+    .eq("status","active").neq("id",product.id)
+    .order("created_at",{ascending:false}).limit(120);
+
+  const normalizeText = (value: unknown) => String(value || "").toLocaleLowerCase("bn-BD")
+    .normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const tokenize = (value: unknown) => normalizeText(value).split(/\s+/).filter(token => token.length > 1);
+  const currentTokens = new Set(tokenize([
+    product.name, product.scientific_name, product.category, product.category_slug,
+    product.focus_keyword, ...(Array.isArray(product.seo_keywords) ? product.seo_keywords : []),
+    product.brand, product.origin, ...(Array.isArray(product.highlights) ? product.highlights : []),
+  ].join(" ")));
+  const currentPrice = Number(product.price) || 0;
+  const rankedRecommendations = (recommendationCandidates || []).map(candidate => {
+    let score = 0;
+    if (product.category_slug && candidate.category_slug === product.category_slug) score += 12;
+    if (product.category && normalizeText(candidate.category) === normalizeText(product.category)) score += 9;
+    if (product.scientific_name && normalizeText(candidate.scientific_name) === normalizeText(product.scientific_name)) score += 10;
+    if (product.brand && normalizeText(candidate.brand) === normalizeText(product.brand)) score += 3;
+    if (product.origin && normalizeText(candidate.origin) === normalizeText(product.origin)) score += 1.5;
+
+    const candidateTokens = new Set(tokenize([
+      candidate.name, candidate.scientific_name, candidate.category, candidate.category_slug,
+      candidate.focus_keyword, ...(Array.isArray(candidate.seo_keywords) ? candidate.seo_keywords : []),
+      candidate.brand, candidate.origin, ...(Array.isArray(candidate.highlights) ? candidate.highlights : []),
+    ].join(" ")));
+    let overlap = 0;
+    currentTokens.forEach(token => { if (candidateTokens.has(token)) overlap += 1; });
+    score += Math.min(overlap * 1.5, 9);
+
+    for (const field of ["sunlight", "watering", "plant_size", "pot_size"] as const) {
+      const currentValue = normalizeText(product[field]);
+      if (currentValue && currentValue === normalizeText(candidate[field])) score += 1;
+    }
+    const candidatePrice = Number(candidate.price) || 0;
+    if (currentPrice > 0 && candidatePrice > 0) {
+      const ratio = Math.max(currentPrice, candidatePrice) / Math.min(currentPrice, candidatePrice);
+      if (ratio <= 1.25) score += 3;
+      else if (ratio <= 1.75) score += 2;
+      else if (ratio <= 2.5) score += 1;
+    }
+    if (Number(candidate.stock) > 0) score += 0.5;
+    return { candidate, score };
+  }).filter(item => item.score >= 3)
+    .sort((a, b) => b.score - a.score || Number(b.candidate.stock > 0) - Number(a.candidate.stock > 0))
+    .slice(0, 4);
+  const relatedProducts = rankedRecommendations.map(item => item.candidate);
   const safeDescription = sanitizeProductDescription(product.description || "");
   const plainDescription = productDescriptionToText(safeDescription);
   const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://agriva.com.bd").replace(/\/$/,"");
