@@ -532,6 +532,10 @@ WITH CHECK (
         AND m.role IN ('farmer', 'seller', 'organization')
     )
     OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = (SELECT auth.uid()) AND p.role = 'farmer'
+    )
+    OR EXISTS (
       SELECT 1 FROM public.organization_members m
       WHERE m.user_id = (SELECT auth.uid())
         AND m.status = 'active'
