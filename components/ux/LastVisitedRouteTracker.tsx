@@ -15,6 +15,7 @@ const EXCLUDED_PREFIXES = [
   "/admin", "/dashboard", "/profile", "/login", "/signup", "/auth",
   "/cart", "/checkout", "/orders", "/account", "/seller", "/plant-seller",
   "/reseller", "/api", "/services", "/start", "/farms", "/garden", "/transport",
+  "/jobs/post", "/jobs/cv-builder", "/farms", "/garden", "/transport",
   "/jobs/post", "/jobs/cv-builder",
 ];
 
