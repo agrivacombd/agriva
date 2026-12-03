@@ -49,7 +49,8 @@ assert.ok(button.includes("window.sessionStorage.setItem(directCheckoutFingerpri
 assert.ok(button.includes("storedFingerprint === fingerprint"), "Buy Now must reuse a key only when the request details match");
 assert.ok(button.includes("SHA-256"), "Buy Now must hash request details instead of persisting customer PII");
 assert.ok(!button.includes("directCheckoutPayloadStorageKey"), "Buy Now must not persist names, phone numbers or addresses in browser storage");
-assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutStorageKey)"), "Buy Now key must be cleared when request details change or order succeeds");
+assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutStorageKey)"), "Buy Now key must be cleared after the server confirms the order");
+assert.ok(button.includes("directCheckoutIdempotencyKeyRef.current = null;"), "Buy Now key must be invalidated in memory when request details change");
 assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutFingerprintStorageKey)"), "Buy Now fingerprint must be cleared when order succeeds");
 assert.ok(button.includes("if (!confirmedId)"), "Buy Now must retain its idempotency key until the API confirms an order ID");
 assert.ok(button.includes('rpc("add_marketplace_cart_item"'));
