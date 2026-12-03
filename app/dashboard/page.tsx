@@ -6,16 +6,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
+import { normalizeAgrivaRole, type AgrivaRole } from "@/lib/auth/roles";
 
-type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
 
-const roleInfo: Record<Role, { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
+
+const roleInfo: Record<AgrivaRole, { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
   farmer: { bn: "কৃষক", en: "Farmer", description: "খামার, ফসল, ক্রেতার চাহিদা ও অর্ডার এক জায়গায় পরিচালনা করুন।", links: [{ label: "কৃষক ড্যাশবোর্ড", href: "/dashboard/farmer", icon: Wheat }, { label: "আমার খামার", href: "/farms", icon: Building2 }, { label: "ফসল বিক্রি করুন", href: "/sell-harvest", icon: ShoppingBasket }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands", icon: ClipboardList }, { label: "ফসলের রোগ শনাক্ত", href: "/crop-disease", icon: Microscope }, { label: "আবহাওয়া", href: "/weather", icon: CloudSun }] },
   buyer: { bn: "ক্রেতা", en: "Buyer", description: "কৃষিপণ্য খুঁজুন, অর্ডার ট্র্যাক করুন এবং bulk demand প্রকাশ করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }, { label: "আমার কার্ট", href: "/cart", icon: ShoppingBasket }, { label: "আমার অর্ডার", href: "/orders", icon: Package }, { label: "ক্রেতার চাহিদা ও RFQ", href: "/buyer-demands", icon: ClipboardList }, { label: "পাইকারি অর্ডার", href: "/bulk-orders", icon: Building2 }] },
-  seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace-এ পণ্য, স্টক ও ক্রেতার অর্ডার পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store }, { label: "আমার পণ্য", href: "/seller/products", icon: Package }, { label: "অর্ডার ম্যানেজমেন্ট", href: "/seller/orders", icon: ClipboardList }, { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }] },
+  seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace-এ বিক্রি শুরু করতে আবেদন করুন। অনুমোদনের পর পণ্য ও অর্ডার পরিচালনা করতে পারবেন।", links: [{ label: "Marketplace-এ বিক্রির আবেদন", href: "/sell-on-marketplace", icon: Store }, { label: "Plant Market-এ আবেদন", href: "/sell-on-plant-market", icon: Sprout }, { label: "পণ্য দেখুন", href: "/marketplace", icon: ShoppingCart }] },
   reseller: { bn: "রিসেলার", en: "Reseller", description: "আপনার রেফারেল ও বিক্রয় কার্যক্রম পরিচালনা করুন।", links: [{ label: "রিসেলার ড্যাশবোর্ড", href: "/reseller/dashboard", icon: TrendingUp }, { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }] },
   transport: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
-  transport_provider: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
   job_seeker: { bn: "চাকরিপ্রার্থী", en: "Job seeker", description: "কৃষি খাতের চাকরি খুঁজুন এবং নিজের প্রোফাইল প্রস্তুত করুন।", links: [{ label: "চাকরির সুযোগ", href: "/jobs", icon: Briefcase }, { label: "CV তৈরি করুন", href: "/jobs/cv-builder", icon: FileText }] },
   worker: { bn: "কৃষিশ্রমিক", en: "Agricultural worker", description: "কৃষি খাতে কাজের সুযোগ খুঁজুন।", links: [{ label: "চাকরির সুযোগ", href: "/jobs", icon: Sprout }] },
   employer: { bn: "নিয়োগদাতা", en: "Employer", description: "কৃষি খাতে কাজের সুযোগ প্রকাশ করুন ও কর্মী খুঁজুন।", links: [{ label: "চাকরির সুযোগ", href: "/jobs", icon: Megaphone }] },
@@ -24,30 +24,30 @@ const roleInfo: Record<Role, { bn: string; en: string; description: string; link
   expert: { bn: "কৃষিবিদ / বিশেষজ্ঞ", en: "Agriculture expert", description: "বিশেষজ্ঞ জ্ঞান ও কৃষি পরামর্শের জন্য প্রাসঙ্গিক টুল ব্যবহার করুন।", links: [{ label: "কৃষি জ্ঞান", href: "/learn", icon: BookOpen }, { label: "কৃষি আর্টিকেল", href: "/blog", icon: Newspaper }, { label: "ফসলের রোগ সহায়তা", href: "/crop-disease", icon: Microscope }] },
   agriculturist: { bn: "কৃষিবিদ", en: "Agriculturist", description: "কৃষি জ্ঞান ও পরামর্শের রিসোর্সে দ্রুত প্রবেশ করুন।", links: [{ label: "শেখার কেন্দ্র", href: "/learn", icon: BookOpen }, { label: "কৃষি আর্টিকেল", href: "/blog", icon: Newspaper }] },
   rooftop_gardener: { bn: "ছাদবাগানকারী", en: "Rooftop gardener", description: "আপনার ছাদবাগান, গাছ ও পরিচর্যার কাজ গুছিয়ে রাখুন।", links: [{ label: "আমার বাগান", href: "/garden", icon: Flower2 }, { label: "Green Exchange", href: "/green-exchange/board", icon: Sprout }] },
-  organization: { bn: "প্রতিষ্ঠান / কোম্পানি", en: "Organization / Company", description: "প্রতিষ্ঠানের কৃষি পণ্য, Marketplace তালিকা ও কার্যক্রম পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: Building2 }, { label: "আমার পণ্য", href: "/seller/products", icon: Package }, { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }, { label: "চাকরি", href: "/jobs", icon: Briefcase }] },
+  organization: { bn: "প্রতিষ্ঠান / কোম্পানি", en: "Organization / Company", description: "প্রতিষ্ঠানের জন্য বিক্রির আবেদন, পণ্য সংগ্রহ ও ব্যবসার সেবা খুঁজুন।", links: [{ label: "প্রতিষ্ঠানের বিক্রির আবেদন", href: "/become-a-seller", icon: Building2 }, { label: "পাইকারি অর্ডার", href: "/bulk-orders", icon: Package }, { label: "পণ্য দেখুন", href: "/marketplace", icon: ShoppingCart }] },
   admin: { bn: "অ্যাডমিন", en: "Administrator", description: "অনুমোদিত প্রশাসনিক কাজ ও প্ল্যাটফর্ম পরিচালনা।", links: [{ label: "অ্যাডমিন প্যানেল", href: "/admin", icon: ShieldCheck }, { label: "কৃষি কনটেন্ট", href: "/admin/articles", icon: BookOpen }] },
 };
 
-const rolePrimaryActions: Partial<Record<Role, { label: string; href: string }>> = {
-  farmer: { label: "আমার খামার খুলুন", href: "/farms" },
+const rolePrimaryActions: Record<AgrivaRole, { label: string; href: string }> = {
+  farmer: { label: "ফসল ও খামারের কাজ শুরু করুন", href: "/sell-harvest" },
   buyer: { label: "পণ্য খুঁজুন", href: "/marketplace" },
-  seller: { label: "ব্যবসার ড্যাশবোর্ড খুলুন", href: "/seller/dashboard" },
-  reseller: { label: "রিসেলার ড্যাশবোর্ড খুলুন", href: "/reseller/dashboard" },
+  seller: { label: "বিক্রেতা হিসেবে আবেদন করুন", href: "/become-a-seller" },
+  reseller: { label: "রিসেলার কাজ দেখুন", href: "/reseller/dashboard" },
   transport: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
-  transport_provider: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
   job_seeker: { label: "চাকরি খুঁজুন", href: "/jobs" },
   worker: { label: "কাজের সুযোগ দেখুন", href: "/jobs" },
-  employer: { label: "চাকরি পোস্টের জন্য শুরু করুন", href: "/jobs" },
+  employer: { label: "নিয়োগের সেবা দেখুন", href: "/jobs" },
   student: { label: "শেখা শুরু করুন", href: "/learn" },
   educator: { label: "শেখার কেন্দ্র খুলুন", href: "/learn" },
   expert: { label: "কৃষি জ্ঞান দেখুন", href: "/learn" },
   agriculturist: { label: "কৃষি জ্ঞান দেখুন", href: "/learn" },
-  rooftop_gardener: { label: "আমার গার্ডেন খুলুন", href: "/garden" },
-  organization: { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new" },
+  rooftop_gardener: { label: "আমার বাগান দেখুন", href: "/garden" },
+  organization: { label: "প্রতিষ্ঠান হিসেবে শুরু করুন", href: "/become-a-seller" },
   admin: { label: "অ্যাডমিন প্যানেল খুলুন", href: "/admin" },
 };
 
 const commonLinks: { label: string; href: string; icon: LucideIcon; description: string }[] = [
+  { label: "সব সেবা এক জায়গায়", href: "/services", icon: ClipboardList, description: "আপনার প্রয়োজন অনুযায়ী AGRIVA-র সব সেবা খুঁজুন" },
   { label: "AGRIVA AI", href: "/search", icon: Sparkles, description: "কৃষি বিষয়ে প্রশ্ন করুন" },
   { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart, description: "পণ্য ও কৃষি উপকরণ দেখুন" },
   { label: "আবহাওয়া", href: "/weather", icon: CloudSun, description: "কাজের আগে আবহাওয়া দেখুন" },
@@ -68,9 +68,14 @@ export default async function DashboardPage() {
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
-  const storedRoles = (memberships ?? []).map((item) => item.role).filter((role): role is Role => role in roleInfo);
-  const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
-  const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
+  const storedRoles = (memberships ?? [])
+    .map((item) => normalizeAgrivaRole(item.role))
+    .filter((role): role is AgrivaRole => role !== null);
+  const normalizedLegacyRole = normalizeAgrivaRole(profile?.role);
+  const legacyRole = normalizedLegacyRole && roleInfo[normalizedLegacyRole]
+    ? [normalizedLegacyRole]
+    : [];
+  const roles: AgrivaRole[] = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as AgrivaRole]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
 
   return (
@@ -109,17 +114,17 @@ export default async function DashboardPage() {
 
         <section className="mt-9">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><h2 className="text-xl font-black sm:text-2xl">আপনার নির্বাচিত ভূমিকা</h2><p className="mt-1 text-sm text-[#6a7b6e]">একই account-এ একাধিক ভূমিকা ব্যবহার করতে পারবেন।</p></div>
+            <div><h2 className="text-xl font-black sm:text-2xl">আপনার নির্বাচিত ভূমিকা</h2><p className="mt-1 text-sm text-[#6a7b6e]">একই account-এ একাধিক ভূমিকা ব্যবহার করতে পারবেন। ভূমিকা নির্বাচন মানেই পরিচয় যাচাই, অনুমোদন বা বিশেষ কাজের অনুমতি নয়।</p></div>
             <span className="rounded-full border border-[#dce6da] bg-white px-3 py-1.5 text-xs font-bold text-[#3c6b4e]">{roles.length}টি ভূমিকা</span>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {roleCards.map(({ role, info }) => {
-              const RoleIcon = role === "farmer" ? Wheat : role === "buyer" ? ShoppingCart : role === "seller" || role === "reseller" || role === "organization" ? Store : role === "transport_provider" || role === "transport" ? Truck : role === "job_seeker" || role === "worker" || role === "employer" ? Briefcase : role === "student" || role === "educator" ? GraduationCap : role === "rooftop_gardener" ? Flower2 : role === "admin" ? ShieldCheck : BookOpen;
+              const RoleIcon = role === "farmer" ? Wheat : role === "buyer" ? ShoppingCart : role === "seller" || role === "reseller" || role === "organization" ? Store : role === "transport" ? Truck : role === "job_seeker" || role === "worker" || role === "employer" ? Briefcase : role === "student" || role === "educator" ? GraduationCap : role === "rooftop_gardener" ? Flower2 : role === "admin" ? ShieldCheck : BookOpen;
               return (
               <article key={role} className="rounded-2xl border border-[#e1e9df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                <div className="flex items-start justify-between gap-3"><div><span className="inline-flex rounded-xl bg-[#edf5eb] px-3 py-2 text-lg"> <RoleIcon size={22} aria-hidden="true" /> </span><h3 className="mt-3 text-lg font-extrabold">{info.bn}</h3></div><span className="rounded-full bg-[#eaf4eb] px-2.5 py-1 text-xs font-bold text-[#26734d]">সক্রিয়</span></div>
+                <div className="flex items-start justify-between gap-3"><div><span className="inline-flex rounded-xl bg-[#edf5eb] px-3 py-2 text-lg"> <RoleIcon size={22} aria-hidden="true" /> </span><h3 className="mt-3 text-lg font-extrabold">{info.bn}</h3></div><span className="rounded-full bg-[#eaf4eb] px-2.5 py-1 text-xs font-bold text-[#26734d]">নির্বাচিত</span></div>
                 <p className="mt-2 min-h-12 text-sm leading-6 text-[#647568]">{info.description}</p>
-                {rolePrimaryActions[role] && <Link href={rolePrimaryActions[role]!.href} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#0b563e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">{rolePrimaryActions[role]!.label} <span className="ml-2" aria-hidden="true">→</span></Link>}
+                <Link href={rolePrimaryActions[role].href} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#0b563e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">{rolePrimaryActions[role].label} <span className="ml-2" aria-hidden="true">→</span></Link>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">{info.links.map((item) => <Link key={item.href + item.label} href={item.href} className="rounded-xl border border-[#e6ece3] bg-[#fbfcfa] px-3 py-3 text-sm font-bold transition hover:border-[#a8c9aa] hover:bg-[#f0f7ee]"><item.icon size={17} aria-hidden="true" className="inline-block align-middle" /> <span className="ml-1">{item.label}</span></Link>)}</div>
               </article>
               );
