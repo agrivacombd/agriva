@@ -38,7 +38,7 @@ async function authUser(label, selectedRoles) {
   const profile = await request("/rest/v1/profiles?on_conflict=id", {
     method: "POST", key: serviceKey, token: serviceKey,
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: { id, full_name: `CI ${label}`, role: selectedRoles.includes("buyer") ? "buyer" : "farmer", selected_roles: selectedRoles },
+    body: { id, full_name: `CI ${label}`, role: selectedRoles.includes("buyer") ? "buyer" : "farmer" },
   });
   assert.ok([201, 204].includes(profile.response.status), `Profile ${label} upsert failed: ${profile.raw}`);
   const signed = await request("/auth/v1/token?grant_type=password", {
