@@ -355,14 +355,25 @@ export default function SiteChrome() {
 
               {secondaryLinks.length > 0 && (
                 <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="mb-2 px-3 text-xs font-extrabold text-slate-500">আরও সেবা</p>
-                  <div className="grid gap-1">
-                    {secondaryLinks.map((link) => (
-                      <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700 hover:bg-slate-50")}>
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryOpen((open) => !open)}
+                    aria-expanded={secondaryOpen}
+                    aria-controls="agriva-mobile-secondary-navigation"
+                    className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-extrabold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                  >
+                    আরও সেবা
+                    <ChevronDown size={16} aria-hidden="true" className={secondaryOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+                  </button>
+                  {secondaryOpen && (
+                    <div id="agriva-mobile-secondary-navigation" className="grid gap-1 pt-1">
+                      {secondaryLinks.map((link) => (
+                        <Link key={link.href} href={link.href} onClick={() => { setMenuOpen(false); setSecondaryOpen(false); }} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700 hover:bg-slate-50")}>
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
