@@ -55,9 +55,14 @@ async function rpc(actor, permission) {
   return result.data;
 }
 
-const [owner, manager, catalog, orderManager, staff, accountant, outsider, buyer] = await Promise.all([
-  user("owner"), user("manager"), user("catalog"), user("order"), user("staff"), user("accountant"), user("outsider"), user("buyer"),
+const [owner, manager, catalog, orderManager, staff, accountant, outsider, buyer, personalSeller] = await Promise.all([
+  user("owner"), user("manager"), user("catalog"), user("order"), user("staff"), user("accountant"), user("outsider"), user("buyer"), user("personal-seller"),
 ]);
+const personalRole = await request(`/rest/v1/profiles?id=eq.${personalSeller.id}`, {
+  method: "PATCH", key: serviceKey, token: serviceKey,
+  headers: { Prefer: "return=minimal" }, body: { role: "farmer" },
+});
+assert.ok([200, 204].includes(personalRole.response.status), `Personal seller role seed failed: ${personalRole.raw}`);
 
 const org = await request("/rest/v1/organizations?select=id", {
   method: "POST", key: serviceKey, token: serviceKey,
@@ -119,6 +124,41 @@ const product = createdProduct.data[0];
 assert.equal(product.status, "draft", "organization product must remain a moderation draft");
 assert.equal(product.farmer_id, owner.id, "organization product owner must remain the verified owner");
 assert.equal(product.created_by, manager.id, "creator attribution must identify the staff member");
+
+// Legacy individual Farmer/Seller listings must remain usable without an organization.
+const personalProduct = await request("/rest/v1/products?select=id,status,farmer_id,organization_id,created_by", {
+  method: "POST", token: personalSeller.token,
+  headers: { Prefer: "return=representation" },
+  body: {
+    farmer_id: personalSeller.id, organization_id: null, created_by: personalSeller.id,
+    name: "Synthetic Personal Seller Product", slug: `synthetic-personal-${personalSeller.id.slice(0, 8)}`,
+    category: "Rice", category_slug: "seeds-and-grains", subcategory_slug: "rice",
+    price: 75, stock: 12, unit: "kg", description: "Personal seller regression fixture",
+    marketplace_channel: "marketplace", status: "draft",
+  },
+});
+assert.equal(personalProduct.response.status, 201, `Personal seller product create failed: ${personalProduct.raw}`);
+const personalProductRow = personalProduct.data[0];
+assert.equal(personalProductRow.farmer_id, personalSeller.id, "personal seller must retain own farmer_id");
+assert.equal(personalProductRow.organization_id, null, "personal seller product must remain unscoped to an organization");
+const personalUpdate = await request(`/rest/v1/products?id=eq.${personalProductRow.id}&select=id,name`, {
+  method: "PATCH", token: personalSeller.token,
+  headers: { Prefer: "return=representation" }, body: { name: "Synthetic Personal Seller Product Updated" },
+});
+assert.equal(personalUpdate.response.status, 200, `Personal seller product update failed: ${personalUpdate.raw}`);
+assert.equal(personalUpdate.data.length, 1, "personal seller must update their own product");
+const outsiderPersonalInsert = await request("/rest/v1/products", {
+  method: "POST", token: outsider.token,
+  headers: { Prefer: "return=representation" },
+  body: {
+    farmer_id: outsider.id, organization_id: null, created_by: outsider.id,
+    name: "Unauthorized Personal Product", slug: `unauthorized-personal-${outsider.id.slice(0, 8)}`,
+    category: "Rice", category_slug: "seeds-and-grains", subcategory_slug: "rice",
+    price: 75, stock: 12, unit: "kg", description: "Must be rejected",
+    marketplace_channel: "marketplace", status: "draft",
+  },
+});
+assert.ok(outsiderPersonalInsert.response.status >= 400, "unverified outsider must not create a personal Marketplace product");
 
 const staffInsert = await request("/rest/v1/products", {
   method: "POST", token: staff.token, body: productPayload(staff),
@@ -187,6 +227,21 @@ const finalOrder = await request(`/rest/v1/marketplace_orders?id=eq.${order.id}&
 });
 assert.equal(finalOrder.data[0].status, "processing", "prohibited cancellation must not mutate order state");
 
+const personalOrderSeed = await request("/rest/v1/marketplace_orders?select=id,organization_id", {
+  method: "POST", key: serviceKey, token: serviceKey,
+  headers: { Prefer: "return=representation" },
+  body: { buyer_id: buyer.id, farmer_id: personalSeller.id, product_id: personalProductRow.id, quantity: 1, status: "pending", payment_status: "pending" },
+});
+assert.equal(personalOrderSeed.response.status, 201, `Personal seller order seed failed: ${personalOrderSeed.raw}`);
+const personalOrder = personalOrderSeed.data[0];
+assert.equal(personalOrder.organization_id, null, "personal order must not be assigned to an organization");
+const personalVisibleOrder = await request(`/rest/v1/marketplace_orders?id=eq.${personalOrder.id}&select=id,status`, { token: personalSeller.token });
+assert.equal(personalVisibleOrder.data.length, 1, "personal seller must see own order");
+const personalProgress = await request("/rest/v1/rpc/set_marketplace_order_status", {
+  method: "POST", token: personalSeller.token, body: { p_order_id: personalOrder.id, p_status: "processing" },
+});
+assert.equal(personalProgress.response.status, 200, `Personal seller must advance own fulfillment: ${personalProgress.raw}`);
+
 console.log(JSON.stringify({
   status: "passed",
   checks: {
@@ -197,7 +252,7 @@ console.log(JSON.stringify({
     orderOrganizationSnapshotAndRls: "passed",
     orderFulfillmentAdvanceAndCancelDenial: "passed",
   },
-  syntheticUsers: 8,
+  syntheticUsers: 9,
   productId: product.id,
   orderId: order.id,
 }, null, 2));
