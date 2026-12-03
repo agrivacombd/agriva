@@ -51,23 +51,52 @@ export default function CheckoutButton({
   // Preserve the same request key after an uncertain network response so retry cannot create a second order.
   const directCheckoutIdempotencyKeyRef = useRef<string | null>(null);
   const directCheckoutStorageKey = `agriva:marketplace:buy-now:${productId}`;
-  const directCheckoutPayloadStorageKey = `${directCheckoutStorageKey}:payload`;
+  const directCheckoutFingerprintStorageKey = `${directCheckoutStorageKey}:fingerprint`;
   function resetDirectCheckoutIdempotencyKey() {
+    // Keep the persisted key/fingerprint until the next submit can compare the
+    // full request. If the buyer re-enters the same details after reload, reuse it.
+    directCheckoutIdempotencyKeyRef.current = null;
+  }
+  function clearDirectCheckoutIdempotencyKey() {
     directCheckoutIdempotencyKeyRef.current = null;
     try {
       window.sessionStorage.removeItem(directCheckoutStorageKey);
-      window.sessionStorage.removeItem(directCheckoutPayloadStorageKey);
+      window.sessionStorage.removeItem(directCheckoutFingerprintStorageKey);
     } catch {}
   }
-  function getDirectCheckoutIdempotencyKey() {
-    if (!directCheckoutIdempotencyKeyRef.current) {
-      let stored: string | null = null;
-      try { stored = window.sessionStorage.getItem(directCheckoutStorageKey); } catch {}
-      const key = stored || globalThis.crypto.randomUUID().replace(/[^A-Za-z0-9_-]/g, "");
-      directCheckoutIdempotencyKeyRef.current = key;
-      try { window.sessionStorage.setItem(directCheckoutStorageKey, key); } catch {}
+  async function getDirectCheckoutIdempotencyKey(requestSnapshot: unknown): Promise<string> {
+    const serialized = JSON.stringify(requestSnapshot);
+    let fingerprint: string;
+    try {
+      const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized));
+      fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+      let hash = 2166136261;
+      for (let index = 0; index < serialized.length; index++) {
+        hash ^= serialized.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      fingerprint = `fnv1a:${(hash >>> 0).toString(16)}`;
     }
-    return directCheckoutIdempotencyKeyRef.current as string;
+
+    let storedKey: string | null = null;
+    let storedFingerprint: string | null = null;
+    try {
+      storedKey = window.sessionStorage.getItem(directCheckoutStorageKey);
+      storedFingerprint = window.sessionStorage.getItem(directCheckoutFingerprintStorageKey);
+    } catch {}
+    if (storedKey && storedFingerprint === fingerprint) {
+      directCheckoutIdempotencyKeyRef.current = storedKey;
+      return storedKey;
+    }
+
+    const key = globalThis.crypto.randomUUID().replace(/[^A-Za-z0-9_-]/g, "");
+    directCheckoutIdempotencyKeyRef.current = key;
+    try {
+      window.sessionStorage.setItem(directCheckoutStorageKey, key);
+      window.sessionStorage.setItem(directCheckoutFingerprintStorageKey, fingerprint);
+    } catch {}
+    return key;
   }
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -81,37 +110,6 @@ export default function CheckoutButton({
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
   const [address, setAddress] = useState("");
-
-  // Restore the exact checkout request after a reload so an uncertain response
-  // can be retried with the same key and unchanged buyer details.
-  useEffect(() => {
-    try {
-      const storedKey = window.sessionStorage.getItem(directCheckoutStorageKey);
-      const storedPayload = window.sessionStorage.getItem(directCheckoutPayloadStorageKey);
-      if (!storedKey || !storedPayload) {
-        if (storedKey || storedPayload) resetDirectCheckoutIdempotencyKey();
-        return;
-      }
-      const saved = JSON.parse(storedPayload) as Record<string, unknown>;
-      const savedQuantity = Number(saved.quantity);
-      if (!Number.isSafeInteger(savedQuantity) || savedQuantity < 1 || savedQuantity > maxQuantity) {
-        resetDirectCheckoutIdempotencyKey();
-        return;
-      }
-      directCheckoutIdempotencyKeyRef.current = storedKey;
-      setQuantity(savedQuantity);
-      setCustomQuantityInput(String(savedQuantity));
-      setCustomQuantitySelected(!CHOICES.includes(savedQuantity));
-      setFullName(typeof saved.fullName === "string" ? saved.fullName : "");
-      setPhone(typeof saved.phone === "string" ? saved.phone : "");
-      setDistrict(typeof saved.district === "string" ? saved.district : "");
-      setUpazila(typeof saved.upazila === "string" ? saved.upazila : "");
-      setAddress(typeof saved.address === "string" ? saved.address : "");
-      setFormOpen(true);
-    } catch {
-      resetDirectCheckoutIdempotencyKey();
-    }
-  }, [directCheckoutStorageKey, directCheckoutPayloadStorageKey, maxQuantity]);
 
   const selectedDistrict = BANGLADESH_DISTRICTS.find(item => item.name === district);
   const availableUpazilas = selectedDistrict?.upazilas ?? [];
@@ -273,7 +271,6 @@ export default function CheckoutButton({
       // Ensure a verified regular or anonymous Supabase session exists before the server checkout request.
       // This lets guest buyers place COD orders without creating a permanent account.
       await resolveMarketplaceCartUser();
-      const idempotencyKey = getDirectCheckoutIdempotencyKey();
       const shippingAddress = {
         fullName: fullName.trim(),
         phone: normalizedPhone,
@@ -281,11 +278,9 @@ export default function CheckoutButton({
         upazila: upazila.trim(),
         address: address.trim(),
       };
-      try {
-        window.sessionStorage.setItem(directCheckoutPayloadStorageKey, JSON.stringify({
-          quantity, ...shippingAddress,
-        }));
-      } catch {}
+      const idempotencyKey = await getDirectCheckoutIdempotencyKey({
+        productId, unitPrice, quantity, shippingFee: delivery?.fee ?? 0, shippingAddress,
+      });
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -308,7 +303,7 @@ export default function CheckoutButton({
         setMessage("সার্ভার থেকে নিশ্চিত অর্ডার নম্বর পাওয়া যায়নি। একই অনুরোধের নিরাপদ retry চালু আছে; আবার চেষ্টা করুন।");
         return;
       }
-      resetDirectCheckoutIdempotencyKey();
+      clearDirectCheckoutIdempotencyKey();
       setOrderId(confirmedId);
       const orderTotal = Number(data.total);
       const shippingFee = Number(data.deliveryFee);
