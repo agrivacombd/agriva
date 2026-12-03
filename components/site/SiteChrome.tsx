@@ -281,6 +281,10 @@ export default function SiteChrome() {
               <button type="button" onClick={() => setMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={english ? "Close menu" : "মেনু বন্ধ করুন"}><X size={21} /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+              <Link href="/start" onClick={() => setMenuOpen(false)} className="mb-4 flex min-h-14 items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-950 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                <span><span className="block">সহজে শুরু করুন</span><span className="mt-0.5 block text-xs font-medium text-emerald-800">আপনার প্রয়োজন অনুযায়ী AGRIVA সেবা বেছে নিন</span></span>
+                <Sprout size={20} aria-hidden="true"/>
+              </Link>
               <div className="grid gap-1">
                 {primaryLinks.map((link) => (
                   <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-12 items-center justify-between rounded-xl px-3 py-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-800 hover:bg-slate-50")}>
