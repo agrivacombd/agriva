@@ -9,6 +9,8 @@ export type AnalyticsItem = {
 export type AnalyticsEventName =
   | "seller_product_submitted"
   | "marketplace_order_placed"
+  | "view_item"
+  | "begin_checkout"
   | "add_to_cart"
   | "sign_up"
   | "purchase"
@@ -57,7 +59,7 @@ export function trackAnalyticsEvent(
       safeParams[key] = value;
       continue;
     }
-    if (key !== "items" || eventName !== "purchase" || !Array.isArray(value)) continue;
+    if (key !== "items" || !["view_item", "add_to_cart", "begin_checkout", "purchase"].includes(eventName) || !Array.isArray(value)) continue;
 
     const items = value.flatMap((item) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return [];
