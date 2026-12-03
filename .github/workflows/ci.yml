@@ -192,6 +192,8 @@ jobs:
         run: npm run test:plant-market-public-read-rls
       - name: Plant Market secure guest checkout, API and RLS regression test
         run: npm run test:plant-market-guest-checkout
+      - name: Plant Market guest session concurrency and retry behavior
+        run: npm run test:plant-market-guest-session
       - name: Green Living schema, privacy, and SEO regression test
         run: npm run test:green-living-platform
       - name: Phase 1 SEO architecture regression test
