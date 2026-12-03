@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import PwaRegister from "./pwa-register";
 import SiteChrome from "@/components/site/SiteChrome";
 import ExperienceModeControl from "@/components/ux/ExperienceModeControl";
+import LastVisitedRouteTracker from "@/components/ux/LastVisitedRouteTracker";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import GrowthVerification from "@/components/analytics/GrowthVerification";
@@ -122,6 +123,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <PwaRegister />
         <SiteChrome />
         <ExperienceModeControl />
+        <LastVisitedRouteTracker />
         <div id="main-content" tabIndex={-1}>{children}</div>
       </body>
     </html>

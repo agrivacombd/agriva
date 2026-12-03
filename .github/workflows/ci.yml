@@ -47,6 +47,8 @@ jobs:
         run: npm run test:contextual-order-help
       - name: Role-based service directory and dashboard regression
         run: npm run test:role-service-directory
+      - name: Continue Where You Left Off privacy and route regression
+        run: npm run test:continue-where-left-off
       - name: Bulk order agricultural product autocomplete regression
         run: node scripts/smoke-bulk-crop-suggestions.mjs
       - name: Invalid Supabase refresh-token cookie regression test
