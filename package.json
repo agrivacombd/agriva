@@ -99,7 +99,15 @@
     "test:crop-disease-seo-aeo": "node scripts/smoke-crop-disease-seo-aeo.mjs",
     "test:english-calculator-seo": "node scripts/smoke-english-calculator-seo.mjs",
     "test:cms-faq-schema": "node scripts/smoke-cms-faq-schema.mjs",
-    "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs"
+    "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs",
+    "test:site-navigation": "node scripts/smoke-site-navigation.mjs",
+    "test:inclusive-experience-mode": "node scripts/smoke-inclusive-experience-mode.mjs",
+    "test:contextual-order-help": "node scripts/smoke-contextual-order-help.mjs",
+    "test:role-service-directory": "node scripts/smoke-role-service-directory.mjs",
+    "test:continue-where-left-off": "node scripts/smoke-continue-where-left-off.mjs",
+    "test:my-activity": "node scripts/smoke-my-activity.mjs",
+    "test:seller-onboarding-guidance": "node scripts/smoke-seller-onboarding-guidance.mjs",
+    "test:low-bandwidth-guidance": "node scripts/smoke-low-bandwidth-guidance.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

@@ -402,7 +402,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             <label className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-emerald-700 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-700/10">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 shrink-0 text-emerald-800"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
               <span className="sr-only">পণ্যের নাম লিখে খুঁজুন</span>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isPlantMarket ? "গাছ, চারা বা টবের নাম লিখুন..." : "পণ্যের নাম লিখুন — যেমন ধানের বীজ, জৈব সার..."} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 sm:text-base" />
+              <input type="search" inputMode="search" aria-label={isPlantMarket ? "গাছ, চারা বা টব খুঁজুন" : "কৃষিপণ্য খুঁজুন"} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isPlantMarket ? "গাছ, চারা বা টবের নাম লিখুন..." : "পণ্যের নাম লিখুন — যেমন ধানের বীজ, জৈব সার..."} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 sm:text-base" />
               {query && <button type="button" onClick={() => setQuery("")} className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-200" aria-label="সার্চ মুছুন">মুছুন</button>}
             </label>
             <div className="mt-3 flex flex-wrap items-center gap-2">

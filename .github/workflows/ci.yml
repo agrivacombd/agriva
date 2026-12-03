@@ -41,6 +41,22 @@ jobs:
         run: npm run lint -- --no-cache
       - name: TypeScript check
         run: npx tsc --noEmit
+      - name: Inclusive Easy and Advanced experience preference regression
+        run: npm run test:inclusive-experience-mode
+      - name: Contextual buyer order help regression
+        run: npm run test:contextual-order-help
+      - name: Role-based service directory and dashboard regression
+        run: npm run test:role-service-directory
+      - name: Bangla secondary navigation interaction regression
+        run: npm run test:site-navigation
+      - name: Continue Where You Left Off privacy and route regression
+        run: npm run test:continue-where-left-off
+      - name: My Activity role routing regression
+        run: npm run test:my-activity
+      - name: Easy seller onboarding guidance regression
+        run: npm run test:seller-onboarding-guidance
+      - name: Low-bandwidth connection guidance regression
+        run: npm run test:low-bandwidth-guidance
       - name: Bulk order agricultural product autocomplete regression
         run: node scripts/smoke-bulk-crop-suggestions.mjs
       - name: Invalid Supabase refresh-token cookie regression test

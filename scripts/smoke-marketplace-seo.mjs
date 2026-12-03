@@ -52,7 +52,7 @@ assert.match(searchLayout, /follow:\s*true/, "Internal search links should remai
 assert.doesNotMatch(robots, /"\/search"/, "Robots must allow crawlers to read the search page noindex directive");
 
 assert.match(rootLayout, /const requestHeaders = await headers\(\)/, "Root layout must read locale from request headers");
-assert.match(rootLayout, /<html lang=\{locale\}>/, "Document language must be server-rendered for each locale");
+assert.match(rootLayout, /<html lang=\{locale\}[^>]*>/, "Document language must be server-rendered for each locale");
 assert.match(proxy, /request\.headers\.set\("x-agriva-locale", locale\)/, "Next.js proxy must pass the route locale to the root layout");
 assert.match(proxy, /request\.nextUrl\.pathname === "\/en" \|\| request\.nextUrl\.pathname\.startsWith\("\/en\/"\)/, "Next.js proxy must identify English routes");
 assert.match(siteChrome, /document\.documentElement\.lang = english \? "en" : "bn"/, "Client-side route transitions must keep document language in sync");

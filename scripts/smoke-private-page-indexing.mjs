@@ -40,6 +40,9 @@ for (const path of ["app/about-us/page.tsx", "app/contact-us/page.tsx", "app/mar
   assert.doesNotMatch(title, /AGRIVA/i,
     `${path} should inherit AGRIVA once via the root title template`);
 }
-assert.match(read("app/orders/page.tsx"), /title:"My Orders"/,
-  "Orders route should not repeat the AGRIVA title template");
+const ordersPage = read("app/orders/page.tsx");
+assert.match(ordersPage, /title:"আমার অর্ডার"/,
+  "Orders route should use its current Bangla title without repeating the AGRIVA title template");
+assert.doesNotMatch(ordersPage, /title:"[^"]*AGRIVA/i,
+  "Orders route should inherit the brand once from the root title template");
 console.log("Public SEO title and private route indexing regression checks passed.");

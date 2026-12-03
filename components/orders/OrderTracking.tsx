@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
+import ContextHelp from "@/components/ux/ContextHelp";
 
 type Order = {
   id: string;
@@ -64,9 +65,9 @@ export default function OrderTracking() {
           total: Number(order.total_amount),
           status: order.status,
           date: new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" }),
-          reseller: order.attribution_code ? "Referral attributed" : "Direct order",
-          payment: order.payment_method === "cod" ? "Cash on Delivery" : "Online",
-          paymentStatus: String(order.payment_status || "pending"),
+          reseller: order.attribution_code ? "রেফারেল অর্ডার" : "সরাসরি অর্ডার",
+          payment: order.payment_method === "cod" ? "পণ্য পেয়ে টাকা দিন" : "অনলাইন পেমেন্ট",
+          paymentStatus: ({ pending: "অপেক্ষমাণ", paid: "পরিশোধিত", failed: "ব্যর্থ", refunded: "ফেরত", cancelled: "বাতিল" } as Record<string, string>)[String(order.payment_status || "pending").toLowerCase()] ?? String(order.payment_status || "অপেক্ষমাণ"),
         })));
       } catch {
         if (active) setNotice("অর্ডারের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।");
@@ -80,8 +81,33 @@ export default function OrderTracking() {
   return (
     <div className="mt-8">
       {paymentNotice && <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-950">{paymentNotice}</div>}
+      <ContextHelp title="অর্ডারের অবস্থা ও পেমেন্ট বুঝতে সাহায্য">
+        <p>অর্ডারের অবস্থা দিয়ে পণ্য প্রস্তুত, পাঠানো বা পৌঁছানোর ধাপ বোঝায়।</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><b>অপেক্ষমাণ:</b> অর্ডারটি প্রক্রিয়া শুরুর অপেক্ষায় আছে।</li>
+          <li><b>প্রসেসিং:</b> অর্ডার প্রস্তুত করা হচ্ছে।</li>
+          <li><b>পাঠানো হয়েছে:</b> পণ্য পাঠানোর ধাপে আছে।</li>
+          <li><b>ডেলিভারি হয়েছে:</b> পণ্য পৌঁছে দেওয়া হয়েছে।</li>
+        </ul>
+        <p>পেমেন্টের অবস্থা আলাদা। এখানে টাকা পরিশোধিত, অপেক্ষমাণ, ব্যর্থ বা ফেরত হয়েছে কি না দেখুন। শুধু অর্ডার সম্পন্ন দেখালেই পেমেন্ট নিশ্চিত ধরে নেবেন না।</p>
+        <Link href="/contact-us" className="inline-flex min-h-11 items-center font-bold text-sky-900 underline underline-offset-4">সমস্যা হলে সহায়তা নিন</Link>
+      </ContextHelp>
       {loading && <div role="status" className="rounded-3xl bg-white p-8 text-[#647468]">অর্ডারের তথ্য লোড হচ্ছে…</div>}
-      {notice && <div role="alert" className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}</div>}
+      {notice && <div role="alert" className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}<button type="button" onClick={() => window.location.reload()} className="ml-3 underline underline-offset-2">আবার চেষ্টা করুন</button></div>}
+      {!loading && !notice && orders.length > 0 && (
+        <section aria-label="অর্ডার খুঁজুন ও বাছাই করুন" className="mb-5 grid gap-3 rounded-2xl border border-emerald-950/10 bg-white p-4 sm:grid-cols-[1fr_12rem]">
+          <label className="grid gap-1 text-sm font-bold text-slate-700">
+            অর্ডার খুঁজুন
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="অর্ডার নম্বর বা পণ্যের নাম লিখুন" className="min-h-11 rounded-xl border border-slate-200 px-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15" />
+          </label>
+          <label className="grid gap-1 text-sm font-bold text-slate-700">
+            অর্ডারের অবস্থা
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15">
+              <option value="all">সব অর্ডার</option><option value="processing">প্রসেসিং</option><option value="shipped">পাঠানো হয়েছে</option><option value="delivered">ডেলিভারি হয়েছে</option><option value="completed">সম্পন্ন</option><option value="cancelled">বাতিল</option><option value="refunded">রিফান্ড</option><option value="pending">অপেক্ষমাণ</option>
+            </select>
+          </label>
+        </section>
+      )}
       {!loading && !notice && orders.length === 0 && (
         <div className="rounded-3xl bg-white p-8 text-[#647468]">
           এখনো কোনো অর্ডার পাওয়া যায়নি।
@@ -90,7 +116,7 @@ export default function OrderTracking() {
         </div>
       )}
       <div className="space-y-4">
-        {orders.map((order) => {
+        {filteredOrders.map((order) => {
           const terminal = order.status === "cancelled" || order.status === "refunded";
           const current = order.status === "completed" ? steps.length - 1 : Math.max(0, steps.indexOf(order.status as typeof steps[number]));
           return (
@@ -100,7 +126,7 @@ export default function OrderTracking() {
                   <p className="text-xs font-bold uppercase tracking-wider text-[#b58b28]">#{order.id.slice(0, 8)}</p>
                   <h2 className="mt-1 text-xl font-black">{order.items}</h2>
                   <p className="mt-1 text-sm text-[#647468]">{order.date} · ৳{order.total.toFixed(2)} · {order.reseller} · {order.payment}</p>
-                  <p className="mt-2 text-sm font-semibold">Payment status: <span className="capitalize">{order.paymentStatus}</span></p>
+                  <p className="mt-2 text-sm font-semibold">পেমেন্টের অবস্থা: <span>{order.paymentStatus}</span></p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${terminal ? "bg-rose-50 text-rose-800" : "bg-[#eef5ed]"}`}>{statusLabels[order.status] ?? order.status}</span>
               </div>
@@ -122,6 +148,13 @@ export default function OrderTracking() {
             </article>
           );
         })}
+        {!loading && !notice && orders.length > 0 && filteredOrders.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+            <p className="font-bold text-slate-800">এই খোঁজে কোনো অর্ডার পাওয়া যায়নি</p>
+            <p className="mt-2 text-sm text-slate-500">অর্ডার নম্বর বা পণ্যের নাম বদলে দেখুন, অথবা সব অর্ডার বেছে নিন।</p>
+            <button type="button" onClick={() => { setSearch(""); setStatusFilter("all"); }} className="mt-4 min-h-10 rounded-xl border border-emerald-800 px-4 py-2 text-sm font-bold text-emerald-900">সব অর্ডার দেখুন</button>
+          </div>
+        )}
       </div>
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" role="presentation" onClick={() => setSelected(null)}>
