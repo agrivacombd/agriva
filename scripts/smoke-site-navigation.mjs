@@ -28,4 +28,11 @@ for (const [href, label] of [...primary, ...secondary]) {
 }
 assert.equal(primary.length, 5, "Keep five primary Bangla navigation items");
 assert.equal(secondary.length, 5, "Keep all secondary Bangla services accessible");
+assert.match(navSource, /const \[secondaryOpen, setSecondaryOpen\] = useState\(false\)/, "Secondary menu must have explicit interactive state");
+assert.match(navSource, /aria-expanded=\{secondaryOpen\}/, "Secondary menu must expose its open state to assistive technology");
+assert.match(navSource, /aria-controls="agriva-secondary-navigation"/, "Secondary menu trigger must identify its dropdown");
+assert.match(navSource, /onClick=\{\(\) => setSecondaryOpen\(\(open\) => !open\)\}/, "Secondary menu must open and close on click");
+assert.match(navSource, /document\.addEventListener\("pointerdown", onPointerDown\)/, "Secondary menu must close when clicking outside");
+assert.match(navSource, /event\.key === "Escape"\) setSecondaryOpen\(false\)/, "Secondary menu must close with Escape");
+assert.match(navSource, /onClick=\{\(\) => setSecondaryOpen\(false\)\}/, "Selecting a secondary link must close the menu");
 console.log("AGRIVA site navigation smoke test passed.");
