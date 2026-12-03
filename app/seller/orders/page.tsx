@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
+import { findMarketplaceOrganizationWithAccess, hasPersonalMarketplaceSellerAccess } from "@/lib/authz/module-access";
 
 export const metadata = { title: "Seller Orders | AGRIVA", robots: { index: false, follow: false } };
 type SellerOrderStatus = "processing" | "shipped" | "delivered" | "completed";
@@ -31,14 +31,19 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams?
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login?next=/seller/orders");
-  const [access, teamAccess] = await Promise.all([
+  const [organizationAccess, personalSellerAccess, teamAccess] = await Promise.all([
     findMarketplaceOrganizationWithAccess("manage_orders"),
+    hasPersonalMarketplaceSellerAccess(user.id),
     findMarketplaceOrganizationWithAccess("manage_members"),
   ]);
-  if (!access.allowed) redirect("/account/verification?module=marketplace");
+  if (!organizationAccess.allowed && !personalSellerAccess) redirect("/account/verification?module=marketplace");
+  const orderFilters = [
+    ...(organizationAccess.allowed ? [`organization_id.eq.${organizationAccess.organizationId}`] : []),
+    ...(personalSellerAccess ? [`and(organization_id.is.null,farmer_id.eq.${user.id})`] : []),
+  ];
   const { data: orders, error } = await supabase.from("marketplace_orders")
     .select("id,checkout_id,total_amount,quantity,unit_price,status,payment_status,payment_method,created_at,shipping_address,products(name)")
-    .eq("organization_id", access.organizationId).order("created_at", { ascending: false }).limit(100);
+    .or(orderFilters.join(",")).order("created_at", { ascending: false }).limit(200);
   const counts = (orders ?? []).reduce<Record<string, number>>((acc, order) => { acc[order.status] = (acc[order.status] ?? 0) + 1; return acc; }, {});
   const labels: Record<string, string> = { pending: "নতুন অর্ডার", processing: "প্রসেসিং", shipped: "পাঠানো", delivered: "ডেলিভারি", completed: "সম্পন্ন", cancelled: "বাতিল", refunded: "রিফান্ড" };
 
