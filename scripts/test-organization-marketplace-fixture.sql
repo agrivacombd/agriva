@@ -14,6 +14,17 @@ ALTER TABLE public.profiles ALTER COLUMN role DROP DEFAULT;
 ALTER TABLE public.profiles ALTER COLUMN role TYPE public.user_role USING role::text::public.user_role;
 ALTER TABLE public.profiles ALTER COLUMN role SET DEFAULT 'user'::public.user_role;
 
+-- The module-access foundation has the organization core; add the same
+-- verification fields present in production before applying Marketplace scope.
+ALTER TABLE public.organizations
+  ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'pending',
+  ADD COLUMN IF NOT EXISTS organization_type text,
+  ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE public.organization_members
+  ADD COLUMN IF NOT EXISTS member_role text NOT NULL DEFAULT 'staff',
+  ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active',
+  ADD COLUMN IF NOT EXISTS invited_by uuid;
+
 ALTER TABLE public.products ALTER COLUMN status DROP DEFAULT;
 ALTER TABLE public.products ALTER COLUMN status TYPE public.product_status USING status::text::public.product_status;
 ALTER TABLE public.products ALTER COLUMN status SET DEFAULT 'active'::public.product_status;
