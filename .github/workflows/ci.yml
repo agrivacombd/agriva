@@ -355,9 +355,6 @@ jobs:
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
 
-      - name: Run authenticated Organization Marketplace role and data-scope integration
-        run: node scripts/test-organization-marketplace-supabase.mjs
-
       - name: Install ephemeral Playwright browser tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1 axe-core@4.10.3
@@ -478,6 +475,9 @@ jobs:
           node -e "const p=require('./package.json'); const l=require('./package-lock.json'); console.log(JSON.stringify({packageName:p.name,lockName:l.name,lockfileVersion:l.lockfileVersion}))"
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
+
+      - name: Run authenticated Organization Marketplace role and data-scope integration
+        run: node scripts/test-organization-marketplace-supabase.mjs
 
       - name: Install ephemeral Playwright browser tooling
         run: |
