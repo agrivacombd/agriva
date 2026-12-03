@@ -21,6 +21,11 @@ for (const label of ["আমি কৃষক", "আমি ক্রেতা", "
   assert.ok(services.includes(label), "service directory must include the persona " + label);
 }
 assert.match(services, /action="\/search"/, "directory should reuse the existing search route");
+assert.match(services, /createSupabaseServerClient/, "signed-in users may see role-aware Smart Start");
+assert.match(services, /user_role_memberships/, "Smart Start must use existing role membership records");
+assert.match(services, /normalizeAgrivaRole\(item\.role\)/, "Smart Start must normalize legacy role aliases");
+assert.match(services, /roleStartActions: Record<AgrivaRole/, "Smart Start must map every canonical role to an existing safe entry route");
+assert.match(services, /optional personalization fails/, "directory must remain public if personalization fails");
 assert.match(services, /কোনো সেবা ব্যবহার করতে আলাদা অনুমোদন লাগলে/, "directory must disclose separate approval requirements");
 assert.match(dashboard, /normalizeAgrivaRole\(item\.role\)/, "dashboard must normalize legacy role aliases");
 assert.match(dashboard, /নির্বাচিত<\/span>/, "dashboard must not imply selected role means active permission");
