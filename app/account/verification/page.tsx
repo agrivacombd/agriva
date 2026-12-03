@@ -361,7 +361,7 @@ export default function IdentityVerificationPage() {
   const plantNurseryFields = module === "plant_market" && sellerCategory === "nursery_owner";
 
   return (
-    <main className="min-h-screen bg-[#f5f8f2] text-[#173b2d]">
+    <main className="min-h-screen min-w-0 max-w-full overflow-x-clip bg-[#f5f8f2] text-[#173b2d]">
       <header className="border-b border-[#e1e9df] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <BrandLogo href="/dashboard" imageClassName="h-10 w-40"/>
@@ -369,12 +369,12 @@ export default function IdentityVerificationPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+      <section className="mx-auto w-full min-w-0 max-w-4xl overflow-x-clip px-4 py-8 sm:py-12">
         <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#52705d]">
           <ArrowLeft size={16}/> ড্যাশবোর্ডে ফিরুন
         </Link>
 
-        <div className="mt-6 rounded-[2rem] border border-[#e1e9df] bg-white p-5 shadow-sm sm:p-9">
+        <div className="mt-6 w-full min-w-0 max-w-full rounded-[2rem] border border-[#e1e9df] bg-white p-4 shadow-sm sm:p-9">
           <div className="flex items-center gap-3">
             <span className="rounded-2xl bg-[#eaf4eb] p-3 text-[#126b4f]"><ShieldCheck size={25}/></span>
             <div>
@@ -461,7 +461,7 @@ export default function IdentityVerificationPage() {
                       <label className="block text-sm font-semibold">যোগাযোগকারীর নাম <span className="text-rose-600">*</span>
                         <input name="contactName" required maxLength={120} autoComplete="name" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
-                      <div className="block text-sm font-semibold">
+                      <div className="block min-w-0 text-sm font-semibold">
                         <label htmlFor="seller-contact-phone">মোবাইল নম্বর <span className="text-rose-600">*</span></label>
                         <input id="seller-contact-phone" name="contactPhone" type="tel" required maxLength={30} value={contactPhone}
                           onChange={(event) => {
@@ -471,7 +471,7 @@ export default function IdentityVerificationPage() {
                             setPhoneOtp("");
                           }}
                           placeholder="01XXXXXXXXX" autoComplete="tel" className="mt-2 w-full rounded-xl border p-3"/>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
                           {phoneVerified ? (
                             <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700"><ShieldCheck size={15}/> ফোন নম্বর যাচাই সম্পন্ন</span>
                           ) : (
@@ -640,7 +640,7 @@ export default function IdentityVerificationPage() {
                   </label>
 
                   {(!phoneVerified || files.length === 0 || (identityDocumentType === "nid" && (!files.some((item) => item.type === "nid_front") || !files.some((item) => item.type === "nid_back"))) || (identityDocumentType !== "nid" && !files.some((item) => item.type === "alternate_identity"))) && (
-                    <section id="seller-phone-verification-required" aria-live="polite" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                    <section id="seller-phone-verification-required" aria-live="polite" className="w-full min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
                       <p className="font-bold">আবেদন জমা হচ্ছে না কেন?</p>
                       <p className="mt-1 text-xs text-amber-900">নিচের অসম্পূর্ণ বিষয়গুলো ঠিক করলেই পরবর্তী ধাপে যেতে পারবেন:</p>
                       <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -652,12 +652,12 @@ export default function IdentityVerificationPage() {
                       </ul>
                     </section>
                   )}
-                  <button type="submit" disabled={busy} aria-describedby={!phoneVerified ? "seller-phone-verification-required" : undefined}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
+                  <button type="submit" disabled={busy || !phoneVerified} aria-describedby={!phoneVerified ? "seller-phone-verification-required" : undefined}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600">
                     {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
-                    {busy ? "আবেদন জমা হচ্ছে…" : phoneVerified ? "আবেদন জমা দিন" : "মোবাইল OTP যাচাই করে আবেদন জমা দিন"}
+                    {busy ? "আবেদন জমা হচ্ছে…" : phoneVerified ? "আবেদন জমা দিন" : "আগে মোবাইল OTP যাচাই করুন"}
                   </button>
-                  <p className="text-center text-xs text-[#7a897e]">Admin review শেষ না হওয়া পর্যন্ত seller access সক্রিয় হবে না।</p>
+                  <p className="text-center text-xs leading-5 text-[#7a897e]">{phoneVerified ? "আবেদন জমা দেওয়ার পর Admin review সম্পন্ন হলে seller access সক্রিয় হবে।" : "উপরের মোবাইল নম্বর অংশে OTP পাঠিয়ে Verify সম্পন্ন হলে আবেদন জমা দেওয়ার বাটন সক্রিয় হবে।"}</p>
                 </form>
               )}
             </>
