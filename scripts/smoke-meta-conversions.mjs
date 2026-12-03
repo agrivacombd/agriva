@@ -22,6 +22,6 @@ assert.match(direct, /trackMetaEvent\("Purchase"/, "Direct COD success must emit
 assert.match(cart, /trackMetaEvent\("Purchase"/, "Cart COD success must emit Purchase");
 assert.match(direct, /const confirmedId = String\(data\.orderId \|\| ""\)/, "Direct COD must normalize the server-confirmed order ID");
 assert.match(direct, /if \(confirmedId && Number\.isFinite\(orderTotal\)\)/, "Direct COD must require a saved order and finite total");
-assert.match(cart, /if \(confirmedOrderId && Number\.isFinite\(Number\(result\.total\)\)\)/, "Cart COD must require a saved order");
+assert.match(cart, /if \(confirmedOrderId && !result\.idempotentReplay && Number\.isFinite\(Number\(result\.total\)\)\)/, "Cart COD must require a new saved order and suppress replay Purchase events");
 assert.doesNotMatch(helper, /params\.phone|params\.email|params\.name|params\.address/, "Do not pass PII into Meta events");
 console.log("Meta conversions static regression checks passed.");
