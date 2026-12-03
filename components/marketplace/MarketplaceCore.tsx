@@ -479,6 +479,14 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             </div>
             <p aria-live="polite" className="shrink-0 text-xs font-bold text-slate-500">{new Intl.NumberFormat("bn-BD").format(visible.length)}টি পণ্য</p>
           </div>
+          {hasActiveFilters && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50/70 px-3 py-2.5">
+            <span className="text-[11px] font-bold text-emerald-950">চালু ফিল্টার:</span>
+            {query.trim() && <button type="button" onClick={() => setQuery("")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">খোঁজ: {query} <span aria-hidden="true">×</span></button>}
+            {category !== "all" && <button type="button" onClick={() => setCategory("all")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">{selectedCategory?.name || "ক্যাটাগরি"} <span aria-hidden="true">×</span></button>}
+            {inStockOnly && <button type="button" onClick={() => setInStockOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">শুধু স্টকে আছে <span aria-hidden="true">×</span></button>}
+            {wishlistOnly && <button type="button" onClick={() => setWishlistOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">সংরক্ষিত পণ্য <span aria-hidden="true">×</span></button>}
+            <button type="button" onClick={() => { setQuery(""); setCategory("all"); setInStockOnly(false); setWishlistOnly(false); }} className="ml-auto min-h-8 px-2 text-[11px] font-extrabold text-emerald-900 underline underline-offset-2">সব মুছুন</button>
+          </div>}
 
           {cartError && (
             <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">

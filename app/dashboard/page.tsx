@@ -31,7 +31,7 @@ const roleInfo: Record<Role, { bn: string; en: string; description: string; link
 const rolePrimaryActions: Partial<Record<Role, { label: string; href: string }>> = {
   farmer: { label: "আমার খামার খুলুন", href: "/farms" },
   buyer: { label: "পণ্য খুঁজুন", href: "/marketplace" },
-  seller: { label: "প্রথম পণ্য যোগ করুন", href: "/seller/products/new" },
+  seller: { label: "ব্যবসার ড্যাশবোর্ড খুলুন", href: "/seller/dashboard" },
   reseller: { label: "রিসেলার ড্যাশবোর্ড খুলুন", href: "/reseller/dashboard" },
   transport: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
   transport_provider: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
