@@ -284,12 +284,15 @@ export default function SiteChrome() {
         </div>
 
         <div className="mx-auto hidden max-w-7xl items-center gap-1 px-3 pb-2 sm:px-6 lg:px-8 xl:flex">
+          <div className="flex min-w-0 flex-1 items-center gap-0.5">
           <nav aria-label={english ? "Main navigation" : "প্রধান নেভিগেশন"} className="agriva-nav-scroll flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
             {primaryLinks.map((link) => (
               <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold leading-5 transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
                 {link.label}
               </Link>
             ))}
+
+          </nav>
 
             {secondaryLinks.length > 0 && (
               <div className="relative shrink-0" ref={secondaryMenuRef}>
@@ -319,7 +322,7 @@ export default function SiteChrome() {
                 )}
               </div>
             )}
-          </nav>
+        </div>
         </div>
 
         {pathname !== "/" && (
