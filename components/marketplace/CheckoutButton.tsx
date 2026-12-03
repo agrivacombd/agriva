@@ -52,7 +52,7 @@ export default function CheckoutButton({
   const directCheckoutIdempotencyKeyRef = useRef<string | null>(null);
   const directCheckoutStorageKey = `agriva:marketplace:buy-now:${productId}`;
   function resetDirectCheckoutIdempotencyKey() {
-    resetDirectCheckoutIdempotencyKey();
+    directCheckoutIdempotencyKeyRef.current = null;
     try { window.sessionStorage.removeItem(directCheckoutStorageKey); } catch {}
   }
   function getDirectCheckoutIdempotencyKey() {
