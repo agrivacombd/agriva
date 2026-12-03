@@ -410,7 +410,14 @@ export default function IdentityVerificationPage() {
                   এই module-এর জন্য আবেদন জমা আছে অথবা অনুমোদিত। Rejected হলে Admin-এর review note অনুযায়ী সংশোধন করে পুনরায় আবেদন করতে পারবেন।
                 </p>
               ) : (
-                <form onSubmit={submit} className="mt-7 space-y-6">
+                <form onSubmit={submit} onInvalidCapture={(event) => {
+                  const field = event.target as HTMLInputElement;
+                  const fieldLabel = field.labels?.[0]?.innerText?.replace(/\*/g, "").trim() || field.name || "একটি বাধ্যতামূলক তথ্য";
+                  setError(true);
+                  setMessage(field.validity.valueMissing
+                    ? fieldLabel + " পূরণ করা হয়নি। এই তথ্যটি পূরণ করে আবার চেষ্টা করুন।"
+                    : fieldLabel + " তথ্যটি সঠিক নয়। ইনপুটটি ঠিক করে আবার চেষ্টা করুন।");
+                }} className="mt-7 space-y-6">
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">01 · Seller profile</p>
                     <h2 className="mt-1 text-lg font-black">আপনি কী ধরনের বিক্রেতা?</h2>
@@ -609,10 +616,18 @@ export default function IdentityVerificationPage() {
                     <span>আমি নিশ্চিত করছি যে দেওয়া তথ্য সঠিক, পণ্যের উৎস সম্পর্কে সত্য তথ্য দিয়েছি এবং AGRIVA-এর seller ও marketplace policies মেনে চলব। <span className="text-rose-600">*</span></span>
                   </label>
 
-                  {!phoneVerified && (
-                    <p id="seller-phone-verification-required" role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
-                      আবেদন জমা দিতে আগে উপরের মোবাইল নম্বরে <b>SMS OTP পাঠান</b> এবং ৬ ডিজিটের কোড দিয়ে Verify করুন। OTP যাচাই ছাড়া আবেদন জমা হবে না।
-                    </p>
+                  {(!phoneVerified || files.length === 0 || (identityDocumentType === "nid" && (!files.some((item) => item.type === "nid_front") || !files.some((item) => item.type === "nid_back"))) || (identityDocumentType !== "nid" && !files.some((item) => item.type === "alternate_identity"))) && (
+                    <section id="seller-phone-verification-required" aria-live="polite" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                      <p className="font-bold">আবেদন জমা হচ্ছে না কেন?</p>
+                      <p className="mt-1 text-xs text-amber-900">নিচের অসম্পূর্ণ বিষয়গুলো ঠিক করলেই পরবর্তী ধাপে যেতে পারবেন:</p>
+                      <ul className="mt-2 list-disc space-y-1 pl-5">
+                        {!phoneVerified && <li><b>মোবাইল নম্বর যাচাই হয়নি:</b> SMS OTP পাঠিয়ে ৬ ডিজিটের কোড Verify করুন।</li>}
+                        {files.length === 0 && <li><b>কোনো পরিচয়/সহায়ক নথি আপলোড হয়নি:</b> প্রয়োজনীয় ডকুমেন্ট নির্বাচন করুন।</li>}
+                        {identityDocumentType === "nid" && !files.some((item) => item.type === "nid_front") && <li><b>NID-এর সামনের অংশ নেই:</b> সামনের পাশের ছবি আলাদাভাবে আপলোড করুন।</li>}
+                        {identityDocumentType === "nid" && !files.some((item) => item.type === "nid_back") && <li><b>NID-এর পেছনের অংশ নেই:</b> পেছনের পাশের ছবি আলাদাভাবে আপলোড করুন।</li>}
+                        {identityDocumentType !== "nid" && !files.some((item) => item.type === "alternate_identity") && <li><b>বিকল্প পরিচয়পত্র নেই:</b> পরিচয়পত্রের পরিষ্কার ছবি বা PDF আপলোড করুন।</li>}
+                      </ul>
+                    </section>
                   )}
                   <button type="submit" disabled={busy} aria-describedby={!phoneVerified ? "seller-phone-verification-required" : undefined}
                     className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
