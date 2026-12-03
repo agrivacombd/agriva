@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
+import ContextHelp from "@/components/ux/ContextHelp";
 
 type Order = {
   id: string;
@@ -80,6 +81,17 @@ export default function OrderTracking() {
   return (
     <div className="mt-8">
       {paymentNotice && <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-950">{paymentNotice}</div>}
+      <ContextHelp title="অর্ডারের অবস্থা ও পেমেন্ট বুঝতে সাহায্য">
+        <p>অর্ডারের অবস্থা দিয়ে পণ্য প্রস্তুত, পাঠানো বা পৌঁছানোর ধাপ বোঝায়।</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><b>অপেক্ষমাণ:</b> অর্ডারটি প্রক্রিয়া শুরুর অপেক্ষায় আছে।</li>
+          <li><b>প্রসেসিং:</b> অর্ডার প্রস্তুত করা হচ্ছে।</li>
+          <li><b>পাঠানো হয়েছে:</b> পণ্য পাঠানোর ধাপে আছে।</li>
+          <li><b>ডেলিভারি হয়েছে:</b> পণ্য পৌঁছে দেওয়া হয়েছে।</li>
+        </ul>
+        <p>পেমেন্টের অবস্থা আলাদা। এখানে টাকা পরিশোধিত, অপেক্ষমাণ, ব্যর্থ বা ফেরত হয়েছে কি না দেখুন। শুধু অর্ডার সম্পন্ন দেখালেই পেমেন্ট নিশ্চিত ধরে নেবেন না।</p>
+        <Link href="/contact-us" className="inline-flex min-h-11 items-center font-bold text-sky-900 underline underline-offset-4">সমস্যা হলে সহায়তা নিন</Link>
+      </ContextHelp>
       {loading && <div role="status" className="rounded-3xl bg-white p-8 text-[#647468]">অর্ডারের তথ্য লোড হচ্ছে…</div>}
       {notice && <div role="alert" className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}<button type="button" onClick={() => window.location.reload()} className="ml-3 underline underline-offset-2">আবার চেষ্টা করুন</button></div>}
       {!loading && !notice && orders.length > 0 && (
