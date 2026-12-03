@@ -27,6 +27,10 @@ for (const role of ["farmer", "buyer", "transport", "job_seeker", "employer", "s
   assert.match(dashboard, new RegExp("\\b" + role + "\\b"), "dashboard should support " + role);
 }
 assert.match(dashboard, /\bseller\b/, "legacy Marketplace sellers remain represented in the dashboard");
+assert.match(dashboard, /from\("bulk_wholesalers"\)\.select\("status"\)/, "dashboard must load the separate wholesaler verification capability");
+assert.match(dashboard, /wholesalerAccess\?\.status === "verified"/, "only verified wholesalers should receive the wholesaler workspace");
+assert.match(dashboard, /href: "\/wholesaler\/requests"/, "verified wholesalers need an RFQ workspace entry");
+assert.match(dashboard, /href: "\/wholesaler\/orders"/, "verified wholesalers need an awarded-orders workspace entry");
 assert.doesNotMatch(signup, /id: "seller"/, "Marketplace seller access must require a separate verified application");
 assert.doesNotMatch(signup, /id: "plant_seller"/, "Plant Market seller access must require a separate verified application");
 assert.doesNotMatch(signup, /id: "admin"/, "admin must not be a self-service signup option");

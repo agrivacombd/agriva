@@ -7,12 +7,13 @@ import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
 
-type Role = "farmer" | "buyer" | "seller" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
+type Role = "farmer" | "buyer" | "seller" | "wholesaler" | "reseller" | "transport" | "transport_provider" | "job_seeker" | "worker" | "employer" | "student" | "educator" | "expert" | "agriculturist" | "rooftop_gardener" | "organization" | "admin";
 
 const roleInfo: Record<Role, { bn: string; en: string; description: string; links: { label: string; href: string; icon: LucideIcon }[] }> = {
   farmer: { bn: "কৃষক", en: "Farmer", description: "খামার, ফসল, ক্রেতার চাহিদা ও অর্ডার এক জায়গায় পরিচালনা করুন।", links: [{ label: "কৃষক ড্যাশবোর্ড", href: "/dashboard/farmer", icon: Wheat }, { label: "আমার খামার", href: "/farms", icon: Building2 }, { label: "ফসল বিক্রি করুন", href: "/sell-harvest", icon: ShoppingBasket }, { label: "ক্রেতার চাহিদা", href: "/buyer-demands", icon: ClipboardList }, { label: "ফসলের রোগ শনাক্ত", href: "/crop-disease", icon: Microscope }, { label: "আবহাওয়া", href: "/weather", icon: CloudSun }] },
   buyer: { bn: "ক্রেতা", en: "Buyer", description: "কৃষিপণ্য খুঁজুন, অর্ডার ট্র্যাক করুন এবং bulk demand প্রকাশ করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }, { label: "আমার কার্ট", href: "/cart", icon: ShoppingBasket }, { label: "আমার অর্ডার", href: "/orders", icon: Package }, { label: "ক্রেতার চাহিদা ও RFQ", href: "/buyer-demands", icon: ClipboardList }, { label: "পাইকারি অর্ডার", href: "/bulk-orders", icon: Building2 }] },
   seller: { bn: "ব্যবসায়ী / কোম্পানি / ডিলার", en: "Business / Company / Dealer", description: "Marketplace-এ পণ্য, স্টক ও ক্রেতার অর্ডার পরিচালনা করুন।", links: [{ label: "মার্কেটপ্লেস", href: "/marketplace", icon: Store }, { label: "আমার পণ্য", href: "/seller/products", icon: Package }, { label: "অর্ডার ম্যানেজমেন্ট", href: "/seller/orders", icon: ClipboardList }, { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new", icon: Plus }] },
+  wholesaler: { bn: "পাইকার / Wholesaler", en: "Verified Wholesaler", description: "যাচাইকৃত পাইকার হিসেবে bulk RFQ, কোটেশন ও নির্বাচিত অর্ডার পরিচালনা করুন।", links: [{ label: "কোটেশন ও RFQ", href: "/wholesaler/requests", icon: ClipboardList }, { label: "নির্বাচিত অর্ডার", href: "/wholesaler/orders", icon: Package }, { label: "কৃষকের ফসল", href: "/sell-harvest", icon: Wheat }] },
   reseller: { bn: "রিসেলার", en: "Reseller", description: "আপনার রেফারেল ও বিক্রয় কার্যক্রম পরিচালনা করুন।", links: [{ label: "রিসেলার ড্যাশবোর্ড", href: "/reseller/dashboard", icon: TrendingUp }, { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart }] },
   transport: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
   transport_provider: { bn: "পরিবহন সেবাদাতা", en: "Transport provider", description: "কৃষিপণ্য পরিবহনের সুযোগ ও বুকিং পরিচালনা করুন।", links: [{ label: "পরিবহন বুকিং", href: "/transport", icon: Truck }] },
@@ -43,15 +44,18 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, { data: wholesalerAccess }] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+    // Verification is a separate capability; never trust a self-selected profile role.
+    supabase.from("bulk_wholesalers").select("status").eq("user_id", user.id).maybeSingle(),
   ]);
 
   const name = profile?.full_name?.trim() || user.email?.split("@")[0] || "AGRIVA User";
   const storedRoles = (memberships ?? []).map((item) => item.role).filter((role): role is Role => role in roleInfo);
   const legacyRole = profile?.role && profile.role in roleInfo ? [profile.role as Role] : [];
-  const roles = Array.from(new Set(storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role]));
+  const baseRoles = storedRoles.length ? storedRoles : legacyRole.length ? legacyRole : ["farmer" as Role];
+  const roles = Array.from(new Set([...baseRoles, ...(wholesalerAccess?.status === "verified" ? ["wholesaler" as Role] : [])]));
   const roleCards = roles.map((role) => ({ role, info: roleInfo[role] }));
 
   return (
@@ -95,7 +99,7 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {roleCards.map(({ role, info }) => {
-              const RoleIcon = role === "farmer" ? Wheat : role === "buyer" ? ShoppingCart : role === "seller" || role === "reseller" || role === "organization" ? Store : role === "transport_provider" || role === "transport" ? Truck : role === "job_seeker" || role === "worker" || role === "employer" ? Briefcase : role === "student" || role === "educator" ? GraduationCap : role === "rooftop_gardener" ? Flower2 : role === "admin" ? ShieldCheck : BookOpen;
+              const RoleIcon = role === "farmer" ? Wheat : role === "buyer" ? ShoppingCart : role === "seller" || role === "reseller" || role === "organization" || role === "wholesaler" ? Store : role === "transport_provider" || role === "transport" ? Truck : role === "job_seeker" || role === "worker" || role === "employer" ? Briefcase : role === "student" || role === "educator" ? GraduationCap : role === "rooftop_gardener" ? Flower2 : role === "admin" ? ShieldCheck : BookOpen;
               return (
               <article key={role} className="rounded-2xl border border-[#e1e9df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex items-start justify-between gap-3"><div><span className="inline-flex rounded-xl bg-[#edf5eb] px-3 py-2 text-lg"> <RoleIcon size={22} aria-hidden="true" /> </span><h3 className="mt-3 text-lg font-extrabold">{info.bn}</h3></div><span className="rounded-full bg-[#eaf4eb] px-2.5 py-1 text-xs font-bold text-[#26734d]">সক্রিয়</span></div>
