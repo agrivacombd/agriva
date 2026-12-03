@@ -30,7 +30,7 @@ export default async function MyBulkOrders({searchParams}:{searchParams:Promise<
  }
  return <main className="min-h-screen bg-[#f7f9f5] px-4 py-10 text-[#17351f]"><div className="mx-auto max-w-5xl">
   <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm font-bold text-emerald-700">AGRIVA • MY BULK ORDERS</p><h1 className="mt-1 text-3xl font-black">আমার কাস্টম অর্ডার</h1><p className="mt-2 text-sm text-slate-600">আগের অনুরোধ থেকে নতুন চাহিদা তৈরি করুন। পুরোনো অফার ও ইতিহাস অপরিবর্তিত থাকবে।</p></div>
-  <Link href="/custom-order" className="rounded-xl bg-emerald-800 px-5 py-3 font-semibold text-white">+ নতুন অনুরোধ</Link></div>
+  <div className="flex flex-wrap gap-2"><Link href="/account/documents" className="rounded-xl border border-emerald-800 px-4 py-3 text-sm font-bold text-emerald-900">Invoice ও PO</Link><Link href="/custom-order" className="rounded-xl bg-emerald-800 px-5 py-3 font-semibold text-white">+ নতুন অনুরোধ</Link></div></div>
   {p.created==="1"&&<p role="status" className="mt-6 rounded-xl bg-emerald-100 p-4">নতুন অনুরোধ জমা হয়েছে। অ্যাডমিন যাচাই করবেন।</p>}
   {error?<p role="alert" className="mt-7 rounded-xl bg-red-50 p-4 text-red-800">অর্ডারের তালিকা পাওয়া যায়নি। ডাটাবেস মাইগ্রেশন ও অ্যাক্সেস পরীক্ষা করুন।</p>:
    !data?.length?<div className="mt-8 rounded-2xl bg-white p-8 text-center shadow-sm"><p>এখনো কোনো Bulk Order Request নেই।</p><Link className="mt-3 inline-block font-bold text-emerald-700 underline" href="/custom-order">প্রথম অনুরোধ তৈরি করুন</Link></div>:
