@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
+import { notifyMarketplaceCartSellers } from "@/lib/sms/seller-order-notification";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -115,7 +116,10 @@ export async function POST(request: NextRequest) {
   }
   if (!checkout.idempotentReplay) {
     const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
-    await sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate);
+    await Promise.allSettled([
+      sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate),
+      notifyMarketplaceCartSellers(checkout.orderIds),
+    ]);
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,
