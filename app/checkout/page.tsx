@@ -203,6 +203,15 @@ export default function Checkout() {
       return;
     }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: subtotal, content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits });
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: subtotal,
+      shipping: delivery?.fee,
+      items: items.map(item => ({
+        item_id: item.product_id, item_name: item.name, price: item.unit_price,
+        quantity: item.quantity, item_category: "marketplace",
+      })),
+    });
     setBusy(true);
     setMessage("");
     if (!idempotencyKeyRef.current) idempotencyKeyRef.current = crypto.randomUUID();
