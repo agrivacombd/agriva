@@ -68,3 +68,26 @@ Never infer verification from `user_role_memberships` or `profiles.selected_role
 - Which admin role(s) should receive `payouts.approve` separately from `payouts.complete`?
 
 No database schema, RLS, role grant, production data, or deployment change is made by this document.
+
+
+## Existing workspace implementation observations (source inspection)
+
+| Workspace | What the current page already reads/shows | Gaps before a trustworthy workspace summary |
+|---|---|---|
+| Farmer | `FarmerDashboard` reads the signed-in user's farm, products, diary and marketplace orders; it has retry/error handling and explains order value is not payout | Does not yet show a dedicated farmer identity verification state; farm data is not a substitute for verified farmer identity. Confirm whether that state is required for each farmer action |
+| Marketplace seller | `/seller/products` calls `findMarketplaceOrganizationWithAccess("read")`; this checks verified organization and scoped module grant before reading the user's products | Page currently redirects to generic verification page when access is absent; surface application state, organization name and exact read/create grant status without weakening the server gate |
+| Plant Market seller | Product/order pages require `gardener_profiles.verification_status="verified"` and `plant_market.read`; list own products/orders and show product/order states | Need a common workspace summary for profile fields, application review note and grant state; never conflate gardener verification with Marketplace seller verification |
+| Reseller | Main reseller component reads active products, own commissions and own referral links; it calls `create_reseller_link` directly | Workspace route guard checks only legacy `profiles.role='reseller'`; referral RPC/API still need migration-chain reconciliation. A separate Earnings page currently renders hard-coded sample commissions and click/order counters; this is not a real ledger and must be replaced or retired before users rely on it |
+| Transport | `TransportBooking` reads own partner profile, bookings, quotes and booking contacts subject to RLS; partner object contains `verification_status` | Make customer and provider modes explicit; show partner verification state and distinguish allowed actions (apply while pending vs quote only when verified). Do not infer admin review permission from a role card |
+| Rooftop gardener | `/garden` currently allows any authenticated user and the GardenClient stores personal garden records | This personal garden feature is not the same as verified Plant Market seller access. Show those as separate profile/service states |
+| Employer / job seeker | Public Jobs page reads published posts; job-post action creates a pending post owned by the authenticated user. Job application action binds candidate to current user | Employer identity/grant state is not currently required to submit a pending job post; do not show “verified employer” unless a separate application/grant says so |
+| Buyer | Marketplace, cart, order and demand pages are linked from dashboard | Need current-user order/demand counts and explicit loading/empty/error states; do not display counts until the relevant owner-filtered queries succeed |
+| Admin | Admin routes have both legacy profile-role checks and delegated capability checks | Only show individual admin workspaces after server-side capability checks; no blanket Admin dashboard access based solely on selected role |
+
+### Implementation decisions for this phase
+
+- Dashboard and Profile role *catalogues* now derive from `lib/auth/roles.ts`; the registry is still presentation and selection metadata, not authorization.
+- Profile role editing is derived from `SELF_SERVICE_ROLES`. Managed roles (reseller, worker, expert, educator, organization, admin) remain outside that picker and are not removed by the role-update RPC.
+- The legacy profile primary role `reseller` is mapped to the `seller` self-service picker option only through a named compatibility helper, preserving the existing UI behavior. Reseller membership remains a separate canonical role.
+- Workspace identity/verification panels should be added domain-by-domain, reusing the existing server-side checks and current-user-owned records. Do not create a generic “verified” field or generic role-profile JSON.
+- The first workspace to upgrade should be Marketplace Seller, because the server helper already returns a verified organization with scoped module access; next Plant Market, Transport, Farmer, Reseller, Employer, Buyer and learning workspaces.
