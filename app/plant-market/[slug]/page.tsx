@@ -46,7 +46,7 @@ export default async function PlantMarketProductPage({params}:Props){
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
-    <main className="min-h-screen bg-[#f6f8f3] px-3 py-5 text-[#17351f] sm:px-6 sm:py-8">
+    <main className="min-h-screen bg-[#f8fafc] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
@@ -55,10 +55,10 @@ export default async function PlantMarketProductPage({params}:Props){
           <Link href="/">AGRIVA</Link><span className="text-slate-400">/</span><Link href="/plant-market">Plant Market</Link><span className="text-slate-400">/</span><span className="text-slate-500">{product.name}</span>
         </nav>
 
-        <article className="mt-4 overflow-hidden rounded-[28px] border border-emerald-950/10 bg-white shadow-sm">
+        <article className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="grid lg:grid-cols-[1.05fr_.95fr]">
-            <div className="relative flex min-h-[320px] items-center justify-center bg-gradient-to-br from-[#edf5e8] via-[#f7faf4] to-[#e1efdc] p-4 sm:min-h-[520px] sm:p-8">
-              <div className="absolute left-4 top-4 rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-xs font-bold text-emerald-900 shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />Plant Market</div>
+            <div className="relative flex min-h-[320px] items-center justify-center bg-slate-50 p-4 sm:min-h-[520px] sm:p-8">
+              <div className="absolute left-4 top-4 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />Plant Market</div>
               {product.image_url ? <OptimizedImage src={product.image_url} alt={product.image_alt||product.name} className="max-h-[520px] w-full object-contain drop-shadow-sm"/> : <Sprout size={88} strokeWidth={1.3} aria-hidden="true" className="text-emerald-600" />}
             </div>
             <div className="p-5 sm:p-8 lg:p-10">
@@ -77,7 +77,7 @@ export default async function PlantMarketProductPage({params}:Props){
               <div className="mt-6 grid grid-cols-2 gap-2.5">
                 {specs.slice(0,4).map(([label,value,Icon])=><div key={label} className="rounded-2xl border border-emerald-100 bg-[#f7faf5] p-3"><div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800"><Icon size={15} aria-hidden="true" />{label}</div><div className="mt-1.5 text-sm font-semibold text-slate-700">{value}</div></div>)}
               </div>
-              <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <h2 className="font-extrabold text-emerald-950">কেনার আগে নিশ্চিন্ত থাকুন</h2>
                 <div className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
                   <p className="flex items-center gap-2"><ShoppingCart size={16} aria-hidden="true" />Checkout-এ অর্ডার ও মোট মূল্য যাচাই</p>
