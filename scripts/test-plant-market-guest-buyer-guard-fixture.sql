@@ -15,6 +15,7 @@ create table if not exists public.profiles (
   role text not null default 'user',
   full_name text
 );
+drop policy if exists ci_admin_content_drafts_read on public.content_drafts;
 alter table public.profiles add column if not exists selected_roles text[];
 alter table public.profiles alter column role drop default;
 alter table public.profiles alter column role type public.user_role
@@ -23,6 +24,11 @@ alter table public.profiles alter column role set default 'user'::public.user_ro
 update public.profiles set selected_roles=array['buyer']::text[] where selected_roles is null;
 alter table public.profiles alter column selected_roles set default array['buyer']::text[];
 alter table public.profiles alter column selected_roles set not null;
+
+create policy ci_admin_content_drafts_read on public.content_drafts
+  for select to authenticated using (exists (
+    select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'
+  ));
 
 create table if not exists public.plant_market_checkouts (
   id uuid primary key default gen_random_uuid(),
