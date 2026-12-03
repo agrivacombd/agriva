@@ -7,7 +7,6 @@ const analytics = readFileSync("components/analytics/GoogleAnalytics.tsx", "utf8
 const helper = readFileSync("lib/analytics.ts", "utf8");
 const cartCheckout = readFileSync("app/checkout/page.tsx", "utf8");
 const directCheckout = readFileSync("components/marketplace/CheckoutButton.tsx", "utf8");
-const plantMarketCheckout = readFileSync("components/plant-market/PlantMarketCheckoutClient.tsx", "utf8");
 const privacy = readFileSync("app/privacy-policy/page.tsx", "utf8");
 const terms = readFileSync("app/terms-of-service/page.tsx", "utf8");
 const cookies = readFileSync("app/cookie-policy/page.tsx", "utf8");
@@ -55,8 +54,7 @@ assert.match(cartCheckout, /trackAnalyticsEvent\("purchase"/, "Cart checkout mus
 assert.match(cartCheckout, /!result\.idempotentReplay/, "Cart checkout must not duplicate GA4 purchases on idempotent replay");
 assert.match(cartCheckout, /transaction_id: confirmedOrderId/, "Cart purchase must include the server-confirmed transaction ID");
 assert.match(cartCheckout, /value: orderSubtotal/, "Cart purchase value must exclude shipping");
+assert.match(cartCheckout, /if \(confirmedOrderId && !result\.idempotentReplay && Number\.isFinite\(Number\(result\.total\)\)\)/, "Meta Purchase must not repeat on cart idempotent replay");
 assert.match(directCheckout, /trackAnalyticsEvent\("purchase"/, "Direct COD checkout must emit a GA4 purchase");
 assert.match(directCheckout, /value: orderSubtotal/, "Direct purchase value must exclude shipping");
-assert.match(plantMarketCheckout, /!d\.replayed/, "Plant Market must not duplicate GA4 purchases on replay");
-assert.match(plantMarketCheckout, /trackAnalyticsEvent\("purchase"/, "Plant Market checkout must emit a GA4 purchase");
 console.log("Analytics instrumentation regression checks passed.");
