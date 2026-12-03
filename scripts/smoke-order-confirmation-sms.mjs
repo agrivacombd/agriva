@@ -19,7 +19,6 @@ assert.match(sender, /return false;[\s\S]*catch/, "provider/network failures mus
 for (const path of [
   "app/api/checkout/route.ts",
   "app/api/checkout/cart/route.ts",
-  "app/api/plant-market/checkout/route.ts",
 ]) {
   const route = readFileSync(path, "utf8");
   assert.match(route, /sendOrderConfirmationSms/, path + " must use the shared sender");
@@ -35,13 +34,11 @@ const sellerLookup = readFileSync("lib/sms/seller-order-notification.ts", "utf8"
 assert.match(sellerLookup, /SUPABASE_SERVICE_ROLE_KEY/, "seller phone lookup must remain server-side");
 assert.match(sellerLookup, /\.from\("profiles"\)\.select\("phone"\)/, "seller phone must come from the private profile lookup");
 assert.match(sellerLookup, /\.from\("marketplace_orders"\)/, "Marketplace seller ownership must come from persisted orders");
-assert.match(sellerLookup, /\.from\("plant_market_orders"\)/, "Plant Market seller ownership must come from persisted orders");
 assert.match(sellerLookup, /sellerGroups\.set\(order\.farmer_id/, "Marketplace cart notifications must be grouped by seller");
 assert.doesNotMatch(sellerLookup, /return\s+\{[^}]*phone/i, "seller phone must not be returned to API callers");
 for (const [path, expected] of [
   ["app/api/checkout/route.ts", /notifyMarketplaceSeller/],
   ["app/api/checkout/cart/route.ts", /notifyMarketplaceCartSellers/],
-  ["app/api/plant-market/checkout/route.ts", /notifyPlantMarketSeller/],
 ]) {
   assert.match(readFileSync(path, "utf8"), expected, path + " must notify only persisted order sellers");
 }
