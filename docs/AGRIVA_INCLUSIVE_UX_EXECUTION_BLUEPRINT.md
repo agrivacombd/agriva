@@ -257,3 +257,30 @@ A phase is complete only when:
 - If a UX change causes regression, revert the UI commit or disable the presentation feature; do not attempt an emergency database or permission rewrite.
 - Preview and automated tests are not a substitute for authenticated field usability testing with rural users.
 - No production merge or deployment is included in this blueprint.
+
+
+## Notification Center — implementation readiness gate
+
+### Current-state audit
+- The repository currently contains an **admin-only** order notification experience in `components/admin/shell/OrderNotificationBell.tsx`.
+- Its feed is `/api/admin/recent-orders`, protected by the existing `orders.read` admin capability. It is not a customer, seller, farmer, transport-provider or job-seeker notification API.
+- The current admin bell polls the admin feed and stores its seen cursor in that browser profile. This must not be repurposed for non-admin users.
+- No general user notification inbox route, recipient-scoped notification event table, or cross-module user notification producer was found in the current route/source inventory.
+
+### UX target
+- One "আমার আপডেট" inbox for order status, seller application review/correction, transport quotes/bookings, buyer-demand responses and job application updates.
+- Each item must identify the affected service and link to the existing authoritative record page.
+- Read/unread, category filters, clear empty/error states and optional browser alerts.
+- Bangla-first, short messages, low-bandwidth polling with backoff, and no blocking modal.
+
+### Backend/security gate before implementation
+This feature requires an explicit additive backend scope and security review before code is written:
+1. Define event producers and a stable event catalogue per existing module; never infer an event from a UI-only status.
+2. Use a recipient-scoped event model with immutable event identity, recipient user ID, event type, entity reference, created time, read time and deduplication key.
+3. Server-side service-role producers only; end users must never write arbitrary notification events.
+4. RLS must allow a user to read/update only their own read state; admins must use existing capability checks and must not gain cross-user access through the inbox.
+5. Notification text must avoid NID, phone, address, payment credentials, private evidence URLs or other sensitive payloads. Deep links must re-check the existing record authorization.
+6. Define retention, duplicate suppression, delivery retry/backoff, browser-permission opt-in and offline behavior before adding push or polling.
+7. Test every event producer, recipient isolation, RLS, deep-link access and no-duplicate behavior against local Supabase.
+
+**Do not build a mock inbox or reuse the admin endpoint for ordinary users.** Until the additive event model is separately approved, the UX-only substitute is the role-aware My Activity hub, which links to existing authoritative record pages without inventing notification data.
