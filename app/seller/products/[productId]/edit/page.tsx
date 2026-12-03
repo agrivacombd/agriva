@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
+import { findMarketplaceOrganizationWithAccess, hasPersonalMarketplaceSellerAccess } from "@/lib/authz/module-access";
 import SellerProductEditForm from "@/components/seller/SellerProductEditForm";
 
 export const metadata: Metadata = {
@@ -22,14 +22,21 @@ export default async function EditSellerProductPage({
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login?next=/seller/products");
 
-  const access = await findMarketplaceOrganizationWithAccess("update");
-  if (!access.allowed) redirect("/seller/products?notice=edit_forbidden");
+  const [organizationAccess, personalSellerAccess] = await Promise.all([
+    findMarketplaceOrganizationWithAccess("update"),
+    hasPersonalMarketplaceSellerAccess(user.id),
+  ]);
+  if (!organizationAccess.allowed && !personalSellerAccess) redirect("/seller/products?notice=edit_forbidden");
 
+  const ownershipFilters = [
+    ...(organizationAccess.allowed ? [`organization_id.eq.${organizationAccess.organizationId}`] : []),
+    ...(personalSellerAccess ? [`and(organization_id.is.null,farmer_id.eq.${user.id})`] : []),
+  ];
   const { data: product, error } = await supabase.from("products")
     .select("id,name,slug,category_slug,subcategory_slug,price,stock,unit,description,seo_title,seo_description,focus_keyword,seo_keywords,status")
     .eq("id", productId)
-    .eq("organization_id", access.organizationId)
     .eq("marketplace_channel", "marketplace")
+    .or(ownershipFilters.join(","))
     .maybeSingle();
 
   if (error) redirect("/seller/products?notice=load_failed");
@@ -42,7 +49,7 @@ export default async function EditSellerProductPage({
         <header className="mt-5 rounded-2xl bg-[#123b27] p-6 text-white">
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-100">AGRIVA Organization Catalogue</p>
           <h1 className="mt-2 text-3xl font-black">পণ্যের তথ্য সম্পাদনা</h1>
-          <p className="mt-2 text-sm text-emerald-50/90">শুধু এই প্রতিষ্ঠানের অনুমোদিত catalog manager বা manager সম্পাদনা করতে পারবেন।</p>
+          <p className="mt-2 text-sm text-emerald-50/90">নিজের পণ্য অথবা প্রতিষ্ঠানের অনুমোদিত catalog manager বা manager হিসেবে আপনার অনুমোদিত পণ্য সম্পাদনা করুন।</p>
         </header>
         <SellerProductEditForm product={product} />
       </div>
