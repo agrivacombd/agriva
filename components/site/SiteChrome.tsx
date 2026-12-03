@@ -211,6 +211,9 @@ export default function SiteChrome() {
   const primaryLinks = english ? enPrimaryLinks : bnPrimaryLinks;
   return (
     <>
+      <a href="#main-content" className="sr-only fixed left-3 top-3 z-[100] rounded-xl bg-emerald-900 px-4 py-3 text-sm font-bold text-white shadow-lg focus:not-sr-only focus:outline-none focus:ring-4 focus:ring-emerald-300">
+        {english ? "Skip to main content" : "মূল কনটেন্টে যান"}
+      </a>
       <div aria-hidden="true" className="fixed left-0 top-0 z-[80] h-1 bg-emerald-600 transition-[width] duration-100" style={{ width: progress + "%" }} />
       <header className="sticky top-0 z-[70] border-b border-emerald-100/80 bg-white/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90">
         <div className="mx-auto flex min-h-16 max-w-7xl min-w-0 items-center gap-1.5 px-3 min-[380px]:gap-2 min-[380px]:px-4 sm:min-h-[68px] sm:gap-5 sm:px-6 lg:px-8">
@@ -253,13 +256,27 @@ export default function SiteChrome() {
         </div>
 
         <div className="mx-auto hidden max-w-7xl items-center gap-1 px-3 pb-2 sm:px-6 lg:px-8 xl:flex">
-          <nav aria-label={english ? "Main navigation" : "প্রধান নেভিগেশন"} className="flex min-w-0 flex-1 items-center gap-0.5">
-            {primaryLinks.map((link) => (
+          <nav aria-label={english ? "Main navigation" : "প্রধান নেভিগেশন"} className="agriva-nav-scroll flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+            {primaryLinks.slice(0, english ? primaryLinks.length : 6).map((link) => (
               <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold leading-5 transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
                 {link.label}
               </Link>
             ))}
 
+            {!english && primaryLinks.length > 6 && (
+              <details className="relative shrink-0">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                  আরও সেবা <ChevronDown size={15} aria-hidden="true" />
+                </summary>
+                <div className="absolute right-0 top-full z-20 mt-2 grid min-w-52 gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  {primaryLinks.slice(6).map((link) => (
+                    <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"rounded-xl px-3 py-2.5 text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-900 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            )}
           </nav>
         </div>
 
@@ -281,7 +298,8 @@ export default function SiteChrome() {
               <button type="button" onClick={() => setMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={english ? "Close menu" : "মেনু বন্ধ করুন"}><X size={21} /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-              <div className="grid gap-1">
+                            <p className="mb-3 px-1 text-xs leading-5 text-slate-500">{english ? "Choose a service to get started." : "আপনার প্রয়োজন অনুযায়ী সেবা বেছে নিন। সব সেবা এখানেই পাবেন।"}</p>
+<div className="grid gap-1">
                 {primaryLinks.map((link) => (
                   <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-12 items-center justify-between rounded-xl px-3 py-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-800 hover:bg-slate-50")}>
                     <span>{link.label}</span>
