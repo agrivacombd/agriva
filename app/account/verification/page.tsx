@@ -610,7 +610,7 @@ export default function IdentityVerificationPage() {
                   </label>
 
                   {!phoneVerified && (
-                    <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+                    <p id="seller-phone-verification-required" role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
                       আবেদন জমা দিতে আগে উপরের মোবাইল নম্বরে <b>SMS OTP পাঠান</b> এবং ৬ ডিজিটের কোড দিয়ে Verify করুন। OTP যাচাই ছাড়া আবেদন জমা হবে না।
                     </p>
                   )}
