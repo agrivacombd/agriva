@@ -58,20 +58,22 @@ export async function PATCH(
     return NextResponse.json({ error: "পণ্যের নাম, slug, ক্যাটাগরি, একক, মূল্য ও স্টক যাচাই করুন।" }, { status: 400 });
   }
 
-  let ownershipQuery = supabase.from("products")
+  const ownershipFilters = [
+    ...(organizationAccess.allowed ? [`organization_id.eq.${organizationAccess.organizationId}`] : []),
+    ...(personalSellerAccess ? [`and(organization_id.is.null,farmer_id.eq.${user.id})`] : []),
+  ];
+  const { data: existing, error: lookupError } = await supabase.from("products")
     .select("id")
     .eq("id", productId)
-    .eq("marketplace_channel", "marketplace");
-  ownershipQuery = organizationAccess.allowed
-    ? ownershipQuery.eq("organization_id", organizationAccess.organizationId)
-    : ownershipQuery.eq("farmer_id", user.id).is("organization_id", null);
-  const { data: existing, error: lookupError } = await ownershipQuery.maybeSingle();
+    .eq("marketplace_channel", "marketplace")
+    .or(ownershipFilters.join(","))
+    .maybeSingle();
   if (lookupError) {
     return NextResponse.json({ error: "পণ্যের অনুমতি যাচাই করা যায়নি।" }, { status: 503 });
   }
   if (!existing) return NextResponse.json({ error: "পণ্য পাওয়া যায়নি।" }, { status: 404 });
 
-  let updateQuery = supabase.from("products")
+  const { data, error } = await supabase.from("products")
     .update({
       name,
       slug,
@@ -87,11 +89,9 @@ export async function PATCH(
       focus_keyword: focusKeyword || null,
       seo_keywords: relatedKeywords,
     })
-    .eq("id", productId);
-  updateQuery = organizationAccess.allowed
-    ? updateQuery.eq("organization_id", organizationAccess.organizationId)
-    : updateQuery.eq("farmer_id", user.id).is("organization_id", null);
-  const { data, error } = await updateQuery
+    .eq("id", productId)
+    .eq("marketplace_channel", "marketplace")
+    .or(ownershipFilters.join(","))
     .select("id,name,slug,category,category_slug,subcategory_slug,price,stock,unit,status")
     .single();
 
