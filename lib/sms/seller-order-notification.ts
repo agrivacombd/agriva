@@ -74,24 +74,3 @@ export async function notifyMarketplaceCartSellers(orderIds: unknown) {
     if (profile?.phone) await sendSellerOrderSms(profile.phone, group.orderId, group.total, group.lines.join(", "));
   }
 }
-
-export async function notifyPlantMarketSeller(orderId: string) {
-  const supabase = createServiceClient();
-  if (!supabase) return;
-  const { data: order, error } = await supabase
-    .from("plant_market_orders")
-    .select("id,seller_id,total_amount")
-    .eq("id", orderId)
-    .maybeSingle();
-  if (error || !order?.seller_id) {
-    console.error("[sms] Plant Market seller notification lookup failed", { code: error?.code ?? "missing_order" });
-    return;
-  }
-  const [{ data: profile }, { data: items }] = await Promise.all([
-    supabase.from("profiles").select("phone").eq("id", order.seller_id).maybeSingle(),
-    supabase.from("plant_market_order_items").select("product_name,quantity").eq("order_id", order.id),
-  ]);
-  if (!profile?.phone) return;
-  const summary = (items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join(", ");
-  await sendSellerOrderSms(profile.phone, order.id, Number(order.total_amount), summary || "Plant Market order");
-}
