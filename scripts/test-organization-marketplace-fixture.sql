@@ -68,6 +68,9 @@ CREATE TABLE IF NOT EXISTS public.user_role_memberships (
 ALTER TABLE public.user_role_memberships ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.user_role_memberships TO authenticated, service_role;
 GRANT ALL ON public.user_role_memberships TO service_role;
+DROP POLICY IF EXISTS ci_user_role_memberships_self_read ON public.user_role_memberships;
+CREATE POLICY ci_user_role_memberships_self_read ON public.user_role_memberships
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
 
 CREATE OR REPLACE FUNCTION public.has_platform_admin_access()
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
