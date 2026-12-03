@@ -14,6 +14,7 @@ const farmerPage = readFileSync("app/farmer/products/new/page.tsx", "utf8");
 const dashboard = readFileSync("app/dashboard/page.tsx", "utf8");
 const migration = readFileSync("supabase/migrations/20261029120000_separate_seller_marketplace_from_harvest.sql", "utf8");
 const permissionMigration = readFileSync("supabase/migrations/20261102161650_separate_marketplace_and_plant_market.sql", "utf8");
+const organizationMigration = readFileSync("supabase/migrations/20261129140000_organization_marketplace_scoped_access.sql", "utf8");
 
 assert.match(form, /createSupabaseBrowserClient/, "seller form must use the cookie-aware Supabase browser client");
 assert.match(form, /storage\.from\("product-images"\)\.upload/, "seller form must upload product images to Storage");
@@ -52,7 +53,7 @@ assert.match(migration, /DROP POLICY IF EXISTS "products_farmer_insert"/, "migra
 assert.match(permissionMigration, /products_marketplace_only_channel_check/, "Marketplace product table must reject Plant Market channel records");
 assert.match(permissionMigration, /products_module_access_insert_guard/, "Marketplace product insert RLS must preserve organization-scoped module access");
 assert.match(permissionMigration, /public\.has_module_access\('marketplace'/, "Marketplace product RLS must use the existing module grant");
-assert.match(permissionMigration, /organization_id IS NULL[\s\S]*?farmer_id = \(SELECT auth\.uid\(\)\)[\s\S]*?user_role_memberships/, "restrictive insert policy must preserve verified personal Farmer/Seller accounts");
+assert.match(organizationMigration, /organization_id IS NULL[\s\S]*?farmer_id = \(SELECT auth\.uid\(\)\)[\s\S]*?user_role_memberships/, "restrictive insert policy must preserve verified personal Farmer/Seller accounts");
 assert.match(migration, /DROP POLICY IF EXISTS "Farmers can upload own product images"/, "migration must replace farmer-only product image uploads");
 assert.match(migration, /storage\.foldername\(name\)/, "Storage policy must restrict uploads to the user's folder");
 
