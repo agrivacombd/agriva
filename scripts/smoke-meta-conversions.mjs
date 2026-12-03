@@ -12,8 +12,8 @@ const productTracker = read("components/marketplace/ProductClickTracker.tsx");
 const productDetail = read("app/marketplace/[productId]/page.tsx");
 assert.match(productTracker, /trackMetaEvent\("ViewContent"/, "Marketplace product details must emit consent-gated Meta ViewContent");
 assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Marketplace product details must emit consent-gated GA4 view_item");
-assert.match(metaPixel, /const isAdminPath = pathname === "\/admin"/, "Meta Pixel must exclude admin traffic");
-assert.match(metaPixel, /!pathname \|\| isAdminPath/, "Meta PageView must not fire on admin routes");
+assert.match(pixel, /const isAdminPath = pathname === "\/admin"/, "Meta Pixel must exclude admin traffic");
+assert.match(pixel, /!pathname \|\| isAdminPath/, "Meta PageView must not fire on admin routes");
 assert.match(productDetail, /productName=\{product\.name\}/, "Product view events must carry product name without customer data");
 const cart = read("app/checkout/page.tsx");
 
