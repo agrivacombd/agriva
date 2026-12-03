@@ -30,7 +30,6 @@ const bnPrimaryLinks = [
 
 const bnSecondaryLinks = [
   { href: "/services", label: "সব সেবা" },
-  { href: "/services", label: "সব সেবা" },
   { href: "/farms", label: "আমার খামার" },
   { href: "/plant-market", label: "গাছ ও বাগান" },
   { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
