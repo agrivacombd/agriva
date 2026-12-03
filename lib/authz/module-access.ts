@@ -102,3 +102,17 @@ export async function findMarketplaceOrganizationWithAccess(
   }
   return { allowed: false, reason: unavailable ? "authorization_unavailable" : "forbidden" };
 }
+
+/** Legacy individual Farmer/Seller listings remain supported without an organization. */
+export async function hasPersonalMarketplaceSellerAccess(userId: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const [profileResult, membershipsResult] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", userId).maybeSingle(),
+    supabase.from("user_role_memberships").select("role").eq("user_id", userId),
+  ]);
+  if (profileResult.error || membershipsResult.error) return false;
+  if (profileResult.data?.role === "farmer") return true;
+  return (membershipsResult.data ?? []).some((membership) =>
+    ["farmer", "seller", "organization"].includes(membership.role)
+  );
+}
