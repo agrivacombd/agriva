@@ -24,7 +24,8 @@ assert.doesNotMatch(form, /রিসেলার কমিশন \(%\)/, "seller
 assert.match(route, /findMarketplaceOrganizationWithAccess/, "product API must verify existing Marketplace module access");
 assert.match(moduleAccess, /from\("organizations"\)/, "Marketplace module helper must resolve a verified organization scope");
 assert.match(moduleAccess, /\.eq\("status", "verified"\)/, "Marketplace module helper must reject unverified organizations");
-assert.match(moduleAccess, /checkModuleAccess\("marketplace", permission/, "Marketplace module helper must verify the requested permission");
+assert.match(moduleAccess, /rpc\("can_manage_organization_marketplace"/, "Marketplace module helper must verify the requested organization permission");
+assert.match(moduleAccess, /p_permission: permission/, "Marketplace module helper must pass the requested permission to the database");
 assert.match(route, /const slug = String\(body\.slug \|\| ""\)/, "seller API must read the submitted custom slug");
 assert.match(route, /test\(slug\)/, "seller API must validate the submitted slug");
 assert.match(route, /error\.code === "23505"/, "duplicate seller slugs must return a clear error");
@@ -36,7 +37,8 @@ assert.match(route, /validFileName[\s\S]*image\.search[\s\S]*image\.hash/, "sell
 assert.match(legacyRoute, /status: 410/, "legacy farmer product API must not create marketplace products");
 assert.match(sellerPage, /findMarketplaceOrganizationWithAccess/, "seller product page must require Marketplace module access");
 assert.match(sellerProductsPage, /findMarketplaceOrganizationWithAccess/, "seller product management page must require Marketplace module access");
-assert.match(sellerProductsPage, /eq\("farmer_id", user\.id\)/, "seller product management must show only the signed-in seller's products");
+assert.match(sellerProductsPage, /eq\("organization_id", access\.organizationId\)/, "seller product management must show only the active verified organization's products");
+assert.match(sellerProductsPage, /findMarketplaceOrganizationWithAccess\("read"\)/, "seller product management must require organization read permission");
 assert.match(dashboard, /href: "\/seller\/products"/, "seller dashboard must link to seller product management");
 assert.match(farmerPage, /redirect\("\/sell-harvest"\)/, "farmer product route must direct farmers to Sell Harvest");
 assert.match(migration, /DROP POLICY IF EXISTS "products_farmer_insert"/, "migration must remove the broad farmer insert policy");

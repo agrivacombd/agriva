@@ -14,7 +14,9 @@ assert.match(seller, /পণ্য সংরক্ষণ করা যায়�
 assert.match(seller, /findMarketplaceOrganizationWithAccess/, "seller product creation must verify Marketplace module access");
 assert.match(moduleAccess, /from\("organizations"\)/, "Marketplace module helper must resolve a verified organization scope");
 assert.match(moduleAccess, /\.eq\("status", "verified"\)/, "Marketplace module helper must reject unverified organizations");
-assert.match(moduleAccess, /checkModuleAccess\("marketplace", permission/, "Marketplace helper must verify the requested module permission");
+assert.match(moduleAccess, /rpc\("can_manage_organization_marketplace"/, "Marketplace helper must verify the requested organization permission in the database");
+assert.match(moduleAccess, /p_permission: permission/, "Marketplace helper must pass only the requested permission to the database");
+assert.match(moduleAccess, /organization_members/, "organization staff must be discoverable without trusting profile role metadata");
 assert.match(seller, /marketplace_channel:\s*"marketplace"/, "Marketplace product API must persist only Marketplace channel products");
 assert.doesNotMatch(seller, /error: error\.message/, "database details must not be exposed by seller product API");
 
