@@ -11,7 +11,7 @@ const dashboard = read("../app/dashboard/page.tsx");
 assert.match(tracker, /usePathname/, "tracker should follow App Router navigation");
 assert.match(tracker, /localStorage\.setItem/, "tracker should save a local last-visited path");
 assert.match(tracker, /TRACKABLE_PREFIXES/, "tracker should allow only known public service families");
-for (const prefix of ["/admin", "/dashboard", "/profile", "/checkout", "/orders", "/account", "/seller", "/api", "/farms", "/garden", "/transport", "/jobs/post", "/jobs/cv-builder"]) {
+for (const prefix of ["/admin", "/dashboard", "/profile", "/checkout", "/orders", "/account", "/seller", "/api", "/farms", "/garden", "/transport", "/jobs/post", "/jobs/cv-builder", "/farms", "/garden", "/transport", "/jobs/post", "/jobs/cv-builder"]) {
   assert.ok(tracker.includes('"' + prefix + '"'), "tracker must exclude sensitive route family " + prefix);
 }
 assert.match(widget, /isSafeStoredPath/, "dashboard widget must validate local storage before creating a link");
