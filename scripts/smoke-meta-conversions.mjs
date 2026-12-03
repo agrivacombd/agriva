@@ -21,6 +21,7 @@ assert.match(pixel, /agriva:meta-pixel-ready/, "Consent-granted Pixel readiness 
 assert.match(detailPage, /productPrice=\{hasRealPrice \? Number\(product.price\) : null\}/, "Product view needs validated current price");
 assert.match(productTracker, /hasMarketingConsent\(\)/, "ViewContent must respect marketing consent");
 assert.match(productTracker, /trackMetaEvent\("ViewContent"/, "Product detail view must send ViewContent");
+assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Product detail view must send consent-gated GA4 view_item");
 assert.match(productTracker, /agriva:meta-pixel-ready/, "ViewContent must wait for Pixel readiness");
 assert.match(productTracker, /viewContentTrackedRef.current === productId/, "ViewContent must deduplicate per product view");
 assert.match(consent, /window\.dispatchEvent\(new Event\("agriva:consent-changed"\)\)/, "Consent change notification missing");
