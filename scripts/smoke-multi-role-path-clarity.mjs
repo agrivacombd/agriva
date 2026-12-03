@@ -27,7 +27,7 @@ const journeys = [
 ];
 for (const [label, href] of journeys) {
   assert.ok(roleSection.includes(label), "keep the existing persona journey: " + label);
-  assert.ok(roleSection.includes('href="' + href + '"'), "keep the existing destination for " + label);
+  assert.ok(roleSection.includes('href: "' + href + '"'), "keep the existing destination for " + label);
 }
 
 console.log("AGRIVA multi-role path clarity regression checks passed.");
