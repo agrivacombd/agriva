@@ -31,6 +31,13 @@ const statusLabel: Record<string, string> = {
 const defaultCategory = (selectedModule: Module) =>
   selectedModule === "plant_market" ? "hobby_gardener" : "retailer";
 
+function verificationReturnPath(): string {
+  const requested = new URLSearchParams(window.location.search).get("module");
+  return requested === "plant_market" || requested === "marketplace"
+    ? `/account/verification?module=${requested}`
+    : "/account/verification";
+}
+
 function toLatinDigits(value: string): string {
   return value.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
 }
@@ -73,7 +80,7 @@ export default function IdentityVerificationPage() {
     }
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
     if (response.status === 401) {
-      router.push("/login?next=" + encodeURIComponent("/account/verification?module=" + module));
+      router.push("/login?next=" + encodeURIComponent(verificationReturnPath()));
       return;
     }
     const data = await response.json();
