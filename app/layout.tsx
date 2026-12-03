@@ -120,7 +120,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <MetaPixel />
         <PwaRegister />
         <SiteChrome />
-        {children}
+        <div id="main-content" tabIndex={-1}>{children}</div>
       </body>
     </html>
   );
