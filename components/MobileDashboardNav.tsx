@@ -23,9 +23,17 @@ export default function MobileDashboardNav({ active }: MobileDashboardNavProps) 
               key={item.id}
               href={item.href}
               aria-current={selected ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs transition ${selected ? "bg-[#eaf4eb] font-bold text-[#126b4f]" : "font-semibold text-[#617467] hover:bg-[#f2f7f0] hover:text-[#126b4f]"}`}
+              className={item.id === "marketplace"
+                ? "relative z-10 -mt-5 flex min-h-0 flex-col items-center justify-center gap-1 px-1 text-[10px] font-extrabold text-[#126b4f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#126b4f] focus-visible:ring-offset-2"
+                : `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs transition ${selected ? "bg-[#eaf4eb] font-bold text-[#126b4f]" : "font-semibold text-[#617467] hover:bg-[#f2f7f0] hover:text-[#126b4f]"}`}
             >
-              <span aria-hidden="true" className="text-lg">{item.icon}</span>
+              {item.id === "marketplace" ? (
+                <span aria-hidden="true" className={`grid h-12 w-12 place-items-center rounded-full border-4 border-white bg-[#126b4f] text-xl text-white shadow-[0_4px_14px_rgba(18,107,79,0.32)] transition-transform ${selected ? "scale-105 ring-2 ring-[#b9dfc8]" : "hover:scale-105"}`}>
+                  {item.icon}
+                </span>
+              ) : (
+                <span aria-hidden="true" className="text-lg">{item.icon}</span>
+              )}
               <span>{item.label}</span>
             </Link>
           );
