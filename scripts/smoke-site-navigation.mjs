@@ -28,4 +28,18 @@ for (const [href, label] of [...primary, ...secondary]) {
 }
 assert.equal(primary.length, 5, "Keep five primary Bangla navigation items");
 assert.equal(secondary.length, 5, "Keep all secondary Bangla services accessible");
+const desktopScrollNavStart = navSource.indexOf('className="agriva-nav-scroll');
+const desktopScrollNavEnd = navSource.indexOf("</nav>", desktopScrollNavStart);
+const desktopSecondaryMenuStart = navSource.indexOf("ref={secondaryMenuRef}", desktopScrollNavStart);
+assert.ok(desktopScrollNavStart >= 0 && desktopScrollNavEnd > desktopScrollNavStart, "Primary links must remain in a horizontally scrollable navigation region");
+assert.ok(desktopSecondaryMenuStart > desktopScrollNavEnd, "Secondary dropdown must sit outside the overflow-scrolling navigation region so it is not clipped");
+assert.match(navSource, /aria-controls="agriva-mobile-secondary-navigation"/, "Mobile secondary services heading must be an expandable control");
+assert.match(navSource, /id="agriva-mobile-secondary-navigation"/, "Mobile secondary service links must have a controlled expandable region");
+assert.match(navSource, /const \[secondaryOpen, setSecondaryOpen\] = useState\(false\)/, "Secondary menu must have explicit interactive state");
+assert.match(navSource, /aria-expanded=\{secondaryOpen\}/, "Secondary menu must expose its open state to assistive technology");
+assert.match(navSource, /aria-controls="agriva-secondary-navigation"/, "Secondary menu trigger must identify its dropdown");
+assert.match(navSource, /onClick=\{\(\) => setSecondaryOpen\(\(open\) => !open\)\}/, "Secondary menu must open and close on click");
+assert.match(navSource, /document\.addEventListener\("pointerdown", onPointerDown\)/, "Secondary menu must close when clicking outside");
+assert.match(navSource, /event\.key === "Escape"\) setSecondaryOpen\(false\)/, "Secondary menu must close with Escape");
+assert.match(navSource, /onClick=\{\(\) => setSecondaryOpen\(false\)\}/, "Selecting a secondary link must close the menu");
 console.log("AGRIVA site navigation smoke test passed.");

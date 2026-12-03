@@ -387,15 +387,26 @@ export default function IdentityVerificationPage() {
           <div className="flex items-center gap-3">
             <span className="rounded-2xl bg-[#eaf4eb] p-3 text-[#126b4f]"><ShieldCheck size={25}/></span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#a67f25]">Seller onboarding & access</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#a67f25]">বিক্রেতা হওয়ার ধাপ</p>
               <h1 className="mt-1 text-xl font-black leading-tight sm:text-3xl">বিক্রেতা আবেদন ও যাচাই</h1>
             </div>
           </div>
           <p className="mt-4 text-sm leading-7 text-[#637568]">
             একটি account থেকে Marketplace এবং Plant Market-এর জন্য আলাদা আবেদন করা যাবে।
-            পরিচয়-সহায়ক নথি, ব্যবসা বা নার্সারির তথ্য Admin review করবেন।
+            পরিচয়-সহায়ক নথি, ব্যবসা বা নার্সারির তথ্য AGRIVA যাচাই টিম পর্যালোচনা করবে।
             আবেদন জমা দিলেই বিক্রির অনুমতি পাওয়া যায় না।
           </p>
+
+          <section aria-labelledby="seller-application-steps-title" className="mt-5 rounded-2xl border border-emerald-100 bg-[#f7faf6] p-4 sm:p-5">
+            <h2 id="seller-application-steps-title" className="text-base font-black text-[#173b2d]">আবেদন করতে ৪টি সহজ ধাপ</h2>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+              <li className="flex gap-3 rounded-xl bg-white p-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-black text-emerald-900">১</span><span><b className="block text-sm">বিক্রির ধরন বাছুন</b><span className="mt-1 block text-xs leading-5 text-slate-600">গাছ ও চারা হলে Plant Market, অন্য কৃষিপণ্য হলে Marketplace বেছে নিন।</span></span></li>
+              <li className="flex gap-3 rounded-xl bg-white p-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-black text-emerald-900">২</span><span><b className="block text-sm">যোগাযোগ ও ঠিকানা দিন</b><span className="mt-1 block text-xs leading-5 text-slate-600">মোবাইল নম্বর OTP দিয়ে যাচাই করুন এবং জেলা-উপজেলা নির্বাচন করুন।</span></span></li>
+              <li className="flex gap-3 rounded-xl bg-white p-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-black text-emerald-900">৩</span><span><b className="block text-sm">ব্যবসা বা নার্সারির তথ্য দিন</b><span className="mt-1 block text-xs leading-5 text-slate-600">আপনার কাজ, পণ্যের উৎস এবং প্রযোজ্য ব্যবসার তথ্য লিখুন।</span></span></li>
+              <li className="flex gap-3 rounded-xl bg-white p-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-black text-emerald-900">৪</span><span><b className="block text-sm">পরিচয় ও সহায়ক নথি দিন</b><span className="mt-1 block text-xs leading-5 text-slate-600">পরিচয়পত্রের প্রয়োজনীয় অংশ এবং প্রযোজ্য সহায়ক নথি আপলোড করুন।</span></span></li>
+            </ol>
+            <p className="mt-3 text-xs leading-6 text-slate-600">নথি JPG, PNG বা PDF হতে হবে। প্রতিটি ফাইলের সীমা ৫ MB। মোবাইল OTP যাচাই ছাড়া আবেদন জমা দেওয়া যাবে না। আবেদন পর্যালোচনা ও অনুমোদনের পরই সংশ্লিষ্ট মার্কেটে বিক্রির সুবিধা চালু হবে।</p>
+          </section>
 
           {loading ? (
             <div className="py-8 text-sm text-slate-500">
@@ -426,7 +437,7 @@ export default function IdentityVerificationPage() {
                       <div key={application.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8faf6] p-3 text-sm">
                         <span>{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
                         <span className="rounded-full bg-[#eaf4eb] px-3 py-1 text-xs font-bold">{statusLabel[application.status] || application.status}</span>
-                        {application.review_note && <p className="w-full text-xs text-[#8b4a35]">Admin note: {application.review_note}</p>}
+                        {application.review_note && <p className="w-full text-xs text-[#8b4a35]">যাচাই টিমের মন্তব্য: {application.review_note}</p>}
                       </div>
                     ))}
                   </div>
@@ -447,10 +458,10 @@ export default function IdentityVerificationPage() {
                     : fieldLabel + " তথ্যটি সঠিক নয়। ইনপুটটি ঠিক করে আবার চেষ্টা করুন।");
                 }} className="mt-7 space-y-6">
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">01 · Seller profile</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">ধাপ ১ · বিক্রির ধরন</p>
                     <h2 className="mt-1 text-lg font-black">আপনি কী ধরনের বিক্রেতা?</h2>
                     <label className="mt-4 block text-sm font-semibold">
-                      Seller category <span className="text-rose-600">*</span>
+                      বিক্রেতার ধরন <span className="text-rose-600">*</span>
                       <select name="sellerCategory" value={sellerCategory} onChange={(event) => setSellerCategory(event.target.value)} required
                         className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3">
                         {(module === "plant_market" ? PLANT_MARKET_SELLER_CATEGORIES : MARKETPLACE_SELLER_CATEGORIES).map((category) => (
@@ -535,7 +546,7 @@ export default function IdentityVerificationPage() {
 
                   {module === "marketplace" ? (
                     <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Business details</p>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">ধাপ ৩ · ব্যবসা ও পণ্যের তথ্য</p>
                       <h2 className="mt-1 text-lg font-black">প্রতিষ্ঠান ও পণ্যের তথ্য</h2>
                       <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         <label className="block text-sm font-semibold sm:col-span-2">প্রতিষ্ঠান / দোকানের নাম <span className="text-rose-600">*</span>
@@ -590,7 +601,7 @@ export default function IdentityVerificationPage() {
                   )}
 
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · পণ্যের উৎস ও সহায়ক নথি</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">ধাপ ৪ · পণ্যের উৎস ও সহায়ক নথি</p>
                     <h2 className="mt-1 text-lg font-black">পণ্যের উৎস ও সহায়ক নথি</h2>
                     <label className="mt-4 block text-sm font-semibold">পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন? <span className="text-rose-600">*</span>
                       <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder="নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..." className="mt-2 w-full rounded-xl border p-3"/>

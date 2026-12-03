@@ -108,12 +108,14 @@ export default function SiteChrome() {
   const english = isEnglishPath(pathname);
   const privateRoute = /^\/(admin|dashboard|auth|login|signup|garden|profile|orders)(\/|$)/.test(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [secondaryOpen, setSecondaryOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [progress, setProgress] = useState(0);
   const [signedIn, setSignedIn] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
+  const secondaryMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -159,6 +161,7 @@ export default function SiteChrome() {
   useEffect(() => {
     document.documentElement.lang = english ? "en" : "bn";
     setMenuOpen(false);
+    setSecondaryOpen(false);
   }, [english, pathname]);
 
   useEffect(() => {
@@ -172,6 +175,24 @@ export default function SiteChrome() {
     update();
     return () => window.removeEventListener("scroll", update);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!secondaryOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !secondaryMenuRef.current?.contains(event.target)) {
+        setSecondaryOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSecondaryOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [secondaryOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -263,6 +284,7 @@ export default function SiteChrome() {
         </div>
 
         <div className="mx-auto hidden max-w-7xl items-center gap-1 px-3 pb-2 sm:px-6 lg:px-8 xl:flex">
+          <div className="flex min-w-0 flex-1 items-center gap-0.5">
           <nav aria-label={english ? "Main navigation" : "প্রধান নেভিগেশন"} className="agriva-nav-scroll flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
             {primaryLinks.map((link) => (
               <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold leading-5 transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
@@ -270,21 +292,37 @@ export default function SiteChrome() {
               </Link>
             ))}
 
-            {secondaryLinks.length > 0 && (
-              <details className="relative shrink-0">
-                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
-                  আরও সেবা <ChevronDown size={15} aria-hidden="true" />
-                </summary>
-                <div className="absolute right-0 top-full z-20 mt-2 grid min-w-52 gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                  {secondaryLinks.map((link) => (
-                    <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"rounded-xl px-3 py-2.5 text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-900 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </details>
-            )}
           </nav>
+
+            {secondaryLinks.length > 0 && (
+              <div className="relative shrink-0" ref={secondaryMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setSecondaryOpen((open) => !open)}
+                  aria-expanded={secondaryOpen}
+                  aria-controls="agriva-secondary-navigation"
+                  className="flex min-h-10 items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                >
+                  আরও সেবা <ChevronDown size={15} aria-hidden="true" className={secondaryOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+                </button>
+                {secondaryOpen && (
+                  <div id="agriva-secondary-navigation" className="absolute right-0 top-full z-[75] mt-2 grid min-w-56 gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                    {secondaryLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setSecondaryOpen(false)}
+                        aria-current={isActivePath(pathname, link.href) ? "page" : undefined}
+                        className={"rounded-xl px-3 py-3 text-sm font-semibold transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+        </div>
         </div>
 
         {pathname !== "/" && (
@@ -317,14 +355,25 @@ export default function SiteChrome() {
 
               {secondaryLinks.length > 0 && (
                 <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="mb-2 px-3 text-xs font-extrabold text-slate-500">আরও সেবা</p>
-                  <div className="grid gap-1">
-                    {secondaryLinks.map((link) => (
-                      <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700 hover:bg-slate-50")}>
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryOpen((open) => !open)}
+                    aria-expanded={secondaryOpen}
+                    aria-controls="agriva-mobile-secondary-navigation"
+                    className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-extrabold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                  >
+                    আরও সেবা
+                    <ChevronDown size={16} aria-hidden="true" className={secondaryOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+                  </button>
+                  {secondaryOpen && (
+                    <div id="agriva-mobile-secondary-navigation" className="grid gap-1 pt-1">
+                      {secondaryLinks.map((link) => (
+                        <Link key={link.href} href={link.href} onClick={() => { setMenuOpen(false); setSecondaryOpen(false); }} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700 hover:bg-slate-50")}>
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
