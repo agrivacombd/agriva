@@ -41,7 +41,9 @@ assert.ok(directIdempotency.includes("pg_advisory_xact_lock"), "concurrent Buy N
 assert.ok(directIdempotency.includes("prior.shipping_address is distinct from p_shipping_address"), "reusing a key with different checkout data must be rejected");
 assert.ok(directIdempotency.includes("public.finalize_marketplace_cod_order_safe("), "idempotent Buy Now must delegate to the trusted order finalizer");
 assert.ok(button.includes("directCheckoutIdempotencyKeyRef"), "Buy Now must preserve its key across uncertain retries");
-assert.ok(button.includes("idempotencyKey: directCheckoutIdempotencyKeyRef.current"), "Buy Now client must submit its stable key");
+assert.ok(button.includes("idempotencyKey: getDirectCheckoutIdempotencyKey()"), "Buy Now client must submit its stable key");
+assert.ok(button.includes("window.sessionStorage.setItem(directCheckoutStorageKey, key)"), "Buy Now key must survive a page reload after an uncertain response");
+assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutStorageKey)"), "Buy Now key must be cleared when request details change or order succeeds");
 assert.ok(button.includes('rpc("add_marketplace_cart_item"'));
 assert.ok(cart.includes("remove"));
 assert.ok(admin.includes("record_cod_collection"));
