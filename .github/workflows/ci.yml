@@ -41,6 +41,8 @@ jobs:
         run: npm run lint -- --no-cache
       - name: TypeScript check
         run: npx tsc --noEmit
+      - name: Inclusive Easy and Advanced experience preference regression
+        run: npm run test:inclusive-experience-mode
       - name: Bulk order agricultural product autocomplete regression
         run: node scripts/smoke-bulk-crop-suggestions.mjs
       - name: Invalid Supabase refresh-token cookie regression test
