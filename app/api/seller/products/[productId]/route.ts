@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCategory, getSubcategory } from "@/lib/marketplace/taxonomy";
-import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
+import { findMarketplaceOrganizationWithAccess, hasPersonalMarketplaceSellerAccess } from "@/lib/authz/module-access";
 
 const ALLOWED_UNITS = ["kg", "g", "piece", "pack", "liter", "bag"] as const;
 
@@ -18,15 +18,21 @@ export async function PATCH(
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const access = await findMarketplaceOrganizationWithAccess("update");
-  if (!access.allowed) {
+  const organizationAccess = await findMarketplaceOrganizationWithAccess("update");
+  const personalSellerAccess = organizationAccess.allowed
+    ? false
+    : await hasPersonalMarketplaceSellerAccess(user.id);
+  if (!organizationAccess.allowed && !personalSellerAccess) {
     return NextResponse.json(
-      { error: access.reason === "authorization_unavailable" ? "Seller authorization is temporarily unavailable." : "এই প্রতিষ্ঠানের পণ্য সম্পাদনার অনুমতি নেই।" },
-      { status: access.reason === "authorization_unavailable" ? 503 : access.reason === "unauthenticated" ? 401 : 403 }
+      { error: organizationAccess.reason === "authorization_unavailable" ? "Seller authorization is temporarily unavailable." : "এই পণ্য সম্পাদনার অনুমতি নেই।" },
+      { status: organizationAccess.reason === "authorization_unavailable" ? 503 : 403 }
     );
   }
 
-  const body = await request.json().catch(() => ({}));
+  const rawBody = await request.json().catch(() => null);
+  const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody)
+    ? rawBody as Record<string, unknown>
+    : {};
   const name = String(body.name || "").trim();
   const slug = String(body.slug || "").trim().toLowerCase();
   const price = Number(body.price);
@@ -52,19 +58,20 @@ export async function PATCH(
     return NextResponse.json({ error: "পণ্যের নাম, slug, ক্যাটাগরি, একক, মূল্য ও স্টক যাচাই করুন।" }, { status: 400 });
   }
 
-  const { data: existing, error: lookupError } = await supabase
-    .from("products")
+  let ownershipQuery = supabase.from("products")
     .select("id")
     .eq("id", productId)
-    .eq("organization_id", access.organizationId)
-    .eq("marketplace_channel", "marketplace")
-    .maybeSingle();
+    .eq("marketplace_channel", "marketplace");
+  ownershipQuery = organizationAccess.allowed
+    ? ownershipQuery.eq("organization_id", organizationAccess.organizationId)
+    : ownershipQuery.eq("farmer_id", user.id).is("organization_id", null);
+  const { data: existing, error: lookupError } = await ownershipQuery.maybeSingle();
   if (lookupError) {
     return NextResponse.json({ error: "পণ্যের অনুমতি যাচাই করা যায়নি।" }, { status: 503 });
   }
   if (!existing) return NextResponse.json({ error: "পণ্য পাওয়া যায়নি।" }, { status: 404 });
 
-  const { data, error } = await supabase.from("products")
+  let updateQuery = supabase.from("products")
     .update({
       name,
       slug,
@@ -80,8 +87,11 @@ export async function PATCH(
       focus_keyword: focusKeyword || null,
       seo_keywords: relatedKeywords,
     })
-    .eq("id", productId)
-    .eq("organization_id", access.organizationId)
+    .eq("id", productId);
+  updateQuery = organizationAccess.allowed
+    ? updateQuery.eq("organization_id", organizationAccess.organizationId)
+    : updateQuery.eq("farmer_id", user.id).is("organization_id", null);
+  const { data, error } = await updateQuery
     .select("id,name,slug,category,category_slug,subcategory_slug,price,stock,unit,status")
     .single();
 
