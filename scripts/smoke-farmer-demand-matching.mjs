@@ -48,6 +48,6 @@ assert.match(personaDashboard, /href: "\/buyer-demands"/, "farmer role dashboard
 assert.match(dashboard, /href="\/dashboard\/farmer\/orders"/, "farmer workspace must link to farmer orders");
 assert.doesNotMatch(dashboard, /reseller_commission_percent/);
 assert.doesNotMatch(dashboard, /saveCommission|Commission %/, "farmer dashboard must not expose a database-blocked commission mutation");
-assert.match(dashboard, /অর্ডার মূল্য\*/, "farmer metric must identify order value separately from payout");
+assert.match(dashboard, /অর্ডারের মোট মূল্য\*/, "farmer metric must identify order value separately from payout");
 assert.match(dashboard, /নিশ্চিত পেমেন্ট.*payout/s, "farmer dashboard must not misrepresent order value as settlement");
 console.log("AGRIVA farmer demand matching and dashboard regression checks passed.");
