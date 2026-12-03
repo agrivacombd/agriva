@@ -6,15 +6,16 @@ import { usePathname } from "next/navigation";
 const STORAGE_KEY = "agriva:last-visited-public-route";
 const TRACKABLE_PREFIXES = [
   "/marketplace", "/plant-market", "/sell-harvest", "/buyer-demands",
-  "/farms", "/tools", "/crop-disease", "/weather", "/crop-calendar",
+  "/tools", "/crop-disease", "/weather", "/crop-calendar",
   "/agriculture-calculators", "/jobs", "/learn", "/blog", "/articles",
-  "/garden", "/transport", "/krishi-bazar", "/impact", "/green-living",
+  "/krishi-bazar", "/impact", "/green-living",
   "/green-exchange",
 ];
 const EXCLUDED_PREFIXES = [
   "/admin", "/dashboard", "/profile", "/login", "/signup", "/auth",
   "/cart", "/checkout", "/orders", "/account", "/seller", "/plant-seller",
-  "/reseller", "/api", "/services", "/start",
+  "/reseller", "/api", "/services", "/start", "/farms", "/garden", "/transport",
+  "/jobs/post", "/jobs/cv-builder",
 ];
 
 function isTrackablePath(path: string) {
