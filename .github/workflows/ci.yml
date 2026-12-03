@@ -4,10 +4,11 @@ on:
     branches: [main]
   pull_request:
 
-# Keep only the newest run for each branch/PR to avoid stale queued jobs.
+# Serialize runs per branch/PR without terminating active integration or browser QA.
+# New commits queue behind the current run so local Supabase and E2E evidence completes.
 concurrency:
   group: agriva-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality:
