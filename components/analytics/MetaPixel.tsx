@@ -38,7 +38,10 @@ export default function MetaPixel() {
   if (!validPixelId || !allowed) return null;
 
   return (
-    <Script id="agriva-meta-pixel" strategy="afterInteractive" onReady={() => setReady(true)}>
+    <Script id="agriva-meta-pixel" strategy="afterInteractive" onReady={() => {
+        setReady(true);
+        window.dispatchEvent(new Event("agriva:meta-pixel-ready"));
+      }}>
       {`
         !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
         n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;

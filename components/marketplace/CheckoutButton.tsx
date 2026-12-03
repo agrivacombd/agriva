@@ -243,15 +243,6 @@ export default function CheckoutButton({
         item_id: productId,
         quantity,
       });
-      if (confirmedId && Number.isFinite(orderTotal)) {
-        trackAnalyticsEvent("purchase", {
-          transaction_id: confirmedId,
-          value: orderTotal,
-          currency: "BDT",
-          items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
-        });
-        trackMetaEvent("Purchase", { currency: "BDT", value: orderTotal, content_type: "product", content_ids: [productId], num_items: quantity }, confirmedId);
-      }
       setMessage("অর্ডার সফল হয়েছে। " + (Number.isFinite(orderTotal) ? "মোট মূল্য ৳" + numberBN(orderTotal) + "।" : "অর্ডার নম্বরটি সংরক্ষণ করুন।"));
     } catch {
       setMessage("সংযোগে সমস্যা হয়েছে। অর্ডারটি তৈরি হয়েছে কি না যাচাই করে আবার চেষ্টা করুন।");

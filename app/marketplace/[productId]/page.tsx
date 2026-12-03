@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import CheckoutButton from "@/components/marketplace/CheckoutButton";
 import RelatedProductUpsell from "@/components/marketplace/RelatedProductUpsell";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
+import MetaProductView from "@/components/analytics/MetaProductView";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import ProductShareCard from "@/components/marketplace/ProductShareCard";
 import ProductDescription from "@/components/marketplace/ProductDescription";
@@ -240,7 +241,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f7f9f7] pb-20 text-[#17351f] sm:pb-0"><ProductClickTracker market="marketplace" productId={product.id} categorySlug={product.category_slug} subcategorySlug={product.subcategory_slug} />
+    <main className="min-h-screen bg-[#f7f9f7] pb-20 text-[#17351f] sm:pb-0"><ProductClickTracker market="marketplace" productId={product.id} categorySlug={product.category_slug} subcategorySlug={product.subcategory_slug} /><MetaProductView productId={product.id} price={product.price === null ? Number.NaN : Number(product.price)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
 
