@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MobileDashboardNav from "@/components/MobileDashboardNav";
 import BrandLogo from "@/components/BrandLogo";
 import SignOutButton from "@/components/SignOutButton";
+import ContinueWhereLeftOff from "@/components/ux/ContinueWhereLeftOff";
 import { normalizeAgrivaRole, type AgrivaRole } from "@/lib/auth/roles";
 
 
@@ -100,6 +101,8 @@ export default async function DashboardPage() {
           </div>
           <Link href="/profile" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#126b4f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b563e]">ভূমিকা পরিবর্তন করুন ↗</Link>
         </div>
+
+        <ContinueWhereLeftOff />
 
         <section className="mt-8 rounded-[1.75rem] bg-[#123f30] p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
