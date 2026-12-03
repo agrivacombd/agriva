@@ -131,6 +131,11 @@ function ProductCard({
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
                 {addingToCart ? "Adding…" : "Add to Cart"}
               </button>
+              <Link href={"/custom-order?product=" + encodeURIComponent(product.name)}
+                onClick={recordListingClick}
+                className="col-span-full inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-900 transition hover:border-emerald-400 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+                <ShoppingCart size={14} aria-hidden="true" /> বেশি পরিমাণ প্রয়োজন? বাল্ক / কাস্টম অর্ডার করুন
+              </Link>
             </div>
           ) : (
             <div className="mt-3 grid gap-2">
