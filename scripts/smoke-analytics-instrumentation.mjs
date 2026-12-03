@@ -51,10 +51,12 @@ assert.doesNotMatch(terms, /প্রকাশের আগে এই খসড়�
 assert.match(analytics, /shouldTrackPageView\(pathname\)/, "GA4 page views must use the route exclusion guard");
 assert.match(analytics, /const excludedPrefixes = \["\/admin"\]/, "Admin page views must be excluded from organic analytics");
 assert.match(cartCheckout, /trackAnalyticsEvent\("purchase"/, "Cart checkout must emit a GA4 purchase after server confirmation");
+assert.match(cartCheckout, /trackAnalyticsEvent\("begin_checkout"/, "Cart checkout must emit GA4 begin_checkout");
 assert.match(cartCheckout, /!result\.idempotentReplay/, "Cart checkout must not duplicate GA4 purchases on idempotent replay");
 assert.match(cartCheckout, /transaction_id: confirmedOrderId/, "Cart purchase must include the server-confirmed transaction ID");
 assert.match(cartCheckout, /value: orderSubtotal/, "Cart purchase value must exclude shipping");
 assert.match(cartCheckout, /if \(confirmedOrderId && !result\.idempotentReplay && Number\.isFinite\(Number\(result\.total\)\)\)/, "Meta Purchase must not repeat on cart idempotent replay");
 assert.match(directCheckout, /trackAnalyticsEvent\("purchase"/, "Direct COD checkout must emit a GA4 purchase");
+assert.match(directCheckout, /trackAnalyticsEvent\("begin_checkout"/, "Direct COD checkout must emit GA4 begin_checkout");
 assert.match(directCheckout, /value: orderSubtotal/, "Direct purchase value must exclude shipping");
 console.log("Analytics instrumentation regression checks passed.");
