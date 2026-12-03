@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCategory, getSubcategory } from "@/lib/marketplace/taxonomy";
-import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
+import { findMarketplaceOrganizationWithAccess, hasPersonalMarketplaceSellerAccess } from "@/lib/authz/module-access";
 
 const ALLOWED_UNITS = ["kg", "g", "piece", "pack", "liter", "bag"] as const;
 
@@ -10,15 +10,23 @@ export async function POST(request: NextRequest) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const access = await findMarketplaceOrganizationWithAccess("create");
-  if (!access.allowed) {
+  const organizationAccess = await findMarketplaceOrganizationWithAccess("create");
+  const personalSellerAccess = organizationAccess.allowed
+    ? false
+    : await hasPersonalMarketplaceSellerAccess(user.id);
+  if (!organizationAccess.allowed && !personalSellerAccess) {
     return NextResponse.json(
-      { error: access.reason === "authorization_unavailable" ? "Seller authorization is temporarily unavailable." : "A verified business organization with Marketplace approval is required." },
-      { status: access.reason === "authorization_unavailable" ? 503 : access.reason === "unauthenticated" ? 401 : 403 }
+      { error: organizationAccess.reason === "authorization_unavailable" ? "Seller authorization is temporarily unavailable." : "Marketplace seller verification is required." },
+      { status: organizationAccess.reason === "authorization_unavailable" ? 503 : 403 }
     );
   }
+  const sellerOwnerId = organizationAccess.allowed ? organizationAccess.organizationOwnerId : user.id;
+  const sellerOrganizationId = organizationAccess.allowed ? organizationAccess.organizationId : null;
 
-  const body = await request.json().catch(() => ({}));
+  const rawBody = await request.json().catch(() => null);
+  const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody)
+    ? rawBody as Record<string, unknown>
+    : {};
   const name = String(body.name || "").trim();
   const slug = String(body.slug || "").trim().toLowerCase();
   const price = Number(body.price);
@@ -69,8 +77,8 @@ export async function POST(request: NextRequest) {
   }
 
    const { data, error } = await supabase.from("products").insert({
-    farmer_id: access.organizationOwnerId,
-    organization_id: access.organizationId,
+    farmer_id: sellerOwnerId,
+    organization_id: sellerOrganizationId,
     created_by: user.id,
     name,
     slug,
