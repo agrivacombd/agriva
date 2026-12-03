@@ -16,5 +16,5 @@ assert.match(component, /pathname\.startsWith\("\/admin\/"/, "admin pages are ex
 assert.doesNotMatch(component, /supabase|fetch\(|\/api\//i, "experience preference must not call APIs or change permissions");
 assert.match(layout, /<ExperienceModeControl \/>/, "the control is available across public and authenticated pages");
 assert.match(layout, /data-agriva-experience="easy"/, "the initial server-rendered mode is Easy Experience");
-assert.match(styles, /data-agriva-experience="easy" #main-content/, "Easy Experience has shared readable control styles across all route content");
+assert.ok(styles.includes('html[data-agriva-experience="easy"] #main-content'), "Easy Experience has shared readable control styles across all route content");
 console.log("AGRIVA inclusive experience mode smoke checks passed.");
