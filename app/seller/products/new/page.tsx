@@ -2,15 +2,16 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import SellerProductForm from "@/components/seller/SellerProductForm";
-import { findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
+import { findMarketplaceOrganizationWithAccess, hasPersonalMarketplaceSellerAccess } from "@/lib/authz/module-access";
 
 export default async function NewSellerProductPage() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/seller/products/new");
 
-  const access = await findMarketplaceOrganizationWithAccess("create");
-  if (!access.allowed) redirect("/account/verification");
+  const organizationAccess = await findMarketplaceOrganizationWithAccess("create");
+  const personalSellerAccess = organizationAccess.allowed ? false : await hasPersonalMarketplaceSellerAccess(user.id);
+  if (!organizationAccess.allowed && !personalSellerAccess) redirect("/account/verification");
 
   return (
     <main className="min-h-screen bg-[#f5f7f2] px-6 py-12 text-[#17351f]">
