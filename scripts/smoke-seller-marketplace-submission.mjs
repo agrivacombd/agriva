@@ -4,6 +4,8 @@ import { strict as assert } from "node:assert";
 
 const form = readFileSync("components/seller/SellerProductForm.tsx", "utf8");
 const route = readFileSync("app/api/seller/products/route.ts", "utf8");
+const editRoute = readFileSync("app/api/seller/products/[productId]/route.ts", "utf8");
+const editPage = readFileSync("app/seller/products/[productId]/edit/page.tsx", "utf8");
 const legacyRoute = readFileSync("app/api/farmer/products/route.ts", "utf8");
 const sellerPage = readFileSync("app/seller/products/new/page.tsx", "utf8");
 const moduleAccess = readFileSync("lib/authz/module-access.ts", "utf8");
@@ -21,7 +23,10 @@ assert.match(form, /fetch\("\/api\/seller\/products"/, "seller form must submit 
 assert.match(form, /image_url/, "seller form must submit the public image URL with product details");
 assert.match(form, /Supabase project.{0,8}global upload limit/i, "seller form must disclose that the Supabase project-wide upload limit applies");
 assert.doesNotMatch(form, /রিসেলার কমিশন \(%\)/, "seller form must not offer a commission value overridden by the database");
-assert.match(route, /findMarketplaceOrganizationWithAccess/, "product API must verify existing Marketplace module access");
+assert.match(route, /findMarketplaceOrganizationWithAccess/, "product API must verify organization Marketplace access");
+assert.match(route, /hasPersonalMarketplaceSellerAccess/, "product API must preserve verified individual seller access");
+assert.match(editRoute, /hasPersonalMarketplaceSellerAccess/, "product edit API must preserve individual seller access");
+assert.match(editPage, /hasPersonalMarketplaceSellerAccess/, "product edit page must preserve individual seller access");
 assert.match(moduleAccess, /from\("organizations"\)/, "Marketplace module helper must resolve a verified organization scope");
 assert.match(moduleAccess, /\.eq\("status", "verified"\)/, "Marketplace module helper must reject unverified organizations");
 assert.match(moduleAccess, /\.rpc\("can_manage_organization_marketplace"/, "Marketplace helper must verify the requested organization permission through the database authorization RPC");
@@ -35,16 +40,19 @@ assert.match(route, /product-images/, "product API must validate product image U
 assert.match(route, /storage\/v1\/object\/public\/product-images\//, "only public product-images URLs should be accepted");
 assert.match(route, /validFileName[\s\S]*image\.search[\s\S]*image\.hash/, "seller image URLs must be limited to the seller folder and a UUID filename without query/hash");
 assert.match(legacyRoute, /status: 410/, "legacy farmer product API must not create marketplace products");
-assert.match(sellerPage, /findMarketplaceOrganizationWithAccess/, "seller product page must require Marketplace module access");
+assert.match(sellerPage, /findMarketplaceOrganizationWithAccess/, "seller product page must verify organization Marketplace access");
+assert.match(sellerPage, /hasPersonalMarketplaceSellerAccess/, "new product page must allow verified individual sellers");
 assert.match(sellerProductsPage, /findMarketplaceOrganizationWithAccess/, "seller product management page must require Marketplace module access");
-assert.match(sellerProductsPage, /eq\("organization_id", access\.organizationId\)/, "organization seller product management must show only the authorized organization catalogue");
-assert.match(sellerProductsPage, /eq\("marketplace_channel", "marketplace"\)/, "organization seller product management must exclude Plant Market products");
+assert.match(sellerProductsPage, /hasPersonalMarketplaceSellerAccess/, "seller product page must preserve individual seller access");
+assert.match(sellerProductsPage, /sellerFilters\.join\(","\)/, "seller product page must scope both organization and personal listings");
+assert.match(sellerProductsPage, /eq\("marketplace_channel", "marketplace"\)/, "seller product management must exclude Plant Market products");
 assert.match(dashboard, /href: "\/seller\/products"/, "seller dashboard must link to seller product management");
 assert.match(farmerPage, /redirect\("\/sell-harvest"\)/, "farmer product route must direct farmers to Sell Harvest");
 assert.match(migration, /DROP POLICY IF EXISTS "products_farmer_insert"/, "migration must remove the broad farmer insert policy");
 assert.match(permissionMigration, /products_marketplace_only_channel_check/, "Marketplace product table must reject Plant Market channel records");
 assert.match(permissionMigration, /products_module_access_insert_guard/, "Marketplace product insert RLS must preserve organization-scoped module access");
 assert.match(permissionMigration, /public\.has_module_access\('marketplace'/, "Marketplace product RLS must use the existing module grant");
+assert.match(permissionMigration, /organization_id IS NULL[\s\S]*?farmer_id = \(SELECT auth\.uid\(\)\)[\s\S]*?user_role_memberships/, "restrictive insert policy must preserve verified personal Farmer/Seller accounts");
 assert.match(migration, /DROP POLICY IF EXISTS "Farmers can upload own product images"/, "migration must replace farmer-only product image uploads");
 assert.match(migration, /storage\.foldername\(name\)/, "Storage policy must restrict uploads to the user's folder");
 
