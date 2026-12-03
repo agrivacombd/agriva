@@ -14,6 +14,26 @@ function isInvalidRefreshToken(error: unknown): boolean {
     /invalid refresh token|refresh token (not found|expired)/i.test(message);
 }
 
+const PRIVATE_NOINDEX_ROUTE_PREFIXES = [
+  "/admin", "/super-admin", "/dashboard", "/seller", "/plant-seller",
+  "/account", "/profile", "/orders", "/farms", "/farmer", "/reseller",
+  "/wholesaler", "/auth", "/login", "/signup", "/checkout", "/cart",
+  "/plant-market/checkout", "/plant-market/orders",
+] as const;
+
+function shouldNoindexPrivateRoute(pathname: string): boolean {
+  return PRIVATE_NOINDEX_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+function markPrivateRouteNoindex(response: NextResponse, pathname: string): NextResponse {
+  if (shouldNoindexPrivateRoute(pathname)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
 function markAuthResponsePrivate(response: NextResponse): NextResponse {
   // Never let a CDN cache a response that may contain refreshed or cleared
   // Supabase session cookies and replay it to another visitor.
@@ -29,7 +49,7 @@ function clearSupabaseAuthCookies(request: NextRequest): NextResponse {
     .map((cookie) => cookie.name);
 
   authCookieNames.forEach((name) => request.cookies.delete(name));
-  const response = markAuthResponsePrivate(NextResponse.next({ request }));
+  const response = markPrivateRouteNoindex(markAuthResponsePrivate(NextResponse.next({ request })), request.nextUrl.pathname);
   authCookieNames.forEach((name) => response.cookies.delete(name));
   return response;
 }
@@ -41,9 +61,9 @@ export async function proxy(request: NextRequest) {
   // Most visitors are anonymous. Avoid a Supabase Auth network request when
   // there is no session cookie; preserve locale headers in NextResponse.
   const hasAuthCookie = request.cookies.getAll().some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
-  if (!hasAuthCookie) return NextResponse.next({ request });
+  if (!hasAuthCookie) return markPrivateRouteNoindex(NextResponse.next({ request }), request.nextUrl.pathname);
 
-  let response = markAuthResponsePrivate(NextResponse.next({ request }));
+  let response = markPrivateRouteNoindex(markAuthResponsePrivate(NextResponse.next({ request })), request.nextUrl.pathname);
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) return response;
@@ -71,7 +91,7 @@ export async function proxy(request: NextRequest) {
     if (isInvalidRefreshToken(error)) response = clearSupabaseAuthCookies(request);
   }
 
-  return markAuthResponsePrivate(response);
+  return markPrivateRouteNoindex(markAuthResponsePrivate(response), request.nextUrl.pathname);
 }
 
 export const config = {
