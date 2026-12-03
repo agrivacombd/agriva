@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAgrivaRoleDescription, getAgrivaRoleLabel, normalizeAgrivaRole, type AgrivaRole } from "@/lib/auth/roles";
 import {
   ArrowRight, BookOpen, BriefcaseBusiness, Flower2,
   GraduationCap, Leaf, Search, ShoppingBasket, Sprout, Store, Truck, Wheat,
@@ -22,6 +24,24 @@ const journeys = [
   { title: "আমি শিক্ষার্থী / কৃষিবিদ", description: "কৃষি বিষয়ে শিখুন, গাইড ও টুলস ব্যবহার করুন।", icon: GraduationCap, href: "/learn", links: [{ label: "শেখার কেন্দ্র", href: "/learn" }, { label: "কৃষি টুলস", href: "/tools" }, { label: "কৃষি গাইড", href: "/blog" }] },
   { title: "আমি বাগান করি", description: "ছাদবাগান, গাছ ও পরিচর্যার সেবা খুঁজুন।", icon: Flower2, href: "/garden", links: [{ label: "আমার বাগান", href: "/garden" }, { label: "গাছ ও চারা কিনুন", href: "/plant-market" }] },
 ];
+
+const roleStartActions: Record<AgrivaRole, { label: string; href: string }> = {
+  farmer: { label: "ফসল বিক্রি বা খামারের কাজ", href: "/sell-harvest" },
+  buyer: { label: "পণ্য খুঁজুন", href: "/marketplace" },
+  seller: { label: "বিক্রেতা হিসেবে আবেদন", href: "/become-a-seller" },
+  reseller: { label: "রিসেলার কাজ দেখুন", href: "/reseller/dashboard" },
+  transport: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
+  job_seeker: { label: "চাকরি খুঁজুন", href: "/jobs" },
+  worker: { label: "কাজের সুযোগ দেখুন", href: "/jobs" },
+  employer: { label: "নিয়োগের সেবা দেখুন", href: "/jobs" },
+  student: { label: "শেখা শুরু করুন", href: "/learn" },
+  educator: { label: "শেখার কেন্দ্র খুলুন", href: "/learn" },
+  expert: { label: "কৃষি জ্ঞান দেখুন", href: "/learn" },
+  agriculturist: { label: "কৃষি জ্ঞান দেখুন", href: "/learn" },
+  rooftop_gardener: { label: "আমার বাগান দেখুন", href: "/garden" },
+  organization: { label: "প্রতিষ্ঠানের সেবা দেখুন", href: "/become-a-seller" },
+  admin: { label: "অ্যাডমিন প্যানেল", href: "/admin" },
+};
 
 const serviceGroups = [
   { id: "buy", title: "কেনাকাটা ও অর্ডার", intro: "কৃষিপণ্য, বীজ, গাছ বা পাইকারি পণ্য খুঁজুন।", icon: ShoppingBasket, items: [
@@ -72,7 +92,26 @@ const serviceGroups = [
   ] },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  let selectedRoles: AgrivaRole[] = [];
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const [{ data: profile }, { data: memberships }] = await Promise.all([
+        supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+        supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
+      ]);
+      const memberRoles = (memberships ?? [])
+        .map((item) => normalizeAgrivaRole(item.role))
+        .filter((role): role is AgrivaRole => role !== null);
+      const legacyRole = normalizeAgrivaRole(profile?.role);
+      selectedRoles = Array.from(new Set(memberRoles.length ? memberRoles : legacyRole ? [legacyRole] : []));
+    }
+  } catch {
+    // Keep the public service directory available if optional personalization fails.
+  }
+
   return (
     <main id="main-content" className="min-h-screen bg-[#f7f9f4] px-4 py-8 text-[#173629] sm:px-6 sm:py-12">
       <div className="mx-auto max-w-7xl">
@@ -86,6 +125,28 @@ export default function ServicesPage() {
             <button type="submit" className="min-h-11 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white hover:bg-emerald-900">খুঁজুন</button>
           </form>
         </header>
+
+        {selectedRoles.length > 0 && (
+          <section aria-labelledby="personal-start-title" className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
+            <div className="mb-4">
+              <p className="text-xs font-black text-emerald-800">SMART START</p>
+              <h2 id="personal-start-title" className="mt-1 text-xl font-black sm:text-2xl">আপনার নির্বাচিত কাজ থেকে শুরু করুন</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">এগুলো আপনার বেছে নেওয়া ভূমিকার শর্টকাট। পরিচয় যাচাই বা বিশেষ কাজের অনুমতি আলাদাভাবে নির্ধারিত হয়।</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {selectedRoles.map((role) => {
+                const action = roleStartActions[role];
+                return (
+                  <article key={role} className="rounded-xl border border-emerald-100 bg-white p-4">
+                    <p className="text-sm font-extrabold text-emerald-950">{getAgrivaRoleLabel(role) ?? role}</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">{getAgrivaRoleDescription(role) ?? "আপনার প্রয়োজনীয় সেবা"}</p>
+                    <Link href={action.href} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">{action.label}<ArrowRight size={15} aria-hidden="true" /></Link>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="journey-title" className="mt-10 sm:mt-14">
           <div className="mb-5"><p className="text-xs font-black text-emerald-700">আপনার কাজের পথ</p><h2 id="journey-title" className="mt-2 text-2xl font-black sm:text-3xl">আপনি কোন কাজটি করতে চান?</h2></div>
