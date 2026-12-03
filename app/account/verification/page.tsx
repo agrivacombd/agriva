@@ -457,7 +457,7 @@ export default function IdentityVerificationPage() {
                   </section>
 
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">02 · Contact & location</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">02 · যোগাযোগ ও ঠিকানা</p>
                     <h2 className="mt-1 text-lg font-black">যোগাযোগ ও অবস্থান</h2>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-semibold">যোগাযোগকারীর নাম <span className="text-rose-600">*</span>
@@ -583,7 +583,7 @@ export default function IdentityVerificationPage() {
                   )}
 
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · Source & supporting documents</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · পণ্যের উৎস ও সহায়ক নথি</p>
                     <h2 className="mt-1 text-lg font-black">পণ্যের উৎস ও সহায়ক নথি</h2>
                     <label className="mt-4 block text-sm font-semibold">পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন? <span className="text-rose-600">*</span>
                       <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder="নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..." className="mt-2 w-full rounded-xl border p-3"/>
@@ -604,9 +604,9 @@ export default function IdentityVerificationPage() {
                             <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full max-w-full min-w-0 text-xs"/>
                             <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_front") ? "ফাইল নির্বাচন করা হয়েছে" : "সামনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
                           </label>
-                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                          <label className="block min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                             <span className="flex items-center gap-2"><FileUp size={17}/> NID — পেছনের অংশ <span className="text-rose-600">*</span></span>
-                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-3 block w-full text-xs"/>
+                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-3 block w-full max-w-full min-w-0 text-xs"/>
                             <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_back") ? "ফাইল নির্বাচন করা হয়েছে" : "পেছনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
                           </label>
                         </div>
@@ -630,7 +630,7 @@ export default function IdentityVerificationPage() {
                                 {SELLER_EVIDENCE_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
                               </select>
                               <button type="button" onClick={() => removeFile(index)} aria-label="Remove file" className="inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
-                                <Trash2 size={14}/> Remove
+                                <Trash2 size={14}/> মুছে ফেলুন
                               </button>
                             </div>
                           ))}
@@ -662,7 +662,7 @@ export default function IdentityVerificationPage() {
                     {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
                     {busy ? "আবেদন জমা হচ্ছে…" : "আবেদন জমা দিন"}
                   </button>
-                  <p className="text-center text-xs leading-5 text-[#7a897e]">{phoneVerified ? "আবেদন জমা দেওয়ার পর Admin review সম্পন্ন হলে seller access সক্রিয় হবে।" : "উপরের মোবাইল নম্বর অংশে OTP পাঠিয়ে Verify সম্পন্ন হলে আবেদন জমা দেওয়ার বাটন সক্রিয় হবে।"}</p>
+                  <p className="text-center text-xs leading-5 text-[#7a897e]">{phoneVerified ? "আবেদন জমা দেওয়ার পর প্রশাসনিক পর্যালোচনা সম্পন্ন হলে বিক্রেতা সুবিধা চালু হবে।" : "আবেদন জমা দেওয়ার আগে মোবাইল নম্বরের OTP যাচাই সম্পন্ন করুন।"}</p>
                 </form>
               )}
             </>
