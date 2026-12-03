@@ -5,8 +5,7 @@
 - `purchase` is emitted only after the checkout API confirms a saved order.
 - Marketplace cart checkout uses the server-returned subtotal as item value and reports shipping separately.
 - Direct COD checkout separates the returned delivery fee from the confirmed order total.
-- Plant Market checkout calculates item value from the selected cart rows and emits only for a newly completed checkout.
-- Cart and Plant Market idempotent replays do not emit a second purchase event.
+- Cart idempotent replays do not emit a second purchase event.
 - Events include the server-confirmed transaction ID and product-level item data; they never include customer names, phone numbers, email addresses, delivery addresses or free-text form fields.
 - All GA4 events remain gated by the visitor's analytics consent.
 
