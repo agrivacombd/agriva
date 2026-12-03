@@ -11,6 +11,7 @@ const validPixelId = Boolean(pixelId && /^\d{10,25}$/.test(pixelId));
 /** Meta Pixel only loads after explicit marketing consent; there is no tracking by default. */
 export default function MetaPixel() {
   const pathname = usePathname();
+  const isAdminPath = pathname === "/admin" || pathname?.startsWith("/admin/");
   const [allowed, setAllowed] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -38,11 +39,11 @@ export default function MetaPixel() {
   }, [allowed, ready]);
 
   useEffect(() => {
-    if (!ready || !allowed || !pathname) return;
+    if (!ready || !allowed || !pathname || isAdminPath) return;
     trackMetaEvent("PageView");
-  }, [allowed, ready, pathname]);
+  }, [allowed, ready, pathname, isAdminPath]);
 
-  if (!validPixelId || !allowed) return null;
+  if (!validPixelId || !allowed || isAdminPath) return null;
 
   return (
     <Script id="agriva-meta-pixel" strategy="afterInteractive" onReady={() => setReady(true)}>
