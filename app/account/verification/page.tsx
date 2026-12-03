@@ -31,8 +31,12 @@ const statusLabel: Record<string, string> = {
 const defaultCategory = (selectedModule: Module) =>
   selectedModule === "plant_market" ? "hobby_gardener" : "retailer";
 
+function toLatinDigits(value: string): string {
+  return value.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
+}
+
 function toBangladeshE164(value: string): string | null {
-  const compact = value.trim().replace(/[\s()-]/g, "");
+  const compact = toLatinDigits(value).trim().replace(/[\s()-]/g, "");
   if (/^\+8801[3-9]\d{8}$/.test(compact)) return compact;
   if (/^8801[3-9]\d{8}$/.test(compact)) return "+" + compact;
   if (/^01[3-9]\d{8}$/.test(compact)) return "+88" + compact;
@@ -57,6 +61,8 @@ export default function IdentityVerificationPage() {
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [phoneBusy, setPhoneBusy] = useState(false);
+  const [phoneMessage, setPhoneMessage] = useState("");
+  const [phoneError, setPhoneError] = useState(false);
 
   const load = useCallback(async () => {
     const supabase = createSupabaseBrowserClient();
@@ -93,13 +99,13 @@ export default function IdentityVerificationPage() {
   async function sendPhoneOtp() {
     const phone = toBangladeshE164(contactPhone);
     if (!phone) {
-      setError(true);
-      setMessage("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+      setPhoneError(true);
+      setPhoneMessage("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
       return;
     }
     setPhoneBusy(true);
-    setError(false);
-    setMessage("");
+    setPhoneError(false);
+    setPhoneMessage("");
     try {
       const supabase = createSupabaseBrowserClient();
       const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -107,7 +113,7 @@ export default function IdentityVerificationPage() {
       if (user.phone === phone && user.phone_confirmed_at) {
         setPhoneVerified(true);
         setPhoneOtpSent(false);
-        setMessage("এই ফোন নম্বরটি আগে থেকেই যাচাইকৃত।");
+        setPhoneMessage("এই ফোন নম্বরটি আগে থেকেই যাচাইকৃত।");
         return;
       }
       if (phoneOtpSent) {
@@ -120,10 +126,16 @@ export default function IdentityVerificationPage() {
       setPhoneOtpSent(true);
       setPhoneVerified(false);
       setPhoneOtp("");
-      setMessage("আপনার নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে।");
+      setPhoneMessage("আপনার নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে।");
     } catch (cause) {
-      setError(true);
-      setMessage(cause instanceof Error ? cause.message : "OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
+      const authError = cause as { code?: string; message?: string };
+      const detail = authError?.code === "phone_exists" || /already been registered|phone.*exists/i.test(authError?.message || "")
+        ? "এই মোবাইল নম্বরটি অন্য একটি AGRIVA account-এ যুক্ত আছে। সেই account-এ লগইন করুন, অথবা অন্য নম্বর ব্যবহার করুন। নিরাপত্তার কারণে একই নম্বর দ্বিতীয় account-এ যুক্ত করা যাবে না।"
+        : authError?.code === "over_sms_send_rate_limit" || /rate limit/i.test(authError?.message || "")
+          ? "অল্প সময়ের মধ্যে বেশি OTP চাওয়া হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।"
+          : (cause instanceof Error ? cause.message : "OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
+      setPhoneError(true);
+      setPhoneMessage(detail);
     } finally {
       setPhoneBusy(false);
     }
@@ -132,21 +144,30 @@ export default function IdentityVerificationPage() {
   async function verifyPhoneOtp() {
     const phone = toBangladeshE164(contactPhone);
     if (!phone || !/^[0-9]{6}$/.test(phoneOtp.trim())) {
-      setError(true);
-      setMessage("৬ ডিজিটের সঠিক OTP লিখুন।");
+      setPhoneError(true);
+      setPhoneMessage("৬ ডিজিটের সঠিক OTP লিখুন।");
       return;
     }
     setPhoneBusy(true);
-    setError(false);
-    setMessage("");
+    setPhoneError(false);
+    setPhoneMessage("");
     try {
       const supabase = createSupabaseBrowserClient();
       const { error: verifyError } = await supabase.auth.verifyOtp({
         phone,
-        token: phoneOtp.trim(),
+        token: toLatinDigits(phoneOtp).trim(),
         type: "phone_change",
       });
-      if (verifyError) throw verifyError;
+      if (verifyError) {
+        const authError = verifyError as { code?: string; message?: string };
+        if (authError.code === "otp_expired" || /expired|not found/i.test(authError.message || "")) {
+          throw new Error("এই OTP-এর মেয়াদ শেষ হয়েছে বা এটি এই নম্বরের সর্বশেষ phone-change OTP নয়। নতুন OTP পাঠিয়ে ৬০ সেকেন্ডের মধ্যে Verify করুন।");
+        }
+        if (authError.code === "otp_disabled" || /invalid.*otp|token.*invalid/i.test(authError.message || "")) {
+          throw new Error("OTP সঠিক নয়। SMS-এ পাওয়া সর্বশেষ ৬ ডিজিটের কোডটি আবার লিখুন।");
+        }
+        throw verifyError;
+      }
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user || user.phone !== phone || !user.phone_confirmed_at) {
         throw new Error("ফোন নম্বর যাচাই নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
@@ -154,10 +175,10 @@ export default function IdentityVerificationPage() {
       setPhoneVerified(true);
       setPhoneOtpSent(false);
       setPhoneOtp("");
-      setMessage("ফোন নম্বর যাচাই সম্পন্ন হয়েছে।");
+      setPhoneMessage("ফোন নম্বর যাচাই সম্পন্ন হয়েছে।");
     } catch (cause) {
-      setError(true);
-      setMessage(cause instanceof Error ? cause.message : "OTP যাচাই হয়নি। সঠিক কোড দিয়ে আবার চেষ্টা করুন।");
+      setPhoneError(true);
+      setPhoneMessage(cause instanceof Error ? cause.message : "OTP যাচাই হয়নি। সঠিক কোড দিয়ে আবার চেষ্টা করুন।");
     } finally {
       setPhoneBusy(false);
     }
@@ -342,25 +363,25 @@ export default function IdentityVerificationPage() {
   const plantNurseryFields = module === "plant_market" && sellerCategory === "nursery_owner";
 
   return (
-    <main className="min-h-screen bg-[#f5f8f2] text-[#173b2d]">
+    <main className="min-h-screen min-w-0 max-w-full overflow-x-clip bg-[#f5f8f2] text-[#173b2d]">
       <header className="border-b border-[#e1e9df] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex w-full max-w-5xl min-w-0 items-center justify-between gap-3 px-4 py-3 sm:py-4">
           <BrandLogo href="/dashboard" imageClassName="h-10 w-40"/>
           <Link href="/dashboard" className="text-sm font-bold text-[#126b4f]">Dashboard</Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+      <section className="mx-auto w-full min-w-0 max-w-4xl overflow-x-clip px-4 py-8 sm:py-12">
         <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#52705d]">
           <ArrowLeft size={16}/> ড্যাশবোর্ডে ফিরুন
         </Link>
 
-        <div className="mt-6 rounded-[2rem] border border-[#e1e9df] bg-white p-5 shadow-sm sm:p-9">
+        <div className="mt-6 w-full min-w-0 max-w-full rounded-[2rem] border border-[#e1e9df] bg-white p-4 shadow-sm sm:p-9">
           <div className="flex items-center gap-3">
             <span className="rounded-2xl bg-[#eaf4eb] p-3 text-[#126b4f]"><ShieldCheck size={25}/></span>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-[#a67f25]">Seller onboarding & access</p>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl">বিক্রেতা আবেদন ও যাচাই</h1>
+              <h1 className="mt-1 text-xl font-black leading-tight sm:text-3xl">বিক্রেতা আবেদন ও যাচাই</h1>
             </div>
           </div>
           <p className="mt-4 text-sm leading-7 text-[#637568]">
@@ -393,7 +414,7 @@ export default function IdentityVerificationPage() {
               {applications.length > 0 && (
                 <div className="mt-6 rounded-2xl border border-[#e5ece2] p-4">
                   <h2 className="font-bold">আপনার আবেদনের অবস্থা</h2>
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-3 min-w-0 max-w-full space-y-2">
                     {applications.map((application) => (
                       <div key={application.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8faf6] p-3 text-sm">
                         <span>{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
@@ -436,13 +457,13 @@ export default function IdentityVerificationPage() {
                   </section>
 
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">02 · Contact & location</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">02 · যোগাযোগ ও ঠিকানা</p>
                     <h2 className="mt-1 text-lg font-black">যোগাযোগ ও অবস্থান</h2>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-semibold">যোগাযোগকারীর নাম <span className="text-rose-600">*</span>
                         <input name="contactName" required maxLength={120} autoComplete="name" className="mt-2 w-full rounded-xl border p-3"/>
                       </label>
-                      <div className="block text-sm font-semibold">
+                      <div className="block min-w-0 text-sm font-semibold">
                         <label htmlFor="seller-contact-phone">মোবাইল নম্বর <span className="text-rose-600">*</span></label>
                         <input id="seller-contact-phone" name="contactPhone" type="tel" required maxLength={30} value={contactPhone}
                           onChange={(event) => {
@@ -450,9 +471,11 @@ export default function IdentityVerificationPage() {
                             setPhoneVerified(false);
                             setPhoneOtpSent(false);
                             setPhoneOtp("");
+                            setPhoneMessage("");
+                            setPhoneError(false);
                           }}
                           placeholder="01XXXXXXXXX" autoComplete="tel" className="mt-2 w-full rounded-xl border p-3"/>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
                           {phoneVerified ? (
                             <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700"><ShieldCheck size={15}/> ফোন নম্বর যাচাই সম্পন্ন</span>
                           ) : (
@@ -463,17 +486,22 @@ export default function IdentityVerificationPage() {
                           )}
                         </div>
                         {phoneOtpSent && !phoneVerified && (
-                          <div className="mt-3 flex gap-2">
-                            <input aria-label="৬ ডিজিটের OTP" inputMode="numeric" autoComplete="one-time-code"
-                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                              placeholder="৬ ডিজিটের OTP" className="min-w-0 flex-1 rounded-xl border p-3 text-sm tracking-[0.25em]"/>
+                          <div className="mt-3 w-full min-w-0 rounded-xl border border-[#b8cbb7] bg-[#f8faf6] p-3">
+                            <label htmlFor="seller-phone-otp" className="mb-2 block text-xs font-bold text-[#126b4f]">SMS-এ পাওয়া ৬ ডিজিটের OTP লিখুন</label>
+                            <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row">
+                            <input id="seller-phone-otp" aria-label="৬ ডিজিটের OTP" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9০-৯]{6}"
+                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(toLatinDigits(event.target.value).replace(/\D/g, "").slice(0, 6))}
+                              placeholder="৬ ডিজিটের OTP" className="w-full min-w-0 flex-1 rounded-xl border bg-white p-3 text-base tracking-[0.25em]"/>
                             <button type="button" onClick={verifyPhoneOtp} disabled={phoneBusy || phoneOtp.length !== 6}
-                              className="rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
-                              Verify
+                              className="min-h-11 w-full rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                              {phoneBusy ? "যাচাই হচ্ছে…" : "কোড যাচাই করুন"}
                             </button>
+                            </div>
+                            <p className="mt-2 text-xs font-normal text-slate-500">সর্বশেষ SMS-এর কোড ব্যবহার করুন। OTP-এর মেয়াদ শেষ হলে আবার পাঠান।</p>
                           </div>
                         )}
                         <p className="mt-2 text-xs font-normal text-slate-500">আবেদন জমা দেওয়ার আগে এই নম্বরে SMS OTP যাচাই বাধ্যতামূলক।</p>
+                        {phoneMessage && <p role="status" aria-live="polite" className={"mt-3 rounded-xl border p-3 text-sm leading-6 " + (phoneError ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800")}>{phoneMessage}</p>}
                       </div>
                       <label className="block text-sm font-semibold">জেলা <span className="text-rose-600">*</span>
                         <select name="district" required value={district} onChange={(event) => { setDistrict(event.target.value); setUpazila(""); }} className="mt-2 w-full rounded-xl border bg-white p-3">
@@ -555,12 +583,12 @@ export default function IdentityVerificationPage() {
                   )}
 
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · Source & supporting documents</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">04 · পণ্যের উৎস ও সহায়ক নথি</p>
                     <h2 className="mt-1 text-lg font-black">পণ্যের উৎস ও সহায়ক নথি</h2>
                     <label className="mt-4 block text-sm font-semibold">পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন? <span className="text-rose-600">*</span>
                       <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder="নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..." className="mt-2 w-full rounded-xl border p-3"/>
                     </label>
-                    <div className="mt-4 rounded-xl border border-dashed border-[#b8cbb7] bg-[#f8faf6] p-4">
+                    <div className="mt-4 w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-dashed border-[#b8cbb7] bg-[#f8faf6] p-3 sm:p-4">
                       <label className="block text-sm font-semibold">পরিচয়পত্রের ধরন <span className="text-rose-600">*</span>
                         <select value={identityDocumentType} onChange={(event) => { setIdentityDocumentType(event.target.value); setFiles([]); }} className="mt-2 w-full rounded-xl border bg-white p-3">
                           <option value="nid">জাতীয় পরিচয়পত্র (NID)</option>
@@ -570,15 +598,15 @@ export default function IdentityVerificationPage() {
                         </select>
                       </label>
                       {identityDocumentType === "nid" ? (
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                        <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                          <label className="block min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                             <span className="flex items-center gap-2"><FileUp size={17}/> NID — সামনের অংশ <span className="text-rose-600">*</span></span>
-                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full text-xs"/>
+                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full max-w-full min-w-0 text-xs"/>
                             <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_front") ? "ফাইল নির্বাচন করা হয়েছে" : "সামনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
                           </label>
-                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                          <label className="block min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                             <span className="flex items-center gap-2"><FileUp size={17}/> NID — পেছনের অংশ <span className="text-rose-600">*</span></span>
-                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-3 block w-full text-xs"/>
+                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_back")} className="mt-3 block w-full max-w-full min-w-0 text-xs"/>
                             <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_back") ? "ফাইল নির্বাচন করা হয়েছে" : "পেছনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
                           </label>
                         </div>
@@ -596,13 +624,13 @@ export default function IdentityVerificationPage() {
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (
-                            <div key={item.file.name + item.file.size + index} className="grid gap-2 rounded-xl border border-[#e3ebe0] bg-white p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-                              <span className="min-w-0 break-all text-xs font-medium">{item.file.name}</span>
-                              <select aria-label={item.file.name + " document type"} value={item.type} onChange={(event) => changeEvidenceType(index, event.target.value)} className="min-h-10 rounded-lg border p-2 text-xs">
+                            <div key={item.file.name + item.file.size + index} className="grid w-full min-w-0 max-w-full grid-cols-1 gap-2 overflow-hidden rounded-xl border border-[#e3ebe0] bg-white p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
+                              <span title={item.file.name} className="w-full min-w-0 max-w-full break-all text-xs font-medium [overflow-wrap:anywhere]">{item.file.name}</span>
+                              <select aria-label={item.file.name + " document type"} value={item.type} onChange={(event) => changeEvidenceType(index, event.target.value)} className="min-h-10 w-full min-w-0 max-w-full rounded-lg border p-2 text-xs">
                                 {SELLER_EVIDENCE_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
                               </select>
                               <button type="button" onClick={() => removeFile(index)} aria-label="Remove file" className="inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
-                                <Trash2 size={14}/> Remove
+                                <Trash2 size={14}/> মুছে ফেলুন
                               </button>
                             </div>
                           ))}
@@ -617,9 +645,9 @@ export default function IdentityVerificationPage() {
                   </label>
 
                   {(!phoneVerified || files.length === 0 || (identityDocumentType === "nid" && (!files.some((item) => item.type === "nid_front") || !files.some((item) => item.type === "nid_back"))) || (identityDocumentType !== "nid" && !files.some((item) => item.type === "alternate_identity"))) && (
-                    <section id="seller-phone-verification-required" aria-live="polite" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                    <section id="seller-phone-verification-required" aria-live="polite" className="w-full min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
                       <p className="font-bold">আবেদন জমা হচ্ছে না কেন?</p>
-                      <p className="mt-1 text-xs text-amber-900">নিচের অসম্পূর্ণ বিষয়গুলো ঠিক করলেই পরবর্তী ধাপে যেতে পারবেন:</p>
+                      <p className="mt-1 text-xs text-amber-900">আবেদন জমা দেওয়ার আগে নিচের বিষয়গুলো সম্পন্ন করুন:</p>
                       <ul className="mt-2 list-disc space-y-1 pl-5">
                         {!phoneVerified && <li><b>মোবাইল নম্বর যাচাই হয়নি:</b> SMS OTP পাঠিয়ে ৬ ডিজিটের কোড Verify করুন।</li>}
                         {files.length === 0 && <li><b>কোনো পরিচয়/সহায়ক নথি আপলোড হয়নি:</b> প্রয়োজনীয় ডকুমেন্ট নির্বাচন করুন।</li>}
@@ -629,12 +657,12 @@ export default function IdentityVerificationPage() {
                       </ul>
                     </section>
                   )}
-                  <button type="submit" disabled={busy} aria-describedby={!phoneVerified ? "seller-phone-verification-required" : undefined}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
+                  <button type="submit" disabled={busy || !phoneVerified} aria-describedby={!phoneVerified ? "seller-phone-verification-required" : undefined}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600">
                     {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
-                    {busy ? "আবেদন জমা হচ্ছে…" : phoneVerified ? "আবেদন জমা দিন" : "মোবাইল OTP যাচাই করে আবেদন জমা দিন"}
+                    {busy ? "আবেদন জমা হচ্ছে…" : "আবেদন জমা দিন"}
                   </button>
-                  <p className="text-center text-xs text-[#7a897e]">Admin review শেষ না হওয়া পর্যন্ত seller access সক্রিয় হবে না।</p>
+                  <p className="text-center text-xs leading-5 text-[#7a897e]">{phoneVerified ? "আবেদন জমা দেওয়ার পর প্রশাসনিক পর্যালোচনা সম্পন্ন হলে বিক্রেতা সুবিধা চালু হবে।" : "আবেদন জমা দেওয়ার আগে মোবাইল নম্বরের OTP যাচাই সম্পন্ন করুন।"}</p>
                 </form>
               )}
             </>
