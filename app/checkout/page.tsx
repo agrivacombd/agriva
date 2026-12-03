@@ -250,7 +250,7 @@ export default function Checkout() {
           items: purchaseItems,
         });
       }
-      if (confirmedOrderId && Number.isFinite(Number(result.total))) {
+      if (confirmedOrderId && !result.idempotentReplay && Number.isFinite(Number(result.total))) {
         trackMetaEvent("Purchase", { currency: "BDT", value: Number(result.total), content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits }, confirmedOrderId);
       }
       setItems([]);
