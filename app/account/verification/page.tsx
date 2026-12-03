@@ -39,6 +39,25 @@ function toBangladeshE164(value: string): string | null {
   return null;
 }
 
+
+function phoneOtpErrorMessage(cause: unknown): string {
+  const message = cause instanceof Error ? cause.message : String(cause || "");
+  const normalized = message.toLowerCase();
+  if (normalized.includes("phone_exists") || normalized.includes("already been registered") || normalized.includes("already registered")) {
+    return "এই মোবাইল নম্বরটি ইতিমধ্যে অন্য AGRIVA অ্যাকাউন্টে যুক্ত আছে। যে অ্যাকাউন্টে নম্বরটি আগে যুক্ত করা হয়েছিল, সেটিতে লগইন করে Seller Registration করুন। নম্বরটি আপনার হলেও অন্য অ্যাকাউন্টে থাকলে AGRIVA Support-এর সাহায্য নিন।";
+  }
+  if (normalized.includes("invalid payload sent to hook") || normalized.includes("sms hook")) {
+    return "SMS OTP সেবা থেকে ত্রুটি এসেছে। কিছুক্ষণ পর আবার চেষ্টা করুন। সমস্যা থাকলে AGRIVA Support-এ জানান।";
+  }
+  if (normalized.includes("rate limit") || normalized.includes("too many")) {
+    return "অনেকবার OTP চাওয়া হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।";
+  }
+  if (normalized.includes("invalid phone") || normalized.includes("phone number")) {
+    return "মোবাইল নম্বরটি যাচাই করা যাচ্ছে না। 01XXXXXXXXX ফরম্যাটে নম্বর দিন।";
+  }
+  return message || "OTP পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।";
+}
+
 export default function IdentityVerificationPage() {
   const router = useRouter();
   const [module, setModule] = useState<Module>("plant_market");
@@ -122,8 +141,10 @@ export default function IdentityVerificationPage() {
       setPhoneOtp("");
       setMessage("আপনার নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে।");
     } catch (cause) {
+      setPhoneOtpSent(false);
+      setPhoneVerified(false);
       setError(true);
-      setMessage(cause instanceof Error ? cause.message : "OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
+      setMessage(phoneOtpErrorMessage(cause));
     } finally {
       setPhoneBusy(false);
     }
@@ -157,7 +178,7 @@ export default function IdentityVerificationPage() {
       setMessage("ফোন নম্বর যাচাই সম্পন্ন হয়েছে।");
     } catch (cause) {
       setError(true);
-      setMessage(cause instanceof Error ? cause.message : "OTP যাচাই হয়নি। সঠিক কোড দিয়ে আবার চেষ্টা করুন।");
+      setMessage(phoneOtpErrorMessage(cause));
     } finally {
       setPhoneBusy(false);
     }
