@@ -1,8 +1,9 @@
 name: AGRIVA CI
 on:
   push:
-    branches: [main]
+    branches: [main, "cleanup/**"]
   pull_request:
+  workflow_dispatch:
 
 # Keep only the newest run for each branch/PR to avoid stale queued jobs.
 concurrency:
@@ -45,7 +46,7 @@ jobs:
         run: node scripts/smoke-bulk-crop-suggestions.mjs
       - name: Invalid Supabase refresh-token cookie regression test
         run: npm run test:auth-refresh-token
-      - name: Persisted privacy consent regression test
+      - name: GA4 consent and analytics instrumentation regression test
         run: npm run test:analytics-instrumentation
       - name: Direct COD shipping and ad landing readiness regression
         run: node scripts/smoke-direct-cod-shipping.mjs
@@ -73,6 +74,8 @@ jobs:
         run: node scripts/smoke-editorial-workflow.mjs
       - name: Homepage mobile layout regression test
         run: node scripts/smoke-home-mobile-responsive.mjs
+      - name: Protected routes and primary/secondary navigation regression test
+        run: node scripts/smoke-site-navigation.mjs
       - name: Marketplace and Plant Market behavioural ranking regression test
         run: npm run test:product-rankings
       - name: Photo search privacy and matching regressions
@@ -137,6 +140,8 @@ jobs:
         run: npm run test:admin-product-rpc-contract
       - name: Product SEO slug generation, Admin editing and legacy redirect regression test
         run: npm run test:product-slug-management
+      - name: Duplicate contact and calculator route redirect regression test
+        run: npm run test:legacy-marketplace-redirect
       - name: Super Admin operational queue regression test
         run: npm run test:super-admin-operations
       - name: Seller marketplace separation regression test
@@ -212,6 +217,8 @@ jobs:
         run: node scripts/smoke-learn-seo-aeo.mjs
       - name: Sitemap, robots and published CMS indexability regression
         run: npm run test:sitemap-robots-seo
+      - name: P0/P1 technical SEO, sitemap and structured-data validation
+        run: npm run test:seo-p0-p1-validation
       - name: Learn slug navigation and canonical route regression
         run: node scripts/smoke-learn-route.mjs
       - name: Plant disease case details mobile accessibility regression

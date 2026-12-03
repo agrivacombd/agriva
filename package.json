@@ -99,29 +99,31 @@
     "test:crop-disease-seo-aeo": "node scripts/smoke-crop-disease-seo-aeo.mjs",
     "test:english-calculator-seo": "node scripts/smoke-english-calculator-seo.mjs",
     "test:cms-faq-schema": "node scripts/smoke-cms-faq-schema.mjs",
-    "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs"
+    "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs",
+    "test:seo-p0-p1-validation": "node scripts/smoke-seo-p0-p1-validation.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "0.5.2",
+    "@supabase/supabase-js": "2.57.4",
+    "lucide-react": "0.468.0",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "lucide-react": "0.468.0",
-    "@supabase/ssr": "0.5.2",
-    "@supabase/supabase-js": "2.57.4",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@types/node": "20.17.30",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "typescript": "5.7.3",
-    "tailwindcss": "3.4.17",
-    "postcss": "8.5.32",
     "autoprefixer": "10.4.20",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.4.5"
+    "eslint-config-next": "16.4.5",
+    "postcss": "8.5.32",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.7.3"
   },
   "overrides": {
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.8",
+    "cross-spawn": "7.1.0"
   }
 }

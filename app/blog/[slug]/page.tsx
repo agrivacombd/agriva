@@ -167,7 +167,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
             <h1 className="mx-auto mt-4 max-w-4xl break-words text-[clamp(1.55rem,6vw,2.2rem)] font-black leading-[1.48] tracking-tight text-slate-950 sm:text-[2.6rem] lg:text-[3.2rem]">{article.title}</h1>
             {article.meta_description && <p className="mx-auto mt-5 max-w-3xl break-words text-[15px] leading-7 text-slate-600 sm:text-lg sm:leading-9">{article.meta_description}</p>}
             <div className="mt-6 flex flex-wrap items-center justify-start gap-x-3 gap-y-2 text-left text-sm text-slate-500">
-              <span className="font-extrabold text-emerald-800">AGRIVA সম্পাদকীয়</span>
+              <span className="font-extrabold text-emerald-800">AGRIVA</span>
               <span aria-hidden="true">·</span><time dateTime={article.created_at}>{publishedDate}</time>
               <span aria-hidden="true">·</span><span>প্রায় {readingMinutes.toLocaleString("bn-BD")} মিনিট পড়া</span>
               {modifiedDate && <><span aria-hidden="true">·</span><span>হালনাগাদ: {modifiedDate}</span></>}

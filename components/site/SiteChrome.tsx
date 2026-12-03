@@ -25,7 +25,10 @@ const bnPrimaryLinks = [
   { href: "/sell-harvest", label: "ফসল বিক্রি" },
   { href: "/buyer-demands", label: "চাহিদা বোর্ড" },
   { href: "/tools", label: "কৃষি টুলস" },
-  { href: "/farms", label: "খামার ব্যবস্থাপনা" },
+  { href: "/farms", label: "আমার খামার" },
+];
+
+const bnSecondaryLinks = [
   { href: "/plant-market", label: "গাছ ও বাগান" },
   { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
   { href: "/transport", label: "কৃষি পরিবহন" },
@@ -33,10 +36,18 @@ const bnPrimaryLinks = [
 ];
 
 const enPrimaryLinks = [
-  { href: "/en", label: "Home" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/sell-harvest", label: "Sell harvest" },
+  { href: "/buyer-demands", label: "Buyer demands" },
   { href: "/en/tools", label: "Tools" },
-  { href: "/en/agriculture-calculators", label: "Calculators" },
-  { href: "/en/crop-calendar", label: "Crop calendar" },
+  { href: "/farms", label: "My farm" },
+];
+
+const enSecondaryLinks = [
+  { href: "/plant-market", label: "Plant market" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/transport", label: "Transport" },
+  { href: "/blog", label: "Blog" },
 ];
 
 const bnToEn: Record<string, string> = {
@@ -79,6 +90,7 @@ function SearchForm({ english }: { english: boolean }) {
       action="/search"
       method="get"
       role="search"
+      aria-label={english ? "Site search" : "সাইট সার্চ"}
       className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-100"
     >
       <Search size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
@@ -108,6 +120,11 @@ export default function SiteChrome() {
   const [authReady, setAuthReady] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
+
+  function updateMobileMenuOpen(open: boolean) {
+    window.dispatchEvent(new CustomEvent("agriva:mobile-navigation-state", { detail: { open } }));
+    setMenuOpen(open);
+  }
 
   useEffect(() => {
     let active = true;
@@ -142,7 +159,7 @@ export default function SiteChrome() {
       const { error } = await supabase.auth.signOut();
       if (error) return;
       setSignedIn(false);
-      setMenuOpen(false);
+      updateMobileMenuOpen(false);
       router.push(english ? "/en" : "/");
       router.refresh();
     } catch {
@@ -152,7 +169,7 @@ export default function SiteChrome() {
 
   useEffect(() => {
     document.documentElement.lang = english ? "en" : "bn";
-    setMenuOpen(false);
+    updateMobileMenuOpen(false);
   }, [english, pathname]);
 
   useEffect(() => {
@@ -178,7 +195,7 @@ export default function SiteChrome() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMenuOpen(false);
+        updateMobileMenuOpen(false);
         return;
       }
       if (event.key !== "Tab") return;
@@ -209,8 +226,16 @@ export default function SiteChrome() {
 
   const languageTarget = english ? (enToBn[pathname] || "/") : (bnToEn[pathname] || "/en");
   const primaryLinks = english ? enPrimaryLinks : bnPrimaryLinks;
+  const secondaryLinks = english ? enSecondaryLinks : bnSecondaryLinks;
+  const secondaryActive = secondaryLinks.some((link) => isActivePath(pathname, link.href));
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only fixed left-3 top-3 z-[120] rounded-lg bg-white px-4 py-3 font-bold text-emerald-950 shadow-lg focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+      >
+        {english ? "Skip to main content" : "মূল কনটেন্টে যান"}
+      </a>
       <div aria-hidden="true" className="fixed left-0 top-0 z-[80] h-1 bg-emerald-600 transition-[width] duration-100" style={{ width: progress + "%" }} />
       <header className="sticky top-0 z-[70] border-b border-emerald-100/80 bg-white/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90">
         <div className="mx-auto flex min-h-16 max-w-7xl min-w-0 items-center gap-1.5 px-3 min-[380px]:gap-2 min-[380px]:px-4 sm:min-h-[68px] sm:gap-5 sm:px-6 lg:px-8">
@@ -246,7 +271,7 @@ export default function SiteChrome() {
 
             <HeaderCartLink english={english} />
 
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 xl:hidden" aria-label={menuOpen ? (english ? "Close menu" : "মেনু বন্ধ করুন") : (english ? "Open menu" : "মেনু খুলুন")} aria-expanded={menuOpen} aria-controls="agriva-mobile-navigation" aria-haspopup="dialog" ref={menuButtonRef}>
+            <button type="button" onClick={() => updateMobileMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 xl:hidden" aria-label={menuOpen ? (english ? "Close menu" : "মেনু বন্ধ করুন") : (english ? "Open menu" : "মেনু খুলুন")} aria-expanded={menuOpen} aria-controls="agriva-mobile-navigation" aria-haspopup="dialog" ref={menuButtonRef}>
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -259,7 +284,19 @@ export default function SiteChrome() {
                 {link.label}
               </Link>
             ))}
-
+            <details className="group relative ml-1 shrink-0">
+              <summary className={"flex cursor-pointer list-none items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-bold transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 [&::-webkit-details-marker]:hidden " + (secondaryActive ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
+                {english ? "More services" : "আরও সেবা"}
+                <ChevronDown size={15} aria-hidden="true" className="transition group-open:rotate-180" />
+              </summary>
+              <div className="absolute right-0 top-full z-20 mt-2 min-w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                {secondaryLinks.map((link) => (
+                  <Link key={link.href} href={link.href} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"block rounded-xl px-3 py-2.5 text-sm font-semibold transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700")}>
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
           </nav>
         </div>
 
@@ -274,24 +311,35 @@ export default function SiteChrome() {
 
       {menuOpen && (
         <div className="fixed inset-0 z-[90] xl:hidden" id="agriva-mobile-navigation">
-          <button type="button" aria-label={english ? "Close navigation menu" : "মেনু বন্ধ করুন"} onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-slate-950/40" />
+          <button type="button" aria-label={english ? "Close navigation menu" : "মেনু বন্ধ করুন"} onClick={() => updateMobileMenuOpen(false)} className="absolute inset-0 bg-slate-950/40" />
           <nav ref={drawerRef} role="dialog" aria-modal="true" aria-label={english ? "Mobile navigation" : "মোবাইল নেভিগেশন"} className="absolute inset-y-0 right-0 flex h-[100dvh] max-h-[100dvh] w-full max-w-sm flex-col overflow-hidden bg-white shadow-2xl">
             <div className="flex min-h-16 items-center justify-between border-b border-slate-100 px-4">
               <span className="text-base font-extrabold text-slate-900">{english ? "Explore AGRIVA" : "AGRIVA মেনু"}</span>
-              <button type="button" onClick={() => setMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={english ? "Close menu" : "মেনু বন্ধ করুন"}><X size={21} /></button>
+              <button type="button" onClick={() => updateMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={english ? "Close menu" : "মেনু বন্ধ করুন"}><X size={21} /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
               <div className="grid gap-1">
                 {primaryLinks.map((link) => (
-                  <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-12 items-center justify-between rounded-xl px-3 py-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-800 hover:bg-slate-50")}>
+                  <Link key={link.href} href={link.href} onClick={() => updateMobileMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-12 items-center justify-between rounded-xl px-3 py-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-800 hover:bg-slate-50")}>
                     <span>{link.label}</span>
                     {link.href === "/marketplace" && !english && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">বাজার</span>}
                   </Link>
                 ))}
               </div>
 
+              <section aria-label={english ? "More services" : "আরও সেবা"} className="mt-5 border-t border-slate-100 pt-4">
+                <h2 className="px-3 text-xs font-extrabold uppercase tracking-wide text-slate-500">{english ? "More services" : "আরও সেবা"}</h2>
+                <div className="mt-2 grid gap-1">
+                  {secondaryLinks.map((link) => (
+                    <Link key={link.href} href={link.href} onClick={() => updateMobileMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className={"flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (isActivePath(pathname, link.href) ? "bg-emerald-50 text-emerald-900" : "text-slate-700 hover:bg-slate-50")}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
               <div className="mt-5 grid gap-2 border-t border-slate-100 pt-4">
-                <Link href={english ? "/en" : "/sell-harvest"} onClick={() => setMenuOpen(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+                <Link href={english ? "/en" : "/sell-harvest"} onClick={() => updateMobileMenuOpen(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
                   <Sprout size={18} aria-hidden="true" />{english ? "Start selling" : "বিক্রি শুরু করুন"}
                 </Link>
               </div>
@@ -299,16 +347,16 @@ export default function SiteChrome() {
 
             <div className="border-t border-slate-100 bg-slate-50 p-4">
               <div className="flex items-center justify-between gap-3">
-                <Link href={languageTarget} lang={english ? "bn" : "en"} onClick={() => setMenuOpen(false)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900"><Globe2 size={16} />{english ? "বাংলা" : "English"}</Link>
+                <Link href={languageTarget} lang={english ? "bn" : "en"} onClick={() => updateMobileMenuOpen(false)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900"><Globe2 size={16} />{english ? "বাংলা" : "English"}</Link>
                 {authReady && (signedIn ? (
                   <div className="flex items-center gap-2">
-                    <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="inline-flex min-h-10 items-center rounded-xl bg-emerald-800 px-3 text-sm font-bold text-white">{english ? "Dashboard" : "ড্যাশবোর্ড"}</Link>
+                    <Link href="/dashboard" onClick={() => updateMobileMenuOpen(false)} className="inline-flex min-h-10 items-center rounded-xl bg-emerald-800 px-3 text-sm font-bold text-white">{english ? "Dashboard" : "ড্যাশবোর্ড"}</Link>
                     <button type="button" onClick={signOut} className="min-h-10 rounded-xl px-2 text-sm font-semibold text-slate-600 hover:bg-white">{english ? "Log out" : "লগআউট"}</button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <Link href="/login" onClick={() => setMenuOpen(false)} className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-sm font-bold text-emerald-800"><LogIn size={16} />{english ? "Log in" : "লগইন"}</Link>
-                    <Link href="/signup" onClick={() => setMenuOpen(false)} className="inline-flex min-h-10 items-center rounded-xl bg-emerald-800 px-3 text-sm font-bold text-white">{english ? "Sign up" : "নিবন্ধন"}</Link>
+                    <Link href="/login" onClick={() => updateMobileMenuOpen(false)} className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-sm font-bold text-emerald-800"><LogIn size={16} />{english ? "Log in" : "লগইন"}</Link>
+                    <Link href="/signup" onClick={() => updateMobileMenuOpen(false)} className="inline-flex min-h-10 items-center rounded-xl bg-emerald-800 px-3 text-sm font-bold text-white">{english ? "Sign up" : "নিবন্ধন"}</Link>
                   </div>
                 ))}
               </div>

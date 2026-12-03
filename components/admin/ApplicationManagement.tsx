@@ -245,7 +245,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border-[28px] border-[#d9ead3]/55" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#779080]">AGRIVA / Admin workspace</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#526b5c]">AGRIVA / Admin workspace</p>
             <h1 className="mt-2 text-2xl font-black tracking-tight text-[#173b2d] sm:text-[30px]">{title}</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-[#637568]">{description}</p>
           </div>
@@ -255,7 +255,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
 
       {isPlant && <section className="mt-5 rounded-2xl border border-[#dce9d8] bg-gradient-to-r from-[#f3f8ef] to-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#779080]">Plant Market review desk</p><h2 className="mt-1 text-lg font-black text-[#173b2d]">Nursery & plant seller checks</h2><p className="mt-1 text-xs leading-5 text-[#637568]">Review actual nursery operations and evidence; do not require a trade licence from every small grower or hobby seller.</p></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#526b5c]">Plant Market review desk</p><h2 className="mt-1 text-lg font-black text-[#173b2d]">Nursery & plant seller checks</h2><p className="mt-1 text-xs leading-5 text-[#637568]">Review actual nursery operations and evidence; do not require a trade licence from every small grower or hobby seller.</p></div>
           <span className="rounded-xl border border-[#dce7dc] bg-white px-3 py-2 text-xs font-bold text-[#41634d]">{items.length} applications in current view</span>
         </div>
         {plantCategoryCounts.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{plantCategoryCounts.map((item) => <Link key={item.key} href={`${basePath}?status=${activeStatus}&category=${item.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${activeCategory === item.key ? "border-[#126b4f] bg-[#eaf4eb] text-[#126b4f]" : "border-[#e1e9df] bg-white text-[#637568] hover:border-[#9bb8a3]"}`}>{item.label} <span className="ml-1 tabular-nums">{item.count}</span></Link>)}</div>}
@@ -277,7 +277,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
       {(isSeller || isPlant) && <section className="mt-6 rounded-2xl border border-[#dce9d8] bg-[#f7fbf5] p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#779080]">Approved access directory</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#526b5c]">Approved access directory</p>
             <h2 className="mt-1 text-lg font-black text-[#173b2d]">Active {isPlant ? "Plant Market" : "Marketplace"} sellers</h2>
             <p className="mt-1 text-xs leading-5 text-[#637568]">Users with an active seller-create permission, including people appointed from an application in the other marketplace.</p>
           </div>
@@ -387,7 +387,7 @@ export default async function ApplicationManagement({ scope, status, q = "", cat
               })}
 
               {isPlant && <section className="mt-4 rounded-2xl border border-[#dce9d8] bg-[#fbfdf9] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-black text-[#234b35]">Plant Market verification details</h4><span className="text-[10px] font-bold uppercase tracking-wide text-[#779080]">Review before decision</span></div>
+                <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-black text-[#234b35]">Plant Market verification details</h4><span className="text-[10px] font-bold uppercase tracking-wide text-[#526b5c]">Review before decision</span></div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {[["Nursery name",app.details.nursery_name],["Nursery location",app.details.nursery_address],["Operating model",app.details.operating_model],["Product / plant types",app.details.gardening_types],["Growing / selling experience",app.details.experience_note],["Product source declaration",app.details.source_declaration]].map(([label,value]) => <div key={String(label)} className="min-w-0 rounded-xl border border-[#e6eee3] bg-white p-3"><p className="text-[10px] font-extrabold uppercase tracking-wide text-[#829084]">{String(label)}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-[#294d39]">{textValue(value)}</p></div>)}
                 </div>

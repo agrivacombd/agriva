@@ -137,9 +137,10 @@ export default function AdminShell({ children, adminName }: { children: React.Re
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     drawerCloseRef.current?.focus();
+    const drawerTrigger = drawerTriggerRef.current;
     return () => {
       document.body.style.overflow = previousOverflow;
-      drawerTriggerRef.current?.focus();
+      drawerTrigger?.focus();
     };
   }, [drawerOpen]);
 

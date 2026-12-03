@@ -134,7 +134,7 @@ export default async function Home() {
             <div className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-[#d6e5cf] bg-white/90 px-3 py-1.5 text-[10px] font-bold leading-5 sm:mb-6 sm:px-3.5 sm:py-2 sm:text-xs text-[#176346] shadow-sm"><span className="h-2 w-2 rounded-full bg-[#c29a43]" /> বাংলাদেশের কৃষির জন্য এক স্মার্ট প্ল্যাটফর্ম</div>
             <h1 className="max-w-2xl break-words text-[clamp(1.75rem,7.5vw,2.35rem)] font-black leading-[1.22] tracking-tight sm:text-5xl sm:leading-[1.18] lg:text-[clamp(3rem,4.7vw,4.15rem)]"><span className="bg-gradient-to-r from-[#0b6b4f] to-[#5d8b36] bg-clip-text text-transparent">{homepageHeroTitle}</span></h1>
             <p className="mt-3 max-w-xl break-words text-[15px] leading-7 text-slate-700 sm:mt-5 sm:text-lg sm:leading-8">{homepageHeroSubtitle}</p>
-            <form action="/search" method="get" role="search" className="mt-5 flex w-full min-w-0 max-w-xl items-center gap-1 rounded-2xl border border-[#dce5d8] bg-white p-1.5 shadow-lg shadow-emerald-950/5 sm:mt-7 sm:gap-2 sm:p-2 shadow-emerald-950/5 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
+            <form action="/search" method="get" role="search" aria-label="সাইট সার্চ" className="mt-5 flex w-full min-w-0 max-w-xl items-center gap-1 rounded-2xl border border-[#dce5d8] bg-white p-1.5 shadow-lg shadow-emerald-950/5 sm:mt-7 sm:gap-2 sm:p-2 shadow-emerald-950/5 transition focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
               <Search className="ml-1 h-[18px] w-[18px] shrink-0 text-slate-400 sm:ml-2 sm:h-[21px] sm:w-[21px]" aria-hidden="true" />
               <input name="q" type="search" maxLength={160} className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-base outline-none placeholder:text-slate-400 sm:px-2 sm:py-3" placeholder="বীজ বা কৃষি পণ্য খুঁজুন..." aria-label="AGRIVA-তে খুঁজুন" />
               <VisualSearchButton />
@@ -177,7 +177,7 @@ export default async function Home() {
                 </div>
               </div>
               <div className="flex min-w-0 items-center justify-between gap-2 border-b border-slate-100 pb-3 sm:pb-4">
-                <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#a77d2f] sm:text-xs sm:tracking-[0.18em]">YOUR AGRICULTURE, ORGANIZED</p><h2 className="mt-1 break-words text-base font-black sm:text-lg">আপনার কৃষি সহায়তা কেন্দ্র</h2></div>
+                <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#80601f] sm:text-xs sm:tracking-[0.18em]">YOUR AGRICULTURE, ORGANIZED</p><h2 className="mt-1 break-words text-base font-black sm:text-lg">আপনার কৃষি সহায়তা কেন্দ্র</h2></div>
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><Wheat size={23} /></span>
               </div>
               <Link href="/marketplace" className="group mt-3 flex min-w-0 items-center gap-2.5 rounded-xl bg-[#0b6b4f] p-3 sm:mt-4 sm:gap-4 sm:rounded-2xl sm:p-4 text-white transition hover:bg-[#07543e] sm:p-5">
@@ -357,7 +357,7 @@ export default async function Home() {
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-emerald-800">আরও জানুন <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span>
             </Link>)}
           </div>
-          <p className="mt-4 text-xs leading-5 text-slate-500">কৃষি-সংক্রান্ত সিদ্ধান্তে স্থানীয় আবহাওয়া, ফসলের জাত এবং প্রয়োজনে কৃষি কর্মকর্তার পরামর্শ মিলিয়ে নিন।</p>
+          <p className="mt-4 text-xs leading-5 text-slate-600">কৃষি-সংক্রান্ত সিদ্ধান্তে স্থানীয় আবহাওয়া, ফসলের জাত এবং প্রয়োজনে কৃষি কর্মকর্তার পরামর্শ মিলিয়ে নিন।</p>
         </div>
       </section>
 
