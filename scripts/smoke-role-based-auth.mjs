@@ -63,7 +63,7 @@ assert.match(profilePrivilegeMigration, /GRANT UPDATE \(full_name, phone\) ON TA
 assert.match(dashboard, /from\("profiles"\)\.select\("full_name, role"\)/);
 assert.match(dashboard, /user_role_memberships/);
 assert.match(moduleAccess, /can_manage_organization_marketplace/, "organization permissions must be evaluated by the database authorization function");
-assert.match(moduleAccess, /organizationOwnerId: organization\.owner_id/, "organization product ownership must remain tied to the verified business owner");
+assert.match(moduleAccess, /organizationOwnerId: check.organization.owner_id/, "organization product ownership must remain tied to the verified business owner");
 assert.match(dashboard, /label: "আমার কার্ট", href: "\/cart"/, "buyer workspace must link to the cart");
 assert.match(dashboard, /label: "আমার অর্ডার", href: "\/orders"/, "buyer workspace must link to buyer order tracking");
 assert.match(dashboard, /label: "ক্রেতার চাহিদা ও RFQ", href: "\/buyer-demands"/, "buyer workspace must link to demand/RFQ");
