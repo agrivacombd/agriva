@@ -6,15 +6,23 @@ begin
     select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace
     where n.nspname='public' and t.typname='user_role'
   ) then
-    create type public.user_role as enum ('buyer','seller','admin');
+    create type public.user_role as enum ('user','buyer','seller','admin');
   end if;
 end $$;
 
 create table if not exists public.profiles (
-  id uuid primary key,
-  role public.user_role not null,
-  selected_roles text[] not null default array['buyer']::text[]
+  id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'user',
+  full_name text
 );
+alter table public.profiles add column if not exists selected_roles text[];
+alter table public.profiles alter column role drop default;
+alter table public.profiles alter column role type public.user_role
+  using (case when role::text in ('user','buyer','seller','admin') then role::text else 'user' end)::public.user_role;
+alter table public.profiles alter column role set default 'user'::public.user_role;
+update public.profiles set selected_roles=array['buyer']::text[] where selected_roles is null;
+alter table public.profiles alter column selected_roles set default array['buyer']::text[];
+alter table public.profiles alter column selected_roles set not null;
 
 create table if not exists public.plant_market_checkouts (
   id uuid primary key default gen_random_uuid(),
