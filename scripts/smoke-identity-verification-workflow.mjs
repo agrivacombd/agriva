@@ -44,7 +44,7 @@ assert.doesNotMatch(api,/service_role|SUPABASE_SERVICE_ROLE_KEY/,"user API does 
 assert.match(ui,/identity-verification/,"applicant can upload private evidence");
 assert.match(ui,/Storage upload ব্যর্থ \(HTTP /,"storage upload failures expose actionable HTTP diagnostics");
 assert.match(ui,/\.remove\(uploadedPaths\)/,"failed application submissions clean up uploaded evidence objects");
-assert.match(ui,/Admin review শেষ না হওয়া পর্যন্ত/,"UI makes approval prerequisite clear");
+assert.match(ui,/Admin review (?:শেষ|সম্পন্ন) না হওয়া পর্যন্ত/,"UI makes approval prerequisite clear");
 assert.match(reviewAction,/admin_review_module_application/,"admin review uses transactional RPC");
 assert.match(admin,/startsWith\(app\.user_id \+ "\/"\)/,"signed evidence URLs are limited to applicant-owned paths");
 assert.match(signup,/বিশেষ অনুমতি বা verified status দেয় না/,"signup roles are descriptive only");
