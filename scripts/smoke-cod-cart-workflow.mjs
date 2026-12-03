@@ -43,7 +43,11 @@ assert.ok(directIdempotency.includes("public.finalize_marketplace_cod_order_safe
 assert.ok(button.includes("directCheckoutIdempotencyKeyRef"), "Buy Now must preserve its key across uncertain retries");
 assert.ok(button.includes("idempotencyKey: getDirectCheckoutIdempotencyKey()"), "Buy Now client must submit its stable key");
 assert.ok(button.includes("window.sessionStorage.setItem(directCheckoutStorageKey, key)"), "Buy Now key must survive a page reload after an uncertain response");
+assert.ok(button.includes("directCheckoutPayloadStorageKey"), "Buy Now must persist the exact request details alongside its idempotency key");
+assert.ok(button.includes("window.sessionStorage.setItem(directCheckoutPayloadStorageKey"), "Buy Now must save request details for a safe reload retry");
+assert.ok(button.includes("const storedPayload = window.sessionStorage.getItem(directCheckoutPayloadStorageKey)"), "Buy Now must restore request details after reload");
 assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutStorageKey)"), "Buy Now key must be cleared when request details change or order succeeds");
+assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutPayloadStorageKey)"), "Buy Now request snapshot must be cleared when details change or order succeeds");
 assert.ok(button.includes("if (!confirmedId)"), "Buy Now must retain its idempotency key until the API confirms an order ID");
 assert.ok(button.includes('rpc("add_marketplace_cart_item"'));
 assert.ok(cart.includes("remove"));
