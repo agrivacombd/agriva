@@ -50,30 +50,53 @@ export async function findMarketplaceOrganizationWithAccess(
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { allowed: false, reason: "unauthenticated" };
 
+  // Resolve only the caller's own or active-member organizations. Avoid scanning
+  // every verified organization and silently missing memberships beyond a global limit.
+  const [ownedResult, memberResult] = await Promise.all([
+    supabase.from("organizations")
+      .select("id")
+      .eq("owner_id", user.id)
+      .eq("status", "verified")
+      .limit(20),
+    supabase.from("organization_members")
+      .select("organization_id")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .limit(100),
+  ]);
+  if (ownedResult.error || memberResult.error) {
+    return { allowed: false, reason: "authorization_unavailable" };
+  }
+  const organizationIds = [...new Set([
+    ...(ownedResult.data ?? []).map((organization) => organization.id),
+    ...(memberResult.data ?? []).map((membership) => membership.organization_id),
+  ])];
+  if (!organizationIds.length) return { allowed: false, reason: "forbidden" };
+
   const { data: organizations, error } = await supabase
     .from("organizations")
     .select("id,owner_id")
-    .eq("status", "verified")
-    .limit(100);
+    .in("id", organizationIds)
+    .eq("status", "verified");
   if (error) return { allowed: false, reason: "authorization_unavailable" };
   if (!organizations?.length) return { allowed: false, reason: "forbidden" };
 
   let unavailable = false;
-  for (const organization of organizations) {
+  const checks = await Promise.all(organizations.map(async (organization) => {
     const { data, error: accessError } = await supabase.rpc("can_manage_organization_marketplace", {
       p_organization_id: organization.id,
       p_permission: permission,
     });
-    if (accessError || typeof data !== "boolean") {
-      unavailable = true;
-      continue;
-    }
-    if (data) {
+    return { organization, allowed: !accessError && data === true, unavailable: Boolean(accessError) || typeof data !== "boolean" };
+  }));
+  for (const check of checks) {
+    if (check.unavailable) unavailable = true;
+    if (check.allowed) {
       return {
         allowed: true,
         userId: user.id,
-        organizationId: organization.id,
-        organizationOwnerId: organization.owner_id,
+        organizationId: check.organization.id,
+        organizationOwnerId: check.organization.owner_id,
       };
     }
   }
