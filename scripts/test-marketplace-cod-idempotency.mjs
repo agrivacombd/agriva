@@ -89,15 +89,16 @@ const idempotencyKey = `ci-cod-${randomUUID()}`;
 const rpcPath = "/rest/v1/rpc/finalize_marketplace_cod_order_idempotent";
 const payload = { p_product_id: productId, p_quantity: 1, p_shipping_address: shippingAddress, p_idempotency_key: idempotencyKey };
 
-const first = await request(rpcPath, { method: "POST", token: buyer.token, body: payload });
+const [first, replay] = await Promise.all([
+  request(rpcPath, { method: "POST", token: buyer.token, body: payload }),
+  request(rpcPath, { method: "POST", token: buyer.token, body: payload }),
+]);
 assert.equal(first.response.status, 200, `First COD checkout failed: ${first.raw}`);
+assert.equal(replay.response.status, 200, `Concurrent idempotent replay failed: ${replay.raw}`);
 const firstOrder = Array.isArray(first.data) ? first.data[0] : first.data;
-assert.ok(firstOrder?.id, "First COD checkout must return a persisted order ID");
-
-const replay = await request(rpcPath, { method: "POST", token: buyer.token, body: payload });
-assert.equal(replay.response.status, 200, `Idempotent replay failed: ${replay.raw}`);
 const replayOrder = Array.isArray(replay.data) ? replay.data[0] : replay.data;
-assert.equal(replayOrder?.id, firstOrder.id, "Same buyer/key/request must return the original order");
+assert.ok(firstOrder?.id, "First COD checkout must return a persisted order ID");
+assert.equal(replayOrder?.id, firstOrder.id, "Concurrent same buyer/key/request must return the original order");
 
 const mismatch = await request(rpcPath, {
   method: "POST", token: buyer.token,
