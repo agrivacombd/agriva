@@ -104,7 +104,8 @@
     "test:inclusive-experience-mode": "node scripts/smoke-inclusive-experience-mode.mjs",
     "test:contextual-order-help": "node scripts/smoke-contextual-order-help.mjs",
     "test:role-service-directory": "node scripts/smoke-role-service-directory.mjs",
-    "test:continue-where-left-off": "node scripts/smoke-continue-where-left-off.mjs"
+    "test:continue-where-left-off": "node scripts/smoke-continue-where-left-off.mjs",
+    "test:my-activity": "node scripts/smoke-my-activity.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

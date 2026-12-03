@@ -48,6 +48,7 @@ const rolePrimaryActions: Record<AgrivaRole, { label: string; href: string }> = 
 };
 
 const commonLinks: { label: string; href: string; icon: LucideIcon; description: string }[] = [
+  { label: "আমার কাজ ও রেকর্ড", href: "/my-activity", icon: ClipboardList, description: "অর্ডার, খামার, আবেদন ও বুকিংয়ের অবস্থা দেখুন" },
   { label: "সব সেবা এক জায়গায়", href: "/services", icon: ClipboardList, description: "আপনার প্রয়োজন অনুযায়ী AGRIVA-র সব সেবা খুঁজুন" },
   { label: "AGRIVA AI", href: "/search", icon: Sparkles, description: "কৃষি বিষয়ে প্রশ্ন করুন" },
   { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart, description: "পণ্য ও কৃষি উপকরণ দেখুন" },
