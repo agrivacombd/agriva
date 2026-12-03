@@ -32,7 +32,10 @@ assert.ok(migration.includes("revoke all on function public.finalize_marketplace
 assert.ok(read("../supabase/migrations/20261102161728_revoke_legacy_public_order_rpc_overload.sql").includes("timestamptz,text) from public,anon,authenticated"));
 assert.ok(migration.includes("manage_orders"));
 assert.ok(seller.includes("manage_orders") && seller.includes("set_marketplace_order_status"));
-assert.ok(buyNow.includes('rpc("finalize_marketplace_cod_order_safe"'));
+assert.ok(buyNow.includes('rpc("finalize_marketplace_cod_order_idempotent"'), "Buy Now API must call the idempotent database RPC");
+assert.ok(buyNow.includes("p_idempotency_key: idempotencyKey"), "Buy Now API must pass a validated idempotency key");
+assert.ok(button.includes("directCheckoutIdempotencyKeyRef"), "Buy Now must preserve its key across uncertain retries");
+assert.ok(button.includes("idempotencyKey: directCheckoutIdempotencyKeyRef.current"), "Buy Now client must submit its stable key");
 assert.ok(button.includes('rpc("add_marketplace_cart_item"'));
 assert.ok(cart.includes("remove"));
 assert.ok(admin.includes("record_cod_collection"));
