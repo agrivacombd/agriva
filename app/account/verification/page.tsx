@@ -609,9 +609,15 @@ export default function IdentityVerificationPage() {
                     <span>আমি নিশ্চিত করছি যে দেওয়া তথ্য সঠিক, পণ্যের উৎস সম্পর্কে সত্য তথ্য দিয়েছি এবং AGRIVA-এর seller ও marketplace policies মেনে চলব। <span className="text-rose-600">*</span></span>
                   </label>
 
-                  <button disabled={busy || !phoneVerified} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
+                  {!phoneVerified && (
+                    <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+                      আবেদন জমা দিতে আগে উপরের মোবাইল নম্বরে <b>SMS OTP পাঠান</b> এবং ৬ ডিজিটের কোড দিয়ে Verify করুন। OTP যাচাই ছাড়া আবেদন জমা হবে না।
+                    </p>
+                  )}
+                  <button type="submit" disabled={busy} aria-describedby={!phoneVerified ? "seller-phone-verification-required" : undefined}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 font-bold text-white transition hover:bg-[#0f5942] disabled:cursor-not-allowed disabled:opacity-60">
                     {busy ? <LoaderCircle className="animate-spin" size={18}/> : <ShieldCheck size={18}/>}
-                    {busy ? "আবেদন জমা হচ্ছে…" : "আবেদন জমা দিন"}
+                    {busy ? "আবেদন জমা হচ্ছে…" : phoneVerified ? "আবেদন জমা দিন" : "মোবাইল OTP যাচাই করে আবেদন জমা দিন"}
                   </button>
                   <p className="text-center text-xs text-[#7a897e]">Admin review শেষ না হওয়া পর্যন্ত seller access সক্রিয় হবে না।</p>
                 </form>
