@@ -11,7 +11,7 @@ assert.match(component, /localStorage\.getItem/, "saved preference is restored")
 assert.match(component, /localStorage\.setItem/, "user preference is persisted locally");
 assert.match(component, /"easy"/, "Easy Experience is the safe default");
 assert.match(component, /"advanced"/, "Advanced Experience is an optional presentation mode");
-assert.match(component, /data\.agrivaExperience/, "mode is exposed as a document presentation attribute");
+assert.match(component, /dataset\.agrivaExperience/, "mode is exposed as a document presentation attribute");
 assert.match(component, /pathname\.startsWith\("\/admin\/"/, "admin pages are excluded from the floating control");
 assert.doesNotMatch(component, /supabase|fetch\(|\/api\//i, "experience preference must not call APIs or change permissions");
 assert.match(layout, /<ExperienceModeControl \/>/, "the control is available across public and authenticated pages");
