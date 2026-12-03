@@ -62,9 +62,8 @@ assert.match(profilePrivilegeMigration, /REVOKE UPDATE \(id, full_name, phone, r
 assert.match(profilePrivilegeMigration, /GRANT UPDATE \(full_name, phone\) ON TABLE public\.profiles TO authenticated/i);
 assert.match(dashboard, /from\("profiles"\)\.select\("full_name, role"\)/);
 assert.match(dashboard, /user_role_memberships/);
-assert.match(moduleAccess, /from\("organization_members"\)/, "Marketplace workspace discovery must include active organization staff");
-assert.match(moduleAccess, /\.eq\("user_id", user\.id\)\.eq\("status", "active"\)/, "only the authenticated user’s active organization memberships may be discovered");
-assert.match(moduleAccess, /\.in\("id", organizationIds\)/, "organization staff access must still be restricted to verified organizations");
+assert.match(moduleAccess, /can_manage_organization_marketplace/, "organization permissions must be evaluated by the database authorization function");
+assert.match(moduleAccess, /organizationOwnerId: check.organization.owner_id/, "organization product ownership must remain tied to the verified business owner");
 assert.match(dashboard, /label: "আমার কার্ট", href: "\/cart"/, "buyer workspace must link to the cart");
 assert.match(dashboard, /label: "আমার অর্ডার", href: "\/orders"/, "buyer workspace must link to buyer order tracking");
 assert.match(dashboard, /label: "ক্রেতার চাহিদা ও RFQ", href: "\/buyer-demands"/, "buyer workspace must link to demand/RFQ");
@@ -81,6 +80,71 @@ assert.match(multiRoleMigration, /role <> 'admin'/, "original migration preserve
 assert.match(roleMembershipFix, /role = ANY\(v_allowed\)/, "role updates should replace only self-service memberships");
 assert.doesNotMatch(roleMembershipFix, /role <> 'admin'/, "role updates must not delete every non-admin membership");
 assert.doesNotMatch(multiRoleMigration, /'admin',\s*'buyer'/, "admin must not be in the self-service allow-list");
+
+const orgMigration = read("supabase/migrations/20261129140000_organization_marketplace_scoped_access.sql");
+const sellerProductApi = read("app/api/seller/products/route.ts");
+const sellerProductsPage = read("app/seller/products/page.tsx");
+const sellerOrdersPage = read("app/seller/orders/page.tsx");
+assert.match(orgMigration, /ADD COLUMN IF NOT EXISTS organization_id uuid[\s\S]*?public\.organizations/);
+assert.match(orgMigration, /ADD COLUMN IF NOT EXISTS created_by uuid/);
+assert.match(orgMigration, /public\.can_manage_organization_marketplace/, "database authorization must gate organization data access");
+assert.match(orgMigration, /m\.member_role IN \('manager', 'catalog_manager'\)/, "catalog writes must be limited to catalog-capable staff");
+assert.match(orgMigration, /m\.member_role IN \('manager', 'order_manager'\)/, "order access must be limited to order-capable staff");
+assert.match(orgMigration, /m\.member_role IN \('manager', 'accountant'\)/, "financial scope must be limited to finance-capable staff");
+assert.match(orgMigration, /NEW\.organization_id := v_organization_id/, "order organization scope must be derived from the purchased product");
+assert.match(orgMigration, /Marketplace order product and organization scope are immutable/);
+assert.match(orgMigration, /NEW\.created_by IS DISTINCT FROM OLD\.created_by/, "product creator attribution must be immutable after insertion");
+assert.match(orgMigration, /o\.status = 'verified'/, "suspended organizations must not keep publishing active listings");
+assert.match(orgMigration, /DROP POLICY IF EXISTS "products_seller_insert"/);
+assert.match(orgMigration, /CREATE POLICY "marketplace_orders_parties_read"/);
+assert.match(orgMigration, /create\s+or\s+replace\s+function\s+public\.get_ranked_marketplace_products/i, "ranked Marketplace catalogue RPC must be replaced with organization-aware visibility");
+assert.match(orgMigration, /p\.organization_id IS NULL[\s\S]*?o\.status = 'verified'/, "SECURITY DEFINER catalogue ranking must enforce organization visibility independently of RLS");
+assert.match(orgMigration, /can_manage_organization_marketplace\(v_order\.organization_id, 'manage_orders'\)/);
+assert.match(orgMigration, /v_order\.organization_id IS NULL AND v_order\.farmer_id = v_uid/, "organization orders must never fall back to legacy farmer ownership after staff grants are revoked");
+assert.match(orgMigration, /CREATE POLICY "Sellers can upload own product images"/, "organization catalog staff must be able to upload only to their own actor folder");
+assert.match(sellerProductApi, /farmer_id: sellerOwnerId/);
+assert.match(sellerProductApi, /organization_id: sellerOrganizationId/);
+assert.match(sellerProductApi, /created_by: user\.id/);
+assert.match(sellerProductsPage, /sellerFilters\.join\(","\)/);
+const sellerProductPatch = read("app/api/seller/products/[productId]/route.ts");
+const sellerProductEditPage = read("app/seller/products/[productId]/edit/page.tsx");
+const sellerProductEditForm = read("components/seller/SellerProductEditForm.tsx");
+assert.match(sellerProductPatch, /export async function PATCH/);
+assert.match(sellerProductPatch, /ownershipFilters\.join\(","\)/, "product update API must scope the target to authorized personal or organization ownership");
+assert.match(sellerProductPatch, /findMarketplaceOrganizationWithAccess\("update"\)/);
+assert.match(sellerProductEditPage, /ownershipFilters\.join\(","\)/, "edit page must not expose another seller's draft product");
+assert.match(sellerProductEditForm, /method: "PATCH"/);
+assert.doesNotMatch(sellerProductEditForm, /organization_id:|farmer_id:|created_by:|moderation_status:|reseller_commission_percent:/, "edit form must not submit ownership, moderation or commission fields");
+assert.match(sellerProductsPage, /\/seller\/products\/\$\{product\.id\}\/edit/);
+
+assert.match(sellerOrdersPage, /findMarketplaceOrganizationWithAccess\("manage_orders"\)/);
+assert.match(sellerOrdersPage, /orderFilters\.join\(","\)/);
+assert.doesNotMatch(sellerOrdersPage, /value="cancelled"/, "seller staff must not cancel/refund buyer orders through the fulfillment UI");
+assert.match(sellerOrdersPage, /value="processing" disabled=\{order\.status !== "pending"\}/, "pending organization orders must be receivable before shipping");
+
+
+const sellerTeamPage = read("app/seller/team/page.tsx");
+const supabaseAdmin = read("lib/supabase/admin.ts");
+assert.match(sellerTeamPage, /findMarketplaceOrganizationWithAccess\("manage_members"\)/, "only the verified organization owner may manage staff");
+assert.match(sellerTeamPage, /inviteUserByEmail/, "team workflow must invite new accounts by email");
+assert.match(sellerTeamPage, /organization_members/);
+assert.match(sellerTeamPage, /member_role/);
+assert.match(sellerTeamPage, /"suspended"/, "owners must be able to revoke staff access without deleting audit history");
+assert.match(sellerTeamPage, /"use server"/, "invitation and permission mutations must remain server actions");
+assert.match(supabaseAdmin, /import "server-only"/, "service-role client must never enter the browser bundle");
+assert.match(supabaseAdmin, /SUPABASE_SERVICE_ROLE_KEY/, "Auth invitations must use a server-only admin credential");
+assert.match(sellerProductsPage, /href="\/seller\/team"/, "catalog workspace must link to team permissions");
+assert.match(sellerProductsPage, /canCreate/, "read-only staff must not see product creation controls");
+assert.match(sellerProductsPage, /canUpdate/, "read-only staff must not see product edit controls");
+assert.match(sellerProductsPage, /teamAccess\.allowed/, "only owners should see team management navigation");
+assert.match(sellerOrdersPage, /teamAccess\.allowed/, "order managers must not receive owner-only team controls");
+
+assert.match(sellerOrdersPage, /href="\/seller\/team"/, "order workspace must link to team permissions");
+assert.match(dashboard, /findMarketplaceOrganizationWithAccess\("read"\)/, "active organization staff must receive a seller workspace even without a seller profile role");
+assert.match(dashboard, /organizationOrders\?\.allowed/, "order navigation must only appear for order-capable organization roles");
+assert.match(dashboard, /organizationCreate\?\.allowed/, "product creation navigation must only appear for catalog-capable organization roles");
+assert.match(dashboard, /organizationTeam\?\.allowed/, "team management navigation must only appear for organization owners");
+
 
 const orderTracking = read("components/orders/OrderTracking.tsx");
 assert.match(orderTracking, /order\.status === "completed" \? steps\.length - 1/, "completed buyer orders must show all fulfilment steps complete");

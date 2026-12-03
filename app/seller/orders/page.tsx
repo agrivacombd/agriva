@@ -2,10 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { checkModuleAccess, findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
+import { findMarketplaceOrganizationWithAccess, hasPersonalMarketplaceSellerAccess } from "@/lib/authz/module-access";
 
 export const metadata = { title: "Seller Orders | AGRIVA", robots: { index: false, follow: false } };
-type SellerOrderStatus = "shipped" | "delivered" | "completed" | "cancelled";
+type SellerOrderStatus = "processing" | "shipped" | "delivered" | "completed";
 
 function addressText(value: unknown): string {
   return typeof value === "string" || typeof value === "number" ? String(value) : "";
@@ -15,7 +15,7 @@ async function updateSellerOrder(formData: FormData) {
   "use server";
   const orderId = String(formData.get("orderId") ?? "").trim();
   const status = String(formData.get("status") ?? "") as SellerOrderStatus;
-  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["shipped", "delivered", "completed", "cancelled"].includes(status)) redirect("/seller/orders?notice=invalid");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !["processing", "shipped", "delivered", "completed"].includes(status)) redirect("/seller/orders?notice=invalid");
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login?next=/seller/orders");
@@ -31,22 +31,27 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams?
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login?next=/seller/orders");
-  const access = await findMarketplaceOrganizationWithAccess("read");
-  if (!access.allowed) redirect("/account/verification?module=marketplace");
-  const orderAccess = await checkModuleAccess("marketplace", "manage_orders", { type: "organization", id: access.organizationId });
-  if (!orderAccess.allowed) redirect("/account/verification?module=marketplace");
-
+  const [organizationAccess, personalSellerAccess, teamAccess] = await Promise.all([
+    findMarketplaceOrganizationWithAccess("manage_orders"),
+    hasPersonalMarketplaceSellerAccess(user.id),
+    findMarketplaceOrganizationWithAccess("manage_members"),
+  ]);
+  if (!organizationAccess.allowed && !personalSellerAccess) redirect("/account/verification?module=marketplace");
+  const orderFilters = [
+    ...(organizationAccess.allowed ? [`organization_id.eq.${organizationAccess.organizationId}`] : []),
+    ...(personalSellerAccess ? [`and(organization_id.is.null,farmer_id.eq.${user.id})`] : []),
+  ];
   const { data: orders, error } = await supabase.from("marketplace_orders")
     .select("id,checkout_id,total_amount,quantity,unit_price,status,payment_status,payment_method,created_at,shipping_address,products(name)")
-    .eq("farmer_id", user.id).order("created_at", { ascending: false }).limit(100);
+    .or(orderFilters.join(",")).order("created_at", { ascending: false }).limit(200);
   const counts = (orders ?? []).reduce<Record<string, number>>((acc, order) => { acc[order.status] = (acc[order.status] ?? 0) + 1; return acc; }, {});
-  const labels: Record<string, string> = { processing: "প্রসেসিং", shipped: "পাঠানো", delivered: "ডেলিভারি", completed: "সম্পন্ন", cancelled: "বাতিল", refunded: "রিফান্ড" };
+  const labels: Record<string, string> = { pending: "নতুন অর্ডার", processing: "প্রসেসিং", shipped: "পাঠানো", delivered: "ডেলিভারি", completed: "সম্পন্ন", cancelled: "বাতিল", refunded: "রিফান্ড" };
 
   return <main className="min-h-screen bg-[#f5f8f1] px-4 py-8 text-[#17351f] sm:px-6">
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#123b27] p-5 text-white">
         <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-100">AGRIVA Seller Centre · Marketplace</p><h1 className="mt-2 text-2xl font-black">অর্ডার ম্যানেজমেন্ট</h1></div>
-        <Link href="/seller/products" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">আমার পণ্য</Link>
+        <div className="flex flex-wrap gap-2"><Link href="/seller/products" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">আমার পণ্য</Link>{teamAccess.allowed && <Link href="/seller/team" className="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">টিম ও অনুমতি</Link>}</div>
       </header>
       <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["সব অর্ডার", (orders ?? []).length], ["প্রসেসিং", counts.processing ?? 0], ["পাঠানো", counts.shipped ?? 0], ["ডেলিভারি", (counts.delivered ?? 0) + (counts.completed ?? 0)]].map(([label, count]) => <div key={label} className="rounded-xl bg-white p-4 shadow-sm"><p className="text-xs font-bold text-slate-600">{label}</p><p className="mt-1 text-2xl font-black">{count}</p></div>)}
@@ -62,7 +67,7 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams?
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               <div className="rounded-xl bg-[#f7faf5] p-4"><p className="font-bold">পরিমাণ: {order.quantity}</p><p className="mt-1 text-sm text-slate-600">একক মূল্য ৳{Number(order.unit_price).toLocaleString("bn-BD")}</p><p className="mt-2 text-xl font-black">৳{Number(order.total_amount).toLocaleString("bn-BD")}</p><p className="mt-1 text-xs text-slate-600">Cash on Delivery · {order.payment_status}</p></div>
               <div className="rounded-xl border p-4"><p className="text-sm font-extrabold">ক্রেতার ডেলিভারি তথ্য</p><p className="mt-2 text-sm font-semibold">{addressText(address.fullName) || "নাম নেই"}</p><p className="mt-1 text-sm">{addressText(address.phone)}</p><p className="mt-1 text-sm text-slate-600">{[addressText(address.division),addressText(address.district),addressText(address.upazila),addressText(address.unionOrArea),addressText(address.villageRoadHouse),addressText(address.address)].filter(Boolean).join(", ")}</p></div>
-              <div className="rounded-xl border p-4"><p className="text-sm font-extrabold">অর্ডারের অবস্থা</p>{closed ? <p className="mt-2 text-sm text-slate-600">এই অর্ডার বন্ধ বা সম্পন্ন।</p> : <form action={updateSellerOrder} className="mt-3 space-y-3"><input type="hidden" name="orderId" value={order.id}/><select name="status" defaultValue={order.status === "processing" ? "shipped" : order.status === "shipped" ? "delivered" : "completed"} className="w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="shipped" disabled={order.status !== "processing"}>পাঠানো হয়েছে</option><option value="delivered" disabled={order.status !== "shipped"}>ডেলিভারি হয়েছে</option><option value="completed" disabled={order.status !== "delivered"}>সম্পন্ন</option><option value="cancelled" disabled={!["processing","shipped"].includes(order.status)}>বাতিল</option></select><button className="w-full rounded-lg bg-emerald-900 px-4 py-2 text-sm font-bold text-white">আপডেট করুন</button></form>}</div>
+              <div className="rounded-xl border p-4"><p className="text-sm font-extrabold">অর্ডারের অবস্থা</p>{closed ? <p className="mt-2 text-sm text-slate-600">এই অর্ডার বন্ধ বা সম্পন্ন।</p> : <form action={updateSellerOrder} className="mt-3 space-y-3"><input type="hidden" name="orderId" value={order.id}/><select name="status" defaultValue={order.status === "pending" ? "processing" : order.status === "processing" ? "shipped" : order.status === "shipped" ? "delivered" : "completed"} className="w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="processing" disabled={order.status !== "pending"}>অর্ডার গ্রহণ</option><option value="shipped" disabled={order.status !== "processing"}>পাঠানো হয়েছে</option><option value="delivered" disabled={order.status !== "shipped"}>ডেলিভারি হয়েছে</option><option value="completed" disabled={order.status !== "delivered"}>সম্পন্ন</option></select><button className="w-full rounded-lg bg-emerald-900 px-4 py-2 text-sm font-bold text-white">আপডেট করুন</button></form>}</div>
             </div>
           </article>;
         })}
