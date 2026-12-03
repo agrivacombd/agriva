@@ -103,22 +103,22 @@ assert.match(orgMigration, /can_manage_organization_marketplace\(v_order\.organi
 assert.match(orgMigration, /v_order\.organization_id IS NULL AND v_order\.farmer_id = v_uid/, "organization orders must never fall back to legacy farmer ownership after staff grants are revoked");
 assert.match(orgMigration, /CREATE POLICY "Sellers can upload own product images"/, "organization catalog staff must be able to upload only to their own actor folder");
 assert.match(sellerProductApi, /farmer_id: sellerOwnerId/);
-assert.match(sellerProductApi, /organization_id: access\.organizationId/);
+assert.match(sellerProductApi, /organization_id: sellerOrganizationId/);
 assert.match(sellerProductApi, /created_by: user\.id/);
-assert.match(sellerProductsPage, /\.eq\("organization_id", access\.organizationId\)/);
+assert.match(sellerProductsPage, /sellerFilters\.join\(","\)/);
 const sellerProductPatch = read("app/api/seller/products/[productId]/route.ts");
 const sellerProductEditPage = read("app/seller/products/[productId]/edit/page.tsx");
 const sellerProductEditForm = read("components/seller/SellerProductEditForm.tsx");
 assert.match(sellerProductPatch, /export async function PATCH/);
-assert.match(sellerProductPatch, /\.eq\("organization_id", access\.organizationId\)/, "product update API must scope the target to the authorized organization");
+assert.match(sellerProductPatch, /ownershipFilters\.join\(","\)/, "product update API must scope the target to authorized personal or organization ownership");
 assert.match(sellerProductPatch, /findMarketplaceOrganizationWithAccess\("update"\)/);
-assert.match(sellerProductEditPage, /\.eq\("organization_id", access\.organizationId\)/, "edit page must not expose another organization's draft product");
+assert.match(sellerProductEditPage, /ownershipFilters\.join\(","\)/, "edit page must not expose another seller's draft product");
 assert.match(sellerProductEditForm, /method: "PATCH"/);
 assert.doesNotMatch(sellerProductEditForm, /organization_id:|farmer_id:|created_by:|moderation_status:|reseller_commission_percent:/, "edit form must not submit ownership, moderation or commission fields");
 assert.match(sellerProductsPage, /\/seller\/products\/\$\{product\.id\}\/edit/);
 
 assert.match(sellerOrdersPage, /findMarketplaceOrganizationWithAccess\("manage_orders"\)/);
-assert.match(sellerOrdersPage, /\.eq\("organization_id", access\.organizationId\)/);
+assert.match(sellerOrdersPage, /orderFilters\.join\(","\)/);
 assert.doesNotMatch(sellerOrdersPage, /value="cancelled"/, "seller staff must not cancel/refund buyer orders through the fulfillment UI");
 assert.match(sellerOrdersPage, /value="processing" disabled=\{order\.status !== "pending"\}/, "pending organization orders must be receivable before shipping");
 
@@ -134,8 +134,8 @@ assert.match(sellerTeamPage, /"use server"/, "invitation and permission mutation
 assert.match(supabaseAdmin, /import "server-only"/, "service-role client must never enter the browser bundle");
 assert.match(supabaseAdmin, /SUPABASE_SERVICE_ROLE_KEY/, "Auth invitations must use a server-only admin credential");
 assert.match(sellerProductsPage, /href="\/seller\/team"/, "catalog workspace must link to team permissions");
-assert.match(sellerProductsPage, /createAccess\.allowed/, "read-only staff must not see product creation controls");
-assert.match(sellerProductsPage, /updateAccess\.allowed/, "read-only staff must not see product edit controls");
+assert.match(sellerProductsPage, /canCreate/, "read-only staff must not see product creation controls");
+assert.match(sellerProductsPage, /canUpdate/, "read-only staff must not see product edit controls");
 assert.match(sellerProductsPage, /teamAccess\.allowed/, "only owners should see team management navigation");
 assert.match(sellerOrdersPage, /teamAccess\.allowed/, "order managers must not receive owner-only team controls");
 
