@@ -31,8 +31,12 @@ const statusLabel: Record<string, string> = {
 const defaultCategory = (selectedModule: Module) =>
   selectedModule === "plant_market" ? "hobby_gardener" : "retailer";
 
+function toLatinDigits(value: string): string {
+  return value.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
+}
+
 function toBangladeshE164(value: string): string | null {
-  const compact = value.trim().replace(/[\s()-]/g, "");
+  const compact = toLatinDigits(value).trim().replace(/[\s()-]/g, "");
   if (/^\+8801[3-9]\d{8}$/.test(compact)) return compact;
   if (/^8801[3-9]\d{8}$/.test(compact)) return "+" + compact;
   if (/^01[3-9]\d{8}$/.test(compact)) return "+88" + compact;
@@ -122,8 +126,14 @@ export default function IdentityVerificationPage() {
       setPhoneOtp("");
       setMessage("আপনার নম্বরে ৬ ডিজিটের OTP পাঠানো হয়েছে।");
     } catch (cause) {
+      const authError = cause as { code?: string; message?: string };
+      const detail = authError?.code === "phone_exists" || /already been registered|phone.*exists/i.test(authError?.message || "")
+        ? "এই মোবাইল নম্বরটি অন্য একটি AGRIVA account-এ যুক্ত আছে। সেই account-এ লগইন করুন, অথবা অন্য নম্বর ব্যবহার করুন। নিরাপত্তার কারণে একই নম্বর দ্বিতীয় account-এ যুক্ত করা যাবে না।"
+        : authError?.code === "over_sms_send_rate_limit" || /rate limit/i.test(authError?.message || "")
+          ? "অল্প সময়ের মধ্যে বেশি OTP চাওয়া হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।"
+          : (cause instanceof Error ? cause.message : "OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
       setError(true);
-      setMessage(cause instanceof Error ? cause.message : "OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
+      setMessage(detail);
     } finally {
       setPhoneBusy(false);
     }
@@ -143,10 +153,19 @@ export default function IdentityVerificationPage() {
       const supabase = createSupabaseBrowserClient();
       const { error: verifyError } = await supabase.auth.verifyOtp({
         phone,
-        token: phoneOtp.trim(),
+        token: toLatinDigits(phoneOtp).trim(),
         type: "phone_change",
       });
-      if (verifyError) throw verifyError;
+      if (verifyError) {
+        const authError = verifyError as { code?: string; message?: string };
+        if (authError.code === "otp_expired" || /expired|not found/i.test(authError.message || "")) {
+          throw new Error("এই OTP-এর মেয়াদ শেষ হয়েছে বা এটি এই নম্বরের সর্বশেষ phone-change OTP নয়। নতুন OTP পাঠিয়ে ৬০ সেকেন্ডের মধ্যে Verify করুন।");
+        }
+        if (authError.code === "otp_disabled" || /invalid.*otp|token.*invalid/i.test(authError.message || "")) {
+          throw new Error("OTP সঠিক নয়। SMS-এ পাওয়া সর্বশেষ ৬ ডিজিটের কোডটি আবার লিখুন।");
+        }
+        throw verifyError;
+      }
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user || user.phone !== phone || !user.phone_confirmed_at) {
         throw new Error("ফোন নম্বর যাচাই নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।");
@@ -393,7 +412,7 @@ export default function IdentityVerificationPage() {
               {applications.length > 0 && (
                 <div className="mt-6 rounded-2xl border border-[#e5ece2] p-4">
                   <h2 className="font-bold">আপনার আবেদনের অবস্থা</h2>
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-3 min-w-0 max-w-full space-y-2">
                     {applications.map((application) => (
                       <div key={application.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8faf6] p-3 text-sm">
                         <span>{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
@@ -463,14 +482,18 @@ export default function IdentityVerificationPage() {
                           )}
                         </div>
                         {phoneOtpSent && !phoneVerified && (
-                          <div className="mt-3 flex gap-2">
-                            <input aria-label="৬ ডিজিটের OTP" inputMode="numeric" autoComplete="one-time-code"
-                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                              placeholder="৬ ডিজিটের OTP" className="min-w-0 flex-1 rounded-xl border p-3 text-sm tracking-[0.25em]"/>
+                          <div className="mt-3 w-full min-w-0 rounded-xl border border-[#b8cbb7] bg-[#f8faf6] p-3">
+                            <label htmlFor="seller-phone-otp" className="mb-2 block text-xs font-bold text-[#126b4f]">SMS-এ পাওয়া ৬ ডিজিটের OTP লিখুন</label>
+                            <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row">
+                            <input id="seller-phone-otp" aria-label="৬ ডিজিটের OTP" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9০-৯]{6}"
+                              maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(toLatinDigits(event.target.value).replace(/\D/g, "").slice(0, 6))}
+                              placeholder="৬ ডিজিটের OTP" className="w-full min-w-0 flex-1 rounded-xl border bg-white p-3 text-base tracking-[0.25em]"/>
                             <button type="button" onClick={verifyPhoneOtp} disabled={phoneBusy || phoneOtp.length !== 6}
                               className="rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
                               Verify
                             </button>
+                            </div>
+                            <p className="mt-2 text-xs font-normal text-slate-500">সর্বশেষ SMS-এর কোড ব্যবহার করুন। OTP-এর মেয়াদ শেষ হলে আবার পাঠান।</p>
                           </div>
                         )}
                         <p className="mt-2 text-xs font-normal text-slate-500">আবেদন জমা দেওয়ার আগে এই নম্বরে SMS OTP যাচাই বাধ্যতামূলক।</p>
@@ -560,7 +583,7 @@ export default function IdentityVerificationPage() {
                     <label className="mt-4 block text-sm font-semibold">পণ্য কোথা থেকে সংগ্রহ / উৎপাদন করেন? <span className="text-rose-600">*</span>
                       <textarea name="sourceDeclaration" required minLength={20} maxLength={2000} rows={3} placeholder="নিজস্ব উৎপাদন, নার্সারি, সরবরাহকারী বা ব্র্যান্ডের তথ্য লিখুন..." className="mt-2 w-full rounded-xl border p-3"/>
                     </label>
-                    <div className="mt-4 rounded-xl border border-dashed border-[#b8cbb7] bg-[#f8faf6] p-4">
+                    <div className="mt-4 w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-dashed border-[#b8cbb7] bg-[#f8faf6] p-3 sm:p-4">
                       <label className="block text-sm font-semibold">পরিচয়পত্রের ধরন <span className="text-rose-600">*</span>
                         <select value={identityDocumentType} onChange={(event) => { setIdentityDocumentType(event.target.value); setFiles([]); }} className="mt-2 w-full rounded-xl border bg-white p-3">
                           <option value="nid">জাতীয় পরিচয়পত্র (NID)</option>
@@ -570,10 +593,10 @@ export default function IdentityVerificationPage() {
                         </select>
                       </label>
                       {identityDocumentType === "nid" ? (
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                          <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
+                        <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                          <label className="block min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
                             <span className="flex items-center gap-2"><FileUp size={17}/> NID — সামনের অংশ <span className="text-rose-600">*</span></span>
-                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full text-xs"/>
+                            <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(event) => changeIdentityFile(event.target.files?.[0] || null, "nid_front")} className="mt-3 block w-full max-w-full min-w-0 text-xs"/>
                             <span className="mt-2 block text-xs font-normal text-slate-500">{files.some((item) => item.type === "nid_front") ? "ফাইল নির্বাচন করা হয়েছে" : "সামনের অংশের ছবি/PDF নির্বাচন করুন"}</span>
                           </label>
                           <label className="block rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold">
@@ -596,9 +619,9 @@ export default function IdentityVerificationPage() {
                       {files.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {files.map((item, index) => (
-                            <div key={item.file.name + item.file.size + index} className="grid gap-2 rounded-xl border border-[#e3ebe0] bg-white p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-                              <span className="min-w-0 break-all text-xs font-medium">{item.file.name}</span>
-                              <select aria-label={item.file.name + " document type"} value={item.type} onChange={(event) => changeEvidenceType(index, event.target.value)} className="min-h-10 rounded-lg border p-2 text-xs">
+                            <div key={item.file.name + item.file.size + index} className="grid w-full min-w-0 max-w-full grid-cols-1 gap-2 overflow-hidden rounded-xl border border-[#e3ebe0] bg-white p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
+                              <span title={item.file.name} className="w-full min-w-0 max-w-full break-all text-xs font-medium [overflow-wrap:anywhere]">{item.file.name}</span>
+                              <select aria-label={item.file.name + " document type"} value={item.type} onChange={(event) => changeEvidenceType(index, event.target.value)} className="min-h-10 w-full min-w-0 max-w-full rounded-lg border p-2 text-xs">
                                 {SELLER_EVIDENCE_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
                               </select>
                               <button type="button" onClick={() => removeFile(index)} aria-label="Remove file" className="inline-flex min-h-9 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
