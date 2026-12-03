@@ -58,5 +58,6 @@ assert.match(cartCheckout, /value: orderSubtotal/, "Cart purchase value must exc
 assert.match(cartCheckout, /if \(confirmedOrderId && !result\.idempotentReplay && Number\.isFinite\(Number\(result\.total\)\)\)/, "Meta Purchase must not repeat on cart idempotent replay");
 assert.match(directCheckout, /trackAnalyticsEvent\("purchase"/, "Direct COD checkout must emit a GA4 purchase");
 assert.match(directCheckout, /trackAnalyticsEvent\("begin_checkout"/, "Direct COD checkout must emit GA4 begin_checkout");
+assert.match(directCheckout, /trackAnalyticsEvent\("add_to_cart"[\s\S]*?items:/, "AddToCart must send a structured GA4 ecommerce item");
 assert.match(directCheckout, /value: orderSubtotal/, "Direct purchase value must exclude shipping");
 console.log("Analytics instrumentation regression checks passed.");
