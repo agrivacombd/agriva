@@ -212,7 +212,7 @@ export default async function Home() {
             {[
               { icon: Sprout, title: "আমি কৃষক", description: "খামার, ফসল, রোগ ও চাষের হিসাব", href: "/farms", tone: "bg-lime-50 text-lime-800" },
               { icon: ShoppingBasket, title: "আমি ক্রেতা", description: "বীজ, কৃষিপণ্য ও গাছ খুঁজুন", href: "/marketplace", tone: "bg-sky-50 text-sky-800" },
-              { icon: Store, title: "আমি বিক্রেতা", description: "পণ্য ও অর্ডার পরিচালনা করুন", href: "/dashboard", tone: "bg-amber-50 text-amber-800" },
+              { icon: Store, title: "আমি বিক্রেতা", description: "বিক্রির জন্য আবেদন করুন ও পরের ধাপ জানুন", href: "/become-a-seller", tone: "bg-amber-50 text-amber-800" },
               { icon: Truck, title: "আমি পরিবহন সেবাদাতা", description: "পরিবহন ও ডেলিভারির কাজ খুঁজুন", href: "/transport", tone: "bg-cyan-50 text-cyan-800" },
               { icon: Briefcase, title: "আমি কাজ খুঁজছি", description: "কৃষি চাকরি ও কাজের সুযোগ দেখুন", href: "/jobs", tone: "bg-indigo-50 text-indigo-800" },
               { icon: GraduationCap, title: "আমি শিখতে চাই", description: "কৃষি গাইড ও ব্যবহারিক জ্ঞান", href: "/learn", tone: "bg-violet-50 text-violet-800" },
