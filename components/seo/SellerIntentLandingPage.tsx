@@ -60,15 +60,35 @@ export default function SellerIntentLandingPage({ slug }: { slug: string }) {
           <nav aria-label="Breadcrumb" className="mb-7 text-sm text-emerald-800">
             <Link href="/">AGRIVA</Link><span aria-hidden="true"> / </span><span>{page.h1}</span>
           </nav>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-800">AGRIVA · Seller resources</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-800">বিক্রেতা হওয়ার সহায়িকা</p>
           <h1 className="mt-4 max-w-4xl text-3xl font-black leading-tight sm:text-5xl">{page.h1}</h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-[#526658] sm:text-lg">{page.intro}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href={page.ctaHref} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#145b3b] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#104a30] focus:outline-none focus:ring-4 focus:ring-emerald-700/20">{page.ctaLabel}</Link>
-            <Link href="/marketplace" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-950/15 bg-white px-6 py-3 text-sm font-bold text-emerald-950 hover:bg-emerald-50">Marketplace দেখুন</Link>
+            <Link href="/marketplace" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-950/15 bg-white px-6 py-3 text-sm font-bold text-emerald-950 hover:bg-emerald-50">মার্কেটপ্লেস দেখুন</Link>
           </div>
         </div>
       </section>
+
+      {slug === "become-a-seller" && (
+        <section aria-labelledby="seller-path-title" className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+          <div className="rounded-2xl border border-emerald-950/10 bg-white p-5 sm:p-7">
+            <h2 id="seller-path-title" className="text-xl font-black sm:text-2xl">কোন ধরনের পণ্য বিক্রি করবেন?</h2>
+            <p className="mt-2 text-sm leading-6 text-[#526658]">আপনার পণ্যের ধরন অনুযায়ী সঠিক আবেদন বেছে নিন। দুই ধরনের বিক্রির অনুমোদন আলাদা।</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <Link href="/sell-on-marketplace" className="flex min-h-24 flex-col justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 transition hover:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                <span className="font-extrabold text-emerald-950">বীজ, সার ও কৃষিপণ্য বিক্রি</span>
+                <span className="mt-1 text-sm text-emerald-900/75">Marketplace বিক্রেতার আবেদন শুরু করুন</span>
+              </Link>
+              <Link href="/sell-on-plant-market" className="flex min-h-24 flex-col justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 transition hover:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                <span className="font-extrabold text-emerald-950">গাছ, চারা ও নার্সারি পণ্য বিক্রি</span>
+                <span className="mt-1 text-sm text-emerald-900/75">Plant Market বিক্রেতার আবেদন শুরু করুন</span>
+              </Link>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-slate-500">আবেদন জমা দিলেই বিক্রি শুরু হয় না। যাচাই ও অনুমোদনের পর সংশ্লিষ্ট বিক্রির সুবিধা চালু হবে।</p>
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_18rem] lg:py-16">
         <div className="space-y-10">
