@@ -23,7 +23,7 @@ assert.match(helper, /eventID: eventId/, "Purchase events must carry idempotent 
 assert.doesNotMatch(direct, /trackMetaEvent\("Purchase"/, "COD order creation must not be reported as a completed Purchase");
 assert.doesNotMatch(cart, /trackMetaEvent\("Purchase"/, "Cart COD order creation must not be reported as a completed Purchase");
 assert.match(productPage, /<MetaProductView productId=\{product\.id\}/, "Marketplace product page must mount Meta ViewContent tracking");
-assert.match(productView, /trackMetaEvent\("ViewContent"/, "Product view tracker must emit ViewContent after consent and Pixel readiness");
+assert.match(productView, /trackMetaEvent\(\s*"ViewContent"/, "Product view tracker must emit ViewContent after consent and Pixel readiness");
 assert.match(pixel, /agriva:meta-pixel-ready/, "Pixel readiness must notify deferred conversion trackers");
 assert.match(direct, /const confirmedId = String\(data\.orderId \|\| ""\)/, "Direct COD must normalize the server-confirmed order ID");
 assert.match(direct, /marketplace_order_placed/, "Direct COD must retain the order-placed analytics event");
