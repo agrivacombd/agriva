@@ -133,12 +133,20 @@ function ProductCard({
               </button>
             </div>
           ) : (
-            <div className="mt-3 grid gap-2">
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" disabled={!inStock || !hasPrice || cartBusy} onClick={() => {recordListingClick();onAddToCart();}} className="flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 border-emerald-800 px-2 text-[11px] font-black text-emerald-900 disabled:opacity-40"><ShoppingCart size={14}/>{addingToCart?"যোগ হচ্ছে…":"Add to Cart"}</button>
-                <button type="button" disabled={!inStock || !hasPrice || cartBusy} onClick={() => {recordListingClick();onBuyNow();}} className="min-h-11 rounded-xl bg-emerald-800 px-2 text-xs font-black text-white disabled:opacity-40">Buy Now</button>
-              </div>
-              <Link href={detailHref} onClick={recordListingClick} className="inline-flex min-h-9 items-center justify-center rounded-xl border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50">বিস্তারিত দেখুন</Link>
+            <div className="mt-3 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
+              <button type="button" disabled={!inStock || !hasPrice || cartBusy}
+                onClick={() => { recordListingClick(); onBuyNow(); }}
+                aria-label={product.name + " এখনই কিনুন"}
+                className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
+                Buy Now
+              </button>
+              <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
+                disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
+                aria-label={product.name + " কার্টে যোগ করুন"}
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
+                <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
+                {addingToCart ? "যোগ হচ্ছে…" : "Add to Cart"}
+              </button>
             </div>
           )}
         </div>
