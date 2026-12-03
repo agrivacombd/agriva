@@ -28,6 +28,25 @@ const roleInfo: Record<Role, { bn: string; en: string; description: string; link
   admin: { bn: "অ্যাডমিন", en: "Administrator", description: "অনুমোদিত প্রশাসনিক কাজ ও প্ল্যাটফর্ম পরিচালনা।", links: [{ label: "অ্যাডমিন প্যানেল", href: "/admin", icon: ShieldCheck }, { label: "কৃষি কনটেন্ট", href: "/admin/articles", icon: BookOpen }] },
 };
 
+const rolePrimaryActions: Partial<Record<Role, { label: string; href: string }>> = {
+  farmer: { label: "আমার খামার খুলুন", href: "/farms" },
+  buyer: { label: "পণ্য খুঁজুন", href: "/marketplace" },
+  seller: { label: "ব্যবসার ড্যাশবোর্ড খুলুন", href: "/seller/dashboard" },
+  reseller: { label: "রিসেলার ড্যাশবোর্ড খুলুন", href: "/reseller/dashboard" },
+  transport: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
+  transport_provider: { label: "পরিবহন সেবা দেখুন", href: "/transport" },
+  job_seeker: { label: "চাকরি খুঁজুন", href: "/jobs" },
+  worker: { label: "কাজের সুযোগ দেখুন", href: "/jobs" },
+  employer: { label: "চাকরি পোস্টের জন্য শুরু করুন", href: "/jobs" },
+  student: { label: "শেখা শুরু করুন", href: "/learn" },
+  educator: { label: "শেখার কেন্দ্র খুলুন", href: "/learn" },
+  expert: { label: "কৃষি জ্ঞান দেখুন", href: "/learn" },
+  agriculturist: { label: "কৃষি জ্ঞান দেখুন", href: "/learn" },
+  rooftop_gardener: { label: "আমার গার্ডেন খুলুন", href: "/garden" },
+  organization: { label: "ব্যবসার পণ্য যোগ করুন", href: "/seller/products/new" },
+  admin: { label: "অ্যাডমিন প্যানেল খুলুন", href: "/admin" },
+};
+
 const commonLinks: { label: string; href: string; icon: LucideIcon; description: string }[] = [
   { label: "AGRIVA AI", href: "/search", icon: Sparkles, description: "কৃষি বিষয়ে প্রশ্ন করুন" },
   { label: "মার্কেটপ্লেস", href: "/marketplace", icon: ShoppingCart, description: "পণ্য ও কৃষি উপকরণ দেখুন" },
@@ -100,7 +119,8 @@ export default async function DashboardPage() {
               <article key={role} className="rounded-2xl border border-[#e1e9df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex items-start justify-between gap-3"><div><span className="inline-flex rounded-xl bg-[#edf5eb] px-3 py-2 text-lg"> <RoleIcon size={22} aria-hidden="true" /> </span><h3 className="mt-3 text-lg font-extrabold">{info.bn}</h3></div><span className="rounded-full bg-[#eaf4eb] px-2.5 py-1 text-xs font-bold text-[#26734d]">সক্রিয়</span></div>
                 <p className="mt-2 min-h-12 text-sm leading-6 text-[#647568]">{info.description}</p>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">{info.links.map((item) => <Link key={item.href + item.label} href={item.href} className="rounded-xl border border-[#e6ece3] bg-[#fbfcfa] px-3 py-3 text-sm font-bold transition hover:border-[#a8c9aa] hover:bg-[#f0f7ee]"><item.icon size={17} aria-hidden="true" className="inline-block align-middle" /> <span className="ml-1">{item.label}</span></Link>)}</div>
+                {rolePrimaryActions[role] && <Link href={rolePrimaryActions[role]!.href} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#126b4f] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#0b563e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">{rolePrimaryActions[role]!.label} <span className="ml-2" aria-hidden="true">→</span></Link>}
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">{info.links.map((item) => <Link key={item.href + item.label} href={item.href} className="rounded-xl border border-[#e6ece3] bg-[#fbfcfa] px-3 py-3 text-sm font-bold transition hover:border-[#a8c9aa] hover:bg-[#f0f7ee]"><item.icon size={17} aria-hidden="true" className="inline-block align-middle" /> <span className="ml-1">{item.label}</span></Link>)}</div>
               </article>
               );
             })}

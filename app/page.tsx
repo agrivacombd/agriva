@@ -208,14 +208,16 @@ export default async function Home() {
             </div>
             <Link href="#services" className="inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-emerald-800 hover:text-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">সব সেবা দেখুন <ArrowRight size={16} /></Link>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
-              { icon: Sprout, title: "আমি কৃষক", description: "ফসল, রোগ, আবহাওয়া ও খামারের হিসাব", href: "/farms", tone: "bg-lime-50 text-lime-800" },
-              { icon: ShoppingBasket, title: "আমি ক্রেতা", description: "বীজ, কৃষিপণ্য ও গাছ কিনুন", href: "/marketplace", tone: "bg-sky-50 text-sky-800" },
-              { icon: Store, title: "আমি বিক্রেতা", description: "পণ্য বা ফসল বিক্রির কাজ শুরু করুন", href: "/dashboard", tone: "bg-amber-50 text-amber-800" },
-              { icon: BookOpen, title: "আমি শিখতে চাই", description: "কৃষি গাইড, শেখা ও চাকরি", href: "/learn", tone: "bg-violet-50 text-violet-800" },
+              { icon: Sprout, title: "আমি কৃষক", description: "খামার, ফসল, রোগ ও চাষের হিসাব", href: "/farms", tone: "bg-lime-50 text-lime-800" },
+              { icon: ShoppingBasket, title: "আমি ক্রেতা", description: "বীজ, কৃষিপণ্য ও গাছ খুঁজুন", href: "/marketplace", tone: "bg-sky-50 text-sky-800" },
+              { icon: Store, title: "আমি বিক্রেতা", description: "পণ্য ও অর্ডার পরিচালনা করুন", href: "/dashboard", tone: "bg-amber-50 text-amber-800" },
+              { icon: Truck, title: "আমি পরিবহন সেবাদাতা", description: "পরিবহন ও ডেলিভারির কাজ খুঁজুন", href: "/transport", tone: "bg-cyan-50 text-cyan-800" },
+              { icon: Briefcase, title: "আমি কাজ খুঁজছি", description: "কৃষি চাকরি ও কাজের সুযোগ দেখুন", href: "/jobs", tone: "bg-indigo-50 text-indigo-800" },
+              { icon: GraduationCap, title: "আমি শিখতে চাই", description: "কৃষি গাইড ও ব্যবহারিক জ্ঞান", href: "/learn", tone: "bg-violet-50 text-violet-800" },
             ].map(({ icon: Icon, title, description, href, tone }) => (
-              <Link key={title} href={href} className="group flex min-h-[142px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-3 transition hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 sm:min-h-[158px] sm:p-4">
+              <Link key={title} href={href} className="group flex min-h-[150px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-3 transition hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 sm:min-h-[162px] sm:p-4">
                 <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Icon size={22} aria-hidden="true" /></span>
                 <span className="mt-3 text-sm font-extrabold text-[#173629] sm:text-base">{title}</span>
                 <span className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">{description}</span>

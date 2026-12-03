@@ -187,19 +187,23 @@ export default function FarmWorkspace() {
       <header className="border-b border-emerald-950/10 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="text-xl font-black tracking-tight">AGRIVA<span className="text-amber-600">.</span></Link>
-          <nav className="flex items-center gap-4 text-sm font-semibold"><Link href="/dashboard" className="hover:text-emerald-700">Dashboard</Link><Link href="/tools" className="hover:text-emerald-700">Farm tools</Link></nav>
+          <nav aria-label="প্রধান নেভিগেশন" className="flex items-center gap-2 text-xs font-bold sm:gap-4 sm:text-sm"><Link href="/dashboard/farmer" className="rounded-lg px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800">কৃষক ড্যাশবোর্ড</Link><Link href="/marketplace" className="rounded-lg px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800">বাজার</Link><Link href="/tools" className="hidden rounded-lg px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800 sm:block">কৃষি টুল</Link></nav>
         </div>
       </header>
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-700">My Farm · Farm Intelligence</p><h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">আপনার খামার, আপনার হিসাব</h1><p className="mt-3 max-w-2xl leading-7 text-slate-600">জমির তথ্য রাখুন, মাঠের কাজের ডায়েরি লিখুন, আর মৌসুমজুড়ে কী করেছেন তা এক জায়গা থেকে দেখুন।</p></div>
-          <div className="rounded-2xl border border-emerald-100 bg-white px-5 py-3"><span className="text-sm text-slate-500">My farms</span><p className="text-2xl font-black">{farms.length}</p></div>
+          <div><p className="text-xs font-extrabold tracking-[.12em] text-emerald-700">আমার খামার · কৃষি ব্যবস্থাপনা</p><h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">আপনার খামার, আপনার হিসাব</h1><p className="mt-3 max-w-2xl leading-7 text-slate-600">জমির তথ্য, ফসলের মৌসুম, মাঠের কাজ ও খরচের হিসাব—সব এক জায়গায় গুছিয়ে রাখুন।</p></div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="min-w-0 rounded-2xl border border-emerald-100 bg-white px-3 py-3 sm:px-5"><span className="text-[11px] font-semibold text-slate-500 sm:text-sm">জমি</span><p className="mt-1 text-xl font-black sm:text-2xl">{farms.length.toLocaleString("bn-BD")}</p></div>
+            <div className="min-w-0 rounded-2xl border border-emerald-100 bg-white px-3 py-3 sm:px-5"><span className="text-[11px] font-semibold text-slate-500 sm:text-sm">ফসল</span><p className="mt-1 text-xl font-black sm:text-2xl">{cropCycles.length.toLocaleString("bn-BD")}</p></div>
+            <div className="min-w-0 rounded-2xl border border-emerald-100 bg-white px-3 py-3 sm:px-5"><span className="text-[11px] font-semibold text-slate-500 sm:text-sm">ডায়েরি</span><p className="mt-1 text-xl font-black sm:text-2xl">{entries.length.toLocaleString("bn-BD")}</p></div>
+          </div>
         </div>
         {message && <p role="status" aria-live="polite" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{message}</p>}
-        {loading ? <div className="mt-8 rounded-2xl bg-white p-8 text-slate-600">Loading your farm workspace…</div> : <div className="mt-8 grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
+        {loading ? <div className="mt-8 rounded-2xl bg-white p-8 text-slate-600">আপনার খামারের তথ্য লোড হচ্ছে…</div> : <div className="mt-8 grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
           <div className="space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h2 className="text-xl font-black">নতুন জমি/খামার যোগ করুন</h2><p className="mt-1 text-sm text-slate-500">শুধু প্রয়োজনীয় তথ্য দিন—পরে আরও বিস্তারিত যোগ করা যাবে।</p>
+              <h2 className="text-xl font-black">নতুন জমি বা খামার যোগ করুন</h2><p className="mt-1 text-sm text-slate-500">শুধু প্রয়োজনীয় তথ্য দিন—পরে আরও বিস্তারিত যোগ করা যাবে।</p>
               <form onSubmit={addFarm} className="mt-5 space-y-4">
                 <label className="block text-sm font-bold">খামারের নাম<input required maxLength={120} value={name} onChange={e => setName(e.target.value)} placeholder="যেমন: বাড়ির পাশের জমি" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" /></label>
                 <label className="block text-sm font-bold">জেলা<input maxLength={100} value={district} onChange={e => setDistrict(e.target.value)} placeholder="যেমন: নওগাঁ" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" /></label>
@@ -215,7 +219,7 @@ export default function FarmWorkspace() {
           <div className="space-y-6">
             <FarmFinance />
             <section className="rounded-3xl bg-[#124c35] p-5 text-white shadow-sm sm:p-6">
-              <p className="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-200">Farm diary</p><h2 className="mt-2 text-2xl font-black">আজ মাঠে কী কাজ করলেন?</h2><p className="mt-2 text-sm leading-6 text-emerald-50/75">সেচ, সার প্রয়োগ, বীজ বপন, রোগ-পোকা, শ্রমিক খরচ বা পর্যবেক্ষণ লিখে রাখুন।</p>
+              <p className="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-200">খামারের ডায়েরি</p><h2 className="mt-2 text-2xl font-black">আজ মাঠে কী কাজ করলেন?</h2><p className="mt-2 text-sm leading-6 text-emerald-50/75">সেচ, সার প্রয়োগ, বীজ বপন, রোগ-পোকা, শ্রমিক খরচ বা পর্যবেক্ষণ লিখে রাখুন।</p>
               <form onSubmit={addEntry} className="mt-5 space-y-4">
                 <label className="block text-sm font-bold">কোন জমি?<select required value={selectedFarm} onChange={e => setSelectedFarm(e.target.value)} className="mt-2 w-full rounded-xl border border-white/20 bg-white px-4 py-3 text-slate-900" disabled={!farms.length}><option value="">জমি নির্বাচন করুন</option>{farms.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label>
                 <label className="block text-sm font-bold">কাজের তারিখ<input required type="date" value={entryDate} onChange={e => setEntryDate(e.target.value)} className="mt-2 w-full rounded-xl border border-white/20 bg-white px-4 py-3 text-slate-900" /></label>
@@ -225,7 +229,7 @@ export default function FarmWorkspace() {
             </section>
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <p className="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700">Crop lifecycle</p>
+              <p className="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700">ফসলের মৌসুম</p>
               <h2 className="mt-2 text-xl font-black">ফসল ও মৌসুম যোগ করুন</h2>
               <p className="mt-1 text-sm leading-6 text-slate-500">বপনের তারিখ থেকে সম্ভাব্য কাটার সময় পর্যন্ত ফসলের পরিকল্পনা রাখুন।</p>
               <form onSubmit={addCropCycle} className="mt-5 space-y-4">

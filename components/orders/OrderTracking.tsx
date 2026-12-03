@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 
 type Order = {
@@ -31,6 +32,9 @@ export default function OrderTracking() {
   const [notice, setNotice] = useState("");
   const [paymentNotice, setPaymentNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const filteredOrders = useMemo(() => orders.filter((order) => (statusFilter === "all" || order.status === statusFilter) && `${order.id} ${order.items}`.toLowerCase().includes(search.toLowerCase().trim())), [orders, statusFilter, search]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -82,6 +86,7 @@ export default function OrderTracking() {
         <div className="rounded-3xl bg-white p-8 text-[#647468]">
           এখনো কোনো অর্ডার পাওয়া যায়নি।
           <p className="mt-2 text-sm">Guest হিসেবে অর্ডার করলে একই browser ও device ব্যবহার করুন, যাতে আপনার guest order session পাওয়া যায়।</p>
+          <Link href="/marketplace" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#17351f] px-5 py-3 text-sm font-bold text-white">মার্কেটপ্লেসে পণ্য খুঁজুন</Link>
         </div>
       )}
       <div className="space-y-4">

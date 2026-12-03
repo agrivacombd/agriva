@@ -100,11 +100,32 @@ export default function FarmerDashboard() {
       {message && <div role={loadFailed ? "alert" : "status"} className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{message}</div>}
       {loadFailed && <button type="button" onClick={() => void load()} className="mb-4 rounded-xl border border-[#17351f] px-4 py-2 text-sm font-bold">আবার চেষ্টা করুন</button>}
 
+      <section aria-labelledby="farmer-quick-actions" className="mb-6 rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div><p className="text-xs font-extrabold tracking-wide text-emerald-700">আজকের কাজ</p><h2 id="farmer-quick-actions" className="mt-1 text-xl font-black text-[#17351f]">কী করতে চান?</h2></div>
+          <Link href="/farms" className="text-xs font-bold text-emerald-800 underline underline-offset-4">সব খামার পরিচালনা করুন</Link>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { href: "/farms", icon: "🌱", label: "আমার খামার", hint: "জমি ও ফসল" },
+            { href: "/sell-harvest", icon: "🧺", label: "ফসল বিক্রি", hint: "নতুন পোস্ট দিন" },
+            { href: "/crop-disease", icon: "🔎", label: "রোগ শনাক্ত", hint: "ছবি দিয়ে দেখুন" },
+            { href: "/marketplace", icon: "🛒", label: "কৃষি পণ্য", hint: "বীজ ও সার" },
+            { href: "/weather", icon: "🌦️", label: "আবহাওয়া", hint: "কাজের আগে দেখুন" },
+            { href: "/buyer-demands", icon: "📋", label: "ক্রেতার চাহিদা", hint: "বাজার খুঁজুন" },
+          ].map((item) => <Link key={item.href} href={item.href} className="group flex min-h-[104px] flex-col rounded-2xl border border-slate-200 bg-[#f8fbf7] p-3 transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+            <span aria-hidden="true" className="text-xl">{item.icon}</span>
+            <span className="mt-2 text-xs font-extrabold text-[#17351f] sm:text-sm">{item.label}</span>
+            <span className="mt-1 text-[10px] leading-4 text-slate-500 sm:text-xs">{item.hint}</span>
+          </Link>)}
+        </div>
+      </section>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card label="পণ্য" value={products.length} />
+        <Card label="মোট পণ্য" value={products.length} />
         <Card label="মজুত (একক)" value={totalStock} />
-        <Card label="Marketplace অর্ডার" value={orders.length} />
-        <Card label="অর্ডার মূল্য*" value={orderValue} currency />
+        <Card label="মোট অর্ডার" value={orders.length} />
+        <Card label="অর্ডারের মোট মূল্য*" value={orderValue} currency />
       </div>
       <p className="mt-2 text-xs text-[#647468]">* বাতিল ও রিফান্ড হওয়া অর্ডার বাদে অর্ডারের মোট মূল্য; এটি নিশ্চিত পেমেন্ট, কৃষকের পাওনা বা payout নয়।</p>
 
