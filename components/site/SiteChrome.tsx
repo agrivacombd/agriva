@@ -28,7 +28,7 @@ const bnPrimaryLinks = [
   { href: "/dashboard", label: "আমার কাজ" },
 ];
 
-const bnSecondaryLinks = [
+const bnSecondaryLinks = [\n  { href: "/services", label: "সব সেবা" },
   { href: "/farms", label: "আমার খামার" },
   { href: "/plant-market", label: "গাছ ও বাগান" },
   { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
