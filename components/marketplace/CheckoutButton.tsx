@@ -223,6 +223,12 @@ export default function CheckoutButton({
       return;
     }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: unitPrice * quantity + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: unitPrice * quantity,
+      shipping: delivery?.fee,
+      items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
+    });
     directCheckoutInFlightRef.current = true;
     setLoading(true);
     setLoginRequired(false);
@@ -262,19 +268,20 @@ export default function CheckoutButton({
       resetDirectCheckoutIdempotencyKey();
       setOrderId(confirmedId);
       const orderTotal = Number(data.total);
-      trackAnalyticsEvent("marketplace_order_placed", {
-        currency: "BDT",
-        ...(Number.isFinite(orderTotal) ? { value: orderTotal } : {}),
-        item_id: productId,
-        quantity,
-      });
-      if (confirmedId && Number.isFinite(orderTotal)) {
+      const shippingFee = Number(data.deliveryFee);
+      const orderSubtotal = Number.isFinite(orderTotal) && Number.isFinite(shippingFee)
+        ? Math.max(0, orderTotal - shippingFee)
+        : unitPrice * quantity;
+      if (confirmedId && Number.isFinite(orderSubtotal)) {
         trackAnalyticsEvent("purchase", {
           transaction_id: confirmedId,
-          value: orderTotal,
+          value: orderSubtotal,
           currency: "BDT",
+          ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
           items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
         });
+      }
+      if (confirmedId && Number.isFinite(orderTotal)) {
         trackMetaEvent("Purchase", { currency: "BDT", value: orderTotal, content_type: "product", content_ids: [productId], num_items: quantity }, confirmedId);
       }
       setMessage("অর্ডার সফল হয়েছে। " + (Number.isFinite(orderTotal) ? "মোট মূল্য ৳" + numberBN(orderTotal) + "।" : "অর্ডার নম্বরটি সংরক্ষণ করুন।"));
