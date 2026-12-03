@@ -37,8 +37,8 @@ const copy = {
     emailPlaceholder: "you@example.com",
     password: "পাসওয়ার্ড",
     passwordPlaceholder: "কমপক্ষে ৮ অক্ষর",
-    rolesTitle: "আপনি কোন কোন ভূমিকায় যুক্ত?",
-    rolesHint: "একাধিক নির্বাচন করতে পারবেন। পরে Profile Settings থেকে পরিবর্তন করা যাবে।",
+    rolesTitle: "আপনি কী ধরনের কাজ করেন?",
+    rolesHint: "আপনার সঙ্গে মেলে এমন এক বা একাধিক পরিচয় বেছে নিন। পরে প্রোফাইল থেকে বদলাতে পারবেন।",
     selected: "নির্বাচিত",
     terms: "আমি AGRIVA-র শর্তাবলি ও গোপনীয়তা নীতিতে সম্মত।",
     submit: "অ্যাকাউন্ট তৈরি করুন",
@@ -273,7 +273,7 @@ export default function SignupExperience({ embedded = false, returnTo, onAuthent
                   );
                 })}
               </div>
-              <p className="mt-4 text-sm leading-6 text-slate-600">বিক্রেতা হতে চাইলে অ্যাকাউন্ট তৈরি করে আলাদাভাবে আবেদন করুন: <Link href="/sell-on-marketplace" className="font-bold text-emerald-800 underline">Marketplace Seller</Link> অথবা <Link href="/sell-on-plant-market" className="font-bold text-emerald-800 underline">Plant Seller</Link>। অনুমোদন প্রতিটি মার্কেটের জন্য আলাদা।</p>
+              <p className="mt-4 text-sm leading-6 text-slate-600">কৃষিপণ্য বা গাছ বিক্রি করতে চাইলে অ্যাকাউন্ট তৈরির পর আলাদা আবেদন করতে হবে। <Link href="/sell-on-marketplace" className="font-bold text-emerald-800 underline">কৃষিপণ্য বিক্রির আবেদন</Link> অথবা <Link href="/sell-on-plant-market" className="font-bold text-emerald-800 underline">গাছ ও চারা বিক্রির আবেদন</Link> বেছে নিন। অনুমোদন না পাওয়া পর্যন্ত বিক্রেতার সব সুবিধা চালু হবে না।</p>
             </fieldset>
 
             <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-600">
