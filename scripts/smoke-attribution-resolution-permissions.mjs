@@ -4,7 +4,7 @@ import { strict as assert } from "node:assert";
 
 const migration = readFileSync("supabase/migrations/20261027220000_restrict_anonymous_attribution_resolution.sql", "utf8");
 const checkoutRoute = readFileSync("app/api/checkout/route.ts", "utf8");
-const idempotencyMigration = readFileSync("supabase/migrations/20261120140000_marketplace_order_integrity_idempotency.sql", "utf8");
+const idempotencyMigration = readFileSync("supabase/migrations/20261120090537_marketplace_order_integrity_idempotency.sql", "utf8");
 
 assert.match(migration, /revoke all on function public\.resolve_reseller_attribution\(text, text, uuid\) from public, anon/i,
   "anonymous and default PUBLIC execution must be revoked");
