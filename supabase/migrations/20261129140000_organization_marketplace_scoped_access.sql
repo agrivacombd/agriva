@@ -432,11 +432,16 @@ WITH CHECK (
       OR (
         organization_id IS NULL
         AND farmer_id = (SELECT auth.uid())
-        AND EXISTS (
-          SELECT 1 FROM public.organizations o
-          WHERE o.owner_id = (SELECT auth.uid())
-            AND o.status = 'verified'
-            AND public.has_module_access('marketplace', 'create', 'organization', o.id)
+        AND (
+          EXISTS (
+            SELECT 1 FROM public.user_role_memberships m
+            WHERE m.user_id = (SELECT auth.uid())
+              AND m.role IN ('farmer', 'seller', 'organization')
+          )
+          OR EXISTS (
+            SELECT 1 FROM public.profiles p
+            WHERE p.id = (SELECT auth.uid()) AND p.role = 'farmer'
+          )
         )
       )
     )
@@ -462,12 +467,6 @@ USING (
       OR (
         organization_id IS NULL
         AND farmer_id = (SELECT auth.uid())
-        AND EXISTS (
-          SELECT 1 FROM public.organizations o
-          WHERE o.owner_id = (SELECT auth.uid())
-            AND o.status = 'verified'
-            AND public.has_module_access('marketplace', 'update', 'organization', o.id)
-        )
       )
     )
   )
@@ -488,12 +487,6 @@ WITH CHECK (
       OR (
         organization_id IS NULL
         AND farmer_id = (SELECT auth.uid())
-        AND EXISTS (
-          SELECT 1 FROM public.organizations o
-          WHERE o.owner_id = (SELECT auth.uid())
-            AND o.status = 'verified'
-            AND public.has_module_access('marketplace', 'update', 'organization', o.id)
-        )
       )
     )
   )
@@ -518,12 +511,6 @@ USING (
       OR (
         organization_id IS NULL
         AND farmer_id = (SELECT auth.uid())
-        AND EXISTS (
-          SELECT 1 FROM public.organizations o
-          WHERE o.owner_id = (SELECT auth.uid())
-            AND o.status = 'verified'
-            AND public.has_module_access('marketplace', 'delete', 'organization', o.id)
-        )
       )
     )
   )
