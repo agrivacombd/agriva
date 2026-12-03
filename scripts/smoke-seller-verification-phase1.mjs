@@ -80,7 +80,7 @@ assert.match(ui, /sellerCategory/);
 assert.match(ui, /gardeningTypes/);
 assert.match(ui, /nurseryName/);
 assert.match(ui, /evidenceTypes/);
-assert.match(ui, /Admin review শেষ না হওয়া পর্যন্ত/);
+assert.match(ui, /Admin review (?:শেষ|সম্পন্ন) না হওয়া পর্যন্ত/);
 assert.match(ui, /\.remove\(uploadedPaths\)/);
 assert.match(ui, /identity-verification/);
 
