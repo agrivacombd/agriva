@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  ArrowRight, BookOpen, BriefcaseBusiness, Calculator, CloudSun, Flower2,
+  ArrowRight, BookOpen, BriefcaseBusiness, Flower2,
   GraduationCap, Leaf, Search, ShoppingBasket, Sprout, Store, Truck, Wheat,
-  ClipboardList, UserRound, Handshake,
+  UserRound, Handshake,
 } from "lucide-react";
 
 export const metadata: Metadata = {
