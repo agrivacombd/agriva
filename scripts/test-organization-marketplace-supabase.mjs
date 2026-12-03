@@ -58,11 +58,11 @@ async function rpc(actor, permission) {
 const [owner, manager, catalog, orderManager, staff, accountant, outsider, buyer, personalSeller] = await Promise.all([
   user("owner"), user("manager"), user("catalog"), user("order"), user("staff"), user("accountant"), user("outsider"), user("buyer"), user("personal-seller"),
 ]);
-const personalRole = await request(`/rest/v1/profiles?id=eq.${personalSeller.id}`, {
-  method: "PATCH", key: serviceKey, token: serviceKey,
-  headers: { Prefer: "return=minimal" }, body: { role: "farmer" },
+const personalRole = await request("/rest/v1/user_role_memberships", {
+  method: "POST", key: serviceKey, token: serviceKey,
+  headers: { Prefer: "return=minimal" }, body: { user_id: personalSeller.id, role: "farmer" },
 });
-assert.ok([200, 204].includes(personalRole.response.status), `Personal seller role seed failed: ${personalRole.raw}`);
+assert.ok([201, 204].includes(personalRole.response.status), `Personal seller role seed failed: ${personalRole.raw}`);
 
 const org = await request("/rest/v1/organizations?select=id", {
   method: "POST", key: serviceKey, token: serviceKey,
