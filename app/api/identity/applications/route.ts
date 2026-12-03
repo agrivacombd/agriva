@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
   const types = evidenceTypes(input.evidenceTypes, paths.length);
   if (!types) return NextResponse.json({ error: "Evidence document types do not match uploaded files" }, { status: 400 });
 
-  const { data: stored, error: storageError } = await supabase.storage.from("identity-verification").list(user.id, { limit: 100 });
+  const { data: stored, error: storageError } = await supabase.storage.from("identity-verification").list(user.id, { limit: 1000 });
   if (storageError) return NextResponse.json({ error: "Evidence could not be verified" }, { status: 503 });
   const existing = new Set((stored || []).map((item) => user.id + "/" + item.name));
   if (!paths.every((path) => existing.has(path))) {
@@ -268,7 +268,17 @@ export async function POST(request: NextRequest) {
   }).select("id,module,status,created_at").single();
 
   if (error || !application) {
-    return NextResponse.json({ error: error?.code === "23505" ? "An application is already open" : "Application could not be submitted" }, { status: 409 });
+    console.error("[identity-application-submit] insert failed", { code: error?.code, message: error?.message, details: error?.details, hint: error?.hint });
+    if (error?.code === "23505") {
+      return NextResponse.json({ error: "এই মডিউলে আপনার একটি আবেদন আগে থেকেই জমা আছে। আবেদনের অবস্থা দেখুন।" }, { status: 409 });
+    }
+    if (error?.code === "42501") {
+      return NextResponse.json({ error: "আবেদন সংরক্ষণের অনুমতি যাচাই ব্যর্থ হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন; সমস্যা থাকলে AGRIVA Support-এ জানান।" }, { status: 403 });
+    }
+    if (["23514", "23503", "42P01", "42703"].includes(error?.code || "")) {
+      return NextResponse.json({ error: "Seller application database configuration আপডেট প্রয়োজন। Support-এ এই error code দিন: " + error.code }, { status: 503 });
+    }
+    return NextResponse.json({ error: "আবেদনটি সংরক্ষণ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন। Error code: " + (error?.code || "UNKNOWN") }, { status: 500 });
   }
   return NextResponse.json({ application }, { status: 201 });
 }

@@ -221,6 +221,20 @@ export default function IdentityVerificationPage() {
       return;
     }
 
+    if (module === "plant_market") {
+      const selectedGardeningTypes = formElement.querySelectorAll('input[name="gardeningTypes"]:checked');
+      if (!selectedGardeningTypes.length) {
+        setError(true);
+        setMessage("কমপক্ষে একটি গাছ বা পণ্যের ধরন নির্বাচন করুন।");
+        return;
+      }
+      if (!new FormData(formElement).get("operatingModel")) {
+        setError(true);
+        setMessage("আপনার উৎপাদন / সংগ্রহ / বিক্রির ধরন নির্বাচন করুন।");
+        return;
+      }
+    }
+
     const requiredIdentityEvidence = identityDocumentType === "nid" ? ["nid_front", "nid_back"] : ["alternate_identity"];
     if (!requiredIdentityEvidence.every((type) => files.some((item) => item.type === type))) {
       setError(true);
