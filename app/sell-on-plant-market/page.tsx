@@ -104,6 +104,31 @@ const structuredData = {
   },
 };
 
+const structuredDataGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    structuredData,
+    {
+      "@type": "Service",
+      name: "AGRIVA Plant Market Seller onboarding",
+      serviceType: "AGRIVA Plant Market Seller onboarding",
+      description: "Plant, nursery and gardening product seller application, identity verification and onboarding on AGRIVA.",
+      provider: { "@type": "Organization", name: "AGRIVA", url: siteUrl },
+      areaServed: { "@type": "Country", name: "Bangladesh" },
+      url: pageUrl,
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
+  ],
+};
+
+
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#47734e]">
@@ -118,7 +143,7 @@ export default function SellOnPlantMarketPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(structuredDataGraph).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -146,7 +171,7 @@ export default function SellOnPlantMarketPage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
-                href="#seller-application"
+                href="/account/verification?module=plant_market"
                 className="inline-flex min-h-14 items-center justify-center rounded-xl bg-[#1c633e] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(28,99,62,.22)] transition hover:-translate-y-0.5 hover:bg-[#164f32] focus:outline-none focus:ring-4 focus:ring-[#1c633e]/20"
               >
                 Plant Seller আবেদন করুন <span className="ml-2" aria-hidden="true">→</span>
