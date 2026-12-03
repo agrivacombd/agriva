@@ -101,7 +101,8 @@
     "test:cms-faq-schema": "node scripts/smoke-cms-faq-schema.mjs",
     "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs",
     "test:site-navigation": "node scripts/smoke-site-navigation.mjs",
-    "test:inclusive-experience-mode": "node scripts/smoke-inclusive-experience-mode.mjs"
+    "test:inclusive-experience-mode": "node scripts/smoke-inclusive-experience-mode.mjs",
+    "test:contextual-order-help": "node scripts/smoke-contextual-order-help.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
