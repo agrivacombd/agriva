@@ -48,6 +48,59 @@ export default function CheckoutButton({
   // A synchronous guard prevents duplicate cart RPCs before React paints disabled state.
   const addRequestInFlightRef = useRef(false);
   const directCheckoutInFlightRef = useRef(false);
+  // Preserve the same request key after an uncertain network response so retry cannot create a second order.
+  const directCheckoutIdempotencyKeyRef = useRef<string | null>(null);
+  const directCheckoutStorageKey = `agriva:marketplace:buy-now:${productId}`;
+  const directCheckoutFingerprintStorageKey = `${directCheckoutStorageKey}:fingerprint`;
+  function resetDirectCheckoutIdempotencyKey() {
+    // Keep the persisted key/fingerprint until the next submit can compare the
+    // full request. If the buyer re-enters the same details after reload, reuse it.
+    directCheckoutIdempotencyKeyRef.current = null;
+  }
+  function clearDirectCheckoutIdempotencyKey() {
+    directCheckoutIdempotencyKeyRef.current = null;
+    try {
+      window.sessionStorage.removeItem(directCheckoutStorageKey);
+      window.sessionStorage.removeItem(directCheckoutFingerprintStorageKey);
+    } catch {}
+  }
+  async function getDirectCheckoutIdempotencyKey(requestSnapshot: unknown): Promise<string> {
+    if (directCheckoutIdempotencyKeyRef.current) return directCheckoutIdempotencyKeyRef.current;
+    const serialized = JSON.stringify(requestSnapshot) ?? "";
+    let fingerprint: string;
+    try {
+      const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized));
+      fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+      let hash = 2166136261;
+      for (let index = 0; index < serialized.length; index++) {
+        hash ^= serialized.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      fingerprint = `fnv1a:${(hash >>> 0).toString(16)}`;
+    }
+
+    let storedKey: string | null = null;
+    let storedFingerprint: string | null = null;
+    try {
+      storedKey = window.sessionStorage.getItem(directCheckoutStorageKey);
+      storedFingerprint = window.sessionStorage.getItem(directCheckoutFingerprintStorageKey);
+    } catch {}
+    if (storedKey && storedFingerprint === fingerprint) {
+      directCheckoutIdempotencyKeyRef.current = storedKey;
+      return storedKey;
+    }
+
+    const key = typeof globalThis.crypto.randomUUID === "function"
+      ? globalThis.crypto.randomUUID().replace(/[^A-Za-z0-9_-]/g, "")
+      : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+    directCheckoutIdempotencyKeyRef.current = key;
+    try {
+      window.sessionStorage.setItem(directCheckoutStorageKey, key);
+      window.sessionStorage.setItem(directCheckoutFingerprintStorageKey, fingerprint);
+    } catch {}
+    return key;
+  }
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [loginRequired, setLoginRequired] = useState(false);
@@ -60,6 +113,7 @@ export default function CheckoutButton({
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
   const [address, setAddress] = useState("");
+
   const selectedDistrict = BANGLADESH_DISTRICTS.find(item => item.name === district);
   const availableUpazilas = selectedDistrict?.upazilas ?? [];
   const productHref = "/marketplace/" + productSlug;
@@ -121,6 +175,7 @@ export default function CheckoutButton({
   function selectQuantity(value: number) {
     if (!Number.isSafeInteger(value) || maxQuantity < 1) return;
     setQuantity(Math.min(maxQuantity, Math.max(1, value)));
+    resetDirectCheckoutIdempotencyKey();
     setCustomQuantitySelected(false);
     setCustomQuantityOpen(false);
     setMessage("");
@@ -141,6 +196,7 @@ export default function CheckoutButton({
       return;
     }
     setQuantity(requested);
+    resetDirectCheckoutIdempotencyKey();
     setCustomQuantityInput(String(requested));
     setCustomQuantitySelected(true);
     setCustomQuantityOpen(false);
@@ -176,7 +232,12 @@ export default function CheckoutButton({
         return;
       }
       trackAnalyticsEvent("add_to_cart", {
-        currency: "BDT", item_id: productId, quantity: requestedQuantity, value: unitPrice * requestedQuantity,
+        currency: "BDT",
+        value: unitPrice * requestedQuantity,
+        items: [{
+          item_id: productId, item_name: productName, price: unitPrice,
+          quantity: requestedQuantity, item_category: "marketplace",
+        }],
       });
       trackMetaEvent("AddToCart", { currency: "BDT", value: unitPrice * requestedQuantity, content_type: "product", content_ids: [productId], num_items: requestedQuantity });
       setCartAdded(true);
@@ -204,6 +265,12 @@ export default function CheckoutButton({
       return;
     }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: unitPrice * quantity + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: unitPrice * quantity,
+      shipping: delivery?.fee,
+      items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
+    });
     directCheckoutInFlightRef.current = true;
     setLoading(true);
     setLoginRequired(false);
@@ -212,20 +279,25 @@ export default function CheckoutButton({
       // Ensure a verified regular or anonymous Supabase session exists before the server checkout request.
       // This lets guest buyers place COD orders without creating a permanent account.
       await resolveMarketplaceCartUser();
+      const shippingAddress = {
+        fullName: fullName.trim(),
+        phone: normalizedPhone,
+        district: district.trim(),
+        upazila: upazila.trim(),
+        address: address.trim(),
+      };
+      const idempotencyKey = await getDirectCheckoutIdempotencyKey({
+        productId, unitPrice, quantity, shippingFee: delivery?.fee ?? 0, shippingAddress,
+      });
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId,
           quantity,
+          idempotencyKey,
           paymentMethod: "cod",
-          shippingAddress: {
-            fullName: fullName.trim(),
-            phone: normalizedPhone,
-            district: district.trim(),
-            upazila: upazila.trim(),
-            address: address.trim(),
-          },
+          shippingAddress,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -235,21 +307,27 @@ export default function CheckoutButton({
         return;
       }
       const confirmedId = String(data.orderId || "");
+      if (!confirmedId) {
+        setMessage("সার্ভার থেকে নিশ্চিত অর্ডার নম্বর পাওয়া যায়নি। একই অনুরোধের নিরাপদ retry চালু আছে; আবার চেষ্টা করুন।");
+        return;
+      }
+      clearDirectCheckoutIdempotencyKey();
       setOrderId(confirmedId);
       const orderTotal = Number(data.total);
-      trackAnalyticsEvent("marketplace_order_placed", {
-        currency: "BDT",
-        ...(Number.isFinite(orderTotal) ? { value: orderTotal } : {}),
-        item_id: productId,
-        quantity,
-      });
-      if (confirmedId && Number.isFinite(orderTotal)) {
+      const shippingFee = Number(data.deliveryFee);
+      const orderSubtotal = Number.isFinite(orderTotal) && Number.isFinite(shippingFee)
+        ? Math.max(0, orderTotal - shippingFee)
+        : unitPrice * quantity;
+      if (confirmedId && Number.isFinite(orderSubtotal)) {
         trackAnalyticsEvent("purchase", {
           transaction_id: confirmedId,
-          value: orderTotal,
+          value: orderSubtotal,
           currency: "BDT",
+          ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
           items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
         });
+      }
+      if (confirmedId && Number.isFinite(orderTotal)) {
         trackMetaEvent("Purchase", { currency: "BDT", value: orderTotal, content_type: "product", content_ids: [productId], num_items: quantity }, confirmedId);
       }
       setMessage("অর্ডার সফল হয়েছে। " + (Number.isFinite(orderTotal) ? "মোট মূল্য ৳" + numberBN(orderTotal) + "।" : "অর্ডার নম্বরটি সংরক্ষণ করুন।"));
@@ -355,25 +433,25 @@ export default function CheckoutButton({
             <p className="text-sm leading-6 text-slate-600">নির্বাচিত {numberBN(quantity)} {unitLabel} সরাসরি অর্ডার করুন। লগইন ছাড়াই অর্ডার করতে পারবেন—পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-bold text-[#17351f]">আপনার নাম *
-                <input value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" maxLength={100} required placeholder="পূর্ণ নাম" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+                <input value={fullName} onChange={e => { setFullName(e.target.value); resetDirectCheckoutIdempotencyKey(); }} autoComplete="name" maxLength={100} required placeholder="পূর্ণ নাম" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
               </label>
               <label className="text-sm font-bold text-[#17351f]">মোবাইল নম্বর *
-                <input value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" type="tel" inputMode="tel" maxLength={16} required placeholder="01XXXXXXXXX" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+                <input value={phone} onChange={e => { setPhone(e.target.value); resetDirectCheckoutIdempotencyKey(); }} autoComplete="tel" type="tel" inputMode="tel" maxLength={16} required placeholder="01XXXXXXXXX" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
               </label>
               <label className="text-sm font-bold text-[#17351f] sm:col-span-2">জেলা *
-                <select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); }} autoComplete="address-level1" required className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
+                <select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); resetDirectCheckoutIdempotencyKey(); }} autoComplete="address-level1" required className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
                   <option value="">জেলা বেছে নিন</option>
                   {BANGLADESH_DISTRICTS.map(item => <option key={item.id} value={item.name}>{item.name}</option>)}
                 </select>
               </label>
               <label className="text-sm font-bold text-[#17351f] sm:col-span-2">উপজেলা / থানা *
-                <select value={upazila} onChange={e => setUpazila(e.target.value)} autoComplete="address-level2" required disabled={!district} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-100">
+                <select value={upazila} onChange={e => { setUpazila(e.target.value); resetDirectCheckoutIdempotencyKey(); }} autoComplete="address-level2" required disabled={!district} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-100">
                   <option value="">{district ? "উপজেলা / থানা বেছে নিন" : "আগে জেলা নির্বাচন করুন"}</option>
                   {availableUpazilas.map((name, index) => <option key={district + "-" + index} value={name.trim()}>{name.trim()}</option>)}
                 </select>
               </label>
               <label className="text-sm font-bold text-[#17351f] sm:col-span-2">সম্পূর্ণ ঠিকানা (ঐচ্ছিক)
-                <textarea value={address} onChange={e => setAddress(e.target.value)} autoComplete="street-address" maxLength={500} rows={3} placeholder="গ্রাম/এলাকা, ইউনিয়ন/ওয়ার্ড, বাড়ি/রোড" className="mt-1.5 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+                <textarea value={address} onChange={e => { setAddress(e.target.value); resetDirectCheckoutIdempotencyKey(); }} autoComplete="street-address" maxLength={500} rows={3} placeholder="গ্রাম/এলাকা, ইউনিয়ন/ওয়ার্ড, বাড়ি/রোড" className="mt-1.5 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
               </label>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-emerald-50 p-3">

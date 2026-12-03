@@ -8,6 +8,13 @@ const pixel = read("components/analytics/MetaPixel.tsx");
 const helper = read("lib/meta-pixel.ts");
 const consent = read("components/analytics/GoogleAnalytics.tsx");
 const direct = read("components/marketplace/CheckoutButton.tsx");
+const productTracker = read("components/marketplace/ProductClickTracker.tsx");
+const productDetail = read("app/marketplace/[productId]/page.tsx");
+assert.match(productTracker, /trackMetaEvent\("ViewContent"/, "Marketplace product details must emit consent-gated Meta ViewContent");
+assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Marketplace product details must emit consent-gated GA4 view_item");
+assert.match(pixel, /const isAdminPath = pathname === "\/admin"/, "Meta Pixel must exclude admin traffic");
+assert.match(pixel, /!pathname \|\| isAdminPath/, "Meta PageView must not fire on admin routes");
+assert.match(productDetail, /productName=\{product\.name\}/, "Product view events must carry product name without customer data");
 const cart = read("app/checkout/page.tsx");
 
 assert.match(layout, /<MetaPixel \/>/, "MetaPixel must be mounted in the root layout");
@@ -22,6 +29,6 @@ assert.match(direct, /trackMetaEvent\("Purchase"/, "Direct COD success must emit
 assert.match(cart, /trackMetaEvent\("Purchase"/, "Cart COD success must emit Purchase");
 assert.match(direct, /const confirmedId = String\(data\.orderId \|\| ""\)/, "Direct COD must normalize the server-confirmed order ID");
 assert.match(direct, /if \(confirmedId && Number\.isFinite\(orderTotal\)\)/, "Direct COD must require a saved order and finite total");
-assert.match(cart, /if \(result\.orderId && Number\.isFinite\(Number\(result\.total\)\)\)/, "Cart COD must require a saved order");
+assert.match(cart, /if \(confirmedOrderId && !result\.idempotentReplay && Number\.isFinite\(Number\(result\.total\)\)\)/, "Cart COD must require a new saved order and suppress replay Purchase events");
 assert.doesNotMatch(helper, /params\.phone|params\.email|params\.name|params\.address/, "Do not pass PII into Meta events");
 console.log("Meta conversions static regression checks passed.");

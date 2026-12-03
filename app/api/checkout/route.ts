@@ -21,6 +21,10 @@ export async function POST(request: NextRequest) {
   if (body.paymentMethod && body.paymentMethod !== "cod") {
     return NextResponse.json({ error: "অনলাইন পেমেন্ট এখনো চালু হয়নি।" }, { status: 400 });
   }
+  const idempotencyKey = cleanText(body.idempotencyKey, 100);
+  if (!/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) {
+    return NextResponse.json({ error: "Checkout request key সঠিক নয়। আবার চেষ্টা করুন।" }, { status: 400 });
+  }
   const { data: settings, error: settingsError } = await supabase.rpc("get_public_site_settings");
   if (settingsError) return NextResponse.json({ error: "Checkout settings যাচাই করা যাচ্ছে না।" }, { status: 503 });
   const codSetting = (settings ?? []).find((setting: { key: string; value: string }) => setting.key === "cod_enabled");
@@ -41,10 +45,11 @@ export async function POST(request: NextRequest) {
   if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(shippingAddress.phone.replace(/[\s()-]/g, ""))) {
     return NextResponse.json({ error: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" }, { status: 400 });
   }
-  const { data: order, error } = await supabase.rpc("finalize_marketplace_cod_order_safe", {
+  const { data: order, error } = await supabase.rpc("finalize_marketplace_cod_order_idempotent", {
     p_product_id: productId,
     p_quantity: quantity,
     p_shipping_address: shippingAddress,
+    p_idempotency_key: idempotencyKey,
     p_attribution_code: request.cookies.get("agriva_reseller")?.value ?? null,
     p_visitor_token: request.cookies.get("agriva_visitor")?.value ?? null,
   });
