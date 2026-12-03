@@ -248,14 +248,6 @@ export default function CheckoutButton({
         ? Math.max(0, orderTotal - shippingFee)
         : unitPrice * quantity;
       if (confirmedId && Number.isFinite(orderSubtotal)) {
-        trackAnalyticsEvent("marketplace_order_placed", {
-          currency: "BDT",
-          value: orderSubtotal,
-          ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
-          transaction_id: confirmedId,
-          item_id: productId,
-          quantity,
-        });
         trackAnalyticsEvent("purchase", {
           transaction_id: confirmedId,
           value: orderSubtotal,
