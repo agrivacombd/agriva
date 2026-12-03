@@ -21,22 +21,39 @@ import VisualSearchButton from "@/components/search/VisualSearchButton";
 import HeaderCartLink from "@/components/site/HeaderCartLink";
 
 const bnPrimaryLinks = [
-  { href: "/marketplace", label: "মার্কেটপ্লেস" },
-  { href: "/sell-harvest", label: "ফসল বিক্রি" },
-  { href: "/buyer-demands", label: "চাহিদা বোর্ড" },
-  { href: "/tools", label: "কৃষি টুলস" },
-  { href: "/farms", label: "খামার ব্যবস্থাপনা" },
-  { href: "/plant-market", label: "গাছ ও বাগান" },
-  { href: "/jobs", label: "কৃষি কাজ ও চাকরি" },
-  { href: "/transport", label: "কৃষি পরিবহন" },
-  { href: "/blog", label: "কৃষি ব্লগ" },
+  { href: "/", label: "হোম" },
+  { href: "/marketplace", label: "কেনাকাটা" },
+  { href: "/sell-harvest", label: "বিক্রি" },
+  { href: "/tools", label: "কৃষি সহায়তা" },
+  { href: "/jobs", label: "কাজ ও শেখা" },
 ];
 
 const enPrimaryLinks = [
   { href: "/en", label: "Home" },
-  { href: "/en/tools", label: "Tools" },
-  { href: "/en/agriculture-calculators", label: "Calculators" },
-  { href: "/en/crop-calendar", label: "Crop calendar" },
+  { href: "/marketplace", label: "Shop" },
+  { href: "/sell-harvest", label: "Sell" },
+  { href: "/en/tools", label: "Farm help" },
+  { href: "/jobs", label: "Jobs & learning" },
+];
+
+const bnServiceLinks = [
+  { href: "/buyer-demands", label: "ক্রেতার চাহিদা" },
+  { href: "/farms", label: "আমার খামার" },
+  { href: "/plant-market", label: "গাছ ও চারা" },
+  { href: "/transport", label: "পরিবহন" },
+  { href: "/blog", label: "কৃষি গাইড ও খবর" },
+  { href: "/market-prices", label: "বাজারদর" },
+  { href: "/crop-disease", label: "ফসলের রোগ সহায়তা" },
+];
+
+const enServiceLinks = [
+  { href: "/buyer-demands", label: "Buyer requests" },
+  { href: "/farms", label: "My farm" },
+  { href: "/plant-market", label: "Plants & seedlings" },
+  { href: "/transport", label: "Transport" },
+  { href: "/blog", label: "Farming guides" },
+  { href: "/market-prices", label: "Market prices" },
+  { href: "/crop-disease", label: "Crop health" },
 ];
 
 const bnToEn: Record<string, string> = {
@@ -208,7 +225,8 @@ export default function SiteChrome() {
   if (privateRoute) return null;
 
   const languageTarget = english ? (enToBn[pathname] || "/") : (bnToEn[pathname] || "/en");
-  const primaryLinks = english ? enPrimaryLinks : bnPrimaryLinks;
+  const primaryLinks = [...(english ? enPrimaryLinks : bnPrimaryLinks), { href: signedIn ? "/dashboard" : "/login", label: english ? "My account" : "আমার অ্যাকাউন্ট" }];
+  const serviceLinks = english ? enServiceLinks : bnServiceLinks;
   return (
     <>
       <div aria-hidden="true" className="fixed left-0 top-0 z-[80] h-1 bg-emerald-600 transition-[width] duration-100" style={{ width: progress + "%" }} />
@@ -260,6 +278,19 @@ export default function SiteChrome() {
               </Link>
             ))}
 
+              <details className="group relative">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                  {english ? "More services" : "আরও সেবা"} <ChevronDown size={14} className="ml-1 transition group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="absolute left-0 top-full z-20 mt-2 grid w-64 gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  {serviceLinks.map((link) => (
+                    <Link key={link.href} href={link.href} className="flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900">
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+
           </nav>
         </div>
 
@@ -289,6 +320,17 @@ export default function SiteChrome() {
                   </Link>
                 ))}
               </div>
+
+              <section aria-labelledby="more-services-title" className="mt-5 border-t border-slate-100 pt-4">
+                <h2 id="more-services-title" className="px-3 text-xs font-extrabold tracking-wide text-slate-500">{english ? "MORE SERVICES" : "আরও সেবা"}</h2>
+                <div className="mt-2 grid gap-1">
+                  {serviceLinks.map((link) => (
+                    <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isActivePath(pathname, link.href) ? "page" : undefined} className="flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </section>
 
               <div className="mt-5 grid gap-2 border-t border-slate-100 pt-4">
                 <Link href={english ? "/en" : "/sell-harvest"} onClick={() => setMenuOpen(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
