@@ -50,21 +50,14 @@ async function authUser(label, selectedRoles) {
 
 const buyer = await authUser("buyer", ["buyer"]);
 const seller = await authUser("seller", ["farmer"]);
-const slug = `ci-cod-idempotency-${randomUUID()}`;
 const productInsert = await request("/rest/v1/products?select=id,status,stock", {
   method: "POST", key: serviceKey, token: serviceKey,
   headers: { Prefer: "return=representation" },
   body: {
     farmer_id: seller.id,
     name: "CI COD Idempotency Test Product",
-    slug,
-    category_slug: "seeds-and-grains",
-    subcategory_slug: "rice",
     price: 50,
     stock: 5,
-    unit: "pcs",
-    description: "Disposable local Supabase idempotency fixture",
-    marketplace_channel: "marketplace",
     shipping_class: "packet",
     status: "active",
   },
