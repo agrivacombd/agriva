@@ -65,7 +65,8 @@ export default function CheckoutButton({
     } catch {}
   }
   async function getDirectCheckoutIdempotencyKey(requestSnapshot: unknown): Promise<string> {
-    const serialized = JSON.stringify(requestSnapshot);
+    if (directCheckoutIdempotencyKeyRef.current) return directCheckoutIdempotencyKeyRef.current;
+    const serialized = JSON.stringify(requestSnapshot) ?? "";
     let fingerprint: string;
     try {
       const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized));
