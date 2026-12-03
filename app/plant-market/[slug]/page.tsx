@@ -40,8 +40,8 @@ export default async function PlantMarketProductPage({params}:Props){
     .order("created_at",{ascending:false}).limit(120);
 
   const normalizeText = (value: unknown) => String(value || "").toLocaleLowerCase("bn-BD")
-    .normalize("NFKC").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
-  const tokenize = (value: unknown) => normalizeText(value).split(/\\s+/).filter(token => token.length > 1);
+    .normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const tokenize = (value: unknown) => normalizeText(value).split(/\s+/).filter(token => token.length > 1);
   const currentTokens = new Set(tokenize([
     product.name, product.scientific_name, product.category, product.category_slug,
     product.focus_keyword, ...(Array.isArray(product.seo_keywords) ? product.seo_keywords : []),
