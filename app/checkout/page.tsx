@@ -9,6 +9,7 @@ import { getExistingMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 import { trackMetaEvent } from "@/lib/meta-pixel";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
 
 type Item = {
@@ -202,6 +203,15 @@ export default function Checkout() {
       return;
     }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: subtotal, content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits });
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: subtotal,
+      shipping: delivery?.fee,
+      items: items.map(item => ({
+        item_id: item.product_id, item_name: item.name, price: item.unit_price,
+        quantity: item.quantity, item_category: "marketplace",
+      })),
+    });
     setBusy(true);
     setMessage("");
     if (!idempotencyKeyRef.current) idempotencyKeyRef.current = crypto.randomUUID();
@@ -223,9 +233,34 @@ export default function Checkout() {
       if (!response.ok) throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
-      setOrderId(String(result.orderId ?? ""));
-      if (result.orderId && Number.isFinite(Number(result.total))) {
-        trackMetaEvent("Purchase", { currency: "BDT", value: Number(result.total), content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits }, String(result.orderId));
+      const confirmedOrderId = String(result.orderId ?? "");
+      setOrderId(confirmedOrderId);
+      const orderSubtotal = Number(result.subtotal);
+      const shippingFee = Number(result.shippingFee ?? 0);
+      if (confirmedOrderId && !result.idempotentReplay && Number.isFinite(orderSubtotal)) {
+        const purchaseItems = items.map(item => ({
+          item_id: item.product_id,
+          item_name: item.name,
+          price: item.unit_price,
+          quantity: item.quantity,
+          item_category: "marketplace",
+        }));
+        trackAnalyticsEvent("marketplace_order_placed", {
+          transaction_id: confirmedOrderId,
+          currency: "BDT",
+          value: orderSubtotal,
+          ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
+        });
+        trackAnalyticsEvent("purchase", {
+          transaction_id: confirmedOrderId,
+          value: orderSubtotal,
+          currency: "BDT",
+          ...(Number.isFinite(shippingFee) ? { shipping: shippingFee } : {}),
+          items: purchaseItems,
+        });
+      }
+      if (confirmedOrderId && !result.idempotentReplay && Number.isFinite(Number(result.total))) {
+        trackMetaEvent("Purchase", { currency: "BDT", value: Number(result.total), content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits }, confirmedOrderId);
       }
       setItems([]);
       const billedTotal = Number(result.total);
