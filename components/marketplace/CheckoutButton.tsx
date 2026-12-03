@@ -255,6 +255,10 @@ export default function CheckoutButton({
         return;
       }
       const confirmedId = String(data.orderId || "");
+      if (!confirmedId) {
+        setMessage("সার্ভার থেকে নিশ্চিত অর্ডার নম্বর পাওয়া যায়নি। একই অনুরোধের নিরাপদ retry চালু আছে; আবার চেষ্টা করুন।");
+        return;
+      }
       resetDirectCheckoutIdempotencyKey();
       setOrderId(confirmedId);
       const orderTotal = Number(data.total);
