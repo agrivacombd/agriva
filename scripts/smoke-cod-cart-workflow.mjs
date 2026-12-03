@@ -44,6 +44,7 @@ assert.ok(button.includes("directCheckoutIdempotencyKeyRef"), "Buy Now must pres
 assert.ok(button.includes("idempotencyKey: getDirectCheckoutIdempotencyKey()"), "Buy Now client must submit its stable key");
 assert.ok(button.includes("window.sessionStorage.setItem(directCheckoutStorageKey, key)"), "Buy Now key must survive a page reload after an uncertain response");
 assert.ok(button.includes("window.sessionStorage.removeItem(directCheckoutStorageKey)"), "Buy Now key must be cleared when request details change or order succeeds");
+assert.ok(button.includes("if (!confirmedId)"), "Buy Now must retain its idempotency key until the API confirms an order ID");
 assert.ok(button.includes('rpc("add_marketplace_cart_item"'));
 assert.ok(cart.includes("remove"));
 assert.ok(admin.includes("record_cod_collection"));
