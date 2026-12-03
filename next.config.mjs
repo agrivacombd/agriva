@@ -3,6 +3,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/creative-studio",
+        destination: "/photo-frame-maker",
+        permanent: true,
+      },
+      {
         // This legacy product URL is referenced by an indexed AGRIVA article
         // and Search Console, but the product's current canonical slug changed.
         source: "/marketplace/agriva-black-rice-seed-ab21bee5",
