@@ -70,3 +70,82 @@ button, input { font: inherit; }
   .agriva-seo-content h3 { margin-top: 1.4rem; }
 }
 
+
+
+/* AGRIVA shared UX foundations — applied consistently across public and role pages. */
+:root {
+  color-scheme: light;
+  --agriva-ink: #173629;
+  --agriva-muted: #5b6d63;
+  --agriva-border: #e1e9e2;
+  --agriva-surface: #ffffff;
+  --agriva-page: #f6f8f5;
+  --agriva-focus: rgba(11, 107, 79, .22);
+}
+html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  color: var(--agriva-ink);
+  background: var(--agriva-page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: #cdebd9; color: #123f30; }
+:where(a, button, input, select, textarea, summary) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--agriva-focus);
+  outline-offset: 2px;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
+  max-width: 100%;
+  border-color: #d7e2d9;
+  border-radius: .75rem;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select) {
+  min-height: 2.75rem;
+}
+:where(textarea) { min-height: 6rem; }
+:where(input, select, textarea)::placeholder { color: #87958d; opacity: 1; }
+:where(input, select, textarea):disabled {
+  cursor: not-allowed;
+  background-color: #f1f4f1;
+  color: #78867e;
+}
+:where(button, [role="button"], a[href]) { touch-action: manipulation; }
+:where(table) { border-collapse: separate; border-spacing: 0; }
+:where(th) { color: #355344; font-weight: 700; }
+:where(td, th) { border-color: var(--agriva-border); }
+:where(img, video, canvas, svg) { max-width: 100%; }
+:where(main) :where(h1, h2, h3) { text-wrap: balance; }
+.agriva-page-shell { width: min(100% - 2rem, 80rem); margin-inline: auto; }
+.agriva-surface {
+  border: 1px solid var(--agriva-border);
+  border-radius: 1.25rem;
+  background: var(--agriva-surface);
+  box-shadow: 0 1px 3px rgba(16, 37, 29, .04);
+}
+.agriva-section-heading {
+  color: var(--agriva-ink);
+  font-weight: 850;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+.agriva-muted { color: var(--agriva-muted); }
+.agriva-nav-scroll { scrollbar-width: none; }
+.agriva-nav-scroll::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  body { overflow-x: clip; }
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select) {
+    font-size: 16px;
+  }
+  .agriva-page-shell { width: min(100% - 1.25rem, 80rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
