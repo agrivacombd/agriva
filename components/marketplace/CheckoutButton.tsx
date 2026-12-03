@@ -204,6 +204,12 @@ export default function CheckoutButton({
       return;
     }
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: unitPrice * quantity + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: unitPrice * quantity,
+      shipping: delivery?.fee,
+      items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
+    });
     directCheckoutInFlightRef.current = true;
     setLoading(true);
     setLoginRequired(false);
