@@ -51,9 +51,13 @@ export default function CheckoutButton({
   // Preserve the same request key after an uncertain network response so retry cannot create a second order.
   const directCheckoutIdempotencyKeyRef = useRef<string | null>(null);
   const directCheckoutStorageKey = `agriva:marketplace:buy-now:${productId}`;
+  const directCheckoutPayloadStorageKey = `${directCheckoutStorageKey}:payload`;
   function resetDirectCheckoutIdempotencyKey() {
     directCheckoutIdempotencyKeyRef.current = null;
-    try { window.sessionStorage.removeItem(directCheckoutStorageKey); } catch {}
+    try {
+      window.sessionStorage.removeItem(directCheckoutStorageKey);
+      window.sessionStorage.removeItem(directCheckoutPayloadStorageKey);
+    } catch {}
   }
   function getDirectCheckoutIdempotencyKey() {
     if (!directCheckoutIdempotencyKeyRef.current) {
@@ -63,7 +67,7 @@ export default function CheckoutButton({
       directCheckoutIdempotencyKeyRef.current = key;
       try { window.sessionStorage.setItem(directCheckoutStorageKey, key); } catch {}
     }
-    return directCheckoutIdempotencyKeyRef.current;
+    return directCheckoutIdempotencyKeyRef.current as string;
   }
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -77,6 +81,38 @@ export default function CheckoutButton({
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
   const [address, setAddress] = useState("");
+
+  // Restore the exact checkout request after a reload so an uncertain response
+  // can be retried with the same key and unchanged buyer details.
+  useEffect(() => {
+    try {
+      const storedKey = window.sessionStorage.getItem(directCheckoutStorageKey);
+      const storedPayload = window.sessionStorage.getItem(directCheckoutPayloadStorageKey);
+      if (!storedKey || !storedPayload) {
+        if (storedKey || storedPayload) resetDirectCheckoutIdempotencyKey();
+        return;
+      }
+      const saved = JSON.parse(storedPayload) as Record<string, unknown>;
+      const savedQuantity = Number(saved.quantity);
+      if (!Number.isSafeInteger(savedQuantity) || savedQuantity < 1 || savedQuantity > maxQuantity) {
+        resetDirectCheckoutIdempotencyKey();
+        return;
+      }
+      directCheckoutIdempotencyKeyRef.current = storedKey;
+      setQuantity(savedQuantity);
+      setCustomQuantityInput(String(savedQuantity));
+      setCustomQuantitySelected(!CHOICES.includes(savedQuantity));
+      setFullName(typeof saved.fullName === "string" ? saved.fullName : "");
+      setPhone(typeof saved.phone === "string" ? saved.phone : "");
+      setDistrict(typeof saved.district === "string" ? saved.district : "");
+      setUpazila(typeof saved.upazila === "string" ? saved.upazila : "");
+      setAddress(typeof saved.address === "string" ? saved.address : "");
+      setFormOpen(true);
+    } catch {
+      resetDirectCheckoutIdempotencyKey();
+    }
+  }, [directCheckoutStorageKey, directCheckoutPayloadStorageKey, maxQuantity]);
+
   const selectedDistrict = BANGLADESH_DISTRICTS.find(item => item.name === district);
   const availableUpazilas = selectedDistrict?.upazilas ?? [];
   const productHref = "/marketplace/" + productSlug;
@@ -237,21 +273,28 @@ export default function CheckoutButton({
       // Ensure a verified regular or anonymous Supabase session exists before the server checkout request.
       // This lets guest buyers place COD orders without creating a permanent account.
       await resolveMarketplaceCartUser();
+      const idempotencyKey = getDirectCheckoutIdempotencyKey();
+      const shippingAddress = {
+        fullName: fullName.trim(),
+        phone: normalizedPhone,
+        district: district.trim(),
+        upazila: upazila.trim(),
+        address: address.trim(),
+      };
+      try {
+        window.sessionStorage.setItem(directCheckoutPayloadStorageKey, JSON.stringify({
+          quantity, ...shippingAddress,
+        }));
+      } catch {}
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId,
           quantity,
-          idempotencyKey: getDirectCheckoutIdempotencyKey(),
+          idempotencyKey,
           paymentMethod: "cod",
-          shippingAddress: {
-            fullName: fullName.trim(),
-            phone: normalizedPhone,
-            district: district.trim(),
-            upazila: upazila.trim(),
-            address: address.trim(),
-          },
+          shippingAddress,
         }),
       });
       const data = await res.json().catch(() => ({}));
