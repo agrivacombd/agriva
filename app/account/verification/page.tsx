@@ -73,7 +73,7 @@ export default function IdentityVerificationPage() {
     }
     const response = await fetch("/api/identity/applications", { cache: "no-store" });
     if (response.status === 401) {
-      router.push("/login?next=/account/verification");
+      router.push("/login?next=" + encodeURIComponent("/account/verification?module=" + module));
       return;
     }
     const data = await response.json();
