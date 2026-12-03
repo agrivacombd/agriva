@@ -102,7 +102,8 @@
     "test:sitemap-robots-seo": "node scripts/smoke-sitemap-robots-seo.mjs",
     "test:site-navigation": "node scripts/smoke-site-navigation.mjs",
     "test:inclusive-experience-mode": "node scripts/smoke-inclusive-experience-mode.mjs",
-    "test:contextual-order-help": "node scripts/smoke-contextual-order-help.mjs"
+    "test:contextual-order-help": "node scripts/smoke-contextual-order-help.mjs",
+    "test:role-service-directory": "node scripts/smoke-role-service-directory.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
@@ -127,4 +128,4 @@
   "overrides": {
     "minimatch": "11.0.1"
   }
-}
+}\n
