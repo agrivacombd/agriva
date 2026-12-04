@@ -59,6 +59,7 @@
     "test:seller-verification-phase1": "node scripts/smoke-seller-verification-phase1.mjs",
     "test:admin-application-management": "node scripts/smoke-admin-application-management.mjs",
     "test:cod-cart": "node scripts/smoke-cod-cart-workflow.mjs",
+    "test:cart-type-clarity": "node scripts/smoke-cart-type-clarity.mjs",
     "test:marketplace-purchase-options": "node scripts/smoke-marketplace-purchase-options.mjs",
     "test:plant-market-checkout": "node scripts/smoke-plant-market-checkout.mjs",
     "test:marketplace-product-image-gallery": "node scripts/smoke-marketplace-product-image-gallery.mjs",
