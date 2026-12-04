@@ -1,7 +1,7 @@
 name: AGRIVA CI
 on:
   push:
-    branches: [main]
+    branches: [main, feature/agriva-creative-studio]
   pull_request:
   workflow_dispatch:
 
