@@ -1,6 +1,6 @@
 # AGRIVA Creative Studio — Remaining Work Plan & Target Architecture
 
-**Status:** Phase 1 stabilization and acceptance  
+**Status:** Phase 1 stabilization and acceptance — browser fixes committed, latest candidate awaiting CI validation  
 **Branch:** `feature/agriva-creative-studio`  
 **PR:** #492  
 **Scope:** Complete the existing Photo Frame Maker safely. This document does not authorize production deployment, production database changes, or Phase 2 implementation.
@@ -23,7 +23,9 @@
 
 Previously reported implementation includes a typed registry for 18 frames, editor/category/detail registry integration, upload dimension/pixel-budget validation, export URL cleanup, keyboard reposition controls, dynamic CMS detail rendering, and a browser QA script wired into CI.
 
-The latest inspected workflow run for commit `b75bb31157a53b96b42851d0830356ab1c0a32db` was **cancelled**, not passed. Lint, TypeScript, Creative Studio registry/accessibility contract checks, and numerous regression steps completed successfully in that run. Production build and the browser QA steps were cancelled or skipped. Therefore, those checks are not acceptance evidence yet.
+The latest completed full workflow run inspected for commit `b2444f8361718f191057a6d6b36effb6218e2ab1` had **quality = success** (including lint, TypeScript, registry/accessibility contract tests, and production build), **seller verification E2E = success**, and **Local Supabase integration = failure** because its Photo Frame Maker browser acceptance step failed. The browser suite reported a serious `color-contrast` violation on desktop and a mobile click timeout for the `Move photo right` control; the two breadcrumb/JSON-LD checks passed. The desktop test progressed to the accessibility scan after the export assertions; the mobile test failed before reaching export checks.
+
+Follow-up commits: `32899c35eaecd11dc566cf0aa201b9064b78436f` adds detailed axe node diagnostics and scroll-centering before the mobile move-control click; `b41b1e1fcbd33d32edc06f1c85c9a83d641fbff2` changes the frame-card preview title to white for contrast and raises the move-control group above adjacent content with a mobile scroll margin. **No Actions run is currently recorded for these follow-up commits**, so these changes are not validated yet. The latest observed Vercel status also reports a deployment rate limit; this is separate from the GitHub Actions quality result.
 
 Do not infer browser behavior or release readiness from source-contract tests alone.
 
@@ -153,11 +155,11 @@ Using isolated test data/environment only:
 - [ ] Upload validation handles unsupported/corrupt/oversized files safely.
 - [ ] Object URL lifecycle is clean on replacement and unmount.
 - [ ] Desktop mouse drag, keyboard reposition, and zoom work.
-- [ ] Mobile touch drag and responsive controls work.
+- [ ] Mobile touch drag and responsive controls work (previous run timed out clicking Move photo right; scroll/layering adjustments committed, awaiting rerun).
 - [ ] PNG and JPG export pass for every output preset.
 - [ ] Downloaded bytes have expected real format and dimensions.
 - [ ] No uncaught browser page errors in acceptance flows.
-- [ ] No critical/serious axe violations on tested surfaces.
+- [ ] No critical/serious axe violations on tested surfaces (desktop previously found one color-contrast violation; white preview-title fix committed, awaiting rerun).
 - [ ] CMS published/unpublished state and cache freshness are verified.
 - [ ] Canonical, sitemap, breadcrumb, and structured data are consistent.
 - [ ] Lint, TypeScript, repository regressions, isolated integration, browser QA, and production build pass on one SHA.
