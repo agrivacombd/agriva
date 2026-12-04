@@ -62,6 +62,44 @@ async function saveProduct(formData: FormData) {
   redirect(productError || categoryError || shippingError ? "/admin/products?notice=error" : "/admin/products?notice=saved");
 }
 
+async function activateDraftProduct(formData: FormData) {
+  "use server";
+  const productId = String(formData.get("productId") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId)) {
+    redirect("/admin/products?notice=activation-invalid");
+  }
+
+  const supabase = await requireAdmin("catalog.edit");
+  const { data: product, error: lookupError } = await supabase
+    .from("products")
+    .select("id,name,slug,description,price,stock,reseller_commission_percent,status,deleted_at")
+    .eq("id", productId)
+    .maybeSingle();
+
+  if (lookupError || !product || product.deleted_at || product.status !== "draft") {
+    redirect("/admin/products?notice=activation-invalid");
+  }
+
+  // Reuse the existing audited admin update RPC, supplying the stored values so
+  // publishing a draft cannot fail because unrelated edit-form fields were omitted.
+  const { error } = await supabase.rpc("admin_update_product", {
+    p_product_id: product.id,
+    p_name: product.name,
+    p_slug: product.slug,
+    p_description: product.description,
+    p_price: Number(product.price),
+    p_stock: Number(product.stock),
+    p_commission_percent: Number(product.reseller_commission_percent),
+    p_status: "active",
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/products");
+  revalidatePath("/marketplace");
+  revalidatePath("/sitemap.xml");
+  redirect(error ? "/admin/products?notice=activation-error" : "/admin/products?notice=activated");
+}
+
 async function manageProduct(formData: FormData) {
   "use server";
   const productId = String(formData.get("productId") ?? "");
@@ -117,7 +155,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   return <AdminPageLayout className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1600px] px-4 py-5 text-[#17351f] sm:px-6 sm:py-7 xl:px-8">
     <div className="min-w-0">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#a47b20]">Marketplace catalogue</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">পণ্য ব্যবস্থাপনা</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#637266]">নাম, বিবরণ, মূল্য, স্টক, রিসেলার কমিশন, ছবি ও পণ্যের অবস্থা পরিবর্তন করুন। পরিবর্তনগুলো audit log-এ সংরক্ষিত হবে।</p></div><Link href="/admin/products" className="hidden text-xs font-semibold text-[#54705b] sm:inline-flex">সব পণ্য দেখুন</Link></div>
-      {params?.notice && <p role="status" className={`mt-5 rounded-xl border p-3 text-sm font-semibold ${params.notice === "saved" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-800"}`}>{params.notice === "saved" ? "পণ্যের তথ্য আপডেট হয়েছে।" : params.notice === "invalid" ? "সঠিক তথ্য দিন; কমিশন ০ থেকে ১০০-এর মধ্যে হতে হবে এবং সর্বোচ্চ ৪টি ছবি দিন।" : params.notice === "description-too-long" ? "বিবরণ ২,৫০,০০০ অক্ষরের বেশি। কোনো লেখা কেটে সেভ হয়নি; বিবরণ ভাগ করে আবার চেষ্টা করুন।" : "আপডেট করা যায়নি। Product schema ও storage যাচাই করুন।"}</p>}
+      {params?.notice && <p role="status" className={`mt-5 rounded-xl border p-3 text-sm font-semibold ${params.notice === "saved" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-800"}`}>{params.notice === "saved" ? "পণ্যের তথ্য আপডেট হয়েছে।" : params.notice === "activated" ? "পণ্যটি Active হয়েছে এবং Marketplace-এ প্রকাশের জন্য আপডেট করা হয়েছে।" : params.notice === "activation-invalid" ? "পণ্যটি আর Draft অবস্থায় নেই বা পাওয়া যায়নি। তালিকা Refresh করে দেখুন।" : params.notice === "activation-error" ? "পণ্য Active করা যায়নি। Admin permission ও database migration যাচাই করুন।" : params.notice === "invalid" ? "সঠিক তথ্য দিন; কমিশন ০ থেকে ১০০-এর মধ্যে হতে হবে এবং সর্বোচ্চ ৪টি ছবি দিন।" : params.notice === "description-too-long" ? "বিবরণ ২,৫০,০০০ অক্ষরের বেশি। কোনো লেখা কেটে সেভ হয়নি; বিবরণ ভাগ করে আবার চেষ্টা করুন।" : "আপডেট করা যায়নি। Product schema ও storage যাচাই করুন।"}</p>}
       {error && <div className="mt-5"><AdminErrorState title="পণ্য তালিকা পড়া যায়নি" description="Database migration এবং product schema যাচাই করুন।"/></div>}
       <details className="mt-5 rounded-2xl border border-[#dfe8dc] bg-white p-4"><summary className="cursor-pointer font-extrabold text-[#17452c]">＋ নতুন পণ্য যোগ করুন</summary><AdminCreateProductForm /></details>
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{[{ label: "Total products", value: totalCount ?? "—" }, { label: "Current page", value: page }, { label: "Showing", value: products?.length ?? 0 }, { label: "Page size", value: pageSize }].map(item => <div key={item.label} className="rounded-2xl border border-[#dfe8dc] bg-white p-4"><p className="text-xs font-semibold text-[#637266]">{item.label}</p><p className="mt-2 text-2xl font-black">{item.value}</p></div>)}</div>
@@ -130,7 +168,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         <Link href="/admin/products" className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-bold">Reset</Link>
       </form>
       <p className="mt-3 text-sm text-[#637266]">Page {page} · {products?.length ?? 0}টি পণ্য · {activeStatus}</p>
-      <div role="region" aria-label="Products table, horizontally scrollable" tabIndex={0} className="mt-5 overflow-x-auto rounded-2xl border border-[#dfe8dc] bg-white"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-[#f2f7ef] text-[#47604d]"><tr><th className="p-4">পণ্য</th><th className="p-4">মূল্য</th><th className="p-4">স্টক</th><th className="p-4">অবস্থা</th><th className="p-4">আপডেট</th><th className="p-4 text-right">Action</th></tr></thead><tbody>{(products ?? []).map(p => <tr key={p.id} className="border-t border-[#e7eee4] hover:bg-[#fafcf8]"><td className="p-3"><div className="flex items-center gap-3">{p.image_url ? <OptimizedImage src={p.image_url} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#eef4e9] text-xs">AGRIVA</div>}<div><p className="font-bold">{p.name}</p><p className="text-xs text-[#7b887d]">{p.sku ?? p.slug}</p></div></div></td><td className="p-3 font-semibold">৳{Number(p.price).toLocaleString("en-BD")}</td><td className="p-3">{p.stock}</td><td className="p-3"><span className="rounded-full bg-[#edf4e9] px-3 py-1 text-xs font-bold">{p.deleted_at ? "Trash" : p.status}</span></td><td className="p-3 text-xs text-[#637266]">{new Date(p.updated_at).toLocaleDateString("en-GB")}</td><td className="p-3 text-right"><Link className="rounded-lg border border-[#bcd1ba] px-3 py-2 font-bold text-[#17452c]" href={queryString({ edit: p.id })}>Edit</Link></td></tr>)}</tbody></table></div>
+      <div role="region" aria-label="Products table, horizontally scrollable" tabIndex={0} className="mt-5 overflow-x-auto rounded-2xl border border-[#dfe8dc] bg-white"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-[#f2f7ef] text-[#47604d]"><tr><th className="p-4">পণ্য</th><th className="p-4">মূল্য</th><th className="p-4">স্টক</th><th className="p-4">অবস্থা</th><th className="p-4">আপডেট</th><th className="p-4 text-right">Action</th></tr></thead><tbody>{(products ?? []).map(p => <tr key={p.id} className="border-t border-[#e7eee4] hover:bg-[#fafcf8]"><td className="p-3"><div className="flex items-center gap-3">{p.image_url ? <OptimizedImage src={p.image_url} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#eef4e9] text-xs">AGRIVA</div>}<div><p className="font-bold">{p.name}</p><p className="text-xs text-[#7b887d]">{p.sku ?? p.slug}</p></div></div></td><td className="p-3 font-semibold">৳{Number(p.price).toLocaleString("en-BD")}</td><td className="p-3">{p.stock}</td><td className="p-3"><span className="rounded-full bg-[#edf4e9] px-3 py-1 text-xs font-bold">{p.deleted_at ? "Trash" : p.status}</span></td><td className="p-3 text-xs text-[#637266]">{new Date(p.updated_at).toLocaleDateString("en-GB")}</td><td className="p-3 text-right"><div className="flex flex-wrap justify-end gap-2"><Link className="rounded-lg border border-[#bcd1ba] px-3 py-2 font-bold text-[#17452c]" href={queryString({ edit: p.id })}>Edit</Link>{!p.deleted_at && p.status === "draft" && <form action={activateDraftProduct}><input type="hidden" name="productId" value={p.id}/><button className="rounded-lg bg-[#17452c] px-3 py-2 font-bold text-white">Active করুন</button></form>}</div></td></tr>)}</tbody></table></div>
       <div className="mt-4 flex items-center justify-between gap-3"><Link aria-disabled={page === 1} className={`rounded-xl border px-4 py-2 text-sm font-bold ${page === 1 ? "pointer-events-none opacity-40" : ""}`} href={queryString({ page: String(Math.max(1, page - 1)), edit: "" })}>← Previous</Link><span className="text-sm text-[#637266]">Page {page}</span><Link aria-disabled={page * pageSize >= (totalCount ?? 0)} className={`rounded-xl border px-4 py-2 text-sm font-bold ${page * pageSize >= (totalCount ?? 0) ? "pointer-events-none opacity-40" : ""}`} href={queryString({ page: String(page + 1), edit: "" })}>Next →</Link></div>
       {selectedProduct && <div className="mt-7 flex items-center justify-between"><h2 className="text-xl font-black">পণ্য সম্পাদনা: {selectedProduct.name}</h2><Link href={queryString({ edit: "" })} className="rounded-xl border px-4 py-2 text-sm font-bold">Close editor</Link></div>}
       <div className="mt-5 grid min-w-0 gap-4">{(selectedProduct ? [selectedProduct] : []).map(p => <form key={p.id} action={saveProduct} className="min-w-0 rounded-2xl border border-[#dfe8dc] bg-white p-4 shadow-sm sm:p-5">
