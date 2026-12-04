@@ -30,10 +30,13 @@ export default function FarmWorkspace() {
   const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [message, setMessage] = useState("");
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
+    setMessage("");
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       router.replace("/login?next=/farms");
@@ -44,7 +47,8 @@ export default function FarmWorkspace() {
       .select("id,name,district,area_acres,created_at")
       .order("created_at", { ascending: false });
     if (error) {
-      setMessage("Farm data could not be loaded. Please check your database setup and try again.");
+      setLoadError(true);
+      setMessage("খামারের তথ্য আনা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
       setLoading(false);
       return;
     }
@@ -199,8 +203,16 @@ export default function FarmWorkspace() {
             <div className="min-w-0 rounded-2xl border border-emerald-100 bg-white px-3 py-3 sm:px-5"><span className="text-[11px] font-semibold text-slate-500 sm:text-sm">ডায়েরি</span><p className="mt-1 text-xl font-black sm:text-2xl">{entries.length.toLocaleString("bn-BD")}</p></div>
           </div>
         </div>
-        {message && <p role="status" aria-live="polite" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{message}</p>}
-        {loading ? <div className="mt-8 rounded-2xl bg-white p-8 text-slate-600">আপনার খামারের তথ্য লোড হচ্ছে…</div> : <div className="mt-8 grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
+        {message && <p role={loadError ? "alert" : "status"} aria-live={loadError ? "assertive" : "polite"} className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{message}</p>}
+        {loading ? (
+          <div className="mt-8 rounded-2xl bg-white p-8 text-slate-600" role="status" aria-live="polite">আপনার খামারের তথ্য লোড হচ্ছে…</div>
+        ) : loadError ? (
+          <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 sm:p-8" role="alert">
+            <h2 className="text-lg font-black text-amber-950">খামারের তথ্য এখন দেখানো যাচ্ছে না</h2>
+            <p className="mt-2 text-sm leading-6 text-amber-900">আপনার দেওয়া তথ্য মুছে যায়নি। সংযোগ ঠিক হলে আবার চেষ্টা করুন।</p>
+            <button type="button" onClick={() => void loadWorkspace()} className="mt-5 min-h-11 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white">আবার চেষ্টা করুন</button>
+          </section>
+        ) : <div className="mt-8 grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
           <div className="space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="text-xl font-black">নতুন জমি বা খামার যোগ করুন</h2><p className="mt-1 text-sm text-slate-500">শুধু প্রয়োজনীয় তথ্য দিন—পরে আরও বিস্তারিত যোগ করা যাবে।</p>
