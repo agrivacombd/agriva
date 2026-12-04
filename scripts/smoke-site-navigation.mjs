@@ -35,7 +35,11 @@ assert.ok(desktopScrollNavStart >= 0 && desktopScrollNavEnd > desktopScrollNavSt
 assert.ok(desktopSecondaryMenuStart > desktopScrollNavEnd, "Secondary dropdown must sit outside the overflow-scrolling navigation region so it is not clipped");
 assert.match(navSource, /aria-controls="agriva-mobile-secondary-navigation"/, "Mobile secondary services heading must be an expandable control");
 assert.match(navSource, /id="agriva-mobile-secondary-navigation"/, "Mobile secondary service links must have a controlled expandable region");
-assert.match(navSource, /const \[secondaryOpen, setSecondaryOpen\] = useState\(false\)/, "Secondary menu must have explicit interactive state");
+assert.match(navSource, /aria-expanded=\{mobileSecondaryOpen\}/, "Mobile disclosure must expose its own open state");
+assert.match(navSource, /onClick=\{\(\) => setMobileSecondaryOpen\(\(open\) => !open\)\}/, "Mobile services disclosure must toggle independently");
+assert.match(navSource, /setMobileSecondaryOpen\(false\)/, "Mobile services disclosure must reset after navigation or drawer close");
+assert.match(navSource, /const \[secondaryOpen, setSecondaryOpen\] = useState\(false\)/, "Desktop secondary menu must have explicit interactive state");
+assert.match(navSource, /const \[mobileSecondaryOpen, setMobileSecondaryOpen\] = useState\(false\)/, "Mobile secondary menu must have independent state");
 assert.match(navSource, /aria-expanded=\{secondaryOpen\}/, "Secondary menu must expose its open state to assistive technology");
 assert.match(navSource, /aria-controls="agriva-secondary-navigation"/, "Secondary menu trigger must identify its dropdown");
 assert.match(navSource, /onClick=\{\(\) => setSecondaryOpen\(\(open\) => !open\)\}/, "Secondary menu must open and close on click");
