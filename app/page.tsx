@@ -209,6 +209,22 @@ export default async function Home() {
             </div>
             <Link href="#services" className="inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-emerald-800 hover:text-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">সব সেবা দেখুন <ArrowRight size={16} /></Link>
           </div>
+          <div className="mt-5">
+            <h3 className="text-sm font-extrabold text-slate-800">দ্রুত যে কাজটি করতে চান</h3>
+            <div aria-label="দ্রুত কাজের শর্টকাট" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                { icon: ShoppingBasket, label: "কেনাকাটা", description: "বীজ ও কৃষি পণ্য", href: "/marketplace", tone: "bg-sky-50 text-sky-800" },
+                { icon: Wheat, label: "ফসল বিক্রি", description: "ফসলের অফার দিন", href: "/sell-harvest", tone: "bg-amber-50 text-amber-800" },
+                { icon: Users, label: "ক্রেতার চাহিদা", description: "চাহিদা দেখে অফার দিন", href: "/buyer-demands", tone: "bg-emerald-50 text-emerald-800" },
+                { icon: Truck, label: "পরিবহন", description: "পণ্য আনা-নেওয়া", href: "/transport", tone: "bg-cyan-50 text-cyan-800" },
+              ].map(({ icon: Icon, label, description, href, tone }) => (
+                <Link key={href} href={href} className="group flex min-h-16 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 transition hover:border-emerald-300 hover:bg-emerald-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tone}`}><Icon size={19} aria-hidden="true" /></span>
+                  <span className="min-w-0"><span className="block text-xs font-extrabold text-[#173629] sm:text-sm">{label}</span><span className="mt-0.5 block text-[10px] leading-4 text-slate-600 sm:text-xs">{description}</span></span>
+                </Link>
+              ))}
+            </div>
+          </div>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
               { icon: Sprout, title: "আমি কৃষক", description: "খামার, ফসল, রোগ ও চাষের হিসাব", href: "/farms", tone: "bg-lime-50 text-lime-800" },

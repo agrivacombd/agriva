@@ -19,3 +19,11 @@ for(const route of ["/marketplace","/crop-disease","/weather","/jobs","/agricult
   assert.ok(home.includes('href="' + route + '"') || home.includes('href: "' + route + '"'), route + " accessible");
 }
 console.log("AGRIVA mobile/tablet/desktop homepage responsiveness contracts passed.");
+
+const startHub = home.slice(home.indexOf('id="start-here-title"'), home.indexOf('<section id="services"'));
+for (const [label, route] of [["কেনাকাটা", "/marketplace"], ["ফসল বিক্রি", "/sell-harvest"], ["ক্রেতার চাহিদা", "/buyer-demands"], ["পরিবহন", "/transport"]]) {
+  assert.ok(startHub.includes('label: "' + label + '"'), label + " quick action must be visible");
+  assert.ok(startHub.includes('href: "' + route + '"'), route + " quick action route must remain available");
+}
+assert.match(startHub, /দ্রুত কাজের শর্টকাট/);
+assert.match(startHub, /এই নির্বাচন আপনার অ্যাকাউন্টের ভূমিকা বা অনুমতি পরিবর্তন করে না/);
