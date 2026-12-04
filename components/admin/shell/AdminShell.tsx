@@ -18,7 +18,7 @@ type NavGroup = { label: string; items: NavItem[] };
 
 const groups: NavGroup[] = [
   { label: "সারসংক্ষেপ", items: [
-    { label: "ড্যাশবোর্ড", href: "/admin", icon: Layoutড্যাশবোর্ড },
+    { label: "ড্যাশবোর্ড", href: "/admin", icon: LayoutDashboard },
     { label: "কমান্ড সেন্টার", href: "/admin/command-center", icon: Activity },
     { label: "চাহিদা ও RFQ", href: "/admin/demand-intelligence", icon: Handshake },
   ]},
