@@ -26,6 +26,7 @@ assert.match(productCheckout, /<MarketplaceAuthModal returnTo=\{pendingAddHref\}
 assert.match(sellHarvest, /encodeURIComponent\("\/sell-harvest\?intent=create"\)/, "Sell Harvest login must carry create intent");
 assert.match(sellHarvest, /url\.searchParams\.get\("intent"\) !== "create"/, "Sell Harvest must validate the intended action");
 assert.match(sellHarvest, /setShowForm\(true\)/, "Sell Harvest must reopen its form after login");
+assert.doesNotMatch(sellHarvest, /\/login\?next=%2Fsell-harvest/, "all Sell Harvest entry points must preserve the create intent");
 
 assert.match(buyerDemand, /encodeURIComponent\("\/buyer-demands\?intent=create"\)/, "Buyer Demand creation must return to its form");
 assert.match(buyerDemand, /encodeURIComponent\("\/buyer-demands\?respond=" \+ d\.id\)/, "Buyer Demand response must retain the selected demand");
