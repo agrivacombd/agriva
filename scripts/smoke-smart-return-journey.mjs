@@ -13,6 +13,9 @@ const plantAdd = read("components/plant-market/PlantMarketAddToCart.tsx");
 const plantCart = read("app/plant-market/cart/page.tsx");
 const plantCheckout = read("app/plant-market/checkout/page.tsx");
 const jobApply = read("app/jobs/[slug]/apply/page.tsx");
+const farmerDashboard = read("app/dashboard/farmer/page.tsx");
+const farmerOrders = read("app/dashboard/farmer/orders/page.tsx");
+const resellerDashboard = read("app/dashboard/reseller/page.tsx");
 
 assert.match(safeNext, /value\.startsWith\("\/\/"\)/, "external protocol-relative redirects must be rejected");
 assert.match(safeNext, /resolved\.origin !== "https:\/\/agriva\.com\.bd"/, "return paths must stay on AGRIVA");
@@ -42,5 +45,8 @@ assert.match(plantCart, /encodeURIComponent\("\/plant-market\/cart"\)/, "Plant M
 assert.match(plantCheckout, /encodeURIComponent\("\/plant-market\/checkout"\)/, "Plant Market checkout login must return to checkout");
 
 assert.match(jobApply, /encodeURIComponent\("\/jobs\/"\+slug\+"\/apply"\)/, "Job application login must return to the exact job application");
+assert.match(farmerDashboard, /redirect\("\/login\?next=%2Fdashboard%2Ffarmer"\)/, "Farmer dashboard must preserve its return path");
+assert.match(farmerOrders, /redirect\("\/login\?next=%2Fdashboard%2Ffarmer%2Forders"\)/, "Farmer orders must preserve their return path");
+assert.match(resellerDashboard, /redirect\("\/login\?next=%2Fdashboard%2Freseller"\)/, "Reseller dashboard must preserve its return path");
 
 console.log("Smart Return Journey smoke tests passed.");
