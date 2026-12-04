@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, ShoppingCart, Zap } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analytics";
@@ -18,36 +18,73 @@ export default function PlantMarketAddToCart({
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [needsLogin,setNeedsLogin] = useState(false);
+  const [pendingBuyNow,setPendingBuyNow] = useState(false);
+  const [pendingLoginQuantity,setPendingLoginQuantity] = useState(1);
+  const resumedIntentRef = useRef(false);
   const router = useRouter();
 
-  async function add(buyNow = false) {
+  const add = useCallback(async (buyNow = false, requestedQuantity = quantity) => {
     if (busy || disabled || available < 1) return;
+    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > Math.min(available,100)) {
+      setMessage("স্টক অনুযায়ী সঠিক পরিমাণ নির্বাচন করুন।");
+      return;
+    }
     setBusy(true);setMessage("");setNeedsLogin(false);
     try {
       const response = await fetch("/api/plant-market/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, quantity }),
+        body: JSON.stringify({ productId, quantity: requestedQuantity }),
       });
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
+        setPendingBuyNow(buyNow);
+        setPendingLoginQuantity(requestedQuantity);
         setNeedsLogin(true);setMessage("কার্ট ও Checkout ব্যবহার করতে লগইন করুন।");return;
       }
       if (!response.ok) {
         setMessage(typeof data.error === "string" ? data.error : "স্টক যাচাই করে আবার চেষ্টা করুন।");return;
       }
-      trackAnalyticsEvent("add_to_cart", { item_id: productId, quantity, item_category: "plant_market" });
+      trackAnalyticsEvent("add_to_cart", { item_id: productId, quantity: requestedQuantity, item_category: "plant_market" });
       if (buyNow) {
         // Checkout deliberately shows the full existing cart and its total.
         router.push("/plant-market/checkout");
       } else {
-        setMessage(`${quantity}টি পণ্য Plant Market কার্টে যোগ হয়েছে।`);
+        setMessage(`${requestedQuantity}টি পণ্য Plant Market কার্টে যোগ হয়েছে।`);
         router.refresh();
       }
     } catch {
       setMessage("সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
     } finally {setBusy(false);}
-  }
+  }, [busy, disabled, available, productId, quantity, router]);
+
+  useEffect(() => {
+    if (resumedIntentRef.current) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("intent") !== "plant-cart-add") return;
+    resumedIntentRef.current = true;
+    const rawQuantity = url.searchParams.get("quantity");
+    const requestedQuantity = rawQuantity && /^\d{1,3}$/.test(rawQuantity) ? Number(rawQuantity) : 0;
+    const buyNow = url.searchParams.get("buyNow") === "1";
+    url.searchParams.delete("intent");
+    url.searchParams.delete("quantity");
+    url.searchParams.delete("buyNow");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > Math.min(available,100)) {
+      setMessage("আগের নির্বাচিত পরিমাণটি এখন স্টকে নেই। নতুন পরিমাণ বেছে নিন।");
+      return;
+    }
+    setQuantity(requestedQuantity);
+    void add(buyNow, requestedQuantity);
+  }, [add, available]);
+
+  const loginReturnPath = typeof window === "undefined" ? "/plant-market" : (() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("intent", "plant-cart-add");
+    url.searchParams.set("quantity", String(pendingLoginQuantity));
+    url.searchParams.set("buyNow", pendingBuyNow ? "1" : "0");
+    return url.pathname + url.search + url.hash;
+  })();
 
   return <section className="mt-6 space-y-3" aria-label="পণ্য কেনার অপশন">
     {available > 0 && !disabled && <div className="flex items-center gap-3">
@@ -74,7 +111,7 @@ export default function PlantMarketAddToCart({
     </div>
     {message && <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
       <span>{message}</span>
-      {needsLogin && <Link href={"/login?next=" + encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/plant-market")} className="rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white">লগইন করুন</Link>}
+      {needsLogin && <Link href={"/login?next=" + encodeURIComponent(loginReturnPath)} className="rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white">লগইন করুন</Link>}
     </div>}
   </section>;
 }
