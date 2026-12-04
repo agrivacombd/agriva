@@ -21,7 +21,7 @@ body {
   color: #10251d;
   font-family: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Vrinda", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 
 /* Readable editorial styling for calculator SEO content (no typography plugin required). */
 .agriva-seo-content {
@@ -111,6 +111,10 @@ body {
   cursor: not-allowed;
   background-color: #f1f4f1;
   color: #78867e;
+}
+:where(button, [role="button"]):disabled,
+:where([role="button"][aria-disabled="true"]) {
+  cursor: not-allowed;
 }
 :where(button, [role="button"], a[href]) { touch-action: manipulation; }
 :where(table) { border-collapse: separate; border-spacing: 0; }
