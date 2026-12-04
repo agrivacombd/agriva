@@ -149,17 +149,3 @@ body {
     transition-duration: .01ms !important;
   }
 }
-
-
-/* Experience mode is a presentation preference, never an authorization switch.
-   Keep the shared layout stable; pages may opt in to mode-specific detail blocks. */
-html:not([data-agriva-experience="advanced"]) [data-agriva-advanced-only] {
-  display: none !important;
-}
-html[data-agriva-experience="advanced"] [data-agriva-easy-only] {
-  display: none !important;
-}
-html[data-agriva-experience="advanced"] .agriva-experience-control {
-  border-color: #a7d8bd;
-  color: #14532d;
-}
