@@ -24,7 +24,7 @@ const statusLabel: Record<string, string> = {
   pending: "পর্যালোচনার অপেক্ষায়",
   under_review: "পর্যালোচনা চলছে",
   approved: "অনুমোদিত",
-  rejected: "সংশোধন প্রয়োজন",
+  rejected: "অনুমোদিত হয়নি",
   withdrawn: "প্রত্যাহার করা হয়েছে",
 };
 
@@ -460,7 +460,7 @@ export default function IdentityVerificationPage() {
                         {application.status === "pending" && <p className="mt-2 text-xs leading-5 text-slate-600">আপনার আবেদন জমা হয়েছে। যাচাই টিম পর্যালোচনা করলে এখানে নতুন অবস্থা দেখাবে।</p>}
                         {application.status === "under_review" && <p className="mt-2 text-xs leading-5 text-slate-600">আপনার আবেদন যাচাই করা হচ্ছে। আপাতত অপেক্ষা করুন; প্রয়োজন হলে যাচাই টিমের মন্তব্য দেখুন।</p>}
                         {application.status === "approved" && <p className="mt-2 text-xs leading-5 text-emerald-800">আবেদন অনুমোদিত। সংশ্লিষ্ট সেবায় প্রবেশের জন্য আপনার অ্যাকাউন্টে অনুমোদিত সুবিধা কার্যকর আছে কি না, সেবার পেজে যাচাই করুন।</p>}
-                        {application.status === "rejected" && <p className="mt-2 text-xs leading-5 text-amber-800">আবেদনে সংশোধন প্রয়োজন। নিচের যাচাই টিমের মন্তব্য দেখে প্রয়োজনীয় তথ্য ঠিক করুন।</p>}
+                        {application.status === "rejected" && <p className="mt-2 text-xs leading-5 text-amber-800">আবেদনটি অনুমোদিত হয়নি। যাচাই টিমের মন্তব্য দেখে কারণ বুঝে নিন; পরবর্তী পদক্ষেপ নিশ্চিত না হলে সহায়তা নিন।</p>}
                         {application.status === "withdrawn" && <p className="mt-2 text-xs leading-5 text-slate-600">এই আবেদন প্রত্যাহার করা হয়েছে। নতুন আবেদন করার আগে সহায়তা নিন।</p>}
                         {application.review_note && <p className="mt-3 w-full rounded-lg bg-white p-3 text-xs leading-5 text-[#8b4a35]">যাচাই টিমের মন্তব্য: {application.review_note}</p>}
                       </article>
