@@ -205,6 +205,7 @@ export default async function Home() {
               <p className="text-xs font-black tracking-wide text-emerald-700">সহজভাবে শুরু করুন</p>
               <h2 id="start-here-title" className="mt-1 text-2xl font-black tracking-tight text-[#173629] sm:text-3xl">আপনি কী করতে চান?</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">আপনার প্রয়োজন অনুযায়ী একটি পথ বেছে নিন। পরের ধাপে প্রয়োজনীয় সেবাটি সহজেই পাবেন।</p>
+              <p className="mt-2 max-w-2xl rounded-xl bg-emerald-50 px-3 py-2 text-xs leading-5 text-emerald-900 sm:text-sm">একাধিক ভূমিকা বা কাজ থাকলে প্রতিবার প্রয়োজন অনুযায়ী পথ বেছে নিন। এই নির্বাচন আপনার অ্যাকাউন্টের ভূমিকা বা অনুমতি পরিবর্তন করে না।</p>
             </div>
             <Link href="#services" className="inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-emerald-800 hover:text-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">সব সেবা দেখুন <ArrowRight size={16} /></Link>
           </div>

@@ -47,6 +47,8 @@ jobs:
         run: npm run test:contextual-order-help
       - name: Role-based service directory and dashboard regression
         run: npm run test:role-service-directory
+      - name: Multi-role homepage path clarity regression
+        run: npm run test:multi-role-path-clarity
       - name: Bangla secondary navigation interaction regression
         run: npm run test:site-navigation
       - name: Continue Where You Left Off privacy and route regression
