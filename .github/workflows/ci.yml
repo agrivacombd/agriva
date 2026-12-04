@@ -93,6 +93,8 @@ jobs:
         run: node scripts/smoke-editorial-workflow.mjs
       - name: Homepage mobile layout regression test
         run: node scripts/smoke-home-mobile-responsive.mjs
+      - name: Marketplace and Plant Market cart distinction regression
+        run: npm run test:cart-type-clarity
       - name: Marketplace and Plant Market behavioural ranking regression test
         run: npm run test:product-rankings
       - name: Photo search privacy and matching regressions
