@@ -4,8 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import FarmerDashboard from "@/components/dashboard/FarmerDashboard";
 
 export const metadata: Metadata = {
-  title: "Farmer Dashboard | AGRIVA",
-  description: "Manage your AGRIVA farm, products, orders and farm diary from one dashboard.",
+  title: "কৃষক ড্যাশবোর্ড | AGRIVA",
+  description: "এক জায়গা থেকে আপনার খামার, পণ্য, অর্ডার ও খামারের ডায়েরি পরিচালনা করুন।",
   robots: { index: false, follow: false },
 };
 
@@ -23,10 +23,10 @@ export default async function FarmerDashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f7f2] text-[#17351f]">
-      <section className="mx-auto max-w-7xl px-6 py-10">
-        <p className="text-sm font-bold uppercase tracking-[.18em] text-[#b58b28]">AGRIVA Farmer</p>
-        <h1 className="mt-2 text-4xl font-black">Farmer Dashboard</h1>
-        <p className="mt-3 max-w-3xl text-[#647468]">Manage your farm records, marketplace products, reseller commission and orders in one place.</p>
+      <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
+        <p className="text-sm font-bold uppercase tracking-[.18em] text-[#b58b28]">AGRIVA · কৃষক</p>
+        <h1 className="mt-2 text-3xl font-black sm:text-4xl">কৃষক ড্যাশবোর্ড</h1>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-[#647468] sm:text-base">আপনার খামারের তথ্য, Marketplace-এর পণ্য, অর্ডার ও খামারের ডায়েরি—সবকিছু এক জায়গা থেকে দেখুন ও পরিচালনা করুন।</p>
         <FarmerDashboard />
       </section>
     </main>
