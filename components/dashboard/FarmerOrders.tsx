@@ -57,7 +57,7 @@ export default function FarmerOrders() {
 
     setOrders((data ?? []).map((order: any) => ({
       id: order.id,
-      items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
+      items: `${order.products?.name || "খামারের পণ্য"} × ${order.quantity}`,
       total: Number(order.total_amount),
       status: order.status as Status,
       referral: order.reseller_id ? "রিসেলার রেফারেল" : "সরাসরি অর্ডার",
