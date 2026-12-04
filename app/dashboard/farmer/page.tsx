@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function FarmerDashboardPage() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?next=%2Fdashboard%2Ffarmer");
   const [{ data: profile, error: profileError }, { data: memberships, error: membershipError }] = await Promise.all([
     supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
     supabase.from("user_role_memberships").select("role").eq("user_id", user.id),
