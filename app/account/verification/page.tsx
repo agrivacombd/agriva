@@ -61,6 +61,7 @@ export default function IdentityVerificationPage() {
   const [upazila, setUpazila] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [applicationLoadError, setApplicationLoadError] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [contactPhone, setContactPhone] = useState("");
@@ -72,6 +73,7 @@ export default function IdentityVerificationPage() {
   const [phoneError, setPhoneError] = useState(false);
 
   const load = useCallback(async () => {
+    setApplicationLoadError(false);
     const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (user?.phone) setContactPhone(user.phone);
@@ -90,6 +92,7 @@ export default function IdentityVerificationPage() {
 
   useEffect(() => {
     load().catch((cause: unknown) => {
+      setApplicationLoadError(true);
       setError(true);
       setMessage(cause instanceof Error ? cause.message : "আবেদন লোড করা যায়নি");
     }).finally(() => setLoading(false));
@@ -431,7 +434,21 @@ export default function IdentityVerificationPage() {
 
               <section className="mt-6 rounded-2xl border border-[#e5ece2] p-4" aria-labelledby="application-status-heading">
                 <h2 id="application-status-heading" className="font-bold">আপনার আবেদনের অবস্থা</h2>
-                {applications.length > 0 ? (
+                {applicationLoadError ? (
+                  <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4" role="alert">
+                    <p className="text-sm font-semibold text-amber-950">আবেদনের তথ্য এখন পাওয়া যাচ্ছে না।</p>
+                    <p className="mt-1 text-xs leading-5 text-amber-900">এটি আপনার আবেদন না থাকার প্রমাণ নয়। সংযোগ ঠিক হলে আবার চেষ্টা করুন।</p>
+                    <button type="button" onClick={() => {
+                      setLoading(true);
+                      setMessage("");
+                      load().catch((cause: unknown) => {
+                        setApplicationLoadError(true);
+                        setError(true);
+                        setMessage(cause instanceof Error ? cause.message : "আবেদন লোড করা যায়নি");
+                      }).finally(() => setLoading(false));
+                    }} className="mt-3 min-h-11 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white">আবার চেষ্টা করুন</button>
+                  </div>
+                ) : applications.length > 0 ? (
                   <div className="mt-3 min-w-0 max-w-full space-y-3">
                     {applications.map((application) => (
                       <article key={application.id} className="rounded-xl border border-[#e8eee5] bg-[#f8faf6] p-4 text-sm">
