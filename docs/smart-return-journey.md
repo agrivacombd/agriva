@@ -140,6 +140,7 @@ Implemented on `feature/smart-return-journey` and submitted in PR #529:
 - **Plant Market cart and checkout:** unauthenticated visitors receive Login and Signup links that return to the exact route.
 - **Custom Order:** the existing repeat-request identifier is retained through both Login and Signup.
 - **Job application:** the existing exact job application return path is retained.
+- **Farmer and reseller dashboards:** unauthenticated entry now returns to the exact requested role dashboard or farmer orders page; existing canonical role and membership checks remain unchanged.
 - **Central auth:** existing email, phone, OTP and OAuth return-path validation and canonical admin role routing remain in place.
 
 The first implementation deliberately does not persist free-form form data, uploaded files, phone numbers, addresses, passwords, OTPs, or payment data across an expired session. Protected creation forms are entered after authentication. If a session expires while a form is already being completed, the user may need to re-enter that form; adding short-lived, server-side draft storage is a separate follow-up requiring its own retention and privacy design.
