@@ -117,7 +117,7 @@ function ProductCard({
                 <Link href={detailHref + "#product-direct-cod"} onClick={recordListingClick}
                   aria-label={product.name + " এখনই কিনুন"}
                   className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
-                  Buy Now
+                  এখনই কিনুন
                 </Link>
               ) : (
                 <span aria-disabled="true" className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-slate-100 px-2 py-2 text-center text-xs font-bold text-slate-500">
@@ -129,7 +129,7 @@ function ProductCard({
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "Adding…" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : "কার্টে যোগ করুন"}
               </button>
             </div>
           ) : (
@@ -138,14 +138,14 @@ function ProductCard({
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
-                Buy Now
+                এখনই কিনুন
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "যোগ হচ্ছে…" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : "কার্টে যোগ করুন"}
               </button>
             </div>
           )}
@@ -447,7 +447,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
 
       {showCategories && <section className="mt-5 hidden sm:block" aria-label="ক্যাটাগরি অনুযায়ী কেনাকাটা">
         <div className="mb-3 flex items-end justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">Shop by category</p><h2 className="mt-1 text-lg font-black text-slate-950">ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন</h2></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">ক্যাটাগরি অনুযায়ী খুঁজুন</p><h2 className="mt-1 text-lg font-black text-slate-950">ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন</h2></div>
           <button type="button" onClick={() => setCategory("all")} className="text-xs font-bold text-emerald-800 hover:underline">সব ক্যাটাগরি দেখুন</button>
         </div>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -495,8 +495,8 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               {!cartNeedsLogin && <Link href={isPlantMarket?"/plant-market/cart":"/cart"} className="text-xs font-bold underline underline-offset-2">কার্ট দেখুন</Link>}
             </div>
           )}
-          {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">Plant Market Cart দেখুন</Link></div>}
-          {isPlantMarket && <p className="mt-2 text-xs text-slate-500">Buy Now পুরো Plant Market Cart-এর Checkout খুলবে। আগে যোগ করা পণ্য থাকলে Order Summary দেখে নিশ্চিত করুন।</p>}
+          {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">Plant Market কার্ট দেখুন</Link></div>}
+          {isPlantMarket && <p className="mt-2 text-xs text-slate-500">এখনই কিনুন নির্বাচন করলে Plant Market-এর সম্পূর্ণ কার্টের Checkout খুলবে। আগে যোগ করা পণ্য থাকলে অর্ডার সারাংশ দেখে নিশ্চিত করুন।</p>}
           {!isPlantMarket && allowPersonal && (interests.length>0 || wishlist.length>0) && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-white p-3">
               <p className="text-xs leading-5 text-slate-600">আপনার আগ্রহ অনুযায়ী পণ্য <span className="text-slate-400">· এই ব্রাউজারে</span></p>
