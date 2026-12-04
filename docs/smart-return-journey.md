@@ -138,7 +138,7 @@ Implemented on `feature/smart-return-journey` and submitted in PR #529:
 - **Buyer Demand Board:** create-demand returns to `/buyer-demands?intent=create`; responding returns to `/buyer-demands?respond=<demand-id>`; the matching form is reopened after login. No contact numbers or draft PII are placed in the URL.
 - **Plant Market:** add-to-cart and Buy Now retain the product page, selected quantity and action. After login the add-to-cart request is retried once; Buy Now then opens the existing cart-based checkout. The order is never submitted automatically.
 - **Plant Market cart and checkout:** unauthenticated visitors receive Login and Signup links that return to the exact route.
-- **Custom Order:** the existing repeat-request identifier is retained through both Login and Signup.
+- **Custom Order:** the existing repeat-request identifier is retained through both Login and Signup; order comparison/detail pages and quote-selection actions return to the exact request after re-authentication.
 - **Job application:** the existing exact job application return path is retained.
 - **Farmer and reseller dashboards:** unauthenticated entry now returns to the exact requested role dashboard or farmer orders page; existing canonical role and membership checks remain unchanged.
 - **Central auth:** existing email, phone, OTP and OAuth return-path validation and canonical admin role routing remain in place.
