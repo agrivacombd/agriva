@@ -167,6 +167,30 @@ export default function BuyerDemandBoard() {
 
   useEffect(() => { void loadBoard(); }, [loadBoard]);
 
+  // Reopen only the requested UI after authentication. No draft PII or phone
+  // values are placed in the return URL.
+  useEffect(() => {
+    if (!userId || loading) return;
+    const url = new URL(window.location.href);
+    const intent = url.searchParams.get("intent");
+    const responseId = url.searchParams.get("respond");
+    if (intent === "create") {
+      setRespondingTo(null);
+      setShowForm(true);
+      url.searchParams.delete("intent");
+    } else if (responseId) {
+      const demand = demands.find((item) => item.id === responseId);
+      if (!demand) return;
+      setShowForm(false);
+      setRespondingTo(demand);
+      setAvailableUnit(demand.unit);
+      url.searchParams.delete("respond");
+    } else {
+      return;
+    }
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [userId, loading, demands]);
+
   const filterCrops = useMemo(() => [...new Set([...crops, ...demands.map((d) => d.crop_name)])], [demands]);
   const filterDistricts = useMemo(() => [...new Set([...districts, ...demands.map((d) => d.district)])], [demands]);
 
@@ -183,7 +207,7 @@ export default function BuyerDemandBoard() {
     event.preventDefault();
     setNotice("");
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/login?next=%2Fbuyer-demands"); return; }
+    if (!user) { router.push("/login?next=" + encodeURIComponent("/buyer-demands?intent=create")); return; }
     if (priceType === "fixed" && (!targetPrice || Number(targetPrice) <= 0)) { setNotice("নির্দিষ্ট দাম দিলে প্রতি এককের সঠিক দাম লিখুন।"); return; }
     if (phonePublic && contactPhone.trim().length < 6) { setNotice("নম্বর প্রকাশ করতে চাইলে ফোন নম্বর লিখুন।"); return; }
     if (needMode === "specific_date" && (!needDate || needDate < todayBD())) { setNotice("পণ্য লাগার তারিখ দিন।"); return; }
@@ -216,7 +240,7 @@ export default function BuyerDemandBoard() {
     if (!respondingTo) return;
     setNotice("");
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push("/login?next=%2Fbuyer-demands"); return; }
+    if (!user) { router.push("/login?next=" + encodeURIComponent("/buyer-demands?respond=" + respondingTo.id)); return; }
     if (user.id === respondingTo.buyer_id) { setNotice("নিজের পোস্টে আগ্রহ পাঠানো যাবে না।"); return; }
     if (!sharePhone || farmerPhone.trim().length < 6) { setNotice("ক্রেতার সঙ্গে যোগাযোগের জন্য ফোন নম্বর দিন এবং নম্বর শেয়ারের সম্মতি দিন।"); return; }
     if (Number(availableQuantity) <= 0) { setNotice("আপনার কাছে থাকা ফসলের পরিমাণ লিখুন।"); return; }
@@ -257,7 +281,7 @@ export default function BuyerDemandBoard() {
               <h1 className="mt-4 text-3xl font-black leading-tight sm:text-5xl">ক্রেতার চাহিদা</h1>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-emerald-50/90 sm:text-base">কোন ফসল, কত পরিমাণ, কোথায় ও কবে লাগবে—ক্রেতা চাহিদা পোস্ট করবেন। আপনার কাছে ফসল থাকলে আগ্রহ জানিয়ে সরাসরি যোগাযোগের সুযোগ নিন।</p>
             </div>
-            <button type="button" onClick={() => { setShowForm((v) => !v); setRespondingTo(null); }} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-lime-300 px-5 py-3 text-sm font-extrabold text-[#173629] transition hover:bg-lime-200"><Plus size={18} /> চাহিদা পোস্ট করুন</button>
+            <button type="button" onClick={() => { if (!userId) { router.push("/login?next=" + encodeURIComponent("/buyer-demands?intent=create")); return; } setShowForm((v) => !v); setRespondingTo(null); }} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-lime-300 px-5 py-3 text-sm font-extrabold text-[#173629] transition hover:bg-lime-200"><Plus size={18} /> চাহিদা পোস্ট করুন</button>
           </div>
           <div className="mt-7 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4"><p className="text-2xl font-black">{loading || loadError ? "—" : bn(demands.filter((d) => d.status === "active" && (!d.response_deadline || d.response_deadline >= todayBD())).length)}</p><p className="mt-1 text-emerald-50/80">সক্রিয় চাহিদা</p></div>
@@ -330,7 +354,7 @@ export default function BuyerDemandBoard() {
             <button type="button" onClick={() => { void loadBoard(); }} className="mt-5 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white">আবার চেষ্টা করুন</button>
           </div>
         ) : visibleDemands.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center"><Wheat className="mx-auto text-emerald-700" size={34} /><h2 className="mt-3 text-lg font-black">{mineOnly ? "আপনার কোনো পোস্ট নেই" : (search || cropFilter !== "সব ফসল" || districtFilter !== "সব জেলা") ? "খোঁজার সঙ্গে মিলছে না" : "এখনো কোনো চাহিদা পাওয়া যায়নি"}</h2><p className="mt-2 text-sm leading-6 text-slate-500">{mineOnly ? "প্রথম চাহিদাটি পোস্ট করে কৃষকের কাছ থেকে আগ্রহ পান।" : "ফিল্টার পরিবর্তন করুন অথবা নতুন চাহিদা পোস্ট করুন।"}</p><button type="button" onClick={() => { setMineOnly(userId ? true : false); setShowForm(true); }} className="mt-5 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">চাহিদা পোস্ট করুন</button></div>
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center"><Wheat className="mx-auto text-emerald-700" size={34} /><h2 className="mt-3 text-lg font-black">{mineOnly ? "আপনার কোনো পোস্ট নেই" : (search || cropFilter !== "সব ফসল" || districtFilter !== "সব জেলা") ? "খোঁজার সঙ্গে মিলছে না" : "এখনো কোনো চাহিদা পাওয়া যায়নি"}</h2><p className="mt-2 text-sm leading-6 text-slate-500">{mineOnly ? "প্রথম চাহিদাটি পোস্ট করে কৃষকের কাছ থেকে আগ্রহ পান।" : "ফিল্টার পরিবর্তন করুন অথবা নতুন চাহিদা পোস্ট করুন।"}</p><button type="button" onClick={() => { if (!userId) { router.push("/login?next=" + encodeURIComponent("/buyer-demands?intent=create")); return; } setMineOnly(true); setShowForm(true); }} className="mt-5 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">চাহিদা পোস্ট করুন</button></div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             {visibleDemands.map((d) => {
@@ -344,7 +368,7 @@ export default function BuyerDemandBoard() {
                 {d.contact_phone_public && d.contact_phone && <a href={"tel:" + d.contact_phone} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-800"><Phone size={16} /> ক্রেতার ফোন: {d.contact_phone}</a>}
                 <p className="mt-4 text-xs text-slate-400">পোস্ট: {dateLabel(d.created_at.slice(0, 10))}{d.response_deadline ? " · আগ্রহ জানানোর শেষ তারিখ: " + dateLabel(d.response_deadline) : ""}</p>
                 {own && d.status === "active" && <BuyerDemandRfqConversion demandId={d.id} cropName={d.crop_name} quantity={Number(d.quantity)} unit={unitLabel(d.unit)} district={d.district} upazila={d.upazila} needMode={d.need_mode} needDate={d.need_date} />}
-                {own ? <div className="mt-4 border-t border-slate-100 pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-extrabold text-slate-800">কৃষকের আগ্রহ ({bn(replies.length)})</p>{d.status === "active" && <div className="flex gap-2"><button type="button" disabled={busy} onClick={() => void closeDemand(d, "fulfilled")} className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-60">পূরণ হয়েছে</button><button type="button" disabled={busy} onClick={() => void closeDemand(d, "cancelled")} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 disabled:opacity-60">চাহিদা বন্ধ</button></div>}</div>{replies.length > 0 && <div className="mt-3 space-y-3">{replies.map((r) => <div key={r.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{bn(Number(r.available_quantity))} {unitLabel(r.unit)} মজুদ আছে</strong><span className="text-xs text-slate-500">{r.offered_price ? "প্রস্তাব: ৳" + bn(Number(r.offered_price)) + "/" + unitLabel(r.unit) : "দাম আলোচনা সাপেক্ষে"}</span></div><p className="mt-1 text-xs text-slate-500">{r.location}{r.available_date ? " · দিতে পারবেন " + dateLabel(r.available_date) : ""}</p>{r.message && <p className="mt-2 text-sm text-slate-600">{r.message}</p>}<a href={"tel:" + r.contact_phone} className="mt-2 inline-flex items-center gap-2 text-sm font-bold text-emerald-800"><Phone size={15} /> {r.contact_phone}</a></div>)}</div>}{replies.length === 0 && <p className="mt-2 text-sm text-slate-500">এখনো কেউ আগ্রহ জানাননি।</p>}</div> : d.status === "active" && <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4"><button type="button" disabled={alreadyResponded} onClick={() => { setShowForm(false); setRespondingTo(d); setAvailableUnit(d.unit); }} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-400"><CheckCircle2 size={16} /> {alreadyResponded ? "আগ্রহ পাঠানো হয়েছে" : "আমার ফসল আছে"}</button>{!userId && <Link href={"/login?next=%2Fbuyer-demands"} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600">লগইন করে আগ্রহ জানান</Link>}</div>}
+                {own ? <div className="mt-4 border-t border-slate-100 pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-extrabold text-slate-800">কৃষকের আগ্রহ ({bn(replies.length)})</p>{d.status === "active" && <div className="flex gap-2"><button type="button" disabled={busy} onClick={() => void closeDemand(d, "fulfilled")} className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-60">পূরণ হয়েছে</button><button type="button" disabled={busy} onClick={() => void closeDemand(d, "cancelled")} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 disabled:opacity-60">চাহিদা বন্ধ</button></div>}</div>{replies.length > 0 && <div className="mt-3 space-y-3">{replies.map((r) => <div key={r.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{bn(Number(r.available_quantity))} {unitLabel(r.unit)} মজুদ আছে</strong><span className="text-xs text-slate-500">{r.offered_price ? "প্রস্তাব: ৳" + bn(Number(r.offered_price)) + "/" + unitLabel(r.unit) : "দাম আলোচনা সাপেক্ষে"}</span></div><p className="mt-1 text-xs text-slate-500">{r.location}{r.available_date ? " · দিতে পারবেন " + dateLabel(r.available_date) : ""}</p>{r.message && <p className="mt-2 text-sm text-slate-600">{r.message}</p>}<a href={"tel:" + r.contact_phone} className="mt-2 inline-flex items-center gap-2 text-sm font-bold text-emerald-800"><Phone size={15} /> {r.contact_phone}</a></div>)}</div>}{replies.length === 0 && <p className="mt-2 text-sm text-slate-500">এখনো কেউ আগ্রহ জানাননি।</p>}</div> : d.status === "active" && <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4"><button type="button" disabled={alreadyResponded} onClick={() => { if (!userId) { router.push("/login?next=" + encodeURIComponent("/buyer-demands?respond=" + d.id)); return; } setShowForm(false); setRespondingTo(d); setAvailableUnit(d.unit); }} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-400"><CheckCircle2 size={16} /> {alreadyResponded ? "আগ্রহ পাঠানো হয়েছে" : "আমার ফসল আছে"}</button>{!userId && <Link href={"/login?next=" + encodeURIComponent("/buyer-demands?respond=" + d.id)} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600">লগইন করে আগ্রহ জানান</Link>}</div>}
               </article>;
             })}
           </div>
