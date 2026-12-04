@@ -7,7 +7,7 @@ const route = readFileSync("app/api/identity/applications/route.ts", "utf8");
 assert.match(route, /supabase\.auth\.getUser\(\)/, "application API must authenticate the current user");
 assert.match(route, /\.eq\("user_id", user\.id\)/, "application status query must remain scoped to the signed-in user");
 assert.match(page, /আপনার আবেদনের অবস্থা/, "verification page must label application status");
-for (const label of ["পর্যালোচনার অপেক্ষায়", "পর্যালোচনা চলছে", "অনুমোদিত", "সংশোধন প্রয়োজন", "প্রত্যাহার করা হয়েছে"]) {
+for (const label of ["পর্যালোচনার অপেক্ষায়", "পর্যালোচনা চলছে", "অনুমোদিত", "অনুমোদিত হয়নি", "প্রত্যাহার করা হয়েছে"]) {
   assert.ok(page.includes(label), `missing Bangla application status: ${label}`);
 }
 assert.match(page, /আবেদনের তথ্য এখন পাওয়া যাচ্ছে না/, "failed status loading must not be shown as an empty application list");
