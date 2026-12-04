@@ -39,7 +39,7 @@ assert.match(ui, /module_access_application_events/);
 assert.match(ui, /AdminConfirmSubmitButton/);
 
 assert.match(shell, /href: "\/admin\/plant-market-applications"/);
-assert.match(shell, /Plant Market verification/);
+assert.match(shell, /গাছ ও চারার যাচাই/, "Admin navigation label is localized without changing its route");
 assert.match(shell, /event\.metaKey\s*\|\|\s*event\.ctrlKey/);
 
 assert.match(action, /requireAdminPage\("identity\.review"\)/);

@@ -89,9 +89,9 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${baseUrl}/admin/command-center`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Open admin navigation" }).click();
-  const nav = page.getByRole("dialog", { name: "Admin navigation" });
-  await nav.getByRole("textbox", { name: "Search admin pages" }).fill("Plant Market verification");
+  await page.getByRole("button", { name: "অ্যাডমিন নেভিগেশন খুলুন" }).click();
+  const nav = page.getByRole("dialog", { name: "অ্যাডমিন নেভিগেশন" });
+  await nav.getByRole("textbox", { name: "অ্যাডমিন পেজ খুঁজুন" }).fill("গাছ ও চারার যাচাই");
   await nav.locator('a[href="/admin/plant-market-applications"]').waitFor({ state: "visible" });
   await nav.locator('a[href="/admin/plant-market-applications"]').click();
   await page.getByRole("heading", { name: "Plant Market seller verification" }).waitFor();

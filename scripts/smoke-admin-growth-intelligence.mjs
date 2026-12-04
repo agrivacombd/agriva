@@ -18,6 +18,6 @@ assert.match(page, /not unique visitors or verified conversions/);
 assert.match(page, /real VAPID delivery/);
 assert.match(page, /visitor tokens, phone numbers, order addresses/);
 assert.doesNotMatch(page, /visitor_token|\.select\(["']\*["']\)/);
-assert.match(shell, /Growth Intelligence/);
+assert.match(shell, /প্রবৃদ্ধি বিশ্লেষণ/);
 assert.match(shell, /\/admin\/growth-intelligence/);
 console.log("AGRIVA Admin growth intelligence regression checks passed.");
