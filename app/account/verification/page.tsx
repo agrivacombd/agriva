@@ -429,20 +429,33 @@ export default function IdentityVerificationPage() {
                 </button>
               </div>
 
-              {applications.length > 0 && (
-                <div className="mt-6 rounded-2xl border border-[#e5ece2] p-4">
-                  <h2 className="font-bold">আপনার আবেদনের অবস্থা</h2>
-                  <div className="mt-3 min-w-0 max-w-full space-y-2">
+              <section className="mt-6 rounded-2xl border border-[#e5ece2] p-4" aria-labelledby="application-status-heading">
+                <h2 id="application-status-heading" className="font-bold">আপনার আবেদনের অবস্থা</h2>
+                {applications.length > 0 ? (
+                  <div className="mt-3 min-w-0 max-w-full space-y-3">
                     {applications.map((application) => (
-                      <div key={application.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8faf6] p-3 text-sm">
-                        <span>{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
-                        <span className="rounded-full bg-[#eaf4eb] px-3 py-1 text-xs font-bold">{statusLabel[application.status] || application.status}</span>
-                        {application.review_note && <p className="w-full text-xs text-[#8b4a35]">যাচাই টিমের মন্তব্য: {application.review_note}</p>}
-                      </div>
+                      <article key={application.id} className="rounded-xl border border-[#e8eee5] bg-[#f8faf6] p-4 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold">{application.module === "plant_market" ? "Plant Market" : application.module === "marketplace" ? "Marketplace" : application.module === "employer" ? "নিয়োগদাতা (পুরোনো আবেদন)" : application.module === "transport" ? "পরিবহন সেবাদাতা (পুরোনো আবেদন)" : "Sell Harvest"}</span>
+                          <span className="rounded-full bg-[#eaf4eb] px-3 py-1.5 text-xs font-bold">{statusLabel[application.status] || "অবস্থা যাচাই করুন"}</span>
+                        </div>
+                        <p className="mt-2 text-xs text-slate-600">জমা দেওয়ার তারিখ: {new Date(application.created_at).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}</p>
+                        {application.status === "pending" && <p className="mt-2 text-xs leading-5 text-slate-600">আপনার আবেদন জমা হয়েছে। যাচাই টিম পর্যালোচনা করলে এখানে নতুন অবস্থা দেখাবে।</p>}
+                        {application.status === "under_review" && <p className="mt-2 text-xs leading-5 text-slate-600">আপনার আবেদন যাচাই করা হচ্ছে। আপাতত অপেক্ষা করুন; প্রয়োজন হলে যাচাই টিমের মন্তব্য দেখুন।</p>}
+                        {application.status === "approved" && <p className="mt-2 text-xs leading-5 text-emerald-800">আবেদন অনুমোদিত। সংশ্লিষ্ট সেবায় প্রবেশের জন্য আপনার অ্যাকাউন্টে অনুমোদিত সুবিধা কার্যকর আছে কি না, সেবার পেজে যাচাই করুন।</p>}
+                        {application.status === "rejected" && <p className="mt-2 text-xs leading-5 text-amber-800">আবেদনে সংশোধন প্রয়োজন। নিচের যাচাই টিমের মন্তব্য দেখে প্রয়োজনীয় তথ্য ঠিক করুন।</p>}
+                        {application.status === "withdrawn" && <p className="mt-2 text-xs leading-5 text-slate-600">এই আবেদন প্রত্যাহার করা হয়েছে। নতুন আবেদন করার আগে সহায়তা নিন।</p>}
+                        {application.review_note && <p className="mt-3 w-full rounded-lg bg-white p-3 text-xs leading-5 text-[#8b4a35]">যাচাই টিমের মন্তব্য: {application.review_note}</p>}
+                      </article>
                     ))}
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="mt-3 rounded-xl bg-[#f8faf6] p-4">
+                    <p className="text-sm font-semibold text-slate-800">এখনো কোনো আবেদন জমা হয়নি।</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">Plant Market বা Marketplace বেছে প্রয়োজনীয় তথ্য দিয়ে আবেদন শুরু করতে পারেন। আবেদন জমা হলে তার অবস্থা এখানে দেখা যাবে।</p>
+                  </div>
+                )}
+              </section>
 
               {hasOpen ? (
                 <p className="mt-6 rounded-xl bg-[#f7faf5] p-4 text-sm text-[#647568]">
