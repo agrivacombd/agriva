@@ -10,6 +10,6 @@ assert.match(page, /from\("bulk_wholesalers"\)/);
 assert.match(page, /read-only/);
 assert.match(page, /quoteByRequest/);
 assert.match(page, /buyer phone numbers/);
-assert.match(shell, /Demand & RFQ/);
+assert.match(shell, /চাহিদা ও RFQ/);
 assert.match(shell, /\/admin\/demand-intelligence/);
 console.log("AGRIVA Admin demand intelligence regression checks passed.");
