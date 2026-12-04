@@ -56,7 +56,9 @@ async function runEditorJourney({ name, viewport, isMobile = false }) {
 
     const canvas = page.locator("#studio-editor canvas");
     const before = await canvas.evaluate((node) => node.toDataURL());
-    await page.getByRole("button", { name: "Move photo right" }).click();
+    const moveRight = page.getByRole("button", { name: "Move photo right" });
+    await moveRight.evaluate((element) => element.scrollIntoView({ block: "center", inline: "center" }));
+    await moveRight.click();
     await page.locator("#photo-zoom").evaluate((element) => {
       const input = element;
       input.value = "1.5";
@@ -120,7 +122,7 @@ async function runEditorJourney({ name, viewport, isMobile = false }) {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
     }));
     const serious = axe.violations.filter((item) => ["critical", "serious"].includes(item.impact));
-    assert.deepEqual(serious.map((item) => ({ id: item.id, impact: item.impact, help: item.help })), [], `${name}: serious accessibility violations`);
+    assert.deepEqual(serious.map((item) => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.map((node) => ({ target: node.target, summary: node.failureSummary })) })), [], `${name}: serious accessibility violations`);
     assert.deepEqual(errors, [], `${name}: browser runtime errors`);
     return { viewport: name, outputs: outputSpecs.map((item) => item.label), jpg: jpgMetadata.format, axeViolations: axe.violations.length };
   } finally {
