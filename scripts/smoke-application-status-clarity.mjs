@@ -10,6 +10,9 @@ assert.match(page, /আপনার আবেদনের অবস্থা/, "
 for (const label of ["পর্যালোচনার অপেক্ষায়", "পর্যালোচনা চলছে", "অনুমোদিত", "সংশোধন প্রয়োজন", "প্রত্যাহার করা হয়েছে"]) {
   assert.ok(page.includes(label), `missing Bangla application status: ${label}`);
 }
+assert.match(page, /আবেদনের তথ্য এখন পাওয়া যাচ্ছে না/, "failed status loading must not be shown as an empty application list");
+assert.match(page, /এটি আপনার আবেদন না থাকার প্রমাণ নয়/, "load error must be distinct from a confirmed empty state");
+assert.match(page, /আবার চেষ্টা করুন/, "application status load error must provide retry");
 assert.match(page, /এখনো কোনো আবেদন জমা হয়নি/, "empty application state must explain how to begin");
 assert.match(page, /জমা দেওয়ার তারিখ/, "application status must show submission date");
 assert.match(page, /যাচাই টিমের মন্তব্য/, "review note must remain visible");
