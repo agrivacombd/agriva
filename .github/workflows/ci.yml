@@ -59,6 +59,8 @@ jobs:
         run: npm run test:low-bandwidth-guidance
       - name: Bulk order agricultural product autocomplete regression
         run: node scripts/smoke-bulk-crop-suggestions.mjs
+      - name: Smart Return Journey login and action-resume regression test
+        run: npm run test:smart-return-journey
       - name: Invalid Supabase refresh-token cookie regression test
         run: npm run test:auth-refresh-token
       - name: Persisted privacy consent regression test
