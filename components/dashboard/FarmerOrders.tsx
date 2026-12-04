@@ -14,6 +14,18 @@ type Order = {
 };
 
 const filters: Array<"all" | Status> = ["all", "processing", "shipped", "delivered", "completed", "cancelled", "refunded"];
+const statusLabels: Record<Status, string> = {
+  processing: "প্রক্রিয়াধীন",
+  shipped: "পাঠানো হয়েছে",
+  delivered: "ডেলিভারি হয়েছে",
+  completed: "সম্পন্ন",
+  cancelled: "বাতিল",
+  refunded: "রিফান্ড হয়েছে",
+};
+const filterLabels: Record<(typeof filters)[number], string> = {
+  all: "সব অর্ডার",
+  ...statusLabels,
+};
 
 export default function FarmerOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -53,10 +65,10 @@ export default function FarmerOrders() {
 
     setOrders((data ?? []).map((order: any) => ({
       id: order.id,
-      items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
+      items: `${order.products?.name || "খামারের পণ্য"} × ${order.quantity}`,
       total: Number(order.total_amount),
       status: order.status as Status,
-      referral: order.reseller_id ? "Reseller referral" : "Direct order",
+      referral: order.reseller_id ? "রিসেলার রেফারেল" : "সরাসরি অর্ডার",
       date: new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" }),
     })));
     setLoading(false);
@@ -92,8 +104,8 @@ export default function FarmerOrders() {
       <div className="flex flex-wrap gap-2" aria-label="অর্ডার ফিল্টার">
         {filters.map((value) => (
           <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-            className={`rounded-xl px-4 py-2 text-sm font-bold capitalize ${filter === value ? "bg-[#17351f] text-white" : "bg-white"}`}>
-            {value}
+            className={`rounded-xl px-4 py-2 text-sm font-bold ${filter === value ? "bg-[#17351f] text-white" : "bg-white"}`}>
+            {filterLabels[value]}
           </button>
         ))}
       </div>
@@ -106,7 +118,7 @@ export default function FarmerOrders() {
                 <h2 className="mt-1 text-xl font-black">{order.items}</h2>
                 <p className="mt-1 text-sm text-[#647468]">{order.date} · {order.referral} · ৳{order.total.toLocaleString("bn-BD", { maximumFractionDigits: 2 })}</p>
               </div>
-              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold capitalize">{order.status}</span>
+              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold">{statusLabels[order.status] ?? order.status}</span>
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
               {order.status === "processing" && <>
@@ -117,7 +129,7 @@ export default function FarmerOrders() {
               </>}
               {order.status === "shipped" && <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "delivered")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ডেলিভারি সম্পন্ন</button>}
             </div>
-            {order.referral !== "Direct order" && <p className="mt-4 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5">রিসেলার attribution সার্ভারে সংরক্ষিত। অর্ডার বাতিল বা রিফান্ড হলে কমিশন স্বয়ংক্রিয়ভাবে সমন্বয় হয়।</p>}
+            {order.referral === "রিসেলার রেফারেল" && <p className="mt-4 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5">রিসেলার attribution সার্ভারে সংরক্ষিত। অর্ডার বাতিল বা রিফান্ড হলে কমিশন স্বয়ংক্রিয়ভাবে সমন্বয় হয়।</p>}
           </article>
         ))}
         {!visible.length && <p className="rounded-3xl bg-white p-8 text-sm text-[#647468]">{orders.length ? "এই ফিল্টারে কোনো অর্ডার নেই।" : "এখনো কোনো অর্ডার পাওয়া যায়নি।"}</p>}
