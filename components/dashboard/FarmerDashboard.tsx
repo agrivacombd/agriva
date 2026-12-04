@@ -170,7 +170,7 @@ export default function FarmerDashboard() {
           {products.length ? products.map((product) => (
             <article key={product.id} className="flex flex-wrap justify-between gap-3 rounded-2xl border p-4">
               <div><b>{product.name}</b><p className="text-sm text-[#647468]">৳{Number(product.price).toFixed(2)} · মজুত {product.stock}</p></div>
-              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold">{product.status}</span>
+              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold">{formatProductStatus(product.status)}</span>
             </article>
           )) : <p className="rounded-2xl bg-[#eef5ed] p-4 text-sm">কোনো Marketplace পণ্য পাওয়া যায়নি। কৃষকের ফসলের পোস্ট আলাদাভাবে Sell Harvest-এ পরিচালনা করুন।</p>}
         </div>
@@ -186,7 +186,7 @@ export default function FarmerDashboard() {
             className="rounded-xl bg-[#17351f] px-5 py-3 font-bold text-white disabled:opacity-50">{saving ? "সংরক্ষণ হচ্ছে…" : "যোগ করুন"}</button>
         </div>
         <div className="mt-5 space-y-3">
-          {diary.length ? diary.map((entry) => <article key={entry.id} className="rounded-2xl border p-4"><b>{entry.activity}</b><p className="mt-1 text-xs text-[#647468]">{entry.entry_date}</p></article>)
+          {diary.length ? diary.map((entry) => <article key={entry.id} className="rounded-2xl border p-4"><b>{entry.activity}</b><p className="mt-1 text-xs text-[#647468]">{formatDiaryDate(entry.entry_date)}</p></article>)
             : <p className="rounded-2xl bg-[#eef5ed] p-4 text-sm text-[#647468]">এখনো কোনো ডায়েরি এন্ট্রি নেই।</p>}
         </div>
       </section>}
@@ -199,4 +199,28 @@ function Card({ label, value, currency = false }: { label: string; value: number
     <p className="text-sm text-[#647468]">{label}</p>
     <p className="mt-2 text-3xl font-black">{currency ? `৳${value.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : value.toLocaleString("bn-BD")}</p>
   </div>;
+}
+
+
+function formatProductStatus(status: string) {
+  const labels: Record<string, string> = {
+    active: "সক্রিয়",
+    draft: "খসড়া",
+    pending: "অপেক্ষমাণ",
+    inactive: "নিষ্ক্রিয়",
+    rejected: "অনুমোদিত হয়নি",
+    archived: "সংরক্ষিত",
+  };
+  return labels[status.toLowerCase()] ?? status;
+}
+
+function formatDiaryDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("bn-BD", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Dhaka",
+  }).format(date);
 }
