@@ -8,8 +8,8 @@ import SignOutButton from "@/components/SignOutButton";
 import {
   Activity, ArrowUpRight, Banknote, BookOpen, BriefcaseBusiness,
   ClipboardCheck, FileText, FlaskConical, FolderKanban, Handshake,
-  Layoutড্যাশবোর্ড, Leaf, Menu, Package, Search, সেটিংস, ShieldCheck,
-  ShoppingCart, Sprout, TrendingUp, Truck, ব্যবহারকারী, Wallet, X, ChevronRight,
+  LayoutDashboard, Leaf, Menu, Package, Search, Settings, ShieldCheck,
+  ShoppingCart, Sprout, TrendingUp, Truck, Users, Wallet, X, ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 
@@ -31,10 +31,10 @@ const groups: NavGroup[] = [
     { label: "গাছ ও চারা", href: "/admin/plant-market-products", icon: Leaf },
     { label: "গাছ ও চারার যাচাই", href: "/admin/plant-market-applications", icon: ShieldCheck },
     { label: "সবুজ বিনিময়", href: "/admin/green-exchange", icon: Leaf },
-    { label: "Custom অর্ডার & RFQ", href: "/admin/custom-orders", icon: Handshake },
+    { label: "বিশেষ অর্ডার ও RFQ", href: "/admin/custom-orders", icon: Handshake },
   ]},
   { label: "ব্যবহারকারী ও পরিচালনা", items: [
-    { label: "ব্যবহারকারী", href: "/admin/users", icon: ব্যবহারকারী },
+    { label: "ব্যবহারকারী", href: "/admin/users", icon: Users },
     { label: "পরিচয় যাচাই", href: "/admin/identity-verification", icon: ShieldCheck },
     { label: "বিক্রেতার আবেদন", href: "/admin/seller-applications", icon: ClipboardCheck },
     { label: "বিক্রেতার প্রবেশাধিকার", href: "/admin/seller-access", icon: ShieldCheck },
@@ -60,7 +60,7 @@ const groups: NavGroup[] = [
   { label: "সিস্টেম ও নিয়ন্ত্রণ", items: [
     { label: "প্রবেশাধিকার নিয়ন্ত্রণ", href: "/admin/access-control", icon: ShieldCheck },
     { label: "অডিট লগ", href: "/admin/audit", icon: ClipboardCheck },
-    { label: "সেটিংস", href: "/admin/settings", icon: সেটিংস },
+    { label: "সেটিংস", href: "/admin/settings", icon: Settings },
   ]},
 ];
 
@@ -117,7 +117,7 @@ function Navigation({ onNavigate, pathname, query }: { onNavigate?: () => void; 
           </ul>
         </section>
       ))}
-      {visibleGroups.length === 0 && <p className="rounded-xl border border-white/10 bg-white/5 px-3 py-4 text-xs leading-5 text-emerald-50/65">কোনো matching page পাওয়া যায়নি। অন্য নামে search করুন।</p>}
+      {visibleGroups.length === 0 && <p className="rounded-xl border border-white/10 bg-white/5 px-3 py-4 text-xs leading-5 text-emerald-50/65">কোনো পেজ পাওয়া যায়নি। অন্য নামে খুঁজুন।</p>}
     </nav>
   );
 }
@@ -172,14 +172,14 @@ export default function AdminShell({ children, adminName }: { children: React.Re
   const currentItem = useMemo(() => groups.flatMap((group) => group.items).find((item) => isActive(pathname, item.href)), [pathname]);
   const currentGroup = groups.find((group) => group.items.some((item) => item.href === currentItem?.href));
   const pageTitle = currentItem?.label ?? "অ্যাডমিন ওয়ার্কস্পেস";
-  const mobilePageTitle = pageTitle === "কমান্ড সেন্টার" ? "Command" : pageTitle === "Custom অর্ডার & RFQ" ? "Custom RFQ" : pageTitle === "পরিচয় যাচাই" ? "Identity" : pageTitle === "বিক্রেতার আবেদন" ? "Sellers" : pageTitle === "গাছ ও চারার যাচাই" ? "Plant verification" : pageTitle === "প্রবৃদ্ধি বিশ্লেষণ" ? "Growth" : pageTitle;
+  const mobilePageTitle = pageTitle;
   const commandItems = useMemo(() => groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })))
     .filter((item) => !commandQuery.trim() || `${item.label} ${item.group} ${item.href}`.toLowerCase().includes(commandQuery.trim().toLowerCase())), [commandQuery]);
 
   const sidebarContent = (mobile = false) => (
     <>
       <div className="border-b border-white/[0.08] px-4 pb-4 pt-5">
-        <Link href="/admin" onClick={mobile ? () => setDrawerOpen(false) : undefined} className="flex items-center gap-3" aria-label="AGRIVA Admin home">
+        <Link href="/admin" onClick={mobile ? () => setDrawerOpen(false) : undefined} className="flex items-center gap-3" aria-label="AGRIVA অ্যাডমিন হোম">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-300 text-sm font-black tracking-tight text-[#173b2d] shadow-sm">A</span>
           <span className="min-w-0">
             <span className="block text-[17px] font-black tracking-[0.12em] text-white">AGRIVA</span>
