@@ -160,6 +160,9 @@ export default function Cart() {
           <div>
             <h1 className="text-2xl font-black sm:text-4xl">আপনার শপিং কার্ট</h1>
             <p className="mt-2 text-sm text-[#647468]">পণ্যের ছবি, পরিমাণ ও মূল্য যাচাই করে অর্ডার নিশ্চিত করুন।</p>
+            <p className="mt-3 rounded-xl border border-sky-100 bg-sky-50 p-3 text-xs leading-5 text-sky-950">
+              এটি সাধারণ Marketplace-এর কার্ট। গাছ, চারা ও বাগানের পণ্যের জন্য আলাদা <Link href="/plant-market/cart" className="font-bold underline underline-offset-2">Plant Market কার্ট</Link> ব্যবহার করুন।
+            </p>
           </div>
           <Link href="/marketplace" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#17351f]/25 bg-white px-4 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-50">
             <ArrowLeft size={16} /> কেনাকাটা চালিয়ে যান
