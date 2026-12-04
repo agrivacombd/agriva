@@ -94,3 +94,11 @@ assert.match(layout, /admin-design-system\.css/, "All protected Admin pages must
 const styles = readFileSync("components/admin/ui/admin-design-system.css", "utf8");
 assert.match(styles, /\.admin-workspace/, "All protected Admin pages must inherit the workspace foundation");
 console.log(`Admin Control Center navigation regression passed: ${pageRoutes.length} page routes inventoried, ${requiredNavigation.length} navigation destinations checked, keyboard command palette and shared workspace verified.`);
+
+assert.match(shell, /label: "সারসংক্ষেপ"/, "Admin navigation groups must use clear Bangla labels");
+assert.match(shell, /label: "পণ্য"/, "Marketplace navigation must use Bangla labels");
+assert.match(shell, /placeholder="পেজ খুঁজুন\.\.\."/ , "Admin sidebar search must be localized");
+assert.match(shell, /className="inline-flex min-h-11 min-w-11[^"]*sm:px-3"/, "Quick navigation must remain visible and touch-friendly on mobile");
+assert.match(shell, /দ্রুত যান/, "Quick navigation must have a concise Bangla label");
+assert.match(shell, /aria-label="দ্রুত নেভিগেশন খুলুন"/, "Quick navigation must have a localized accessible name");
+assert.match(shell, /মডিউলে যান/, "Command palette footer must be localized");
