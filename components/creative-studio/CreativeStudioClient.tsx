@@ -352,7 +352,7 @@ export default function CreativeStudioClient() {
               <canvas ref={canvasRef} aria-label="Live AGRIVA creative preview" aria-describedby="studio-preview-instructions" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} className="block h-auto w-full touch-none cursor-grab active:cursor-grabbing" style={{ aspectRatio: `${output.width} / ${output.height}` }} />
             </div>
             <p id="studio-preview-instructions" className="mt-3 text-center text-xs text-slate-500">Drag your photo to reposition it, or use the accessible move controls below.</p>
-            <div role="group" aria-label="Move photo position" className="mx-auto mt-3 flex w-fit items-center gap-2">
+            <div role="group" aria-label="Move photo position" className="relative z-10 mx-auto mt-3 flex w-fit items-center gap-2 scroll-mt-32">
               <button type="button" onClick={() => nudgePhoto("left")} disabled={!photoUrl} aria-label="Move photo left" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">←</button>
               <button type="button" onClick={() => nudgePhoto("up")} disabled={!photoUrl} aria-label="Move photo up" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">↑</button>
               <button type="button" onClick={() => nudgePhoto("down")} disabled={!photoUrl} aria-label="Move photo down" className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">↓</button>
@@ -371,7 +371,7 @@ export default function CreativeStudioClient() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {visibleFrames.map((frame) => <button key={frame.id} type="button" onClick={() => { setSelectedFrameId(frame.id); trackStudioEvent("frame_select", { frame_id: frame.id, frame_category: frame.category }); }} aria-pressed={selectedFrameId === frame.id} className={`rounded-2xl border p-3 text-left transition ${selectedFrameId === frame.id ? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-100" : "border-slate-200 hover:border-emerald-300"}`}>
-                  <span className="mb-2 flex aspect-[4/5] flex-col items-center justify-center rounded-lg bg-[#0B6B3A] px-2 text-center text-white"><span className="text-[9px] font-bold tracking-widest text-emerald-100">{frame.category.toUpperCase()}</span><strong className="mt-3 text-xs font-black" style={{ color: frame.accent }}>{frame.bnTitle}</strong><span className="mt-1 text-[8px]">{frame.tagline}</span><span className="mt-5 text-sm font-black">AGRIVA</span><span className="text-[8px]">AGRIVA.com.bd</span></span>
+                  <span className="mb-2 flex aspect-[4/5] flex-col items-center justify-center rounded-lg bg-[#0B6B3A] px-2 text-center text-white"><span className="text-[9px] font-bold tracking-widest text-emerald-100">{frame.category.toUpperCase()}</span><strong className="mt-3 text-xs font-black" style={{ color: "#ffffff" }}>{frame.bnTitle}</strong><span className="mt-1 text-[8px]">{frame.tagline}</span><span className="mt-5 text-sm font-black">AGRIVA</span><span className="text-[8px]">AGRIVA.com.bd</span></span>
                   <span className="block text-xs font-bold text-slate-800">{frame.name}</span><span className="mt-1 block text-[10px] text-slate-500">{frame.category}</span>
                 </button>)}
               </div>
