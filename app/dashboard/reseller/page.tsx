@@ -4,8 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import ResellerDashboard from "@/components/dashboard/ResellerDashboard";
 
 export const metadata: Metadata = {
-  title: "Reseller Dashboard | AGRIVA",
-  description: "Manage referral links and commission tracking from one reseller dashboard.",
+  title: "রিসেলার ড্যাশবোর্ড | AGRIVA",
+  description: "কৃষকের পণ্য, রেফারেল লিংক ও কমিশনের হিসাব পরিচালনা করুন।",
   robots: { index: false, follow: false },
 };
 
@@ -18,10 +18,10 @@ export default async function ResellerDashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f7f2] text-[#17351f]">
-      <section className="mx-auto max-w-7xl px-6 py-10">
-        <p className="text-sm font-bold uppercase tracking-[.18em] text-[#b58b28]">AGRIVA Reseller</p>
-        <h1 className="mt-2 text-4xl font-black">Reseller Dashboard</h1>
-        <p className="mt-3 max-w-3xl text-[#647468]">Discover farmer products, create referral links and monitor your eligible commission.</p>
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+        <p className="text-sm font-bold tracking-wide text-[#b58b28]">AGRIVA • রিসেলার সেবা</p>
+        <h1 className="mt-2 text-3xl font-black sm:text-4xl">রিসেলার ড্যাশবোর্ড</h1>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-[#647468]">কৃষকের পণ্য খুঁজুন, রেফারেল লিংক তৈরি করুন এবং আপনার কমিশনের হিসাব দেখুন।</p>
         <ResellerDashboard />
       </section>
     </main>
