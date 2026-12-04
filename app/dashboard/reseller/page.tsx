@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function ResellerDashboardPage() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?next=%2Fdashboard%2Freseller");
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "reseller") redirect("/dashboard");
 

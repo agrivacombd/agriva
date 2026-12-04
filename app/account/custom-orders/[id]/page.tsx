@@ -9,9 +9,9 @@ async function acceptQuote(data:FormData){
  "use server";
  const db=await createSupabaseServerClient();
  const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/login?next=%2Faccount%2Fcustom-orders");
  const quote=String(data.get("quote")||"");
  const request=String(data.get("request")||"");
+ if(!user){const next=/^[0-9a-f-]{36}$/i.test(request)?"/account/custom-orders/"+request:"/account/custom-orders";redirect("/login?next="+encodeURIComponent(next));}
  if(!/^[0-9a-f-]{36}$/i.test(quote)||!/^[0-9a-f-]{36}$/i.test(request))redirect("/account/custom-orders");
  const {data:owned}=await db.from("bulk_requests").select("id").eq("id",request).eq("buyer_id",user.id).maybeSingle();
  if(!owned)redirect("/account/custom-orders");
@@ -23,7 +23,7 @@ export default async function Compare({params,searchParams}:{params:Promise<{id:
  const {id}=await params;const p=await searchParams;
  const db=await createSupabaseServerClient();
  const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/login?next=%2Faccount%2Fcustom-orders");
+ if(!user){const next=/^[0-9a-f-]{36}$/i.test(id)?"/account/custom-orders/"+id:"/account/custom-orders";redirect("/login?next="+encodeURIComponent(next));}
  const {data:request}=await db.from("bulk_requests").select("id,buyer_id,product_name,quantity,unit,district,upazila,status").eq("id",id).eq("buyer_id",user.id).maybeSingle();
  if(!request)notFound();
  const {data:multiItems}=await db.from("bulk_request_items").select("id,product_name,quantity,unit,specification,position").eq("request_id",id).order("position",{ascending:true});
