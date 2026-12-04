@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import PwaRegister from "./pwa-register";
 import SiteChrome from "@/components/site/SiteChrome";
-import ExperienceModeControl from "@/components/ux/ExperienceModeControl";
 import LastVisitedRouteTracker from "@/components/ux/LastVisitedRouteTracker";
 import ConnectionStatusBanner from "@/components/ux/ConnectionStatusBanner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
@@ -104,7 +103,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = requestHeaders.get("x-agriva-locale") === "en" ? "en" : "bn";
 
   return (
-    <html lang={locale} data-agriva-experience="easy">
+    <html lang={locale}>
       <body>
         <script
           type="application/ld+json"
@@ -123,7 +122,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <MetaPixel />
         <PwaRegister />
         <SiteChrome />
-        <ExperienceModeControl />
         <LastVisitedRouteTracker />
         <ConnectionStatusBanner />
         <div id="main-content" tabIndex={-1}>{children}</div>
