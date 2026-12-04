@@ -33,6 +33,8 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -64,6 +66,7 @@ export default function ProfilePage() {
             ? (cause as { code: string }).code
             : "UNKNOWN";
         if (active) {
+          setLoadFailed(true);
           setError(true);
           setMessage(language === "bn"
             ? `ভূমিকা লোড করা যায়নি (ত্রুটি কোড: ${errorCode})। বিস্তারিত জানতে browser console দেখুন।`
@@ -74,7 +77,15 @@ export default function ProfilePage() {
       }
     })();
     return () => { active = false; };
-  }, [language, router]);
+  }, [language, retryKey, router]);
+
+  function retryLoad() {
+    setBusy(true);
+    setLoadFailed(false);
+    setError(false);
+    setMessage("");
+    setRetryKey((current) => current + 1);
+  }
 
   function toggle(role: SelfServiceAgrivaRole) {
     setSelected((current) => current.includes(role) ? current.filter((item) => item !== role) : [...current, role]);
@@ -114,8 +125,8 @@ export default function ProfilePage() {
   }
 
   const t = language === "bn"
-    ? { eyebrow: "প্রোফাইল সেটিংস", title: "আপনার ভূমিকা পরিচালনা করুন", subtitle: "একটি account-এ একাধিক ভূমিকা রাখতে পারেন। যেগুলো আপনার জন্য প্রযোজ্য সেগুলো নির্বাচন করুন।", selected: "নির্বাচিত", save: "পরিবর্তন সংরক্ষণ করুন", loading: "ভূমিকা লোড হচ্ছে…" }
-    : { eyebrow: "Profile settings", title: "Manage your roles", subtitle: "You can have multiple roles in one account. Select the roles that apply to you.", selected: "selected", save: "Save changes", loading: "Loading roles…" };
+    ? { eyebrow: "প্রোফাইল সেটিংস", title: "আপনার ভূমিকা পরিচালনা করুন", subtitle: "একটি account-এ একাধিক ভূমিকা রাখতে পারেন। যেগুলো আপনার জন্য প্রযোজ্য সেগুলো নির্বাচন করুন।", selected: "নির্বাচিত", save: "পরিবর্তন সংরক্ষণ করুন", loading: "ভূমিকা লোড হচ্ছে…", retry: "আবার চেষ্টা করুন", loadFailed: "ভূমিকার তালিকা দেখানো যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।" }
+    : { eyebrow: "Profile settings", title: "Manage your roles", subtitle: "You can have multiple roles in one account. Select the roles that apply to you.", selected: "selected", save: "Save changes", loading: "Loading roles…", retry: "Try again", loadFailed: "Your role list could not be loaded. Check your connection and try again." };
 
   return (
     <main className="min-h-screen bg-[#f5f8f2] pb-28 text-[#173b2d] md:pb-0">
@@ -127,7 +138,7 @@ export default function ProfilePage() {
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{t.title}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[#637568]">{t.subtitle}</p>
           <div className="mt-5 inline-flex rounded-full bg-[#eaf4eb] px-3 py-1.5 text-xs font-bold text-[#26734d]">{selected.length} {t.selected}</div>
-          {busy ? <div className="flex items-center gap-2 py-12 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={18} />{t.loading}</div> : <>
+          {busy ? <div className="flex items-center gap-2 py-12 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={18} />{t.loading}</div> : loadFailed ? <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5" role="alert"><p className="text-sm leading-6 text-amber-950">{t.loadFailed}</p><button type="button" onClick={retryLoad} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#126b4f] px-5 py-3 text-sm font-bold text-white hover:bg-[#0b563e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"><LoaderCircle size={16} />{t.retry}</button>{message && <p className="mt-3 text-xs text-amber-900">{message}</p>}</div> : <>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {roles.map((role) => {
                 const active = selected.includes(role.id);
