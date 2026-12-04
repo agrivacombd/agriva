@@ -33,6 +33,7 @@ export default function OrderTracking() {
   const [notice, setNotice] = useState("");
   const [paymentNotice, setPaymentNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [retryKey, setRetryKey] = useState(0);
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const filteredOrders = useMemo(() => orders.filter((order) => (statusFilter === "all" || order.status === statusFilter) && `${order.id} ${order.items}`.toLowerCase().includes(search.toLowerCase().trim())), [orders, statusFilter, search]);
@@ -49,6 +50,8 @@ export default function OrderTracking() {
     }
 
     let active = true;
+    setLoading(true);
+    setNotice("");
     (async () => {
       try {
         const { supabase, user } = await resolveMarketplaceCartUser();
@@ -76,7 +79,7 @@ export default function OrderTracking() {
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [retryKey]);
 
   return (
     <div className="mt-8">
@@ -93,7 +96,7 @@ export default function OrderTracking() {
         <Link href="/contact-us" className="inline-flex min-h-11 items-center font-bold text-sky-900 underline underline-offset-4">সমস্যা হলে সহায়তা নিন</Link>
       </ContextHelp>
       {loading && <div role="status" className="rounded-3xl bg-white p-8 text-[#647468]">অর্ডারের তথ্য লোড হচ্ছে…</div>}
-      {notice && <div role="alert" className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}<button type="button" onClick={() => window.location.reload()} className="ml-3 underline underline-offset-2">আবার চেষ্টা করুন</button></div>}
+      {notice && <div role="alert" className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}<button type="button" onClick={() => { setOrders([]); setSelected(null); setNotice(""); setLoading(true); setRetryKey((value) => value + 1); }} className="ml-3 inline-flex min-h-10 items-center rounded-lg border border-emerald-900/20 bg-white px-3 py-2 font-bold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">আবার চেষ্টা করুন</button></div>}
       {!loading && !notice && orders.length > 0 && (
         <section aria-label="অর্ডার খুঁজুন ও বাছাই করুন" className="mb-5 grid gap-3 rounded-2xl border border-emerald-950/10 bg-white p-4 sm:grid-cols-[1fr_12rem]">
           <label className="grid gap-1 text-sm font-bold text-slate-700">
@@ -118,7 +121,8 @@ export default function OrderTracking() {
       <div className="space-y-4">
         {filteredOrders.map((order) => {
           const terminal = order.status === "cancelled" || order.status === "refunded";
-          const current = order.status === "completed" ? steps.length - 1 : Math.max(0, steps.indexOf(order.status as typeof steps[number]));
+          const hasProgress = order.status === "completed" || steps.includes(order.status as typeof steps[number]);
+          const current = order.status === "completed" ? steps.length - 1 : steps.indexOf(order.status as typeof steps[number]);
           return (
             <article key={order.id} className="rounded-3xl bg-white p-6 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -134,7 +138,7 @@ export default function OrderTracking() {
                 <p className="mt-5 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">
                   {order.status === "refunded" ? "এই অর্ডারটি রিফান্ড করা হয়েছে।" : "এই অর্ডারটি বাতিল করা হয়েছে।"} অর্ডারের বিস্তারিত থেকে পেমেন্টের অবস্থা যাচাই করুন।
                 </p>
-              ) : (
+              ) : hasProgress ? (
                 <div className="mt-6 grid grid-cols-3 gap-2">
                   {steps.map((step, index) => (
                     <div key={step}>
@@ -143,6 +147,8 @@ export default function OrderTracking() {
                     </div>
                   ))}
                 </div>
+              ) : (
+                <p className="mt-5 rounded-xl border border-sky-100 bg-sky-50 p-3 text-sm leading-6 text-sky-950">এই অর্ডারের বর্তমান অবস্থা: {statusLabels[order.status] ?? order.status}। পরবর্তী অগ্রগতির তথ্য পাওয়া গেলে এখানে দেখানো হবে।</p>
               )}
               <button type="button" onClick={() => setSelected(order)} className="mt-5 rounded-xl border px-4 py-2 text-sm font-bold">বিস্তারিত দেখুন</button>
             </article>
