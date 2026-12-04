@@ -14,6 +14,10 @@ type Order = {
 };
 
 const filters: Array<"all" | Status> = ["all", "processing", "shipped", "delivered", "completed", "cancelled", "refunded"];
+const statusLabels: Record<string, string> = {
+  all: "সব অর্ডার", processing: "প্রস্তুত হচ্ছে", shipped: "পাঠানো হয়েছে",
+  delivered: "পৌঁছে দেওয়া হয়েছে", completed: "সম্পন্ন", cancelled: "বাতিল", refunded: "রিফান্ড হয়েছে",
+};
 
 export default function FarmerOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -56,7 +60,7 @@ export default function FarmerOrders() {
       items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
       total: Number(order.total_amount),
       status: order.status as Status,
-      referral: order.reseller_id ? "Reseller referral" : "Direct order",
+      referral: order.reseller_id ? "রিসেলার রেফারেল" : "সরাসরি অর্ডার",
       date: new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" }),
     })));
     setLoading(false);
@@ -89,11 +93,11 @@ export default function FarmerOrders() {
     <div className="mt-8">
       {notice && <p role={loadFailed ? "alert" : "status"} className="mb-4 rounded-xl bg-[#eef5ed] p-4 text-sm font-semibold">{notice}</p>}
       {loadFailed && <button type="button" onClick={() => void load()} className="mb-4 rounded-xl border border-[#17351f] px-4 py-2 text-sm font-bold">আবার চেষ্টা করুন</button>}
-      <div className="flex flex-wrap gap-2" aria-label="অর্ডার ফিল্টার">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="অর্ডারের অবস্থা অনুযায়ী বাছাই">
         {filters.map((value) => (
           <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-            className={`rounded-xl px-4 py-2 text-sm font-bold capitalize ${filter === value ? "bg-[#17351f] text-white" : "bg-white"}`}>
-            {value}
+            className={`min-h-11 rounded-xl px-4 py-2 text-sm font-bold ${filter === value ? "bg-[#17351f] text-white" : "bg-white"}`}>
+            {statusLabels[value]}
           </button>
         ))}
       </div>
@@ -106,18 +110,18 @@ export default function FarmerOrders() {
                 <h2 className="mt-1 text-xl font-black">{order.items}</h2>
                 <p className="mt-1 text-sm text-[#647468]">{order.date} · {order.referral} · ৳{order.total.toLocaleString("bn-BD", { maximumFractionDigits: 2 })}</p>
               </div>
-              <span className="rounded-full bg-[#eef5ed] px-3 py-1 text-xs font-bold capitalize">{order.status}</span>
+              <span className="rounded-full bg-[#eef5ed] px-3 py-2 text-xs font-bold">{statusLabels[order.status] ?? "অবস্থা হালনাগাদ হচ্ছে"}</span>
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
               {order.status === "processing" && <>
-                <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "shipped")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "shipped")} className="min-h-11 rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                   {savingOrder === order.id ? "আপডেট হচ্ছে…" : "পণ্য পাঠানো হয়েছে"}
                 </button>
-                <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "cancelled")} className="rounded-xl border px-4 py-2 text-sm font-bold disabled:opacity-50">অর্ডার বাতিল</button>
+                <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "cancelled")} className="min-h-11 rounded-xl border px-4 py-2 text-sm font-bold disabled:opacity-50">অর্ডার বাতিল</button>
               </>}
-              {order.status === "shipped" && <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "delivered")} className="rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ডেলিভারি সম্পন্ন</button>}
+              {order.status === "shipped" && <button type="button" disabled={savingOrder !== null} onClick={() => void update(order.id, "delivered")} className="min-h-11 rounded-xl bg-[#17351f] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ডেলিভারি সম্পন্ন</button>}
             </div>
-            {order.referral !== "Direct order" && <p className="mt-4 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5">রিসেলার attribution সার্ভারে সংরক্ষিত। অর্ডার বাতিল বা রিফান্ড হলে কমিশন স্বয়ংক্রিয়ভাবে সমন্বয় হয়।</p>}
+            {order.referral !== "সরাসরি অর্ডার" && <p className="mt-4 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5">রেফারেল তথ্য সার্ভারে সংরক্ষিত। অর্ডার বাতিল বা রিফান্ড হলে কমিশন স্বয়ংক্রিয়ভাবে সমন্বয় হয়।</p>}
           </article>
         ))}
         {!visible.length && <p className="rounded-3xl bg-white p-8 text-sm text-[#647468]">{orders.length ? "এই ফিল্টারে কোনো অর্ডার নেই।" : "এখনো কোনো অর্ডার পাওয়া যায়নি।"}</p>}
