@@ -16,6 +16,7 @@ const jobApply = read("app/jobs/[slug]/apply/page.tsx");
 const farmerDashboard = read("app/dashboard/farmer/page.tsx");
 const farmerOrders = read("app/dashboard/farmer/orders/page.tsx");
 const resellerDashboard = read("app/dashboard/reseller/page.tsx");
+const customOrderDetail = read("app/account/custom-orders/[id]/page.tsx");
 
 assert.match(safeNext, /value\.startsWith\("\/\/"\)/, "external protocol-relative redirects must be rejected");
 assert.match(safeNext, /resolved\.origin !== "https:\/\/agriva\.com\.bd"/, "return paths must stay on AGRIVA");
@@ -48,5 +49,7 @@ assert.match(jobApply, /encodeURIComponent\("\/jobs\/"\+slug\+"\/apply"\)/, "Job
 assert.match(farmerDashboard, /redirect\("\/login\?next=%2Fdashboard%2Ffarmer"\)/, "Farmer dashboard must preserve its return path");
 assert.match(farmerOrders, /redirect\("\/login\?next=%2Fdashboard%2Ffarmer%2Forders"\)/, "Farmer orders must preserve their return path");
 assert.match(resellerDashboard, /redirect\("\/login\?next=%2Fdashboard%2Freseller"\)/, "Reseller dashboard must preserve its return path");
+assert.match(customOrderDetail, /"\/account\/custom-orders\/"\+request/, "Custom Order quote action must retain its detail page");
+assert.match(customOrderDetail, /"\/account\/custom-orders\/"\+id/, "Custom Order detail page must retain its exact route");
 
 console.log("Smart Return Journey smoke tests passed.");
