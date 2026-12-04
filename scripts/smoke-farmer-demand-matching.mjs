@@ -40,6 +40,7 @@ assert.match(farmerOrdersRoute, /redirect\("\/dashboard"\)/, "non-farmers must n
 assert.match(farmerOrders, /Asia\/Dhaka/, "farmer order timestamps must use Bangladesh time");
 assert.match(farmerOrders, /role=\{loadFailed \? "alert" : "status"\}/, "farmer order loading errors must be announced accessibly");
 assert.match(farmerOrders, /"refunded"/, "farmer order filters must include refunded orders");
+assert.match(farmerOrders, /খামারের পণ্য/, "missing product names must use a Bangla fallback");
 assert.match(farmerOrders, /রিসেলার রেফারেল/, "referral source must be shown in Bangla");
 assert.match(farmerOrders, /সব অর্ডার/, "order filters must use Bangla labels");
 assert.match(farmerOrders, /প্রস্তুত হচ্ছে/, "processing status must use a clear Bangla label");
