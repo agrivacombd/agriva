@@ -129,6 +129,26 @@ Preserve existing UTM/referral attribution and existing GA/Meta event contracts.
 - Cart, checkout, seller consent, form validation, and payment rules remain authoritative.
 - All security and regression tests above pass before production rollout.
 
-## Current status
+## Implementation status (feature branch)
 
-This document records the audited baseline and implementation contract. It does not claim that the feature has been implemented or deployed. The code changes should be made against the current source files on this feature branch and verified with the repository's test/build environment before merging.
+Implemented on `feature/smart-return-journey` and submitted in PR #529:
+
+- **Existing marketplace product add-to-cart:** retains the current `addToCart` + `qty` intent and existing login modal flow.
+- **Sell Harvest:** unauthenticated create-listing actions return to `/sell-harvest?intent=create`; after a verified login the listing form opens automatically. No form values or uploaded files are serialized or persisted before authentication.
+- **Buyer Demand Board:** create-demand returns to `/buyer-demands?intent=create`; responding returns to `/buyer-demands?respond=<demand-id>`; the matching form is reopened after login. No contact numbers or draft PII are placed in the URL.
+- **Plant Market:** add-to-cart and Buy Now retain the product page, selected quantity and action. After login the add-to-cart request is retried once; Buy Now then opens the existing cart-based checkout. The order is never submitted automatically.
+- **Plant Market cart and checkout:** unauthenticated visitors receive Login and Signup links that return to the exact route.
+- **Custom Order:** the existing repeat-request identifier is retained through both Login and Signup.
+- **Job application:** the existing exact job application return path is retained.
+- **Central auth:** existing email, phone, OTP and OAuth return-path validation and canonical admin role routing remain in place.
+
+The first implementation deliberately does not persist free-form form data, uploaded files, phone numbers, addresses, passwords, OTPs, or payment data across an expired session. Protected creation forms are entered after authentication. If a session expires while a form is already being completed, the user may need to re-enter that form; adding short-lived, server-side draft storage is a separate follow-up requiring its own retention and privacy design.
+
+## Validation status
+
+- Vercel preview build for the current feature-branch head: **READY**.
+- Preview smoke requests for homepage, Sell Harvest, Buyer Demand, Custom Order, Plant Market cart and Plant Market checkout: **HTTP 200**.
+- Anonymous Plant Market cart/checkout responses and return-path links: verified in rendered HTML.
+- GitHub Actions regression and integration checks: run from PR #529; merge only after required checks complete successfully.
+
+No production deployment is claimed by this document until the reviewed PR is merged and the resulting production deployment reaches `READY`.
