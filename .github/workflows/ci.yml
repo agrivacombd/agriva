@@ -55,6 +55,8 @@ jobs:
         run: npm run test:continue-where-left-off
       - name: My Activity role routing regression
         run: npm run test:my-activity
+      - name: Farm and buyer demand loading empty error regression
+        run: npm run test:farm-loading-empty-error
       - name: Easy seller onboarding guidance regression
         run: npm run test:seller-onboarding-guidance
       - name: Low-bandwidth connection guidance regression
