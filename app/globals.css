@@ -151,23 +151,15 @@ body {
 }
 
 
-/* Inclusive experience preference: Easy is the default; Advanced restores the
-   existing compact presentation. This is presentation-only and never grants access. */
-html[data-agriva-experience="easy"] #main-content :where(button, [role="button"]) {
-  min-height: 44px;
+/* Experience mode is a presentation preference, never an authorization switch.
+   Keep the shared layout stable; pages may opt in to mode-specific detail blocks. */
+html:not([data-agriva-experience="advanced"]) [data-agriva-advanced-only] {
+  display: none !important;
 }
-html[data-agriva-experience="easy"] #main-content :where(
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-  select,
-  textarea
-) {
-  min-height: 48px;
-  font-size: 16px;
-}
-html[data-agriva-experience="easy"] #main-content :where(p, li, label) {
-  line-height: 1.65;
+html[data-agriva-experience="advanced"] [data-agriva-easy-only] {
+  display: none !important;
 }
 html[data-agriva-experience="advanced"] .agriva-experience-control {
-  border-color: #cbd5e1;
-  color: #334155;
+  border-color: #a7d8bd;
+  color: #14532d;
 }

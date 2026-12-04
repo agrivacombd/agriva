@@ -16,5 +16,9 @@ assert.match(component, /pathname\.startsWith\("\/admin\/"/, "admin pages are ex
 assert.doesNotMatch(component, /supabase|fetch\(|\/api\//i, "experience preference must not call APIs or change permissions");
 assert.match(layout, /<ExperienceModeControl \/>/, "the control is available across public and authenticated pages");
 assert.match(layout, /data-agriva-experience="easy"/, "the initial server-rendered mode is Easy Experience");
-assert.ok(styles.includes('html[data-agriva-experience="easy"] #main-content'), "Easy Experience has shared readable control styles across all route content");
+assert.ok(styles.includes("[data-agriva-advanced-only]"), "Advanced mode can reveal explicitly marked additional details");
+assert.ok(styles.includes("[data-agriva-easy-only]"), "Easy mode can retain concise alternatives");
+assert.doesNotMatch(styles, /data-agriva-experience="easy"[^}]*min-height/, "Switching modes must not globally resize page controls");
+assert.match(component, /right-3/, "The compact mode control stays clear of the left-side content edge");
+assert.doesNotMatch(component, />\s*<span className="font-semibold/, "The mode control must not show a redundant change label");
 console.log("AGRIVA inclusive experience mode smoke checks passed.");
