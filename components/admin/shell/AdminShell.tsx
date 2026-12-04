@@ -8,8 +8,8 @@ import SignOutButton from "@/components/SignOutButton";
 import {
   Activity, ArrowUpRight, Banknote, BookOpen, BriefcaseBusiness,
   ClipboardCheck, FileText, FlaskConical, FolderKanban, Handshake,
-  LayoutDashboard, Leaf, Menu, Package, Search, Settings, ShieldCheck,
-  ShoppingCart, Sprout, TrendingUp, Truck, Users, Wallet, X, ChevronRight,
+  Layoutড্যাশবোর্ড, Leaf, Menu, Package, Search, সেটিংস, ShieldCheck,
+  ShoppingCart, Sprout, TrendingUp, Truck, ব্যবহারকারী, Wallet, X, ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,50 +17,50 @@ type NavItem = { label: string; href: string; icon: LucideIcon };
 type NavGroup = { label: string; items: NavItem[] };
 
 const groups: NavGroup[] = [
-  { label: "Overview", items: [
-    { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-    { label: "Command Center", href: "/admin/command-center", icon: Activity },
-    { label: "Demand & RFQ", href: "/admin/demand-intelligence", icon: Handshake },
+  { label: "সারসংক্ষেপ", items: [
+    { label: "ড্যাশবোর্ড", href: "/admin", icon: Layoutড্যাশবোর্ড },
+    { label: "কমান্ড সেন্টার", href: "/admin/command-center", icon: Activity },
+    { label: "চাহিদা ও RFQ", href: "/admin/demand-intelligence", icon: Handshake },
   ]},
-  { label: "Marketplace", items: [
-    { label: "Products", href: "/admin/products", icon: Package },
-    { label: "Categories", href: "/admin/categories", icon: FolderKanban },
-    { label: "Seed information", href: "/admin/seed-information", icon: Sprout },
-    { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
-    { label: "Harvest", href: "/admin/harvest", icon: Sprout },
-    { label: "Plant Market", href: "/admin/plant-market-products", icon: Leaf },
-    { label: "Plant Market verification", href: "/admin/plant-market-applications", icon: ShieldCheck },
-    { label: "Green Exchange", href: "/admin/green-exchange", icon: Leaf },
-    { label: "Custom Orders & RFQ", href: "/admin/custom-orders", icon: Handshake },
+  { label: "মার্কেটপ্লেস", items: [
+    { label: "পণ্য", href: "/admin/products", icon: Package },
+    { label: "ক্যাটাগরি", href: "/admin/categories", icon: FolderKanban },
+    { label: "বীজ তথ্য", href: "/admin/seed-information", icon: Sprout },
+    { label: "অর্ডার", href: "/admin/orders", icon: ShoppingCart },
+    { label: "ফসল", href: "/admin/harvest", icon: Sprout },
+    { label: "গাছ ও চারা", href: "/admin/plant-market-products", icon: Leaf },
+    { label: "গাছ ও চারার যাচাই", href: "/admin/plant-market-applications", icon: ShieldCheck },
+    { label: "সবুজ বিনিময়", href: "/admin/green-exchange", icon: Leaf },
+    { label: "Custom অর্ডার & RFQ", href: "/admin/custom-orders", icon: Handshake },
   ]},
-  { label: "People & operations", items: [
-    { label: "Users", href: "/admin/users", icon: Users },
-    { label: "Identity verification", href: "/admin/identity-verification", icon: ShieldCheck },
-    { label: "Seller applications", href: "/admin/seller-applications", icon: ClipboardCheck },
-    { label: "Seller access management", href: "/admin/seller-access", icon: ShieldCheck },
-    { label: "Transport", href: "/admin/transport", icon: Truck },
-    { label: "Jobs", href: "/admin/jobs", icon: BriefcaseBusiness },
+  { label: "ব্যবহারকারী ও পরিচালনা", items: [
+    { label: "ব্যবহারকারী", href: "/admin/users", icon: ব্যবহারকারী },
+    { label: "পরিচয় যাচাই", href: "/admin/identity-verification", icon: ShieldCheck },
+    { label: "বিক্রেতার আবেদন", href: "/admin/seller-applications", icon: ClipboardCheck },
+    { label: "বিক্রেতার প্রবেশাধিকার", href: "/admin/seller-access", icon: ShieldCheck },
+    { label: "পরিবহন", href: "/admin/transport", icon: Truck },
+    { label: "চাকরি", href: "/admin/jobs", icon: BriefcaseBusiness },
   ]},
-  { label: "Finance", items: [
-    { label: "Finance overview", href: "/admin/finance", icon: Wallet },
-    { label: "Reports", href: "/admin/reports", icon: Banknote },
+  { label: "অর্থ ও হিসাব", items: [
+    { label: "অর্থের সারসংক্ষেপ", href: "/admin/finance", icon: Wallet },
+    { label: "রিপোর্ট", href: "/admin/reports", icon: Banknote },
   ]},
-  { label: "Content & growth", items: [
-    { label: "Articles", href: "/admin/articles", icon: BookOpen },
-    { label: "Content Studio", href: "/admin/content-studio", icon: FlaskConical },
-    { label: "AI Content", href: "/admin/ai-content", icon: Activity },
-    { label: "Content drafts", href: "/admin/content-drafts", icon: FileText },
-    { label: "Growth Intelligence", href: "/admin/growth-intelligence", icon: TrendingUp },
-    { label: "SEO Dashboard", href: "/admin/seo", icon: Search },
-    { label: "SEO pages", href: "/admin/seo-pages", icon: Search },
-    { label: "Search intelligence", href: "/admin/search-intelligence", icon: Search },
-    { label: "Opportunities", href: "/admin/opportunities", icon: Handshake },
-    { label: "Search opportunities", href: "/admin/search-intelligence/opportunities", icon: TrendingUp },
+  { label: "কনটেন্ট ও প্রবৃদ্ধি", items: [
+    { label: "প্রবন্ধ", href: "/admin/articles", icon: BookOpen },
+    { label: "কনটেন্ট স্টুডিও", href: "/admin/content-studio", icon: FlaskConical },
+    { label: "AI কনটেন্ট", href: "/admin/ai-content", icon: Activity },
+    { label: "কনটেন্টের খসড়া", href: "/admin/content-drafts", icon: FileText },
+    { label: "প্রবৃদ্ধি বিশ্লেষণ", href: "/admin/growth-intelligence", icon: TrendingUp },
+    { label: "SEO ড্যাশবোর্ড", href: "/admin/seo", icon: Search },
+    { label: "SEO পেজ", href: "/admin/seo-pages", icon: Search },
+    { label: "সার্চ বিশ্লেষণ", href: "/admin/search-intelligence", icon: Search },
+    { label: "সুযোগ", href: "/admin/opportunities", icon: Handshake },
+    { label: "সার্চের সুযোগ", href: "/admin/search-intelligence/opportunities", icon: TrendingUp },
   ]},
-  { label: "System & governance", items: [
-    { label: "Access control", href: "/admin/access-control", icon: ShieldCheck },
-    { label: "Audit log", href: "/admin/audit", icon: ClipboardCheck },
-    { label: "Settings", href: "/admin/settings", icon: Settings },
+  { label: "সিস্টেম ও নিয়ন্ত্রণ", items: [
+    { label: "প্রবেশাধিকার নিয়ন্ত্রণ", href: "/admin/access-control", icon: ShieldCheck },
+    { label: "অডিট লগ", href: "/admin/audit", icon: ClipboardCheck },
+    { label: "সেটিংস", href: "/admin/settings", icon: সেটিংস },
   ]},
 ];
 
@@ -94,7 +94,7 @@ function Navigation({ onNavigate, pathname, query }: { onNavigate?: () => void; 
   })).filter((group) => group.items.length > 0);
 
   return (
-    <nav aria-label="Admin navigation" className="space-y-6">
+    <nav aria-label="অ্যাডমিন নেভিগেশন" className="space-y-6">
       {visibleGroups.map((group) => (
         <section key={group.label}>
           <h2 className="mb-2 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-100/45">{group.label}</h2>
@@ -171,8 +171,8 @@ export default function AdminShell({ children, adminName }: { children: React.Re
   }, []);
   const currentItem = useMemo(() => groups.flatMap((group) => group.items).find((item) => isActive(pathname, item.href)), [pathname]);
   const currentGroup = groups.find((group) => group.items.some((item) => item.href === currentItem?.href));
-  const pageTitle = currentItem?.label ?? "Admin workspace";
-  const mobilePageTitle = pageTitle === "Command Center" ? "Command" : pageTitle === "Custom Orders & RFQ" ? "Custom RFQ" : pageTitle === "Identity verification" ? "Identity" : pageTitle === "Seller applications" ? "Sellers" : pageTitle === "Plant Market verification" ? "Plant verification" : pageTitle === "Growth Intelligence" ? "Growth" : pageTitle;
+  const pageTitle = currentItem?.label ?? "অ্যাডমিন ওয়ার্কস্পেস";
+  const mobilePageTitle = pageTitle === "কমান্ড সেন্টার" ? "Command" : pageTitle === "Custom অর্ডার & RFQ" ? "Custom RFQ" : pageTitle === "পরিচয় যাচাই" ? "Identity" : pageTitle === "বিক্রেতার আবেদন" ? "Sellers" : pageTitle === "গাছ ও চারার যাচাই" ? "Plant verification" : pageTitle === "প্রবৃদ্ধি বিশ্লেষণ" ? "Growth" : pageTitle;
   const commandItems = useMemo(() => groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })))
     .filter((item) => !commandQuery.trim() || `${item.label} ${item.group} ${item.href}`.toLowerCase().includes(commandQuery.trim().toLowerCase())), [commandQuery]);
 
@@ -183,14 +183,14 @@ export default function AdminShell({ children, adminName }: { children: React.Re
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-300 text-sm font-black tracking-tight text-[#173b2d] shadow-sm">A</span>
           <span className="min-w-0">
             <span className="block text-[17px] font-black tracking-[0.12em] text-white">AGRIVA</span>
-            <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.2em] text-emerald-100/45">Admin workspace</span>
+            <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.2em] text-emerald-100/45">অ্যাডমিন ওয়ার্কস্পেস</span>
           </span>
         </Link>
       </div>
       <div className="px-3 pb-3 pt-4">
         <label className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 text-emerald-100/55 focus-within:border-lime-300/60 focus-within:ring-2 focus-within:ring-lime-300/15">
           <Search size={15} aria-hidden="true" />
-          <input value={navQuery} onChange={(event) => setNavQuery(event.target.value)} placeholder="Find a page..." aria-label="Search admin pages"
+          <input value={navQuery} onChange={(event) => setNavQuery(event.target.value)} placeholder="পেজ খুঁজুন..." aria-label="অ্যাডমিন পেজ খুঁজুন"
             className="min-w-0 flex-1 bg-transparent text-xs font-medium text-white outline-none placeholder:text-emerald-100/40" />
           
         </label>
@@ -200,7 +200,7 @@ export default function AdminShell({ children, adminName }: { children: React.Re
       </div>
       <div className="border-t border-white/[0.08] p-3">
         <Link href="/dashboard" onClick={mobile ? () => setDrawerOpen(false) : undefined} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-emerald-50/70 transition hover:bg-white/[0.08] hover:text-white">
-          <ArrowUpRight size={16} /> User dashboard <span className="ml-auto text-emerald-100/35">↗</span>
+          <ArrowUpRight size={16} /> ব্যবহারকারী ড্যাশবোর্ড <span className="ml-auto text-emerald-100/35">↗</span>
         </Link>
       </div>
     </>
@@ -216,7 +216,7 @@ export default function AdminShell({ children, adminName }: { children: React.Re
         <header className="admin-topbar sticky top-0 z-20 border-b bg-white/90 backdrop-blur-xl">
           <div className="flex min-h-[72px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
-              <button ref={drawerTriggerRef} type="button" onClick={() => setDrawerOpen(true)} aria-label="Open admin navigation" aria-expanded={drawerOpen} aria-controls="admin-mobile-navigation"
+              <button ref={drawerTriggerRef} type="button" onClick={() => setDrawerOpen(true)} aria-label="অ্যাডমিন নেভিগেশন খুলুন" aria-expanded={drawerOpen} aria-controls="admin-mobile-navigation"
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e0e8dd] text-[#17452f] transition hover:bg-[#f1f6ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 lg:hidden">
                 <Menu size={19} />
               </button>
@@ -228,8 +228,8 @@ export default function AdminShell({ children, adminName }: { children: React.Re
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <button type="button" onClick={() => { commandPreviousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setCommandOpen(true); setCommandQuery(""); }} className="hidden min-h-9 items-center gap-2 rounded-xl border border-[#e4ebe1] bg-[#f8faf6] px-3 text-xs font-semibold text-[#607266] transition hover:border-[#b9d2b4] hover:bg-white md:inline-flex" aria-label="Open command palette">
-                <Search size={14} /> <span>Quick jump</span><kbd className="rounded-md border border-[#dce6d9] bg-white px-1.5 py-0.5 text-[10px]">⌘ K</kbd>
+              <button type="button" onClick={() => { commandPreviousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setCommandOpen(true); setCommandQuery(""); }} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-[#e4ebe1] bg-[#f8faf6] px-2 text-xs font-semibold text-[#607266] transition hover:border-[#b9d2b4] hover:bg-white sm:px-3" aria-label="দ্রুত নেভিগেশন খুলুন">
+                <Search size={16} aria-hidden="true" /> <span className="hidden sm:inline">দ্রুত যান</span><kbd className="hidden rounded-md border border-[#dce6d9] bg-white px-1.5 py-0.5 text-[10px] sm:inline">⌘ K</kbd>
               </button>
               <OrderNotificationBell />
               <div className="hidden h-8 w-px bg-[#e7ede4] sm:block" />
@@ -248,10 +248,10 @@ export default function AdminShell({ children, adminName }: { children: React.Re
         <div className="fixed inset-0 z-[70] flex items-start justify-center bg-[#0b2118]/55 px-3 pt-[12vh] backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="admin-command-title" onKeyDown={keepFocusInside} className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#dce7d8] bg-white shadow-2xl">
             <div className="border-b border-[#e8eee5] p-4">
-              <p id="admin-command-title" className="mb-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#64766a]">AGRIVA Control Center · Quick navigation</p>
+              <p id="admin-command-title" className="mb-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#64766a]">AGRIVA কন্ট্রোল সেন্টার · দ্রুত নেভিগেশন</p>
               <div className="flex items-center gap-3">
                 <Search size={18} className="shrink-0 text-[#64766a]" />
-                <input autoFocus value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} placeholder="Search any admin module…" aria-label="Search admin modules" className="min-h-11 min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold text-[#173b2d] outline-none placeholder:text-[#64766a]" />
+                <input autoFocus value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} placeholder="যেকোনো অ্যাডমিন মডিউল খুঁজুন…" aria-label="অ্যাডমিন মডিউল খুঁজুন" className="min-h-11 min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold text-[#173b2d] outline-none placeholder:text-[#64766a]" />
                 <kbd className="rounded-md border border-[#e1e9de] bg-[#f7faf5] px-2 py-1 text-[10px] text-[#64766a]">ESC</kbd>
               </div>
             </div>
@@ -266,17 +266,17 @@ export default function AdminShell({ children, adminName }: { children: React.Re
               })}
               {commandItems.length === 0 && <p className="px-4 py-8 text-center text-sm text-[#64766a]">কোনো module পাওয়া যায়নি। অন্য keyword দিয়ে খুঁজুন।</p>}
             </div>
-            <div className="flex items-center justify-between border-t border-[#e8eee5] bg-[#fbfcfa] px-4 py-3 text-[10px] text-[#64766a]"><span>Navigate to a module</span><span>Ctrl / ⌘ + K · Esc to close</span></div>
+            <div className="flex items-center justify-between border-t border-[#e8eee5] bg-[#fbfcfa] px-4 py-3 text-[10px] text-[#64766a]"><span>মডিউলে যান</span><span>Ctrl / ⌘ + K · বন্ধ করতে Esc চাপুন</span></div>
           </section>
         </div>
       )}
 
       {drawerOpen && (
-        <div id="admin-mobile-navigation" role="dialog" aria-modal="true" aria-label="Admin navigation" className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" aria-label="Close navigation" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-[#0b2118]/65 backdrop-blur-[2px]" />
+        <div id="admin-mobile-navigation" role="dialog" aria-modal="true" aria-label="অ্যাডমিন নেভিগেশন" className="fixed inset-0 z-50 lg:hidden">
+          <button type="button" aria-label="নেভিগেশন বন্ধ করুন" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-[#0b2118]/65 backdrop-blur-[2px]" />
           <aside onKeyDown={keepFocusInside} className="admin-sidebar relative flex h-full w-[min(88vw,340px)] flex-col text-white shadow-2xl">
             <div className="absolute right-3 top-5 z-10">
-              <button ref={drawerCloseRef} type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300"><X size={18} /></button>
+              <button ref={drawerCloseRef} type="button" onClick={() => setDrawerOpen(false)} aria-label="নেভিগেশন বন্ধ করুন" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300"><X size={18} /></button>
             </div>
             {sidebarContent(true)}
           </aside>
