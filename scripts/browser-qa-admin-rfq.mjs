@@ -84,34 +84,34 @@ try {
 
   await assertNoHorizontalOverflow("mobile 390px");
   await page.screenshot({ path: "test-results/admin-command-center-mobile.png", fullPage: true });
-  const openMenu = page.getByRole("button", { name: "Open admin navigation" });
+  const openMenu = page.getByRole("button", { name: "অ্যাডমিন নেভিগেশন খুলুন" });
   await openMenu.waitFor({ state: "visible" });
   await openMenu.click();
-  const mobileNavigation = page.getByRole("dialog", { name: "Admin navigation" });
+  const mobileNavigation = page.getByRole("dialog", { name: "অ্যাডমিন নেভিগেশন" });
   await mobileNavigation.waitFor({ state: "visible" });
-  const navigationSearch = page.getByRole("textbox", { name: "Search admin pages" });
-  await navigationSearch.fill("Seller applications");
+  const navigationSearch = page.getByRole("textbox", { name: "অ্যাডমিন পেজ খুঁজুন" });
+  await navigationSearch.fill("বিক্রেতার আবেদন");
   await mobileNavigation.locator('a[href="/admin/seller-applications"]').waitFor({ state: "visible" });
-  await navigationSearch.fill("Plant Market verification");
+  await navigationSearch.fill("গাছ ও চারার যাচাই");
   await mobileNavigation.locator('a[href="/admin/plant-market-applications"]').waitFor({ state: "visible" });
   await navigationSearch.fill("");
-  await mobileNavigation.getByRole("complementary").getByRole("button", { name: "Close navigation" }).click();
+  await mobileNavigation.getByRole("complementary").getByRole("button", { name: "নেভিগেশন বন্ধ করুন" }).click();
   results.push({ test: "mobile admin drawer opens, page search filters links, and drawer closes", status: "passed" });
 
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.waitForTimeout(100);
   await assertNoHorizontalOverflow("tablet 768px");
   await page.screenshot({ path: "test-results/admin-command-center-tablet.png", fullPage: true });
-  await page.getByRole("button", { name: "Open admin navigation" }).waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "অ্যাডমিন নেভিগেশন খুলুন" }).waitFor({ state: "visible" });
   results.push({ test: "tablet navigation uses mobile drawer breakpoint", status: "passed" });
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(100);
   await assertNoHorizontalOverflow("desktop 1440px");
   await page.screenshot({ path: "test-results/admin-command-center-desktop.png", fullPage: true });
-  await page.getByRole("navigation", { name: "Admin navigation" }).waitFor({ state: "visible" });
-  await page.getByRole("textbox", { name: "Search admin pages" }).waitFor({ state: "visible" });
-  await page.getByRole("button", { name: "Open admin navigation" }).waitFor({ state: "hidden" });
+  await page.getByRole("navigation", { name: "অ্যাডমিন নেভিগেশন" }).waitFor({ state: "visible" });
+  await page.getByRole("textbox", { name: "অ্যাডমিন পেজ খুঁজুন" }).waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "অ্যাডমিন নেভিগেশন খুলুন" }).waitFor({ state: "hidden" });
   results.push({ test: "desktop sidebar and navigation search are visible at 1440px", status: "passed" });
 
 
