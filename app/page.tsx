@@ -13,33 +13,27 @@ import {
 } from "lucide-react";
 
 const services = [
-  { icon: Bot, title: "AI কৃষি সহায়ক", subtitle: "প্রশ্ন করুন, করণীয় জানুন", detail: "ফসল, সার, রোগ ও চাষাবাদ নিয়ে প্রাথমিক সহায়তা নিন", href: "/ai", tone: "bg-violet-50 text-violet-700" },
-  { icon: Leaf, title: "ফসলের রোগ শনাক্ত", subtitle: "সমস্যা বুঝে করণীয় জানুন", detail: "ফসলের লক্ষণ নিয়ে AI-সহায়তাপ্রাপ্ত প্রাথমিক বিশ্লেষণ নিন", href: "/crop-disease", tone: "bg-rose-50 text-rose-700" },
-  { icon: CloudSun, title: "কৃষি আবহাওয়া", subtitle: "আগে থেকে পরিকল্পনা করুন", detail: "নির্বাচিত এলাকার আবহাওয়া ও পূর্বাভাস দেখে কাজের পরিকল্পনা করুন", href: "/weather", tone: "bg-sky-50 text-sky-700" },
-  { icon: ShoppingBasket, title: "বীজ ও কৃষি উপকরণ", subtitle: "প্রয়োজনীয় পণ্য খুঁজুন", detail: "পণ্যের বিবরণ, বিক্রেতা ও প্রাপ্যতা যাচাই করে কেনাকাটা শুরু করুন", href: "/marketplace", tone: "bg-lime-50 text-lime-800" },
-  { icon: TrendingUp, title: "কৃষিপণ্যের বাজারদর", subtitle: "দাম যাচাই করে সিদ্ধান্ত নিন", detail: "সরকারি বাজারদরের উৎসে যান এবং বিক্রির পরিকল্পনা করুন", href: "/market-prices", tone: "bg-amber-50 text-amber-700" },
-  { icon: CalendarDays, title: "ফসল ক্যালেন্ডার", subtitle: "কাজের ধাপ মনে রাখুন", detail: "ফসলভিত্তিক কাজের চেকলিস্ট ও চাষের পরিকল্পনা সাজান", href: "/crop-calendar", tone: "bg-teal-50 text-teal-700" },
-  { icon: Tractor, title: "আমার খামার", subtitle: "জমি ও কাজের রেকর্ড", detail: "খামার, মৌসুম ও দৈনন্দিন কাজের রেকর্ড রাখুন", href: "/farms", tone: "bg-emerald-50 text-emerald-700" },
-  { icon: Zap, title: "কৃষি ক্যালকুলেটর", subtitle: "দ্রুত হিসাব করুন", detail: "বীজ, সার, চাষের খরচ ও সম্ভাব্য লাভের হিসাব করুন", href: "/agriculture-calculators", tone: "bg-orange-50 text-orange-700" },
-  { icon: Sprout, title: "মাটি ও সার পরিকল্পনা", subtitle: "সুপারিশ থেকে হিসাব", detail: "মাটি পরীক্ষার রিপোর্ট বা কৃষি কর্মকর্তার সুপারিশ ধরে সার হিসাব করুন", href: "/soil-fertilizer", tone: "bg-green-50 text-green-800" },
-  { icon: TrendingUp, title: "ফসল বাছাই ও লাভ তুলনা", subtitle: "চাষের আগে হিসাব মিলান", detail: "নিজের খরচ ও দামের ভিত্তিতে তিনটি ফসলের সম্ভাব্য লাভ তুলনা করুন", href: "/crop-choice", tone: "bg-cyan-50 text-cyan-800" },
-  { icon: Wheat, title: "ফসল বিক্রি করুন", subtitle: "ক্রেতার কাছে অফার দিন", detail: "ফসলের পরিমাণ, দাম ও অবস্থান দিয়ে বিক্রির পোস্ট তৈরি করুন", href: "/sell-harvest", tone: "bg-amber-50 text-amber-800" },
-  { icon: Users, title: "ক্রেতার চাহিদা", subtitle: "চাহিদা দেখে অফার দিন", detail: "ক্রেতার ফসল, পরিমাণ, এলাকা ও সময়ের চাহিদা দেখুন", href: "/buyer-demands", tone: "bg-emerald-50 text-emerald-800" },
-  { icon: ShoppingCart, title: "বাল্ক ও কাস্টম অর্ডার", subtitle: "পাইকারদের দর তুলনা করুন", detail: "আপনার চাহিদা দিন, যাচাইকৃত পাইকারদের কোটেশন তুলনা করে সিদ্ধান্ত নিন", href: "/custom-order", tone: "bg-emerald-50 text-emerald-800" },
-  { icon: Truck, title: "কৃষিপণ্য পরিবহন", subtitle: "পরিবহনের ব্যবস্থা করুন", detail: "ফসল পরিবহনের অনুরোধ দিন ও প্রাপ্ত ভাড়ার অফার তুলনা করুন", href: "/transport", tone: "bg-sky-50 text-sky-800" },
-  { icon: BookOpen, title: "কৃষি শেখা ও গাইড", subtitle: "ব্যবহারিক জ্ঞান বাড়ান", detail: "ফসল, মাটি ও সমন্বিত বালাই ব্যবস্থাপনা সম্পর্কে সহজ বাংলায় শিখুন", href: "/learn", tone: "bg-teal-50 text-teal-700" },
+  { icon: Tractor, title: "আমি কৃষক", subtitle: "খামার ও ফসলের কাজ গুছিয়ে রাখুন", detail: "খামারের তথ্য, ফসলের রোগ, আবহাওয়া ও চাষের হিসাব এক জায়গায় দেখুন", href: "/farms", tone: "bg-emerald-50 text-emerald-700" },
+  { icon: ShoppingBasket, title: "আমি পণ্য কিনতে চাই", subtitle: "বীজ ও কৃষি উপকরণ খুঁজুন", detail: "পণ্যের দাম, পরিমাণ ও বিক্রেতার তথ্য দেখে কেনাকাটা শুরু করুন", href: "/marketplace", tone: "bg-lime-50 text-lime-800" },
+  { icon: Wheat, title: "আমি ফসল বিক্রি করতে চাই", subtitle: "ক্রেতার কাছে ফসলের খবর দিন", detail: "ফসলের নাম, পরিমাণ, দাম ও এলাকার তথ্য দিয়ে বিক্রির পোস্ট তৈরি করুন", href: "/sell-harvest", tone: "bg-amber-50 text-amber-800" },
+  { icon: Briefcase, title: "আমি কাজ খুঁজছি", subtitle: "কৃষি কাজ ও চাকরি দেখুন", detail: "নিজের এলাকা অনুযায়ী কৃষি চাকরি ও দৈনিক কাজ খুঁজুন", href: "/jobs", tone: "bg-blue-50 text-blue-800" },
+  { icon: Truck, title: "আমার পরিবহন দরকার", subtitle: "ফসল আনা-নেওয়ার ব্যবস্থা করুন", detail: "কৃষিপণ্য পরিবহনের অনুরোধ দিন এবং ভাড়ার তথ্য জানুন", href: "/transport", tone: "bg-sky-50 text-sky-800" },
+  { icon: BookOpen, title: "আমি কৃষি শিখতে চাই", subtitle: "সহজ ভাষায় কৃষি পরামর্শ নিন", detail: "ফসলের যত্ন, রোগবালাই ও চাষাবাদ সম্পর্কে জানুন", href: "/learn", tone: "bg-teal-50 text-teal-700" },
 ];
 
 const toolLinks = [
-  { icon: Search, label: "স্মার্ট সার্চ", href: "/search" },
-  { icon: Leaf, label: "ফসলের রোগ সহায়তা", href: "/crop-disease" },
-  { icon: CloudSun, label: "আবহাওয়া", href: "/weather" },
-  { icon: ShoppingBasket, label: "কৃষি মার্কেটপ্লেস", href: "/marketplace" },
-  { icon: TrendingUp, label: "কৃষি বাজার গাইড", href: "/krishi-bazar" },
-  { icon: Briefcase, label: "কৃষি চাকরি", href: "/jobs" },
-  { icon: FileText, label: "CV তৈরি করুন", href: "/jobs/cv-builder" },
-  { icon: Tractor, label: "আমার খামার", href: "/farms" },
-  { icon: Zap, label: "কৃষি ক্যালকুলেটর", href: "/agriculture-calculators" },
+  { icon: Search, label: "পণ্য ও সেবা খুঁজুন", href: "/search" },
+  { icon: Sprout, label: "গাছ ও চারা কিনুন", href: "/plant-market" },
+  { icon: Store, label: "গাছ ও চারা বিক্রি করুন", href: "/sell-on-plant-market" },
+  { icon: Users, label: "ক্রেতার চাহিদা দেখুন", href: "/buyer-demands" },
+  { icon: CloudSun, label: "আজকের আবহাওয়া", href: "/weather" },
+  { icon: Leaf, label: "ফসলের রোগ চিনুন", href: "/crop-disease" },
+  { icon: CalendarDays, label: "ফসলের সময়সূচি", href: "/tools/crop-calendar" },
+  { icon: TrendingUp, label: "বাজারদর ও বাজার গাইড", href: "/krishi-bazar" },
+  { icon: Zap, label: "চাষের হিসাব করুন", href: "/agriculture-calculators" },
+  { icon: FileText, label: "চাকরির CV বানান", href: "/jobs/cv-builder" },
+  { icon: BookOpen, label: "কৃষি বিষয়ক লেখা পড়ুন", href: "/blog" },
+  { icon: Phone, label: "সরাসরি সাহায্য নিন", href: "/contact-us" },
 ];
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
@@ -96,8 +90,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebSite",
-        "@id": `${siteUrl}/#website`,
+        "@type": "WebSite",        "@id": `${siteUrl}/#website`,
         url: siteUrl,
         name: "AGRIVA",
         inLanguage: "bn-BD",
@@ -106,8 +99,7 @@ export default async function Home() {
           "@type": "SearchAction",
           target: {
             "@type": "EntryPoint",
-            urlTemplate: `${siteUrl}/search?q={search_term_string}`,
-          },
+            urlTemplate: `${siteUrl}/search?q={search_term_string}`,          },
           "query-input": "required name=search_term_string",
         },
       },
@@ -231,11 +223,11 @@ export default async function Home() {
 
       <section id="services" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-10 pt-9 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div><p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">আপনার দরকারি সবকিছু</p><h2 className="mt-2 break-words text-[clamp(1.35rem,5.5vw,1.75rem)] font-black leading-snug tracking-tight sm:text-3xl lg:text-4xl">এক প্ল্যাটফর্মে কৃষির সব সেবা</h2><p className="mt-3 max-w-2xl leading-7 text-slate-600">যে কাজটি করতে চান, সেটি বেছে নিন—সরাসরি সংশ্লিষ্ট পেজে গিয়ে ব্যবহার করুন।</p></div>
+          <div><p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">সহজে শুরু করুন</p><h2 className="mt-2 break-words text-[clamp(1.45rem,5.5vw,1.9rem)] font-black leading-snug tracking-tight sm:text-3xl lg:text-4xl">আপনি কী করতে চান?</h2><p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">নিচের একটি কাজ বেছে নিন। আমরা আপনাকে সঠিক জায়গায় নিয়ে যাব।</p></div>
           <Link href="/agriculture-calculators" className="inline-flex shrink-0 items-center gap-2 text-sm font-extrabold text-emerald-800 hover:gap-3">সব টুলস দেখুন <ArrowRight size={16} /></Link>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2 min-[380px]:gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-          {services.map(({ icon: Icon, title, subtitle, detail, href, tone }) => <Link key={href} href={href} className="group flex min-w-0 min-h-[148px] flex-col rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-950/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-52 sm:rounded-3xl sm:p-6"><div className="flex items-start justify-between"><span className={`grid h-12 w-12 place-items-center rounded-2xl ${tone}`}><Icon size={24} /></span><ArrowRight size={18} className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-700" /></div><h3 className="mt-3 break-words text-[13px] font-extrabold leading-5 sm:mt-5 sm:text-lg sm:leading-normal">{title}</h3><p className="mt-1 text-[11px] font-bold leading-4 text-emerald-800 sm:text-sm sm:leading-normal">{subtitle}</p><p className="mt-2 hidden text-sm leading-6 text-slate-500 sm:block">{detail}</p></Link>)}
+          {services.map(({ icon: Icon, title, subtitle, detail, href, tone }) => <Link key={href} href={href} className="group flex min-w-0 min-h-[172px] flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-950/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-52 sm:rounded-3xl sm:p-6"><div className="flex items-start justify-between"><span className={`grid h-12 w-12 place-items-center rounded-2xl ${tone}`}><Icon size={24} /></span><ArrowRight size={18} className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-700" /></div><h3 className="mt-3 break-words text-base font-extrabold leading-6 sm:mt-5 sm:text-lg sm:leading-normal">{title}</h3><p className="mt-1 text-sm font-bold leading-5 text-emerald-800 sm:text-sm sm:leading-normal">{subtitle}</p><p className="mt-2 hidden text-sm leading-6 text-slate-500 sm:block">{detail}</p></Link>)}
         </div>
       </section>
 
@@ -267,8 +259,7 @@ export default async function Home() {
                 <span className="min-w-0 flex-1"><span className="block break-words text-sm font-extrabold leading-5 text-[#173629] sm:text-base">Impact & Trust</span><span className="mt-1 block text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">সম্পন্ন বিনিময় ও যাচাইযোগ্য প্রভাব দেখুন।</span><span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-emerald-800">প্রভাব দেখুন <ChevronRight size={16} className="transition group-hover:translate-x-1" /></span></span>
               </Link>
             </div>
-          </div>
-        </div>
+          </div>        </div>
       </section>
 
       <section id="career-tools" className="border-y border-blue-100/80 bg-gradient-to-b from-[#f3f7ff] via-white to-[#f8f8f1] py-9 sm:py-16">
@@ -278,8 +269,7 @@ export default async function Home() {
               <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-800">AGRIVA CAREER TOOLS</p>
               <h2 className="mt-3 break-words text-2xl font-black tracking-tight sm:text-4xl">কৃষি চাকরি খুঁজুন, নিজের CV তৈরি করুন</h2>
               <p className="mt-3 max-w-2xl leading-7 text-slate-600">কাজ খোঁজা থেকে আবেদন করার প্রস্তুতি—ক্যারিয়ারের প্রয়োজনীয় টুলস এক জায়গায়। মোবাইল বা কম্পিউটার থেকেই শুরু করুন।</p>
-            </div>
-            <Link href="/jobs" className="inline-flex shrink-0 items-center gap-2 text-sm font-extrabold text-blue-900 hover:gap-3">সব চাকরি দেখুন <ArrowRight size={16} /></Link>
+            </div>            <Link href="/jobs" className="inline-flex shrink-0 items-center gap-2 text-sm font-extrabold text-blue-900 hover:gap-3">সব চাকরি দেখুন <ArrowRight size={16} /></Link>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <Link href="/jobs" className="group flex min-h-48 flex-col rounded-2xl sm:min-h-56 sm:rounded-3xl border border-blue-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-950/5 sm:p-7">
@@ -337,7 +327,7 @@ export default async function Home() {
             {[
               { icon: Sprout, title: "আমি কৃষক", description: "খামার, ফসলের রোগ, আবহাওয়া ও লাভ-লোকসানের হিসাব", href: "/farms", tone: "bg-lime-50 text-lime-800" },
               { icon: ShoppingCart, title: "আমি ক্রেতা", description: "কৃষিপণ্য, বীজ ও গাছ খুঁজুন; কেনার আগে তথ্য দেখুন", href: "/marketplace", tone: "bg-blue-50 text-blue-800" },
-              { icon: Store, title: "আমি বিক্রেতা / রিসেলার", description: "পণ্য, কমিশন ও বিক্রির সুযোগ সম্পর্কে জানুন", href: "/dashboard", tone: "bg-orange-50 text-orange-800" },
+              { icon: Store, title: "আমি গাছ ও চারা বিক্রি করতে চাই", description: "গাছ ও চারা বিক্রির জন্য আবেদন করুন", href: "/sell-on-plant-market", tone: "bg-orange-50 text-orange-800" },
               { icon: Truck, title: "আমি পরিবহন সেবাদাতা", description: "কৃষিপণ্য পরিবহন ও ডেলিভারির সুযোগ খুঁজুন", href: "/transport", tone: "bg-sky-50 text-sky-800" },
               { icon: GraduationCap, title: "আমি শিক্ষার্থী / চাকরিপ্রার্থী", description: "কৃষি শেখা, চাকরি খোঁজা ও CV তৈরি", href: "/jobs", tone: "bg-indigo-50 text-indigo-800" },
               { icon: Stethoscope, title: "আমি কৃষিবিদ / পরামর্শদাতা", description: "কৃষি জ্ঞান, গাইড ও প্রশ্নের প্রাথমিক সহায়তা", href: "/learn", tone: "bg-teal-50 text-teal-800" },
@@ -357,9 +347,9 @@ export default async function Home() {
             <div className="relative"><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-100"><Sprout size={15} /> পরিকল্পনা থেকে ফলন</span><h2 className="mt-5 max-w-md text-3xl font-black leading-tight sm:text-4xl">আপনার খামারের তথ্য থাকুক আপনার হাতেই</h2><p className="mt-4 max-w-md text-sm leading-7 text-emerald-50/75">খামার তৈরি করুন, ফসলের মৌসুম যোগ করুন এবং কাজের ডায়েরি রাখুন। ধাপে ধাপে আপনার খামারের ডিজিটাল রেকর্ড গড়ে তুলুন।</p><Link href="/farms" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#123f30] transition hover:bg-emerald-50">আমার খামার শুরু করুন <ArrowRight size={16} /></Link></div>
           </div>
           <div className="rounded-2xl border border-[#e0e7da] bg-white p-4 min-[380px]:p-5 sm:rounded-[2rem] sm:p-9 shadow-sm sm:p-9">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">দ্রুত প্রবেশ</p><h2 className="mt-2 text-2xl font-black">যা দরকার, এক ক্লিকেই</h2><p className="mt-2 text-sm leading-6 text-slate-500">জনপ্রিয় বিভাগগুলো থেকে সরাসরি কাজ শুরু করুন।</p>
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">আরও সেবা</p><h2 className="mt-2 text-2xl font-black">কৃষির অন্যান্য প্রয়োজনীয় কাজ</h2><p className="mt-2 text-base leading-7 text-slate-600">যে সেবাটি দরকার, তার নাম চাপ দিন। একসঙ্গে সব খুঁজতে হবে না।</p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {toolLinks.map(({ icon: Icon, label, href }) => <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl border border-slate-100 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/50"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Icon size={20} /></span><span className="flex-1 text-sm font-bold">{label}</span><ChevronRight size={17} className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-700" /></Link>)}
+              {toolLinks.map(({ icon: Icon, label, href }) => <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl border border-slate-100 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/50"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Icon size={20} /></span><span className="flex-1 text-base font-bold leading-6">{label}</span><ChevronRight size={17} className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-700" /></Link>)}
             </div>
           </div>
         </div>
