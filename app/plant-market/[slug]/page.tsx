@@ -10,6 +10,7 @@ import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
 import PlantMarketStickyBuyBar from "@/components/plant-market/PlantMarketStickyBuyBar";
 import PlantMarketVerifiedReviewForm from "@/components/plant-market/PlantMarketVerifiedReviewForm";
+import PlantMarketReviewReportButton from "@/components/plant-market/PlantMarketReviewReportButton";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
@@ -200,6 +201,7 @@ export default async function PlantMarketProductPage({params}:Props){
                   </div>
                   <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{review.review}</p>
                   <p className="mt-3 text-xs text-slate-500">{new Date(review.created_at).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
+                  <PlantMarketReviewReportButton reviewId={review.id} />
                 </article>
               ))}
             </div>
