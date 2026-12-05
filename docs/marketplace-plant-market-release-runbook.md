@@ -17,7 +17,8 @@ Status: **pre-release only**. This document does not authorize a production migr
 - [ ] Buyer, seller and Admin flows pass on Preview at desktop and mobile widths.
 - [ ] Production Supabase schema is reconciled against the migration prerequisites below; do not assume local migration history equals production.
 - [ ] A current restorable database backup / recovery point is confirmed.
-- [ ] The migration sequence is rehearsed against a production-shaped staging database.
+- [x] The four-migration sequence has been applied and schema/RPC/RLS presence verified on staging project `supabase-coral-clock` (`dhqaepsbuwhbynagfxpf`).
+- [ ] Application-level buyer, seller and Admin functional rehearsal completes against the latest-source Preview.
 - [ ] Rollback owner, monitoring window and release operator are identified.
 - [ ] Explicit approval is obtained before merge, production migration, or production deployment.
 
@@ -25,20 +26,20 @@ Status: **pre-release only**. This document does not authorize a production migr
 
 Apply only after schema reconciliation and staging rehearsal. Keep this order:
 
-1. `20261205150000_public_plant_seller_profile.sql`
+1. `20261205145003_public_plant_seller_profile.sql`
    - Adds the privacy-limited public seller verification boolean RPC.
    - Prerequisites: `public.gardener_profiles` and `public.plant_market_products`.
-2. `20261205160000_plant_market_verified_buyer_reviews.sql`
+2. `20261205145008_plant_market_verified_buyer_reviews.sql`
    - Adds verified-buyer review storage, public-column read grants, buyer submission RPC and reviewed-order-item lookup RPC.
    - Prerequisites: `public.plant_market_products`, `public.plant_market_order_items`, `public.plant_market_orders`, `auth.users`, `auth.uid()`, and `public.is_admin()`.
-3. `20261205170000_plant_market_seller_public_profiles.sql`
+3. `20261205145013_plant_market_seller_public_profiles.sql`
    - Adds seller-controlled public display name and bio with owner-write and active-listing public-read policies.
    - Prerequisites: `auth.users`, `auth.uid()`, and `public.plant_market_products`.
-4. `20261205180000_plant_market_review_moderation.sql`
+4. `20261205145017_plant_market_review_moderation.sql`
    - Extends reviews with moderation metadata and adds private reports, append-only audit, buyer report RPC and Admin moderation/resolution RPCs.
    - Prerequisites: migration 1600 review table, `auth.users`, `auth.uid()`, and `public.is_admin()`.
 
-The seller-profile migration version must remain unique. Do not reintroduce another migration with version `20261205170000`.
+These four migration versions are aligned with the versions recorded by the staging Supabase project. Keep each version unique and do not restore the superseded `20261205150000`, `20261205160000`, `20261205170000`, or `20261205180000` filenames.
 
 ## Preview functional QA matrix
 
@@ -76,7 +77,7 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 1. Freeze the exact reviewed PR head SHA and confirm all gates above.
 2. Confirm backup/recovery point and maintenance/monitoring owner.
 3. Reconcile remote Supabase migration history and schema; stop if any version is already applied with different contents or any prerequisite is missing.
-4. Rehearse the ordered migrations on staging using the production-shaped schema.
+4. Staging migration rehearsal completed on `supabase-coral-clock`; before release, complete application-level buyer, seller and Admin rehearsal against the latest-source Preview.
 5. With explicit approval, apply the four migrations in order and verify each migration version and critical grants/RLS/RPC behavior.
 6. With explicit approval, merge the PR and deploy the same reviewed application commit to Production.
 7. Run production smoke checks with synthetic/test accounts only; do not create fake real orders or reviews.
@@ -96,4 +97,4 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 - Latest-source Vercel Preview creation was rate-limited by Vercel's daily deployment API quota; an older Preview is not an acceptable substitute for latest-source QA.
 - Browser Use functional QA is blocked by insufficient Browser Use project credits.
 - AGRIVA CI and isolated PostgreSQL moderation integration passed on the previously checked source SHA; rerun checks after any source change.
-- No production migration, production deployment or merge has been performed.
+- Staging only: all four migrations applied successfully; four tables have RLS enabled and all six expected RPCs exist. Anon can execute only the public verification RPC among the tested review-write functions. No production migration, production deployment or merge has been performed.
