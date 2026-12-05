@@ -47,7 +47,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
     body.price = Number(body.price);
     body.stock = Number(body.stock);
     try {
-      const response = await fetch("/api/admin/plant-market-products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch("/api/admin/plant-market-products/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "পণ্য তৈরি করা যায়নি।");
       setSuccess(true);
