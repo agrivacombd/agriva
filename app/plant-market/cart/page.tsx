@@ -13,7 +13,7 @@ export default async function PlantMarketCartPage() {
   return (
     <main className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 pt-0 text-[#173629]">
       <PlantMarketHeader />
-      <div className="mx-auto mt-8 max-w-4xl px-4 sm:px-6">
+      <div className="mx-auto mt-6 max-w-5xl sm:mt-8 px-4 sm:px-6 lg:px-8">
         <Link href="/plant-market" className="font-semibold text-[#0b6b4f] underline underline-offset-4">← Plant Market</Link>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#173629] sm:text-4xl">আপনার Plant Market কার্ট</h1>
         {!user ? (
