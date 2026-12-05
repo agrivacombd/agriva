@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 import { productDescriptionToText } from "@/lib/marketplace/product-description";
-import { optimizeImageForUpload } from "@/lib/media/optimize-image";
+import { uploadPlantMarketImages } from "@/lib/plant-market/upload-images";
 
 type Seller = { user_id: string };
 const CATEGORIES = [
@@ -84,16 +84,8 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "পণ্য তৈরি করা যায়নি।");
       if (imageFiles.length && result.product?.id) {
-        for (const originalFile of imageFiles) {
-          const optimizedFile = await optimizeImageForUpload(originalFile);
-          if (optimizedFile.size > 5 * 1024 * 1024) throw new Error("ছবিটি ৫ MB-এর মধ্যে আনা যায়নি। কম রেজোলিউশনের ছবি দিন।");
-          const upload = new FormData();
-          upload.set("productId", result.product.id);
-          upload.set("file", optimizedFile);
-          const imageResponse = await fetch("/api/admin/plant-market-products/upload-image", { method: "POST", body: upload });
-          const imageResult = await imageResponse.json().catch(() => ({}));
-          if (!imageResponse.ok) throw new Error("পণ্য Draft হয়েছে, কিন্তু ছবি যোগ হয়নি: " + (imageResult.error || "Edit Product থেকে আবার চেষ্টা করুন।"));
-        }
+        try { await uploadPlantMarketImages(result.product.id, imageFiles); }
+        catch (error) { throw new Error("পণ্য Draft হয়েছে, কিন্তু ছবি যোগ হয়নি: " + (error instanceof Error ? error.message : "Edit Product থেকে আবার চেষ্টা করুন।")); }
       }
       setSuccess(true);
       setMessage((result.message || "পণ্যটি Draft হিসেবে তৈরি হয়েছে।") + (imageFiles.length ? " ছবিগুলো সংরক্ষণ হয়েছে।" : " পরে Edit Product থেকে ছবি যোগ করতে পারবেন।"));
