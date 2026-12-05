@@ -12,12 +12,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Plant Market বাংলাদেশ | গাছ, চারা ও বাগান সামগ্রী",
-  description: "ঘরের গাছ, ফল ও ফুলের চারা, বীজ, টব, মাটি ও বাগানের প্রয়োজনীয় পণ্য খুঁজুন AGRIVA Plant Market-এ।",
+  description: "ঘরের গাছ, ফল ও ফুলের চারা, বীজ, টব, মাটি ও বাগানের প্রয়োজনীয় পণ্য খুঁজুন AGRIVA গাছের বাজার-এ।",
   alternates: { canonical: "/plant-market" },
   keywords: ["Plant Market Bangladesh", "গাছের চারা", "ফুলের গাছ", "ফলের চারা", "বাগানের টব", "গাছের বীজ", "indoor plants Bangladesh"],
   openGraph: {
-    title: "AGRIVA Plant Market | গাছ, চারা ও বাগান সামগ্রী",
-    description: "গাছ ও বাগানের প্রয়োজনীয় পণ্য খুঁজুন AGRIVA Plant Market-এ।",
+    title: "AGRIVA গাছের বাজার | গাছ, চারা ও বাগান সামগ্রী",
+    description: "গাছ ও বাগানের প্রয়োজনীয় পণ্য খুঁজুন AGRIVA গাছের বাজার-এ।",
     type: "website",
     locale: "bn_BD",
   },
@@ -57,7 +57,7 @@ export default async function PlantMarketPage() {
     "@graph": [
       {
         "@type": "ItemList",
-        name: "AGRIVA Plant Market — গাছ, চারা ও বাগান সামগ্রী",
+        name: "AGRIVA গাছের বাজার — গাছ, চারা ও বাগান সামগ্রী",
         url: `${base}/plant-market`,
         numberOfItems: products.length,
         itemListElement: products.slice(0, 50).map((product, index) => ({
@@ -112,7 +112,7 @@ export default async function PlantMarketPage() {
                 <div className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_50%_35%,#d3dfca,#edf0e7_68%)]"><Flower2 size={104} strokeWidth={1} className="text-[#71865c]" /></div>
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#173629]/65 via-[#173629]/10 to-transparent p-6 pt-20 text-white">
-                <p className="text-[10px] font-bold uppercase tracking-[.18em] text-white/80">AGRIVA Plant Market</p>
+                <p className="text-[10px] font-bold uppercase tracking-[.18em] text-white/80">AGRIVA গাছের বাজার</p>
                 <p className="mt-1 font-serif text-2xl sm:text-3xl">আপনার সবুজের ঠিকানা</p>
               </div>
             </div>
