@@ -2,18 +2,35 @@ import Link from "next/link";
 import { canonicalPlantProductSlug } from "@/lib/plant-market/product-slugs";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { checkModuleAccess } from "@/lib/authz/module-access";\nimport { revalidatePath } from "next/cache";
+import { checkModuleAccess } from "@/lib/authz/module-access";
+import { revalidatePath } from "next/cache";
 type PlantProduct={id:string;name:string;slug:string;category:string;price:number|string;stock:number;status:string;created_at:string};
 const statusLabels:Record<string,string>={draft:"পর্যালোচনাধীন",active:"প্রকাশিত",rejected:"সংশোধন প্রয়োজন",suspended:"সাময়িক বন্ধ"};
 export const metadata={robots:{index:false,follow:false}};
-export default async function PlantSellerProductsPage({searchParams}:{searchParams:Promise<{profile?:string}>}){\n const params=await searchParams;
+export default async function PlantSellerProductsPage({searchParams}:{searchParams:Promise<{profile?:string}>}){
+ const params=await searchParams;
  const supabase=await createSupabaseServerClient();const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/plant-seller/products");
  const [{data:profile},access,{data:publicProfile}]=await Promise.all([
   supabase.from("gardener_profiles").select("verification_status").eq("user_id",user.id).maybeSingle(),
-  checkModuleAccess("plant_market","read",{type:"global"})
+  checkModuleAccess("plant_market","read",{type:"global"}),
+  supabase.from("plant_market_seller_public_profiles").select("display_name,bio").eq("seller_id",user.id).maybeSingle()
  ]);
- if(profile?.verification_status!=="verified"||!access.allowed)redirect("/account/verification?module=plant_market");\n async function savePublicProfile(formData:FormData){\n  "use server";\n  const name=String(formData.get("displayName")||"").trim().replace(/\\s+/g," ");\n  const bio=String(formData.get("bio")||"").trim();\n  if(name.length<2||name.length>80||bio.length>500)redirect("/plant-seller/products?profile=invalid");\n  const client=await createSupabaseServerClient();\n  const {data:{user:currentUser}}=await client.auth.getUser();\n  if(!currentUser)redirect("/login?next=/plant-seller/products");\n  const {error}=await client.from("plant_market_seller_public_profiles").upsert({seller_id:currentUser.id,display_name:name,bio,updated_at:new Date().toISOString()},{onConflict:"seller_id"});\n  if(error)redirect("/plant-seller/products?profile=error");\n  revalidatePath("/plant-seller/products");\n  revalidatePath("/plant-seller/"+currentUser.id);\n  redirect("/plant-seller/products?profile=saved");\n }
+ if(profile?.verification_status!=="verified"||!access.allowed)redirect("/account/verification?module=plant_market");
+ async function savePublicProfile(formData:FormData){
+  "use server";
+  const name=String(formData.get("displayName")||"").trim().replace(/\s+/g," ");
+  const bio=String(formData.get("bio")||"").trim();
+  if(name.length<2||name.length>80||bio.length>500)redirect("/plant-seller/products?profile=invalid");
+  const client=await createSupabaseServerClient();
+  const {data:{user:currentUser}}=await client.auth.getUser();
+  if(!currentUser)redirect("/login?next=/plant-seller/products");
+  const {error}=await client.from("plant_market_seller_public_profiles").upsert({seller_id:currentUser.id,display_name:name,bio,updated_at:new Date().toISOString()},{onConflict:"seller_id"});
+  if(error)redirect("/plant-seller/products?profile=error");
+  revalidatePath("/plant-seller/products");
+  revalidatePath("/plant-seller/"+currentUser.id);
+  redirect("/plant-seller/products?profile=saved");
+ }
  const [{data,error},{data:orders, error:ordersError}]=await Promise.all([
   supabase.from("plant_market_products").select("id,name,slug,category,price,stock,status,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(100),
   supabase.from("plant_market_orders").select("id,total_amount,status,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(100)
