@@ -56,7 +56,7 @@ export default function SellerApplicationForm({ market }: Props) {
     return () => { cancelled = true; };
   }, [moduleKey]);
 
-  const approved = application?.status === "approved" && application.can_create === true;
+  // Approval status controls CTA visibility; the destination route independently enforces create permission.\n  const approved = application?.status === "approved";
 
   return (
     <section className="rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm">
@@ -76,7 +76,7 @@ export default function SellerApplicationForm({ market }: Props) {
         ) : approved ? (
           <>
             <p className="text-sm font-extrabold text-emerald-800">✓ {plant ? "Plant Market" : "Marketplace"} Seller Account অনুমোদিত</p>
-            <p className="mt-1 text-sm text-slate-600">আপনার এই মার্কেটের অনুমতি সক্রিয় থাকলে এখান থেকেই নতুন পণ্য যোগ করতে পারবেন।</p>
+            <p className="mt-1 text-sm text-slate-600">আপনার Seller আবেদন অনুমোদিত। এখান থেকেই নতুন পণ্য যোগ করার পেজে যেতে পারবেন।</p>
             <Link
               href={productHref}
               className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-800"
@@ -90,7 +90,7 @@ export default function SellerApplicationForm({ market }: Props) {
               {STATUS_LABELS[application.status] || "আবেদনের অবস্থা হালনাগাদ হচ্ছে"}
             </p>
             {application.review_note && <p className="mt-2 text-sm leading-6 text-slate-600">Admin-এর নোট: {application.review_note}</p>}
-            <p className="mt-1 text-sm text-slate-600">{application.status === "approved" ? "আপনার Seller আবেদন অনুমোদিত, তবে এই মার্কেটে Product Add permission বর্তমানে সক্রিয় নয়। Admin-এর সঙ্গে যোগাযোগ করুন।" : "অনুমোদন না হওয়া পর্যন্ত এই মার্কেটে পণ্য যোগ করা যাবে না।"}</p>
+            <p className="mt-1 text-sm text-slate-600">{application.status === "approved" ? "আপনার Seller আবেদন অনুমোদিত, তবে পণ্য যোগের অনুমতি সক্রিয় না থাকলে গন্তব্য পেজে প্রবেশের সময় Admin-এর সঙ্গে যোগাযোগের বার্তা দেখাবে।" : "অনুমোদন না হওয়া পর্যন্ত এই মার্কেটে পণ্য যোগ করা যাবে না।"}</p>
           </>
         ) : (
           <p className="text-sm text-slate-600">এখনো কোনো আবেদন জমা দেওয়া হয়নি।</p>
