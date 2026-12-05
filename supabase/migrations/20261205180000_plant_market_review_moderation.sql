@@ -155,7 +155,7 @@ DECLARE
   v_current_status text;
   v_note text := btrim(coalesce(p_note,''));
 BEGIN
-  IF v_actor IS NULL OR NOT public.is_admin() THEN
+  IF v_actor IS NULL OR public.is_admin() IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
   END IF;
   IF p_report_id IS NULL OR p_status IS NULL OR p_status NOT IN ('resolved','dismissed')
