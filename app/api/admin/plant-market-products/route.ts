@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "অবৈধ status filter।" }, { status: 400 });
 
   let query = access.supabase.from("plant_market_products")
-    .select("id,seller_id,name,slug,scientific_name,category,category_slug,description,price,stock,unit,image_url,status,created_at,updated_at,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,seo_title,seo_description,focus_keyword,image_alt,usage_instructions,moderation_note", { count: "exact" })
+    .select("id,seller_id,name,slug,scientific_name,category,category_slug,description,price,stock,unit,image_url,image_urls,status,created_at,updated_at,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,seo_title,seo_description,focus_keyword,image_alt,usage_instructions,moderation_note", { count: "exact" })
     .order("updated_at", { ascending: false });
   if (status !== "all") query = query.eq("status", status);
   if (q) query = query.or(`name.ilike.%${q.replace(/[,%()]/g, "")}%,slug.ilike.%${q.replace(/[,%()]/g, "")}%`);
