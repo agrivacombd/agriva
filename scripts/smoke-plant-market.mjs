@@ -161,6 +161,7 @@ assert.match(reviewModerationMigration, /CREATE POLICY plant_market_review_moder
 assert.match(reviewModerationMigration, /REVOKE ALL ON public\.plant_market_product_review_reports FROM PUBLIC, anon, authenticated/, "buyers cannot directly write review reports");
 assert.match(reviewModerationMigration, /REVOKE ALL ON public\.plant_market_product_review_moderation_audit FROM PUBLIC, anon, authenticated/, "moderation audit cannot be directly modified by clients");
 assert.match(reviewModerationMigration, /v_review_buyer = v_reporter/, "buyers cannot report their own review");
+assert.match(reviewModerationMigration, /o\.buyer_id = v_reporter[\s\S]*?o\.status IN \(['"]delivered['"],['"]completed['"]\)/, "only a verified buyer with a delivered or completed purchase may report a review");
 assert.match(reviewModerationMigration, /v_review_status <> 'published'/, "only currently published reviews can be reported");
 assert.match(reviewModerationMigration, /NOT public\.is_admin\(\)/, "database moderation RPCs independently verify admin identity");
 assert.match(reviewModerationMigration, /moderated_by = v_actor[\s\S]*?moderated_at = now\(\)/, "hide and restore actions retain the acting admin and timestamp");
@@ -172,6 +173,7 @@ assert.match(reviewAdminApi, /admin_moderate_plant_market_product_review/, "revi
 assert.match(reviewAdminApi, /admin_resolve_plant_market_product_review_report/, "report resolution uses the admin-only RPC");
 assert.match(reviewAdminApi, /plant_market_product_review_moderation_audit/, "admin API returns moderation audit history");
 assert.match(reviewReportUi, /এই রিভিউ রিপোর্ট করুন/, "published reviews expose a buyer report action");
+assert.match(plantDetail, /canReportProductReviews = eligibleIds\.length > 0/, "only buyers with a delivered or completed purchase see the report control");
 assert.match(reviewAdminUi, /Hide review[\s\S]*?Restore review/, "admin UI supports hiding and restoring reviews");
 assert.match(reviewAdminUi, /Moderation audit history/, "admin UI displays the append-only moderation audit");
 assert.match(reviewAdminPage, /requireAdminPage\("reviews\.moderate"\)/, "admin review page enforces server-side capability checks");
