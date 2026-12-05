@@ -10,8 +10,7 @@ CREATE TABLE IF NOT EXISTS public.plant_market_product_reviews (
   rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
   review text NOT NULL CHECK (char_length(btrim(review)) BETWEEN 10 AND 1500),
   status text NOT NULL DEFAULT 'published' CHECK (status IN ('published','hidden')),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT plant_market_review_order_item_product_unique UNIQUE (order_item_id, product_id)
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS plant_market_product_reviews_public_idx
