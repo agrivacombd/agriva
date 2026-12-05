@@ -78,9 +78,13 @@ export async function PATCH(request: NextRequest) {
     const origin = new URL(storageUrl).origin;
     const valid = imageUrls.every(value => {
       const url = new URL(value);
+      const parts = url.pathname.split("/");
+      const objectName = parts.pop() || "";
+      const folder = parts.pop() || "";
       return url.origin === origin && url.protocol === "https:" &&
-        url.pathname.startsWith("/storage/v1/object/public/product-images/" + productId + "/") &&
-        new RegExp("^/storage/v1/object/public/product-images/" + productId + "/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f-]{3}-[0-9a-f-]{12}\\\\.(?:jpg|png|webp)$", "i").test(url.pathname) &&
+        folder === productId &&
+        /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(?:jpg|png|webp)$/i.test(objectName) &&
+        url.pathname.startsWith("/storage/v1/object/public/product-images/") &&
         !url.search && !url.hash;
     });
     if (!valid) return NextResponse.json({ error: "শুধু এই পণ্যের AGRIVA Storage ছবিই ব্যবহার করা যাবে।" }, { status: 400 });
