@@ -24,7 +24,7 @@ export default async function PlantMarketCartPage() {
           </section>
         ) : (
           <>
-            <p className="mt-2 text-sm leading-6 text-slate-600">এখানে শুধু গাছ, চারা ও বাগানের পণ্যের কার্ট দেখানো হয়। সাধারণ কৃষিপণ্যের জন্য <Link href="/cart" className="font-bold text-[#315d43] underline">Marketplace Cart</Link> ব্যবহার করুন। দুই কার্ট ও অর্ডার আলাদা।</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600">এখানে শুধু গাছ, চারা ও বাগানের পণ্যের কার্ট দেখানো হয়। সাধারণ কৃষিপণ্যের জন্য <Link href="/cart" className="font-bold text-[#315d43] underline">Marketplace Cart</Link> ব্যবহার করুন। দুই কার্টের পণ্য ও অর্ডার আলাদা থাকে।</p>
             <div className="mt-6"><PlantMarketCartClient /></div>
           </>
         )}
