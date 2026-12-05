@@ -494,7 +494,18 @@ jobs:
             exit 1
           fi
           echo "Using $DB_ENGINE for Supabase PostgreSQL container $DB_CONTAINER"
-          db_exec() { "$DB_ENGINE" exec "$DB_CONTAINER" "$@"; }
+          db_exec() {
+            local interactive=""
+            if [ "${1:-}" = "-i" ]; then
+              interactive="-i"
+              shift
+            fi
+            if [ -n "$interactive" ]; then
+              "$DB_ENGINE" exec "$interactive" "$DB_CONTAINER" "$@"
+            else
+              "$DB_ENGINE" exec "$DB_CONTAINER" "$@"
+            fi
+          }
 
           db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-plant-market-seller-review-fixture.sql
           db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030100000_module_access_foundation.sql
