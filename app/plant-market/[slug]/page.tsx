@@ -214,7 +214,7 @@ export default async function PlantMarketProductPage({params}:Props){
           {reviewFormOrderItemId ? (
             <PlantMarketVerifiedReviewForm orderItemId={reviewFormOrderItemId} />
           ) : hasReviewedPurchase ? (
-            <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">আপনার eligible purchase-এর জন্য review জমা দেওয়া হয়েছে। ধন্যবাদ!</p>
+            <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">আপনার যোগ্য কেনাকাটা-এর জন্য review জমা দেওয়া হয়েছে। ধন্যবাদ!</p>
           ) : (
             <p className="mt-5 text-xs leading-6 text-slate-500">শুধু এই পণ্যটি কিনে ডেলিভারি পাওয়া বা অর্ডার সম্পন্ন হওয়া ক্রেতারাই যাচাইকৃত মতামত দিতে পারবেন।</p>
           )}
@@ -240,7 +240,7 @@ export default async function PlantMarketProductPage({params}:Props){
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">নিজের বাগান</p>
-              <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের Garden-এ রাখুন</h2>
+              <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের বাগানে রাখুন</h2>
               <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ নিজের বাগান-এ পরিকল্পনা করে রাখতে পারবেন।</p>
             </div>
             <Link href="/garden" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#315d43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#244b35]">নিজের বাগান খুলুন →</Link>
