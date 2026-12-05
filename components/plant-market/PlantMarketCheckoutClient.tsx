@@ -137,7 +137,7 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
           <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold text-[#173629] sm:text-2xl"><MapPin size={21} className="text-[#527451]"/>ডেলিভারির ঠিকানা</h2>
           <p className="mt-2 text-xs leading-5 text-[#68786d]">যে ঠিকানায় পণ্য গ্রহণ করবেন, সেই তথ্যগুলো পূরণ করুন। * চিহ্নিত ঘরগুলো আবশ্যক।</p>
         </div>
-        <form onSubmit={submit} className="space-y-4">
+        <form id="plant-market-checkout-form" onSubmit={submit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             {requiredFields.map(([key, label]) => (
               <label key={key} className={"block text-sm font-semibold text-[#315d43] " + (key === "villageRoadHouse" ? "sm:col-span-2" : "")}>
@@ -205,6 +205,15 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
         <p className="mt-3 text-xs leading-5 text-[#718071]">ডেলিভারি চার্জ ও চূড়ান্ত মূল্য অর্ডার নিশ্চিতকরণ-এর সার্ভার যাচাই করে নির্ধারণ করবে।</p>
         <p className="mt-4 rounded-xl bg-[#f1f4ed] px-3 py-2.5 text-xs font-semibold text-[#526a51]">পণ্য হাতে পেয়ে মূল্য পরিশোধ · গাছের বাজারের আলাদা অর্ডার</p>
       </aside>
+      {codEnabled && validItems && (
+        <div className="plant-market-mobile-action md:hidden" aria-label="অর্ডার নিশ্চিত করুন">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold text-[#68776a]">পণ্যের মোট</span>
+            <strong className="block truncate text-base text-[#0b6b4f]">৳{subtotal.toLocaleString("bn-BD")}</strong>
+          </div>
+          <button type="submit" form="plant-market-checkout-form" disabled={busy} className="plant-market-mobile-action__primary disabled:opacity-50">{busy ? "অর্ডার হচ্ছে…" : "অর্ডার নিশ্চিত করুন"}</button>
+        </div>
+      )}
     </div>
   );
 }
