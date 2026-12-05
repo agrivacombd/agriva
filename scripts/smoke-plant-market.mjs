@@ -99,8 +99,13 @@ assert.ok(plantCartButton.includes("response.status === 401"), "guests must be o
 const sellerProfile = read("app/plant-seller/[sellerId]/page.tsx");
 assert.match(sellerProfile, /\.eq\("seller_id", sellerId\)/, "public seller profile must be scoped to the requested seller");
 assert.match(sellerProfile, /\.eq\("status", "active"\)/, "public seller profile must expose active products only");
-assert.match(sellerProfile, /select\("verification_status"\)/, "seller verification must use the existing Gardener verification field");
-assert.match(sellerProfile, /gardenerProfile\?\.verification_status === "verified"/, "only an explicit verified status may display a verified badge");
+assert.match(sellerProfile, /rpc\("get_public_plant_seller_verified", \{ p_seller_id: sellerId \}\)/, "public profile must use the privacy-safe verification RPC");
+assert.match(sellerProfile, /const sellerVerified = gardenerProfile === true/, "only a true RPC result may display a verified badge");
+const publicSellerMigration = read("supabase/migrations/20261205150000_public_plant_seller_profile.sql");
+assert.match(publicSellerMigration, /RETURNS boolean[\\s\\S]*?SECURITY DEFINER/, "public seller verification RPC must return only a boolean");
+assert.match(publicSellerMigration, /p\\.status = 'active'/, "public seller verification RPC must require an active public listing");
+assert.match(publicSellerMigration, /GRANT EXECUTE ON FUNCTION public\\.get_public_plant_seller_verified\\(uuid\\)[\\s\\S]*?TO anon, authenticated/, "public and authenticated users may call only the safe verification RPC");
+assert.match(publicSellerMigration, /REVOKE ALL ON FUNCTION public\\.get_public_plant_seller_verified\\(uuid\\)[\\s\\S]*?FROM PUBLIC, anon, authenticated/, "RPC permissions must be explicitly reset before granting access");
 assert.match(sellerProfile, /isUuid\(sellerId\)/, "public seller profile route must validate UUID path input");
 assert.doesNotMatch(sellerProfile, /select\([^\n]*(phone|email|evidence_paths|experience_note)/i, "public seller profile must not query private contact or verification evidence");
 assert.match(sellerProfile, /ব্যক্তিগত ফোন নম্বর, ইমেইল, বাড়ির ঠিকানা বা verification evidence প্রকাশ করা হয় না/, "public profile must disclose its privacy boundary");
