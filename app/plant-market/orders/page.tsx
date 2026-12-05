@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
 import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 
-export const metadata = { title: "My Plant Market Orders | AGRIVA", robots: { index: false, follow: false } };
+export const metadata = { title: "আমার Plant Market অর্ডার | AGRIVA", robots: { index: false, follow: false } };
 
 export default async function PlantMarketOrdersPage() {
   const supabase = await createSupabaseServerClient();
@@ -28,11 +28,11 @@ export default async function PlantMarketOrdersPage() {
   };
 
   return (
-    <main className="plant-market-theme min-h-screen bg-[#f6f8f5] px-4 pb-28 py-8 text-[#173629] sm:px-6 sm:py-10">
+    <main className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 pt-0 text-[#173629]">
       <PlantMarketHeader />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto mt-8 max-w-4xl px-4 sm:px-6">
         <Link href="/plant-market" className="font-semibold text-[#0b6b4f] underline underline-offset-4">← Plant Market</Link>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#173629] sm:text-4xl">আমার Plant Market Orders</h1>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#173629] sm:text-4xl">আমার অর্ডার</h1>
         <p className="mt-2 text-sm text-slate-600">Plant Market-এর অর্ডার ইতিহাস Marketplace থেকে আলাদা।</p>
         {error ? (
           <p role="alert" className="mt-6 rounded-xl bg-amber-50 p-5">অর্ডার লোড করা যায়নি। পরে আবার চেষ্টা করুন।</p>
