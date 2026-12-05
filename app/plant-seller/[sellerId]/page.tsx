@@ -7,11 +7,14 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 
 type Props = { params: Promise<{ sellerId: string }> };
 
-export const metadata: Metadata = {
-  title: "Plant Seller Profile | AGRIVA Plant Market",
-  description: "AGRIVA Plant Market-এর বিক্রেতার প্রকাশিত গাছ ও বাগান পণ্য দেখুন।",
-  alternates: { canonical: "/plant-market" },
-};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { sellerId } = await params;
+  return {
+    title: "Plant Seller Profile | AGRIVA Plant Market",
+    description: "AGRIVA Plant Market-এর বিক্রেতার প্রকাশিত গাছ ও বাগান পণ্য দেখুন।",
+    alternates: { canonical: `/plant-seller/${encodeURIComponent(sellerId)}` },
+  };
+}
 
 const isUuid = (value: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
@@ -39,15 +42,12 @@ export default async function PlantSellerPublicProfilePage({ params }: Props) {
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(60),
-    supabase.from("gardener_profiles")
-      .select("verification_status")
-      .eq("user_id", sellerId)
-      .maybeSingle(),
+    supabase.rpc("get_public_plant_seller_verified", { p_seller_id: sellerId }),
   ]);
 
   if (productsError || !products?.length) notFound();
 
-  const sellerVerified = gardenerProfile?.verification_status === "verified";
+  const sellerVerified = gardenerProfile === true;
   const publicProducts = products as PublicProduct[];
 
   return (
