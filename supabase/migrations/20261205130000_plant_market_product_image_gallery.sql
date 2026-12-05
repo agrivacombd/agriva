@@ -3,12 +3,7 @@
 alter table public.plant_market_products
   add column if not exists image_urls text[] not null default '{}'::text[];
 
-update public.plant_market_products
-set image_urls = array[image_url]
-where image_url is not null
-  and btrim(image_url) <> ''
-  and coalesce(cardinality(image_urls), 0) = 0;
-
+-- Existing single-image rows continue to use image_url as the primary-image fallback.
 do $$
 begin
   if not exists (
