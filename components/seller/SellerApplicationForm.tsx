@@ -8,6 +8,7 @@ type Application = {
   module: string;
   status: "pending" | "under_review" | "approved" | "rejected" | string;
   review_note?: string | null;
+  can_create?: boolean;
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -55,7 +56,7 @@ export default function SellerApplicationForm({ market }: Props) {
     return () => { cancelled = true; };
   }, [moduleKey]);
 
-  const approved = application?.status === "approved";
+  const approved = application?.status === "approved" && application.can_create === true;
 
   return (
     <section className="rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm">
@@ -89,14 +90,14 @@ export default function SellerApplicationForm({ market }: Props) {
               {STATUS_LABELS[application.status] || "আবেদনের অবস্থা হালনাগাদ হচ্ছে"}
             </p>
             {application.review_note && <p className="mt-2 text-sm leading-6 text-slate-600">Admin-এর নোট: {application.review_note}</p>}
-            <p className="mt-1 text-sm text-slate-600">অনুমোদন না হওয়া পর্যন্ত এই মার্কেটে পণ্য যোগ করা যাবে না।</p>
+            <p className="mt-1 text-sm text-slate-600">{application.status === "approved" ? "আপনার Seller আবেদন অনুমোদিত, তবে এই মার্কেটে Product Add permission বর্তমানে সক্রিয় নয়। Admin-এর সঙ্গে যোগাযোগ করুন।" : "অনুমোদন না হওয়া পর্যন্ত এই মার্কেটে পণ্য যোগ করা যাবে না।"}</p>
           </>
         ) : (
           <p className="text-sm text-slate-600">এখনো কোনো আবেদন জমা দেওয়া হয়নি।</p>
         )}
       </div>
 
-      {!approved && (
+      {!approved && application?.status !== "approved" && (
         <Link
           href={`/account/verification?module=${moduleKey}`}
           className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-900 px-5 py-3 text-sm font-extrabold text-emerald-900 hover:bg-emerald-50"
