@@ -130,7 +130,7 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-7">
+    <div className="plant-market-checkout-panel grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-7">
       <section className="rounded-[1.6rem] border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
         <div className="mb-6">
           <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">Delivery details</p>
