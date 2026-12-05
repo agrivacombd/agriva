@@ -23,7 +23,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
     if(alias?.product_id){const result=await supabase.from("plant_market_products").select("name,slug,description,image_url,seo_title,seo_description").eq("id",alias.product_id).eq("status","active").maybeSingle();data=result.data;}
   }
   if(!data)return {title:"পণ্য পাওয়া যায়নি | AGRIVA",robots:{index:false,follow:false}};
-  const title=(data.seo_title||`${data.name} | AGRIVA গাছের বাজার`).slice(0,70),description=(data.seo_description||productDescriptionToText(sanitizeProductDescription(data.description||""))||`${data.name} — AGRIVA Plant Market-এ গাছ ও বাগান সামগ্রী।`).slice(0,160);
+  const title=(data.seo_title||`${data.name} | AGRIVA গাছের বাজার`).slice(0,70),description=(data.seo_description||productDescriptionToText(sanitizeProductDescription(data.description||""))||`${data.name} — AGRIVA গাছের বাজার-এ গাছ ও বাগান সামগ্রী।`).slice(0,160);
   const canonicalSlug=canonicalPlantProductSlug(data.slug||lookupSlug);
   return {title,description,alternates:{canonical:`/plant-market/${encodeURIComponent(canonicalSlug)}`},openGraph:{type:"website",locale:"bn_BD",title,description,url:`/plant-market/${encodeURIComponent(canonicalSlug)}`,images:data.image_url?[{url:data.image_url,alt:data.name}]:[]},twitter:{card:data.image_url?"summary_large_image":"summary",title,description,images:data.image_url?[data.image_url]:[]}};
 }
@@ -130,7 +130,7 @@ export default async function PlantMarketProductPage({params}:Props){
   const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://agriva.com.bd").replace(/\/$/,"");
   const productUrl=`${base}/plant-market/${encodeURIComponent(canonicalSlug)}`;
   const schema={"@context":"https://schema.org","@type":"Product",name:product.name,url:productUrl,description:plainDescription||undefined,category:product.category,image:galleryImages.length?galleryImages:undefined,brand:product.brand?{"@type":"Brand",name:product.brand}:undefined,countryOfOrigin:product.origin||undefined,keywords:[product.focus_keyword,...(Array.isArray(product.seo_keywords)?product.seo_keywords:[])].filter(Boolean).join(", ")||undefined,additionalProperty:Array.isArray(product.highlights)?product.highlights.slice(0,5).map((value:string)=>({"@type":"PropertyValue",name:"Plant feature",value})):undefined,offers:{"@type":"Offer",priceCurrency:"BDT",price:product.price,availability:Number(product.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:productUrl}};
-  const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"হোম",item:base},{"@type":"ListItem",position:2,name:"Plant Market",item:`${base}/plant-market`},{"@type":"ListItem",position:3,name:product.name,item:productUrl}]};
+  const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"হোম",item:base},{"@type":"ListItem",position:2,name:"গাছের বাজার",item:`${base}/plant-market`},{"@type":"ListItem",position:3,name:product.name,item:productUrl}]};
   const unitLabels:Record<string,string>={piece:"পিস",pcs:"পিস",kg:"কেজি",g:"গ্রাম",pack:"প্যাকেট",bag:"বস্তা",liter:"লিটার"};
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
@@ -142,13 +142,13 @@ export default async function PlantMarketProductPage({params}:Props){
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
       <div className="mx-auto mt-5 max-w-7xl px-3 sm:mt-8 sm:px-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#527451] sm:text-sm">
-          <Link href="/">AGRIVA</Link><span className="text-slate-400">/</span><Link href="/plant-market">Plant Market</Link><span className="text-slate-400">/</span><span className="text-slate-500">{product.name}</span>
+          <Link href="/">AGRIVA</Link><span className="text-slate-400">/</span><Link href="/plant-market">গাছের বাজার</Link><span className="text-slate-400">/</span><span className="text-slate-500">{product.name}</span>
         </nav>
 
         <article className="mt-4 overflow-hidden rounded-[1.75rem] border border-[#e1e9e2] bg-[#fffefa] shadow-[0_12px_40px_rgba(23,54,41,.06)]">
           <div className="grid lg:grid-cols-[1.05fr_.95fr]">
             <div className="relative flex min-h-[320px] items-center justify-center bg-[#f0f2e9] p-4 sm:min-h-[520px] sm:p-8">
-              <div className="absolute left-4 top-4 rounded-full border border-[#e1e9e2] bg-[#fffefa] px-3 py-1.5 text-xs font-bold text-[#315d43] shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />Plant Market</div>
+              <div className="absolute left-4 top-4 rounded-full border border-[#e1e9e2] bg-[#fffefa] px-3 py-1.5 text-xs font-bold text-[#315d43] shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />গাছের বাজার</div>
               {galleryImages.length ? <div className="w-full max-w-2xl"><ProductImageGallery images={galleryImages} productName={product.name} imageAlt={product.image_alt||product.name}/></div> : <Sprout size={88} strokeWidth={1.3} aria-hidden="true" className="text-emerald-600" />}
             </div>
             <div className="p-5 sm:p-8 lg:p-10">
@@ -170,7 +170,7 @@ export default async function PlantMarketProductPage({params}:Props){
               <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <h2 className="font-extrabold text-emerald-950">কেনার আগে নিশ্চিন্ত থাকুন</h2>
                 <div className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-                  <p className="flex items-center gap-2"><ShoppingCart size={16} aria-hidden="true" />Checkout-এ অর্ডার ও মোট মূল্য যাচাই</p>
+                  <p className="flex items-center gap-2"><ShoppingCart size={16} aria-hidden="true" />অর্ডার নিশ্চিতকরণ-এ অর্ডার ও মোট মূল্য যাচাই</p>
                   <p className="flex items-center gap-2"><Package size={16} aria-hidden="true" />অর্ডারের আগে স্টক পুনরায় যাচাই</p>
                   {product.delivery_area&&<p className="flex items-center gap-2 sm:col-span-2"><Truck size={16} aria-hidden="true" />ডেলিভারি: {product.delivery_area}</p>}
                 </div>
@@ -178,7 +178,7 @@ export default async function PlantMarketProductPage({params}:Props){
               <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4" aria-label="বিক্রেতা যাচাইয়ের অবস্থা"><div className="flex items-start gap-3"><ShieldCheck size={20} className={sellerVerified ? "mt-0.5 shrink-0 text-emerald-700" : "mt-0.5 shrink-0 text-amber-600"} aria-hidden="true"/><div><p className="text-sm font-extrabold text-emerald-950">{sellerVerified ? "AGRIVA-তে যাচাইকৃত বিক্রেতা" : "বিক্রেতার যাচাইকরণ নিশ্চিত নয়"}</p><p className="mt-1 text-xs leading-5 text-slate-600">{sellerVerified ? "বিক্রেতার পরিচয় AGRIVA verification status অনুযায়ী যাচাইকৃত। পণ্যের বিবরণ ও ডেলিভারির তথ্য অর্ডারের আগে মিলিয়ে নিন।" : "এই পণ্যের বিক্রেতার verified status পাওয়া যায়নি। অর্ডার দেওয়ার আগে পণ্যের বিবরণ ও ডেলিভারি তথ্য ভালোভাবে যাচাই করুন।"}</p><Link href={`/plant-seller/${product.seller_id}`} className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-emerald-900 underline underline-offset-4">বিক্রেতার সব পণ্য ও প্রোফাইল দেখুন</Link></div></div></div>
               <div id="buy-plant" className="mt-5 scroll-mt-28"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} price={Number(product.price)} unit={displayUnit} disabled={Number(product.stock)<1}/></div>
               <div className="mt-3"><PlantProductShare name={product.name}/></div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">এখনই কিনুন নির্বাচন করলে Checkout-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশে সেগুলোও দেখা যাবে।</p>
+              <p className="mt-3 text-xs leading-5 text-slate-500">এখনই কিনুন নির্বাচন করলে অর্ডার নিশ্চিতকরণ-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশে সেগুলোও দেখা যাবে।</p>
             </div>
           </div>
         </article>
@@ -243,7 +243,7 @@ export default async function PlantMarketProductPage({params}:Props){
               <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের Garden-এ রাখুন</h2>
               <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ নিজের বাগান-এ পরিকল্পনা করে রাখতে পারবেন।</p>
             </div>
-            <Link href="/garden" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#315d43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#244b35]">Personal Garden খুলুন →</Link>
+            <Link href="/garden" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#315d43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#244b35]">নিজের বাগান খুলুন →</Link>
           </div>
         </section>
 
