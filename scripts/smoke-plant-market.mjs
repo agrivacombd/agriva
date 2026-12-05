@@ -101,7 +101,7 @@ assert.match(sellerProfile, /\.eq\("seller_id", sellerId\)/, "public seller prof
 assert.match(sellerProfile, /\.eq\("status", "active"\)/, "public seller profile must expose active products only");
 assert.match(sellerProfile, /rpc\("get_public_plant_seller_verified", \{ p_seller_id: sellerId \}\)/, "public profile must use the privacy-safe verification RPC");
 assert.match(sellerProfile, /const sellerVerified = gardenerProfile === true/, "only a true RPC result may display a verified badge");
-const publicSellerMigration = read("supabase/migrations/20261205150000_public_plant_seller_profile.sql");
+const publicSellerMigration = read("supabase/migrations/20261205145003_public_plant_seller_profile.sql");
 assert.match(publicSellerMigration, /RETURNS boolean[\s\S]*?SECURITY DEFINER/, "public seller verification RPC must return only a boolean");
 assert.match(publicSellerMigration, /p\.status = 'active'/, "public seller verification RPC must require an active public listing");
 assert.match(publicSellerMigration, /GRANT EXECUTE ON FUNCTION public\.get_public_plant_seller_verified\(uuid\)[\s\S]*?TO anon, authenticated/, "public and authenticated users may call only the safe verification RPC");
@@ -112,7 +112,7 @@ assert.match(sellerProfile, /ব্যক্তিগত ফোন নম্ব�
 assert.match(plantDetail, /href=\{\`\/plant-seller\/\$\{product\.seller_id\}\`\}/, "Plant Market product details must link to the matching seller profile");
 
 
-const reviewMigration = read("supabase/migrations/20261205160000_plant_market_verified_buyer_reviews.sql");
+const reviewMigration = read("supabase/migrations/20261205145008_plant_market_verified_buyer_reviews.sql");
 const reviewApi = read("app/api/plant-market/reviews/route.ts");
 const reviewForm = read("components/plant-market/PlantMarketVerifiedReviewForm.tsx");
 assert.match(reviewMigration, /order_item_id uuid NOT NULL UNIQUE/, "each purchased order item may be reviewed only once");
@@ -131,7 +131,7 @@ assert.match(plantDetail, /rpc\("get_public_plant_seller_verified", \{ p_seller_
 assert.doesNotMatch(plantDetail, /from\("gardener_profiles"\)/, "public product pages must not read private Gardener profile rows");
 
 
-const sellerPublicMigration = read("supabase/migrations/20261205170000_plant_market_seller_public_profiles.sql");
+const sellerPublicMigration = read("supabase/migrations/20261205145013_plant_market_seller_public_profiles.sql");
 const sellerCentre = read("app/plant-seller/products/page.tsx");
 assert.match(sellerPublicMigration, /CREATE TABLE IF NOT EXISTS public\.plant_market_seller_public_profiles/, "seller-entered public identity must use its own table");
 assert.match(sellerPublicMigration, /GRANT SELECT \(seller_id, display_name, bio, updated_at\)[\s\S]*?TO anon, authenticated/, "public readers may access only seller public identity columns");
@@ -147,7 +147,7 @@ assert.match(sellerProfile, /publicProfile\?\.display_name/, "public seller page
 assert.match(sellerProfile, /publicProfile\?\.bio/, "public seller page must display the seller-entered bio");
 
 
-const reviewModerationMigration = read("supabase/migrations/20261205180000_plant_market_review_moderation.sql");
+const reviewModerationMigration = read("supabase/migrations/20261205145017_plant_market_review_moderation.sql");
 const reviewReportApi = read("app/api/plant-market/reviews/report/route.ts");
 const reviewAdminApi = read("app/api/admin/plant-market-reviews/route.ts");
 const reviewReportUi = read("components/plant-market/PlantMarketReviewReportButton.tsx");
