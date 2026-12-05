@@ -120,3 +120,15 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 - This runbook update is documentation-only and will create a new PR head, so all required CI and the exact-head Preview gate must be rechecked afterward.
 - No production migration, production deployment or merge has been performed. PR remains Draft and requires explicit approval for production release.
 
+
+
+## Readiness recheck addendum (2026-12-05)
+
+- Rechecked staging admin authorization functions directly. Both `admin_moderate_plant_market_product_review` and `admin_resolve_plant_market_product_review_report` are owned by `postgres`, use SECURITY DEFINER with fixed `search_path = pg_catalog, public, auth, pg_temp`, and explicitly reject a null `auth.uid()` or callers for whom `public.is_admin()` is not true. Their EXECUTE ACL grants authenticated and service_role; no PUBLIC/anon EXECUTE grant is present.
+- Traced `public.is_admin()` to `private.is_admin()`. The private helper is SECURITY DEFINER with fixed `search_path = pg_catalog, public, pg_temp` and checks `public.profiles.id = auth.uid()` plus `profiles.role = 'admin'`. The authenticated role has no EXECUTE grant on the private helper; the public wrapper is the callable entry point.
+- Verified authenticated and anon roles do not have UPDATE privilege on either `profiles.id` or `profiles.role`. The profile self-update RLS policy is constrained to the caller's own id. This supports the intended role-based admin gate and blocks direct role self-promotion through the checked column grants/policy.
+- This is a positive static authorization review, not a full runtime negative/positive test with separate non-admin and admin JWTs. Retain a staging authenticated non-admin denial test and a legitimate admin success test in the final release rehearsal.
+- Latest Supabase security advisor still reports broad project-level SECURITY DEFINER exposure and other unrelated lints. The two reviewed moderation RPCs are not executable by anon and contain explicit admin checks; do not mass-change unrelated functions as part of this release. Review the full advisor findings separately.
+- Public Preview browser QA was retried and remains blocked: Browser Use returned `insufficient_credits`. No page-level smoke result is claimed. CI desktop/mobile browser QA remains green on the previously verified exact SHA, but does not replace public Preview QA.
+- No database writes, DDL, grants, production changes, merge or deployment were performed during this recheck.
+- Because this addendum changes the PR head, re-run required CI and obtain a READY Preview for the new exact head before considering the readiness gates complete.
