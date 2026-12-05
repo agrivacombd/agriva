@@ -22,6 +22,8 @@ export default async function PlantMarketOrdersPage() {
     { key: "completed", label: "সম্পন্ন" },
   ];
 
+  const paymentLabels: Record<string, string> = { pending: "অপেক্ষমাণ", paid: "পরিশোধিত", failed: "ব্যর্থ", refunded: "ফেরত দেওয়া হয়েছে", cancelled: "বাতিল" };
+
   const labels: Record<string, string> = {
     processing: "প্রসেসিং", shipped: "পাঠানো হয়েছে", delivered: "ডেলিভারি হয়েছে",
     completed: "সম্পন্ন", cancelled: "বাতিল",
@@ -39,10 +41,10 @@ export default async function PlantMarketOrdersPage() {
         ) : orders?.length ? (
           <div className="mt-6 space-y-4">
             {orders.map(order => (
-              <article key={order.id} className="rounded-2xl border border-[#e7e2d5] bg-[#fffefa] p-5">
+              <article key={order.id} className="rounded-[1.4rem] border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-6">
                 <div className="flex flex-wrap justify-between gap-3">
                   <div>
-                    <p className="font-extrabold">Plant Order #{order.id.slice(0, 8)}</p>
+                    <p className="font-bold text-[#173629]">অর্ডার #{order.id.slice(0, 8)}</p>
                     <p className="mt-1 text-xs text-slate-500">{new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
                   </div>
                   <span className={"rounded-full px-3 py-1 text-xs font-bold " + (order.status === "cancelled" ? "bg-red-50 text-red-700" : "bg-[#edf1e6] text-[#315d43]")}>{labels[order.status] || order.status}</span>
@@ -66,14 +68,14 @@ export default async function PlantMarketOrdersPage() {
                 {(order.plant_market_order_items || []).map((item, index) => (
                   <p key={index} className="mt-3 text-sm">{item.product_name} × {item.quantity} · ৳{Number(item.line_total).toLocaleString("bn-BD")}</p>
                 ))}
-                <p className="mt-3 border-t border-[#e7e2d5] pt-3 font-black">৳{Number(order.total_amount).toLocaleString("bn-BD")} · COD · {order.payment_status}</p><p className="mt-2 text-xs leading-5 text-slate-500">অগ্রগতির ধাপ অর্ডারের বর্তমান status থেকে দেখানো হচ্ছে; কুরিয়ার live tracking নয়।</p>
+                <p className="mt-3 border-t border-[#e7e2d5] pt-3 font-black">৳{Number(order.total_amount).toLocaleString("bn-BD")} · ক্যাশ অন ডেলিভারি · {paymentLabels[order.payment_status] || order.payment_status}</p><p className="mt-2 text-xs leading-5 text-slate-500">অগ্রগতির ধাপ অর্ডারের বর্তমান status থেকে দেখানো হচ্ছে; কুরিয়ার live tracking নয়।</p>
               </article>
             ))}
           </div>
         ) : (
           <section className="mt-6 rounded-2xl border border-dashed border-[#d9e2d5] bg-[#fffefa] p-8 text-center">
             <p className="font-bold">এখনো কোনো Plant Market অর্ডার নেই।</p>
-            <Link href="/plant-market" className="mt-3 inline-flex font-bold text-[#315d43] underline">Plant Market দেখুন</Link>
+            <Link href="/plant-market" className="mt-3 inline-flex font-bold text-[#0b6b4f] underline underline-offset-4">Plant Market দেখুন</Link>
           </section>
         )}
       </div>
