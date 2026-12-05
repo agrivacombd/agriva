@@ -34,10 +34,10 @@ export default async function PlantMarketProductPage({params}:Props){
     if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
   }
   if(!product)notFound();
-  const { data: sellerProfile } = product.seller_id
-    ? await supabase.from("gardener_profiles").select("verification_status").eq("user_id", product.seller_id).maybeSingle()
-    : { data: null };
-  const sellerVerified = sellerProfile?.verification_status === "verified";
+  const { data: sellerVerification } = product.seller_id
+    ? await supabase.rpc("get_public_plant_seller_verified", { p_seller_id: product.seller_id })
+    : { data: false };
+  const sellerVerified = sellerVerification === true;
   const [{ data: productReviews }, { data: { user: viewer } }] = await Promise.all([
     supabase.from("plant_market_product_reviews")
       .select("id,rating,review,created_at")
