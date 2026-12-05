@@ -133,3 +133,59 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 - Public Preview browser QA was retried and remains blocked: Browser Use returned `insufficient_credits`. No page-level smoke result is claimed. CI desktop/mobile browser QA remains green on the previously verified exact SHA, but does not replace public Preview QA.
 - No database writes, DDL, grants, production changes, merge or deployment were performed during this recheck.
 - Because this addendum changes the PR head, re-run required CI and obtain a READY Preview for the new exact head before considering the readiness gates complete.
+
+
+## Final readiness recheck (2026-12-06)
+
+This section supersedes the older "Current validation status" and "Readiness recheck addendum" snapshots above for the exact source SHA recorded below. Earlier entries are retained as historical evidence.
+
+### Exact source and Preview
+
+- PR #564 remains **Draft, open, and unmerged**.
+- Branch: `feat/marketplace-plant-market-mobile-ux`.
+- Rechecked source SHA: `5b6831bab5da0c1c163f7317b7466f9d70a6f117` (`ui: improve Plant Market hero text width and spacing`).
+- Vercel Preview deployment `dpl_2TLmQEZEkAzW3aA3ifvpvNNDuC8T` is **READY** for that exact SHA. Preview URL: https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app
+- Plant Market Home: https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app/plant-market
+
+### Exact-head automated validation
+
+All of the following pull-request workflow runs for the source SHA above completed successfully:
+
+- AGRIVA CI: run 47568981705 — PASS. Its quality, isolated local Supabase Auth/PostgREST integration, and authenticated Plant Market seller verification E2E jobs all completed successfully.
+- Plant Market Release Gate: run 47568981702 — PASS.
+- Plant Market review moderation PostgreSQL integration: run 47568981619 — PASS.
+- Plant Market Preview Browser Smoke: run 47568981770 — PASS. The workflow checks `/marketplace` and `/plant-market` at mobile 390x844 and desktop 1440x1000, including HTTP status, title/body visibility, horizontal overflow and browser page errors; it captures screenshots.
+- Push-triggered Plant Market Preview Browser Smoke: run 47568978256 — PASS.
+
+### Staging authorization evidence and limitation
+
+- The user ran `npm.cmd run test:plant-market-staging-jwt` locally against the staging project. Final output reported `status: passed`, non-admin moderation denied, non-admin report resolution denied, admin hide/restore allowed, admin report resolution allowed, and cleanup of two temporary auth users plus eight temporary database rows.
+- GitHub Staging JWT workflow run 47568978263 is marked successful as a workflow, but its actual JWT rehearsal step was **skipped** because the three `STAGING_SUPABASE_*` Actions secrets were not configured. Do not describe that workflow as an executed JWT test. The successful local rehearsal is the runtime JWT evidence.
+- No staging secrets were added to GitHub Actions.
+
+### ESLint maintenance
+
+- ESLint 10 remains intentionally deferred. The installed plugin stack's declared peer ranges do not consistently include ESLint 10. Do not force-install ESLint 10 or bypass peer checks in this release.
+- Keep the current working ESLint 9 setup for this PR. Track a separate reviewed ESLint 10/plugin-stack compatibility upgrade with clean lockfile install, lint, TypeScript, regression, production build and CI acceptance criteria.
+
+### Final release-readiness checklist
+
+Engineering validation for the exact PR head is green, but this does **not** authorize or complete a Production release.
+
+- [x] Exact-head Vercel Preview is READY.
+- [x] Exact-head desktop/mobile Preview Browser Smoke workflow passed.
+- [x] Exact-head AGRIVA CI passed, including production build, local Supabase integration and seller verification E2E.
+- [x] Exact-head Plant Market Release Gate passed.
+- [x] Exact-head review moderation PostgreSQL integration passed.
+- [x] Staging schema/migration/RLS/RPC review completed; four PR migrations are applied to staging.
+- [x] Runtime staging JWT authorization rehearsal passed locally with separate non-admin and admin identities.
+- [x] ESLint 10 compatibility decision documented; upgrade deferred rather than forced.
+- [ ] Human product-owner review of the final Preview and approval of the release scope.
+- [ ] Production Supabase schema/migration-history reconciliation and verification of a current restorable backup/recovery point.
+- [ ] Identify release operator, rollback owner and monitoring/observation window.
+- [ ] Obtain explicit approval before any merge, Production migration or Production deployment.
+
+### Release decision
+
+**Status: engineering pre-release checks passed; Production release remains NOT AUTHORIZED / NOT EXECUTED.** The remaining unchecked items are production-specific or require product-owner approval. Do not merge PR #564, apply migrations to Production, change Production data/configuration, or deploy Production without the user's explicit approval. If any documentation-only commit is added after this snapshot, rerun the required exact-head CI and Preview gates before treating the new head as release-validated.
+
