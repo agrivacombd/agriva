@@ -92,11 +92,31 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 - Restore a database backup only under an explicitly approved incident-recovery decision because restoring can discard writes made after the recovery point.
 - Record incident time, deployment SHA, migration versions, operator, symptoms and recovery actions.
 
+## ESLint maintenance decision
+
+- Current baseline: `eslint@9.39.5`, `eslint-config-next@16.4.5`, with Next's resolved React, JSX accessibility and import plugins.
+- ESLint 9 reached upstream End of Life on 2026-08-06; ESLint 10 is the current supported major.
+- The installed `eslint-config-next@16.4.5` declares ESLint `>=9.0.0`, and `typescript-eslint@8.72.1` declares ESLint 10 compatibility. However, the resolved `eslint-plugin-react@7.37.5`, `eslint-plugin-jsx-a11y@6.10.2` and `eslint-plugin-import@2.32.0` peer ranges stop at ESLint 9.
+- Decision: do not force ESLint 10 or bypass peer dependency validation in this release branch. Keep the known-working ESLint 9 configuration temporarily, record the EOL as a maintenance risk, and schedule a separate compatibility upgrade when the Next.js plugin stack officially declares ESLint 10 support (or after a reviewed replacement stack is tested).
+- Upgrade acceptance criteria: clean lockfile install without peer overrides, zero lint warnings/errors, full TypeScript and production build, regression suite, and CI on the upgrade branch.
+
+## Database review notes (staging only)
+
+- The four Plant Market review/profile tables exist on staging with RLS enabled. Column-level grants were checked: public review reads exclude buyer/order identifiers and moderation metadata; report and moderation-audit columns are not readable by `anon`.
+- Anonymous review submission and moderation are denied by function grants. Admin moderation/report-resolution RPCs are SECURITY DEFINER and callable by authenticated users, so their internal admin authorization checks remain a release-critical verification point.
+- Supabase security advisor flags expected SECURITY DEFINER RPC exposure for the public seller-verification, buyer report/submission and admin moderation functions. These warnings are not automatically vulnerabilities; verify each function's authorization and fixed search path before production.
+- Performance advisor reports missing indexes for six foreign keys across the review/report/audit tables. Treat as a performance follow-up and review query patterns before adding indexes. Four new indexes are currently reported unused on staging; do not remove them based on low-volume staging statistics alone.
+- No production schema, grants, data or deployment was changed during this review.
+
 ## Current validation status (last checked)
 
-- Latest dependency-remediation commit: `d824854134dee3751f54f064fa884905ca5fa012`.
-- The previous commit `99ec671317d02f856e74c9127d2b8005fe430783` passed AGRIVA CI, the isolated PostgreSQL moderation integration and the Plant Market Release Gate. Its Vercel Preview reached READY and completed a successful Next.js production build; it is not the latest source after the dependency remediation.
-- The Vercel Preview build reported one critical and one high development-tooling advisory: `cross-spawn@7.0.6` and `minimatch@11.0.1`. Production dependency audit reported zero vulnerabilities. The branch now overrides these to patched `cross-spawn@7.1.2` and `minimatch@11.0.10`; verify with a fresh full dependency audit and CI before release.
-- Browser Use public-web QA could not start because the Browser Use project has insufficient credits. The repository CI's isolated Supabase Auth/PostgREST desktop/mobile browser QA and authenticated Plant Market seller verification E2E passed on the previous commit; rerun on the dependency-remediation head.
-- A Preview must be READY for the exact latest commit before marking the Preview gate complete.
-- Staging only: all four migrations applied successfully; four tables have RLS enabled and all six expected RPCs exist. No production migration, production deployment or merge has been performed.
+- Reviewed application head before this documentation-only update: `4762a7a7e92189bf15737357dc28f730aa9eefae`.
+- Latest-head checks on that application commit passed: AGRIVA CI, Plant Market Release Gate, and isolated PostgreSQL review-moderation integration. AGRIVA CI included lint, TypeScript, regression checks, production build, isolated Supabase Auth/PostgREST integration, desktop/mobile browser QA and authenticated Plant Market seller verification E2E.
+- Full dependency audit (including development tooling) reported zero critical/high/moderate/low advisories; production dependency audit reported zero vulnerabilities.
+- The four staging migrations remain applied and the four expected tables have RLS enabled; all six expected RPCs exist. The latest database review is staging-only.
+- No Vercel Preview exists for application head `4762a7a7e92189bf15737357dc28f730aa9eefae`; Vercel's daily deployment API cap previously returned a 24-hour retry window. Do not mark the latest-source Preview or Preview functional QA gate complete until a READY deployment for the exact current head exists.
+- Browser Use public-web QA could not start because the Browser Use project has insufficient credits. The repository CI's isolated desktop/mobile browser QA and authenticated seller verification E2E passed on the application head above.
+- ESLint 10 upgrade is intentionally deferred pending upstream peer-dependency compatibility; see the decision above.
+- This runbook update is documentation-only and will create a new PR head, so all required CI and the exact-head Preview gate must be rechecked afterward.
+- No production migration, production deployment or merge has been performed. PR remains Draft and requires explicit approval for production release.
+
