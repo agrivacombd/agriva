@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { CheckCircle2, MapPin, PackageCheck } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -190,6 +191,16 @@ export default function PlantMarketCheckoutClient() {
               ))}
             </div>
           </div>
+          {unavailableItems && (
+            <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
+              কার্টে স্টক শেষ বা অকার্যকর পণ্য আছে। অর্ডার করার আগে <Link href="/plant-market/cart" className="font-bold underline underline-offset-2">কার্টে ফিরে গিয়ে</Link> পণ্যটি সরান বা পরিমাণ ঠিক করুন।
+            </p>
+          )}
+          {!items.length && (
+            <p role="status" className="rounded-xl bg-[#f1f4ed] p-3 text-sm text-[#526a51]">
+              কার্টে কোনো পণ্য নেই। <Link href="/plant-market#plant-catalogue" className="font-bold underline underline-offset-2">গাছ খুঁজুন</Link>।
+            </p>
+          )}
           {codEnabled === true ? (
             <button type="submit" disabled={busy || !validItems} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
               <PackageCheck size={18}/>{busy ? "অর্ডার নিশ্চিত হচ্ছে…" : "Cash on Delivery-তে অর্ডার নিশ্চিত করুন"}
