@@ -205,7 +205,8 @@ export default function MarketplaceCore({ products, showCategories = true, avail
     }
     try { window.localStorage.setItem(wishlistStorageKey, JSON.stringify(next)); } catch { /* Local saving is optional in private browser modes. */ }
   }
-  const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);\n  const [plantFiltersOpen, setPlantFiltersOpen] = useState(false);
+  const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
+  const [plantFiltersOpen, setPlantFiltersOpen] = useState(false);
   const [addingProductId, setAddingProductId] = useState<string | null>(null);
   const addRequestInFlightRef = useRef(false);
   const [cartSummary, setCartSummary] = useState<{ lines: number; units: number }>({ lines: 0, units: 0 });
