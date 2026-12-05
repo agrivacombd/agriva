@@ -53,11 +53,11 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
       { label: "SEO title (50–60 characters)", ok: seoTitle.trim().length >= 30 && seoTitle.trim().length <= 70 },
       { label: "Meta description (120–160 characters)", ok: seoDescription.trim().length >= 100 && seoDescription.trim().length <= 200 },
       { label: "Focus keyword in description", ok: !!keyword && lower.includes(keyword) },
-      { label: "Readable headings and detailed description", ok: /<(h2|h3)\\b/i.test(description) && text.split(/\\s+/).filter(Boolean).length >= 80 },
+      { label: "Readable headings and detailed description", ok: /<(h2|h3)\b/i.test(description) && text.split(/\s+/).filter(Boolean).length >= 80 },
       { label: "AEO: direct answer, care/use instructions and buyer questions", ok: /কীভাবে|কেন|কত|পরিচর্যা|ব্যবহার|প্রশ্ন|উত্তর/i.test(text) },
       { label: "GEO: origin and delivery area", ok: !!(origin.trim() && deliveryArea.trim()) },
       { label: "Image alt text", ok: imageAlt.trim().length >= 8 },
-      { label: "Helpful product highlights for structured data", ok: highlights.split("\\n").filter(x => x.trim()).length >= 2 },
+      { label: "Helpful product highlights for structured data", ok: highlights.split("\n").filter(x => x.trim()).length >= 2 },
     ];
   }, [description, focusKeyword, seoTitle, seoDescription, imageAlt, highlights, name, origin, deliveryArea]);
 
@@ -75,7 +75,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
     body.price = Number(body.price);
     body.stock = Number(body.stock);
     body.seo_keywords = seoKeywords.split(",").map(x => x.trim()).filter(Boolean).slice(0, 12);
-    body.highlights = highlights.split("\\n").map(x => x.trim()).filter(Boolean).slice(0, 8);
+    body.highlights = highlights.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 8);
     try {
       const response = await fetch("/api/admin/plant-market-products/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const result = await response.json().catch(() => ({}));
