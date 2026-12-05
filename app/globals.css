@@ -629,7 +629,18 @@ body {
     font-size: .82rem;
   }
   .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
+    min-height: 2.65rem;
+    padding-inline: .4rem;
+    font-size: .68rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button svg {
+    width: .85rem;
+    height: .85rem;
   }
   [data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
     min-height: 19rem;
