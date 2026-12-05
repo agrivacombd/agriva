@@ -422,7 +422,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             {isPlantMarket && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold text-slate-500">দ্রুত খুঁজুন:</span>
-                {["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"].map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-[#e8f0e7] px-3 py-1.5 text-[11px] font-semibold text-[#315d43] transition hover:bg-[#dce9dc]">{term}</button>)}
+                {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : []).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-[#e8f0e7] px-3 py-1.5 text-[11px] font-semibold text-[#315d43] transition hover:bg-[#dce9dc]">{term}</button>)}
               </div>
             )}
           </div>
