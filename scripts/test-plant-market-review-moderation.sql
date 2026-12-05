@@ -128,6 +128,17 @@ BEGIN
   SELECT count(*) INTO n FROM public.plant_market_product_review_moderation_audit;
   IF n <> 0 THEN RAISE EXCEPTION 'non-admin can read moderation audit'; END IF;
   BEGIN
+    INSERT INTO public.plant_market_product_review_reports(
+      review_id,reporter_id,reason,details
+    ) VALUES (
+      '50000000-0000-4000-8000-000000000001',
+      '10000000-0000-4000-8000-000000000002','spam','direct insert'
+    );
+    RAISE EXCEPTION 'direct report insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
     INSERT INTO public.plant_market_product_review_moderation_audit(
       review_id,actor_id,action,reason
     ) VALUES (
@@ -155,7 +166,16 @@ SELECT public.admin_resolve_plant_market_product_review_report(
   WHERE review_id='50000000-0000-4000-8000-000000000001'),
  'resolved','Reviewed and actioned.'
 );
-DO $$
+DO $
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.plant_market_product_review_moderation_audit;
+  IF n <> 3 THEN RAISE EXCEPTION 'admin cannot read all audit events'; END IF;
+  SELECT count(*) INTO n FROM public.plant_market_product_review_reports WHERE status='resolved';
+  IF n <> 1 THEN RAISE EXCEPTION 'admin cannot read resolved buyer report'; END IF;
+END $;
+RESET ROLE;
+DO $
 DECLARE n integer; v_status text; v_actor uuid; v_moderated_by uuid;
 BEGIN
   SELECT count(*) INTO n FROM public.plant_market_product_review_moderation_audit;
@@ -163,16 +183,17 @@ BEGIN
   SELECT status, moderated_by INTO v_status, v_moderated_by
     FROM public.plant_market_product_reviews
     WHERE id='50000000-0000-4000-8000-000000000001';
-  IF v_status <> 'published' OR v_moderated_by <> auth.uid() THEN
+  IF v_status <> 'published' OR v_moderated_by <> '10000000-0000-4000-8000-000000000004'::uuid THEN
     RAISE EXCEPTION 'review restore status or actor was not persisted';
   END IF;
   SELECT resolved_by INTO v_actor FROM public.plant_market_product_review_reports
     WHERE review_id='50000000-0000-4000-8000-000000000001';
-  IF v_actor <> auth.uid() THEN RAISE EXCEPTION 'report resolver was not persisted'; END IF;
+  IF v_actor <> '10000000-0000-4000-8000-000000000004'::uuid THEN
+    RAISE EXCEPTION 'report resolver was not persisted';
+  END IF;
   SELECT count(*) INTO n FROM public.plant_market_product_review_reports WHERE status='resolved';
   IF n <> 1 THEN RAISE EXCEPTION 'report was not resolved'; END IF;
-END $$;
-RESET ROLE;
+END $;
 
 \echo 'Anon cannot execute buyer report RPC or read private moderation tables'
 DO $$
