@@ -199,3 +199,17 @@ Engineering validation for the exact PR head is green, but this does **not** aut
 - Vercel deployment creation for the current PR head was retried and returned HTTP 402 `api-deployments-free-per-day`, with a 24-hour retry window. The only READY Preview still points to older commit `f3065c9e14368b9200f5bda9be3945774730d728`; it is not current-head validation.
 - Supabase production account access is not connected in this session, so production schema/migration reconciliation and backup confirmation cannot be performed here. No production database or deployment changes were made.
 - Production readiness remains blocked on an accessible READY Preview for the latest exact head, genuine Buyer/Seller/Admin UI rehearsal, production schema and backup checks, release/rollback/monitoring ownership, and explicit release authorization.
+
+
+### 2026-12-06 follow-up: protected Preview smoke remediation
+
+- Latest checked source before this follow-up was `9cb560d495e78394f967b3f4ef8df4842b6062a6`. On that head, Plant Market Release Gate and review moderation PostgreSQL integration passed; AGRIVA CI was still running when inspected. Preview Browser Smoke failed because the branch alias served Vercel SSO content, not the application.
+- Confirmed Vercel project SSO protection is enabled for `all_except_custom_domains`. Kept project-wide protection enabled; no weakening of deployment security was made.
+- Created a Vercel automation-bypass secret scoped for GitHub Actions Plant Market Preview browser smoke. The value is intentionally not stored in the repository or this runbook. Add it as the GitHub repository Actions secret named `VERCEL_AUTOMATION_BYPASS_SECRET` before rerunning the smoke workflow.
+- Updated `.github/workflows/plant-market-preview-browser-smoke.yml` to send the bypass header for the readiness request, use an optional `PLANT_MARKET_PREVIEW_URL` repository variable, and fail with a clear setup message when the secret is missing.
+- Updated `scripts/preview-browser-smoke.mjs` to pass the same bypass header to Chromium for both mobile and desktop requests.
+- Vercel Preview creation was retried against exact source `9cb560d495e78394f967b3f4ef8df4842b6062a6`; Vercel again returned HTTP 402 `api-deployments-free-per-day` with `retryAfter=86400`. The existing READY deployment is stale (commit `f3065c9e14368b9200f5bda9be3945774730d728`) and cannot validate this branch head.
+- Staging Supabase project `dhqaepsbuwhbynagfxpf` is ACTIVE_HEALTHY. The staging JWT GitHub workflow completed, but the actual JWT rehearsal step was skipped because repository Actions staging credentials are not configured. Production Supabase project access remains unavailable through the connected accounts; no Production schema, migration, backup or restore-point claim is made.
+- CI and Preview checks must rerun on the resulting documentation/workflow/script head after the repository secret is added and Vercel quota permits a fresh Preview.
+- Remaining release gates: fresh exact-head Preview deployment; genuine Buyer/Seller/Admin UI rehearsal; staging JWT rehearsal through configured credentials or a documented local run; Production schema/migration-history and restorable-backup verification; named release operator/rollback owner/monitoring window; product-owner approval.
+- No merge, Production deployment, Production migration, Production data/configuration change, or production security-setting change was performed.
