@@ -1,6 +1,8 @@
 name: Plant Market Preview Browser Smoke
 
 on:
+  push:
+    branches: [feat/marketplace-plant-market-mobile-ux]
   pull_request:
     branches: [main]
   workflow_dispatch:
