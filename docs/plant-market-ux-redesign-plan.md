@@ -167,3 +167,97 @@ No schema, RLS, RPC, payment, order or production configuration changes are part
 ## 10. Review gate
 
 This document is the proposed plan. The previous initial visual pass is not considered the completed redesign. Implementation should proceed phase by phase against this plan, with functional regression checks after each phase.
+
+
+## 11. Recommended enhancements for a best-in-class experience
+
+These enhancements are proposed additions. They are not assumed to exist in the current backend and must be audited before committing to implementation.
+
+### A. Need-based plant discovery
+- Organize discovery around real customer needs: low-light spaces, beginner-friendly plants, balcony/roof gardens, flowering plants, fruit plants and gifting.
+- Use only attributes actually available and reliable in product data.
+- Where attributes are missing, do not infer them from product names or arbitrary descriptions.
+
+### B. Plant Finder (future differentiator)
+- Offer a short optional guided quiz: indoor/outdoor, light availability, care time and preferred plant type.
+- Recommend only products with matching, verified attributes.
+- Explain why each result fits; allow users to browse all products without completing the quiz.
+- Treat this as a later phase after product attributes and data quality are audited.
+
+### C. Richer product cards
+- Consistent, high-quality product imagery, readable name and price, availability, category/type and seller verification where applicable.
+- Quick add only for products that need no unresolved variant/option selection.
+- Preserve stock validation and show immediate accessible add-to-cart feedback.
+
+### D. Product care profile
+- Product details should surface verified plant size/condition, light and watering needs, indoor/outdoor suitability, care difficulty and seller information where these fields exist.
+- Clearly distinguish missing information from a negative property; never fabricate care instructions.
+- Keep delivery, return and replacement information linked to actual AGRIVA policy.
+
+### E. Delivery transparency and trust
+- Show serviceable location, delivery charge and estimate only when supported by existing operational data.
+- Explain the applicable damaged-on-arrival/return policy only if an approved policy exists.
+- Do not promise nationwide delivery, fixed delivery times or plant replacement unless verified.
+
+### F. Wishlist and comparison (future scope)
+- Audit whether saved products already exist in the account model before proposing new persistence.
+- Consider comparing a small number of plants by verified price, size, light, watering and care attributes.
+- Keep these enhancements out of the first visual redesign release if they require schema/API changes.
+
+### G. Post-purchase plant care
+- Connect purchased plants to Personal Garden where current capabilities permit.
+- Offer care reminders, guides and a growth journal as a later experience.
+- Avoid duplicating Personal Garden functionality or adding reminders without a clear opt-in and reliable care data.
+
+### H. Performance and inclusive design
+- Optimize and lazy-load product imagery; prioritize the hero image and first visible products.
+- Use responsive image sizes, avoid layout shifts and keep mobile payloads lean.
+- Support keyboard navigation, screen readers, visible focus, adequate contrast, reduced motion and readable Bangla/English typography.
+- Maintain usable behavior on low-bandwidth mobile connections.
+
+## 12. Prioritization
+
+**P0 — Must be included in first redesign**
+- Brand Kit audit and token mapping.
+- Home, category discovery, catalogue, product details and mobile navigation.
+- Search/filter/sort using supported data.
+- Clear price, stock, seller and delivery information where available.
+- Existing cart, checkout, orders and account journeys preserved.
+- Accessibility, performance and responsive QA.
+
+**P1 — Include only if existing data/components support it**
+- Need-based collections and filters.
+- Product care profile.
+- Curated collections backed by real product data.
+- Quick add with variant and stock safeguards.
+- Purchase-to-Personal-Garden handoff if already supported.
+
+**P2 — Separate product enhancements requiring discovery/design approval**
+- Plant Finder quiz and structured plant attributes.
+- Wishlist persistence.
+- Product comparison.
+- Care reminders and growth journal enhancements.
+- New delivery promise, return/replacement workflows or backend changes.
+
+## 13. Product success measures
+
+Instrument or review existing analytics where available; do not add invasive tracking by default.
+- Product-list-to-product-detail click-through.
+- Search usage and zero-result rate.
+- Filter use and product discovery completion.
+- Add-to-cart rate and checkout completion.
+- Checkout validation failures and cart abandonment.
+- Mobile page performance and layout stability.
+- Support contacts related to product mismatch, delivery expectations or plant care.
+Compare before/after only when reliable baseline data exists.
+
+## 14. Design review gate before implementation
+
+Before coding, prepare and review:
+1. Current Brand Kit inventory and token mapping.
+2. Desktop and mobile wireframes for Home, Catalogue, Product Detail, Cart and Checkout.
+3. Product-data capability matrix: available fields vs proposed UI claims.
+4. Interaction/state map for loading, empty, error, out-of-stock, variant-required and success.
+5. P0/P1/P2 scope confirmation and regression checklist.
+
+Only after this design review should implementation begin.
