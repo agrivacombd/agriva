@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Plant Market Product Management | AG
 export default async function AdminPlantMarketProductsPage() {
   const { supabase } = await requireAdminPage("catalog.create");
   const { data: sellers } = await supabase.from("gardener_profiles")
-    .select("user_id").eq("verification_status", "verified").order("created_at", { ascending: false });
+    .select("user_id").eq("verification_status", "verified");
 
   return <AdminPageLayout className="min-h-screen bg-[#f5f8f1] px-4 py-10 text-[#17351f] sm:px-6">
     <div className="mx-auto max-w-7xl">
