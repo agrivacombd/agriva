@@ -163,7 +163,7 @@ assert.match(reviewModerationMigration, /REVOKE ALL ON public\.plant_market_prod
 assert.match(reviewModerationMigration, /v_review_buyer = v_reporter/, "buyers cannot report their own review");
 assert.match(reviewModerationMigration, /o\.buyer_id = v_reporter[\s\S]*?o\.status IN \(['"]delivered['"],['"]completed['"]\)/, "only a verified buyer with a delivered or completed purchase may report a review");
 assert.match(reviewModerationMigration, /v_review_status <> 'published'/, "only currently published reviews can be reported");
-assert.match(reviewModerationMigration, /NOT public\.is_admin\(\)/, "database moderation RPCs independently verify admin identity");
+assert.equal((reviewModerationMigration.match(/public\.is_admin\(\) IS DISTINCT FROM true/g) || []).length, 2, "both admin moderation RPCs reject false and null admin checks");
 assert.match(reviewModerationMigration, /moderated_by = v_actor[\s\S]*?moderated_at = now\(\)/, "hide and restore actions retain the acting admin and timestamp");
 assert.match(reviewModerationMigration, /plant_market_product_review_moderation_audit/, "moderation and report decisions create audit events");
 assert.match(reviewReportApi, /report_plant_market_product_review/, "buyer report API uses the guarded report RPC");
