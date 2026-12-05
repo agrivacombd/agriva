@@ -94,7 +94,7 @@ export default async function PlantMarketProductPage({params}:Props){
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
+    <main data-storefront-detail="plant" className="min-h-screen bg-[#f8fafc] px-3 py-5 pb-24 text-slate-900 sm:px-6 sm:py-8 md:pb-8">
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
