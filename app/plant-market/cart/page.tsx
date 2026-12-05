@@ -4,18 +4,18 @@ import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav
 import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Plant Market Cart | AGRIVA", robots: { index: false, follow: false } };
+export const metadata = { title: "Plant Market কার্ট | AGRIVA", robots: { index: false, follow: false } };
 
 export default async function PlantMarketCartPage() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <main className="plant-market-theme min-h-screen bg-[#f6f8f5] px-4 pb-28 py-8 text-[#173629] sm:px-6 sm:py-10">
+    <main className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 pt-0 text-[#173629]">
       <PlantMarketHeader />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto mt-8 max-w-4xl px-4 sm:px-6">
         <Link href="/plant-market" className="font-semibold text-[#0b6b4f] underline underline-offset-4">← Plant Market</Link>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#173629] sm:text-4xl">আপনার Plant Market Cart</h1>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#173629] sm:text-4xl">আপনার Plant Market কার্ট</h1>
         {!user ? (
           <section className="mt-5 rounded-2xl border border-[#e7e2d5] bg-[#fffefa] p-6">
             <p className="text-sm text-slate-600">কার্ট দেখতে আগে লগইন করুন। আপনার সংরক্ষিত পণ্য অ্যাকাউন্টে থাকবে।</p>
