@@ -60,3 +60,38 @@ export async function POST(request: NextRequest) {
   }
   return NextResponse.json({ ok: true, image_url: imageUrl, image_urls: nextUrls });
 }
+
+
+export async function PATCH(request: NextRequest) {
+  const access = await requireAdminApi("catalog.edit");
+  if (!access.ok) return access.response;
+  const body = await request.json().catch(() => null);
+  const productId = typeof body?.productId === "string" ? body.productId : "";
+  const submitted: unknown[] = Array.isArray(body?.image_urls) ? body.image_urls : [];
+  const imageUrls = submitted.filter((value): value is string => typeof value === "string" && value.trim().length > 0).map(value => value.trim());
+  if (!UUID.test(productId) || imageUrls.length > 4 || imageUrls.length !== submitted.length || new Set(imageUrls).size !== imageUrls.length) {
+    return NextResponse.json({ error: "সর্বোচ্চ ৪টি বৈধ পণ্যের ছবি দিন।" }, { status: 400 });
+  }
+  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
+  try {
+    const origin = new URL(storageUrl).origin;
+    const valid = imageUrls.every(value => {
+      const url = new URL(value);
+      return url.origin === origin && url.protocol === "https:" &&
+        url.pathname.startsWith("/storage/v1/object/public/product-images/" + productId + "/") &&
+        /^\\/storage\\/v1\\/object\\/public\\/product-images\\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f-]{3}-[0-9a-f-]{12}\\.(?:jpg|png|webp)$/i.test(url.pathname) &&
+        !url.search && !url.hash;
+    });
+    if (!valid) return NextResponse.json({ error: "শুধু এই পণ্যের AGRIVA Storage ছবিই ব্যবহার করা যাবে।" }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
+  }
+  const { data: product, error: lookupError } = await access.supabase.from("plant_market_products")
+    .select("id").eq("id", productId).maybeSingle();
+  if (lookupError || !product) return NextResponse.json({ error: "Plant Market পণ্যটি পাওয়া যায়নি।" }, { status: 404 });
+  const { error } = await access.supabase.from("plant_market_products")
+    .update({ image_urls: imageUrls, image_url: imageUrls[0] || null, updated_at: new Date().toISOString() }).eq("id", productId);
+  if (error) return NextResponse.json({ error: "ছবিগুলো পণ্যে সংরক্ষণ করা যায়নি।" }, { status: 400 });
+  return NextResponse.json({ ok: true, image_urls: imageUrls });
+}
