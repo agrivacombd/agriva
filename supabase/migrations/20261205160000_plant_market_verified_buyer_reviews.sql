@@ -33,7 +33,7 @@ DROP POLICY IF EXISTS plant_market_product_reviews_authenticated_read
 CREATE POLICY plant_market_product_reviews_authenticated_read
   ON public.plant_market_product_reviews
   FOR SELECT TO authenticated
-  USING (status = 'published' OR buyer_id = (SELECT auth.uid()) OR public.is_admin());
+  USING (status = 'published' OR public.is_admin());
 
 CREATE OR REPLACE FUNCTION public.submit_plant_market_product_review(
   p_order_item_id uuid,
