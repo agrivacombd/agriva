@@ -103,7 +103,7 @@ assert.match(sellerProfile, /rpc\("get_public_plant_seller_verified", \{ p_selle
 assert.match(sellerProfile, /const sellerVerified = gardenerProfile === true/, "only a true RPC result may display a verified badge");
 const publicSellerMigration = read("supabase/migrations/20261205150000_public_plant_seller_profile.sql");
 assert.match(publicSellerMigration, /RETURNS boolean[\\s\\S]*?SECURITY DEFINER/, "public seller verification RPC must return only a boolean");
-assert.match(publicSellerMigration, /p\\.status = 'active'/, "public seller verification RPC must require an active public listing");
+assert.match(publicSellerMigration, /p\.status = 'active'/, "public seller verification RPC must require an active public listing");
 assert.match(publicSellerMigration, /GRANT EXECUTE ON FUNCTION public\\.get_public_plant_seller_verified\\(uuid\\)[\\s\\S]*?TO anon, authenticated/, "public and authenticated users may call only the safe verification RPC");
 assert.match(publicSellerMigration, /REVOKE ALL ON FUNCTION public\\.get_public_plant_seller_verified\\(uuid\\)[\\s\\S]*?FROM PUBLIC, anon, authenticated/, "RPC permissions must be explicitly reset before granting access");
 assert.match(sellerProfile, /isUuid\(sellerId\)/, "public seller profile route must validate UUID path input");
