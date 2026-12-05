@@ -112,7 +112,7 @@ export default function PlantMarketCartClient() {
                     <Link href={"/plant-market/" + encodeURIComponent(product.slug)} className="line-clamp-2 font-extrabold text-[#263b2e] underline underline-offset-4">{product.name}</Link>
                     <p className="mt-1 text-sm text-slate-600">৳{Number(product.price).toLocaleString("bn-BD")} / {unit}</p>
                     <p className={unavailable ? "mt-1 text-xs font-bold text-red-700" : "mt-1 text-xs font-semibold text-emerald-800"}>
-                      {unavailable ? "স্টক বা পণ্যের অবস্থা যাচাই করুন" : `স্টকে আছে · ${stock.toLocaleString("bn-BD")} ${unit}`}
+                      {unavailable ? "এই পণ্যটি অর্ডারযোগ্য নয় — স্টক/পণ্যের অবস্থা যাচাই করুন অথবা কার্ট থেকে সরান।" : `স্টকে আছে · ${stock.toLocaleString("bn-BD")} ${unit}`}
                     </p>
                   </div>
                 </div>
