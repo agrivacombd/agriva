@@ -49,6 +49,7 @@ export default async function PlantMarketProductPage({params}:Props){
   ]);
   let reviewFormOrderItemId: string | null = null;
   let hasReviewedPurchase = false;
+  let canReportProductReviews = false;
   if (viewer) {
     const { data: eligibleItems } = await supabase.from("plant_market_order_items")
       .select("id,plant_market_orders!inner(buyer_id,status)")
@@ -57,6 +58,7 @@ export default async function PlantMarketProductPage({params}:Props){
       .in("plant_market_orders.status", ["delivered", "completed"])
       .limit(20);
     const eligibleIds = (eligibleItems ?? []).map(item => item.id as string);
+    canReportProductReviews = eligibleIds.length > 0;
     if (eligibleIds.length) {
       const { data: reviewedIds } = await supabase.rpc("get_my_plant_market_reviewed_order_items", {
         p_order_item_ids: eligibleIds,
@@ -201,7 +203,7 @@ export default async function PlantMarketProductPage({params}:Props){
                   </div>
                   <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{review.review}</p>
                   <p className="mt-3 text-xs text-slate-500">{new Date(review.created_at).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
-                  <PlantMarketReviewReportButton reviewId={review.id} />
+                  {viewer && canReportProductReviews && <PlantMarketReviewReportButton reviewId={review.id} />}
                 </article>
               ))}
             </div>
