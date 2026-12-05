@@ -30,3 +30,25 @@ export async function DELETE(request:NextRequest){
  if(error)return NextResponse.json({error:"Cart item সরানো যায়নি।"},{status:409});
  return NextResponse.json({ok:true});
 }
+
+export async function PATCH(request:NextRequest){
+ const supabase=await createSupabaseServerClient();const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return NextResponse.json({error:"লগইন প্রয়োজন।"},{status:401});
+ const body=await request.json().catch(()=>null);
+ const itemId=typeof body?.itemId==="string"?body.itemId:"";
+ const quantity=Number(body?.quantity);
+ if(!/^[0-9a-f-]{36}$/i.test(itemId)||!Number.isInteger(quantity)||quantity<1||quantity>100)
+  return NextResponse.json({error:"পণ্য ও পরিমাণ যাচাই করুন।"},{status:400});
+ const {data:cart,error:cartError}=await supabase.from("plant_market_carts").select("id").eq("buyer_id",user.id).eq("status","active").maybeSingle();
+ if(cartError||!cart)return NextResponse.json({error:"সক্রিয় Plant Market cart পাওয়া যায়নি।"},{status:404});
+ const {data:item,error:itemError}=await supabase.from("plant_market_cart_items")
+  .select("id,cart_id,plant_market_products(stock,status)")
+  .eq("id",itemId).eq("cart_id",cart.id).maybeSingle();
+ if(itemError||!item)return NextResponse.json({error:"Cart item পাওয়া যায়নি।"},{status:404});
+ const product=item.plant_market_products as unknown as {stock:number;status:string}|null;
+ if(!product||product.status!=="active"||quantity>Number(product.stock||0))
+  return NextResponse.json({error:"নির্বাচিত পরিমাণ বর্তমানে স্টকে নেই।"},{status:409});
+ const {error:updateError}=await supabase.from("plant_market_cart_items").update({quantity}).eq("id",itemId).eq("cart_id",cart.id);
+ if(updateError)return NextResponse.json({error:"পরিমাণ আপডেট করা যায়নি। আবার চেষ্টা করুন।"},{status:409});
+ return NextResponse.json({ok:true,quantity});
+}
