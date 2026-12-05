@@ -370,3 +370,91 @@ body {
 [data-storefront="plant"] [data-storefront-hero="plant"] h1 {
   color: #243c2e !important;
 }
+
+
+/* Premium Botanical Plant Market storefront tokens and page-level refinements. */
+.plant-market-theme {
+  --plant-market-green: var(--agriva-green, #0b6b4f);
+  --plant-market-deep: var(--agriva-green-dark, #064b39);
+  --plant-market-ink: #173629;
+  --plant-market-muted: #5b6d63;
+  --plant-market-border: #e1e9e2;
+  --plant-market-cream: #f7f5ed;
+  color: var(--plant-market-ink);
+}
+.plant-market-header a { text-decoration: none; }
+.plant-market-header a:focus-visible {
+  outline: 2px solid #0b6b4f;
+  outline-offset: 3px;
+}
+[data-storefront="plant"] .storefront-catalogue {
+  margin-top: 0;
+}
+[data-storefront="plant"] .storefront-catalogue > section:first-child {
+  border-color: #e1e9e2;
+  border-radius: 1.5rem;
+  background: #fffefa;
+  box-shadow: 0 10px 32px rgba(23, 54, 41, .045);
+}
+[data-storefront-product="plant"] {
+  border-color: #e1e9e2;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 8px 24px rgba(23, 54, 41, .045);
+}
+[data-storefront-product="plant"] > div:first-child {
+  background: #f0f2e9;
+}
+[data-storefront-product="plant"] > div:first-child > a {
+  aspect-ratio: 4 / 5;
+}
+[data-storefront-product="plant"] h3 { color: #173629; }
+[data-storefront-product="plant"] .text-emerald-900 { color: #0b6b4f; }
+[data-storefront-detail="plant"] {
+  background: #f6f8f5;
+  color: #173629;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type {
+  border-color: #e1e9e2;
+  border-radius: 1.75rem;
+  background: #fffefa;
+  box-shadow: 0 12px 40px rgba(23, 54, 41, .06);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+  background: #f0f2e9;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+  color: #173629;
+}
+[data-storefront-detail="plant"] > div > section > div {
+  border-color: #e1e9e2;
+  background: #fffefa;
+}
+[data-storefront-detail="plant"] #plant-product-details {
+  border-color: #e1e9e2;
+  background: #fffefa;
+}
+.plant-market-mobile-nav {
+  border-top-color: #e1e9e2;
+  background: rgba(255, 254, 250, .97);
+}
+.plant-market-mobile-nav__item.is-active {
+  background: #eaf1e8;
+  color: #0b6b4f;
+}
+.plant-market-sticky-buy {
+  border-color: #e1e9e2;
+  background: rgba(255, 254, 250, .97);
+}
+.plant-market-sticky-buy__button {
+  background: #0b6b4f;
+}
+.plant-market-sticky-buy__button:hover { background: #064b39; }
+@media (prefers-reduced-motion: reduce) {
+  .plant-market-theme *, .plant-market-header * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
