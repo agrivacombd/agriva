@@ -90,6 +90,37 @@ REVOKE ALL ON FUNCTION public.submit_plant_market_product_review(uuid, integer, 
 GRANT EXECUTE ON FUNCTION public.submit_plant_market_product_review(uuid, integer, text)
   TO authenticated;
 
+CREATE OR REPLACE FUNCTION public.get_my_plant_market_reviewed_order_items(p_order_item_ids uuid[])
+RETURNS uuid[]
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, pg_temp
+AS $function$
+DECLARE
+  v_buyer_id uuid := auth.uid();
+  v_reviewed uuid[];
+BEGIN
+  IF v_buyer_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+  IF coalesce(cardinality(p_order_item_ids), 0) > 50 THEN
+    RAISE EXCEPTION 'Too many order item references' USING ERRCODE = '22023';
+  END IF;
+  SELECT coalesce(array_agg(r.order_item_id), '{}'::uuid[])
+    INTO v_reviewed
+  FROM public.plant_market_product_reviews r
+  WHERE r.buyer_id = v_buyer_id
+    AND r.order_item_id = ANY(coalesce(p_order_item_ids, '{}'::uuid[]));
+  RETURN v_reviewed;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_my_plant_market_reviewed_order_items(uuid[])
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_my_plant_market_reviewed_order_items(uuid[])
+  TO authenticated;
+
 COMMENT ON TABLE public.plant_market_product_reviews IS
   'Public product reviews tied to a delivered or completed Plant Market order item; buyer and order identifiers are not exposed to public readers.';
 
