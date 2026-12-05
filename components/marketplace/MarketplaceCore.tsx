@@ -102,7 +102,7 @@ function ProductCard({
         </div>
       </div>
       <div className="flex flex-1 flex-col px-3 pb-3 pt-4 sm:px-4 sm:pb-4">
-        <p className="truncate text-[10px] font-semibold text-[#71865c]">{(isPlantMarket ? product.category : getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug)?.category.name || product.category) || (isPlantMarket ? "Plant Market" : "কৃষি পণ্য")}</p>
+        <p className="truncate text-[10px] font-semibold text-[#71865c]">{(isPlantMarket ? product.category : getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug)?.category.name || product.category) || (isPlantMarket ? "গাছের বাজার" : "কৃষি পণ্য")}</p>
         <h3 className={"mt-1.5 min-h-12 break-words text-sm leading-6 sm:text-base " + (isPlantMarket ? "font-bold text-[#173629]" : "font-black text-slate-900")}>
           <Link href={detailHref} onClick={recordListingClick} className="line-clamp-2 hover:text-emerald-800 focus-visible:outline-none focus-visible:underline">{product.name}</Link>
         </h3>
