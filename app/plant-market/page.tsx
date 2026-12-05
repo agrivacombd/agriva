@@ -36,7 +36,7 @@ export default async function PlantMarketPage() {
     const ranked = await supabase.rpc("get_ranked_plant_market_products", { p_limit: 500 });
     const { data, error } = ranked.error
       ? await supabase.from("plant_market_products")
-          .select("id,name,slug,category,description,price,stock,unit,image_url,created_at")
+          .select("id,name,slug,scientific_name,category,description,price,stock,unit,image_url,created_at")
           .eq("status", "active").order("created_at", { ascending: false }).limit(500)
       : ranked;
 
