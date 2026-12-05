@@ -133,7 +133,7 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
     <div className="plant-market-checkout-panel grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-7">
       <section className="rounded-[1.6rem] border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
         <div className="mb-6">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">Delivery details</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">ডেলিভারির তথ্য</p>
           <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold text-[#173629] sm:text-2xl"><MapPin size={21} className="text-[#527451]"/>ডেলিভারির ঠিকানা</h2>
           <p className="mt-2 text-xs leading-5 text-[#68786d]">যে ঠিকানায় পণ্য গ্রহণ করবেন, সেই তথ্যগুলো পূরণ করুন। * চিহ্নিত ঘরগুলো আবশ্যক।</p>
         </div>
@@ -190,7 +190,7 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
       </section>
 
       <aside className="h-fit rounded-[1.6rem] border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm lg:sticky lg:top-24">
-        <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">Your order</p>
+        <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">আপনার অর্ডার</p>
         <h2 className="mt-1 text-lg font-semibold text-[#173629]">অর্ডারের সারাংশ</h2>
         {items.length ? items.map((item, index) => (
           <div key={item.product_id + "-" + index} className="mt-4 flex justify-between gap-3 border-b border-[#edf0e9] pb-3 text-sm">
