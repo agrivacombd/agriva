@@ -71,7 +71,7 @@ export default async function PlantMarketPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "AGRIVA", item: base },
-          { "@type": "ListItem", position: 2, name: "Plant Market", item: `${base}/plant-market` },
+          { "@type": "ListItem", position: 2, name: "গাছের বাজার", item: `${base}/plant-market` },
         ],
       },
     ],
