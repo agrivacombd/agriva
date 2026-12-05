@@ -337,7 +337,10 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   const catalogueCategories = isPlantMarket ? plantCategories : MARKETPLACE_CATEGORIES;
   useEffect(() => {
     if (!isPlantMarket) return;
-    const requestedCategory = new URLSearchParams(window.location.search).get("category");
+    const params = new URLSearchParams(window.location.search);
+    const requestedQuery = params.get("q");
+    if (requestedQuery) setQuery(requestedQuery);
+    const requestedCategory = params.get("category");
     if (requestedCategory && plantCategories.some((item) => item.slug === requestedCategory)) {
       setCategory(requestedCategory);
     }
