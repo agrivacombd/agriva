@@ -136,11 +136,12 @@ export default function AdminShell({ children, adminName }: { children: React.Re
   useEffect(() => {
     if (!drawerOpen) return;
     const previousOverflow = document.body.style.overflow;
+    const drawerTrigger = drawerTriggerRef.current;
     document.body.style.overflow = "hidden";
     drawerCloseRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
-      drawerTriggerRef.current?.focus();
+      drawerTrigger?.focus();
     };
   }, [drawerOpen]);
 
