@@ -228,6 +228,64 @@ body {
 [data-storefront-product="plant"] .text-emerald-900 {
   color: #315d43;
 }
+.plant-market-mobile-action {
+  position: fixed;
+  z-index: 64;
+  inset-inline: .65rem;
+  bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  display: flex;
+  min-height: 4.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  border: 1px solid #e5e2d6;
+  border-radius: 1.05rem;
+  padding: .5rem .65rem .5rem .85rem;
+  background: rgba(255, 254, 250, .97);
+  box-shadow: 0 8px 26px rgba(38, 59, 46, .13);
+  backdrop-filter: blur(16px);
+}
+.plant-market-mobile-action__primary,
+.plant-market-mobile-action__secondary {
+  display: inline-flex;
+  min-height: 2.8rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: .8rem;
+  padding: .6rem .95rem;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.plant-market-mobile-action__primary {
+  background: #0b6b4f;
+  color: #fff;
+}
+.plant-market-mobile-action__secondary {
+  border: 1px solid #b8c7b8;
+  background: #fffefa;
+  color: #315d43;
+}
+.plant-market-mobile-action__primary:focus-visible,
+.plant-market-mobile-action__secondary:focus-visible {
+  outline: 2px solid #71815d;
+  outline-offset: 3px;
+}
+.plant-market-theme:has(.plant-market-mobile-action) {
+  padding-bottom: 10rem !important;
+}
+@media (max-width: 360px) {
+  .plant-market-mobile-action { gap: .35rem; padding-inline: .5rem; }
+  .plant-market-mobile-action__primary,
+  .plant-market-mobile-action__secondary { padding-inline: .6rem; font-size: .73rem; }
+}
+@media (min-width: 768px) {
+  .plant-market-mobile-action { display: none; }
+  .plant-market-theme:has(.plant-market-mobile-action) { padding-bottom: 0 !important; }
+}
 .plant-market-mobile-nav {
   position: fixed;
   z-index: 65;
