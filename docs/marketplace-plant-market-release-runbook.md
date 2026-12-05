@@ -189,3 +189,13 @@ Engineering validation for the exact PR head is green, but this does **not** aut
 
 **Status: engineering pre-release checks passed; Production release remains NOT AUTHORIZED / NOT EXECUTED.** The remaining unchecked items are production-specific or require product-owner approval. Do not merge PR #564, apply migrations to Production, change Production data/configuration, or deploy Production without the user's explicit approval. If any documentation-only commit is added after this snapshot, rerun the required exact-head CI and Preview gates before treating the new head as release-validated.
 
+
+
+### 2026-12-06 follow-up: exact-head CI and Preview access
+
+- Exact PR head `1761722d29f6898a99234bd808c0cfb7aced170c` passed AGRIVA CI (run 47580063420), Plant Market Release Gate (run 47580063405), review moderation PostgreSQL integration (run 47580063456), and the push-triggered browser smoke job (run 47580057402).
+- Inspection of the browser-smoke job logs showed the tested Vercel alias returned a page titled `Login – Vercel` on both mobile and desktop. The existing smoke assertions accepted any non-empty page with enough text, so that run is not valid evidence that the application UI was tested.
+- Hardened `scripts/preview-browser-smoke.mjs` to fail when Vercel authentication/protection content is returned or when the page has no heading. This follow-up is committed separately; all exact-head checks must rerun on the new head.
+- Vercel deployment creation for the current PR head was retried and returned HTTP 402 `api-deployments-free-per-day`, with a 24-hour retry window. The only READY Preview still points to older commit `f3065c9e14368b9200f5bda9be3945774730d728`; it is not current-head validation.
+- Supabase production account access is not connected in this session, so production schema/migration reconciliation and backup confirmation cannot be performed here. No production database or deployment changes were made.
+- Production readiness remains blocked on an accessible READY Preview for the latest exact head, genuine Buyer/Seller/Admin UI rehearsal, production schema and backup checks, release/rollback/monitoring ownership, and explicit release authorization.
