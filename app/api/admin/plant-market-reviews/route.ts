@@ -22,13 +22,21 @@ export async function GET() {
     .limit(100);
   if (reviewError) return NextResponse.json({ error: "রিভিউয়ের তালিকা লোড করা যায়নি।" }, { status: 503 });
 
+  const { data: hiddenReviews, error: hiddenReviewError } = await access.supabase
+    .from("plant_market_product_reviews")
+    .select("id,product_id,rating,review,created_at,status")
+    .eq("status", "hidden")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (hiddenReviewError) return NextResponse.json({ error: "Hidden রিভিউ লোড করা যায়নি।" }, { status: 503 });
+
   const reportedReviewIds = [...new Set((reports || []).map(report => report.review_id))];
   const { data: reportedReviews, error: reportedReviewError } = reportedReviewIds.length
     ? await access.supabase.from("plant_market_product_reviews")
         .select("id,product_id,rating,review,created_at,status").in("id", reportedReviewIds)
     : { data: [], error: null };
   if (reportedReviewError) return NextResponse.json({ error: "রিপোর্ট করা রিভিউ লোড করা যায়নি।" }, { status: 503 });
-  const reviewById = new Map([...(recentReviews || []), ...(reportedReviews || [])].map(review => [review.id, review]));
+  const reviewById = new Map([...(recentReviews || []), ...(hiddenReviews || []), ...(reportedReviews || [])].map(review => [review.id, review]));
   const reviews = [...reviewById.values()];
 
   const { data: audit, error: auditError } = await access.supabase
@@ -51,7 +59,8 @@ export async function GET() {
       review: reviewById.get(report.review_id) || null,
       product: reviewById.get(report.review_id) ? productById.get(reviewById.get(report.review_id)!.product_id) || null : null,
     })),
-    reviews: (recentReviews || []).map(review => ({ ...review, product: productById.get(review.product_id) || null })),
+    reviews: [...new Map([...(recentReviews || []), ...(hiddenReviews || [])].map(review => [review.id, review])).values()]
+      .map(review => ({ ...review, product: productById.get(review.product_id) || null })),
     audit: audit || [],
   });
 }
