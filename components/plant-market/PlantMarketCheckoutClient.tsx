@@ -91,7 +91,8 @@ export default function PlantMarketCheckoutClient() {
   }, []);
 
   const subtotal = items.reduce((sum, item) => sum + Number(item.plant_market_products?.price || 0) * item.quantity, 0);
-  const validItems = items.length > 0 && items.every((item) => item.plant_market_products?.status === "active");
+  const unavailableItems = items.some(item=>item.plant_market_products?.status!=="active");
+  const validItems = items.length > 0 && !unavailableItems;
 
   function field(key: keyof AddressForm, value: string) {
     setForm((old) => ({ ...old, [key]: value }));
