@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   });
   if (error) {
     if (error.code === "23505") return NextResponse.json({ error: "এই রিভিউটি আপনি আগেই রিপোর্ট করেছেন।" }, { status: 409 });
-    if (error.code === "42501") return NextResponse.json({ error: "নিজের রিভিউ রিপোর্ট করা যাবে না।" }, { status: 403 });
+    if (error.code === "42501") return NextResponse.json({ error: "নিজের রিভিউ রিপোর্ট করা যাবে না; রিপোর্ট করতে হলে এই পণ্যটি কিনে ডেলিভারি পেতে হবে।" }, { status: 403 });
     if (error.code === "22023") return NextResponse.json({ error: "রিভিউটি আর রিপোর্ট করার উপযোগী নয় অথবা তথ্য সঠিক নয়।" }, { status: 400 });
     console.error("Plant Market review report failed", { code: error.code || "unknown" });
     return NextResponse.json({ error: "রিপোর্ট জমা দেওয়া যায়নি। পরে আবার চেষ্টা করুন।" }, { status: 503 });
