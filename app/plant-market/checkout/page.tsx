@@ -9,6 +9,8 @@ export const metadata = { title: "Plant Market অর্ডার সম্প�
 export default async function PlantMarketCheckoutPage() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
+  const { data: settings, error: settingsError } = await supabase.rpc("get_public_site_settings");
+  const codEnabled = !settingsError && (settings ?? []).some((item: { key: string; value: string }) => item.key === "cod_enabled" && item.value === "true");
 
   return (
     <main className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 pt-0 text-[#173629]">
@@ -27,7 +29,7 @@ export default async function PlantMarketCheckoutPage() {
         ) : (
           <>
             <p className="mt-2 text-sm text-slate-600">নিজস্ব Cash on Delivery checkout · এক checkout-এ একাধিক seller থাকলে আলাদা seller order তৈরি হবে।</p>
-            <div className="mt-6"><PlantMarketCheckoutClient /></div>
+            <div className="mt-6"><PlantMarketCheckoutClient codEnabled={codEnabled} /></div>
           </>
         )}
       </div>
