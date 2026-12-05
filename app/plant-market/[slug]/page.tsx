@@ -9,7 +9,6 @@ import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
 import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
-import PlantMarketStickyBuyBar from "@/components/plant-market/PlantMarketStickyBuyBar";
 import PlantMarketVerifiedReviewForm from "@/components/plant-market/PlantMarketVerifiedReviewForm";
 import PlantMarketReviewReportButton from "@/components/plant-market/PlantMarketReviewReportButton";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
@@ -23,8 +22,8 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
     const {data:alias}=await supabase.from("product_slug_history").select("product_id").eq("market","plant_market").eq("old_slug",lookupSlug).maybeSingle();
     if(alias?.product_id){const result=await supabase.from("plant_market_products").select("name,slug,description,image_url,seo_title,seo_description").eq("id",alias.product_id).eq("status","active").maybeSingle();data=result.data;}
   }
-  if(!data)return {title:"Plant Market পণ্য পাওয়া যায়নি | AGRIVA",robots:{index:false,follow:false}};
-  const title=(data.seo_title||`${data.name} | AGRIVA Plant Market`).slice(0,70),description=(data.seo_description||productDescriptionToText(sanitizeProductDescription(data.description||""))||`${data.name} — AGRIVA Plant Market-এ গাছ ও বাগান সামগ্রী।`).slice(0,160);
+  if(!data)return {title:"পণ্য পাওয়া যায়নি | AGRIVA",robots:{index:false,follow:false}};
+  const title=(data.seo_title||`${data.name} | AGRIVA গাছের বাজার`).slice(0,70),description=(data.seo_description||productDescriptionToText(sanitizeProductDescription(data.description||""))||`${data.name} — AGRIVA Plant Market-এ গাছ ও বাগান সামগ্রী।`).slice(0,160);
   const canonicalSlug=canonicalPlantProductSlug(data.slug||lookupSlug);
   return {title,description,alternates:{canonical:`/plant-market/${encodeURIComponent(canonicalSlug)}`},openGraph:{type:"website",locale:"bn_BD",title,description,url:`/plant-market/${encodeURIComponent(canonicalSlug)}`,images:data.image_url?[{url:data.image_url,alt:data.name}]:[]},twitter:{card:data.image_url?"summary_large_image":"summary",title,description,images:data.image_url?[data.image_url]:[]}};
 }
@@ -177,7 +176,7 @@ export default async function PlantMarketProductPage({params}:Props){
                 </div>
               </div>
               <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4" aria-label="বিক্রেতা যাচাইয়ের অবস্থা"><div className="flex items-start gap-3"><ShieldCheck size={20} className={sellerVerified ? "mt-0.5 shrink-0 text-emerald-700" : "mt-0.5 shrink-0 text-amber-600"} aria-hidden="true"/><div><p className="text-sm font-extrabold text-emerald-950">{sellerVerified ? "AGRIVA-তে যাচাইকৃত বিক্রেতা" : "বিক্রেতার যাচাইকরণ নিশ্চিত নয়"}</p><p className="mt-1 text-xs leading-5 text-slate-600">{sellerVerified ? "বিক্রেতার পরিচয় AGRIVA verification status অনুযায়ী যাচাইকৃত। পণ্যের বিবরণ ও ডেলিভারির তথ্য অর্ডারের আগে মিলিয়ে নিন।" : "এই পণ্যের বিক্রেতার verified status পাওয়া যায়নি। অর্ডার দেওয়ার আগে পণ্যের বিবরণ ও ডেলিভারি তথ্য ভালোভাবে যাচাই করুন।"}</p><Link href={`/plant-seller/${product.seller_id}`} className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-emerald-900 underline underline-offset-4">বিক্রেতার সব পণ্য ও প্রোফাইল দেখুন</Link></div></div></div>
-              <div id="buy-plant" className="mt-5 scroll-mt-28"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} disabled={Number(product.stock)<1}/></div>
+              <div id="buy-plant" className="mt-5 scroll-mt-28"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} price={Number(product.price)} unit={displayUnit} disabled={Number(product.stock)<1}/></div>
               <div className="mt-3"><PlantProductShare name={product.name}/></div>
               <p className="mt-3 text-xs leading-5 text-slate-500">এখনই কিনুন নির্বাচন করলে Checkout-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশে সেগুলোও দেখা যাবে।</p>
             </div>
@@ -240,9 +239,9 @@ export default async function PlantMarketProductPage({params}:Props){
         <section aria-label="নিজের গাছের যত্ন পরিকল্পনা" className="mt-6 rounded-3xl border border-[#e7e2d5] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">PERSONAL GARDEN</p>
+              <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">নিজের বাগান</p>
               <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের Garden-এ রাখুন</h2>
-              <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ Personal Garden-এ পরিকল্পনা করে রাখতে পারবেন।</p>
+              <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ নিজের বাগান-এ পরিকল্পনা করে রাখতে পারবেন।</p>
             </div>
             <Link href="/garden" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#315d43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#244b35]">Personal Garden খুলুন →</Link>
           </div>
@@ -258,7 +257,6 @@ export default async function PlantMarketProductPage({params}:Props){
           <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{relatedProducts.map(item=><Link key={item.id} href={"/plant-market/"+encodeURIComponent(canonicalPlantProductSlug(item.slug))} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex aspect-square items-center justify-center bg-emerald-50">{item.image_url?<OptimizedImage src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain"/>:<Sprout size={48} strokeWidth={1.5} aria-hidden="true" className="text-emerald-600" />}</div><div className="p-3"><h3 className="line-clamp-2 text-sm font-extrabold">{item.name}</h3><p className="mt-2 font-black text-emerald-900">৳{Number(item.price).toLocaleString("bn-BD")} <span className="text-xs font-semibold text-slate-500">/ {unitLabels[String(item.unit||"piece").toLowerCase()]||item.unit||"পিস"}</span></p><p className="mt-1 text-xs text-slate-500">{Number(item.stock)>0?"স্টকে আছে":"স্টক শেষ"}</p></div></Link>)}</div>
         </section>}
       </div>
-      <PlantMarketStickyBuyBar price={Number(product.price)} unit={displayUnit} inStock={Number(product.stock)>0} />
       <PlantMarketMobileNav />
     </main>
   );
