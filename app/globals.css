@@ -464,3 +464,170 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Owner-approved Premium Botanical mobile direction — Plant Market only. */
+.plant-market-theme {
+  background: #f7f6ef;
+  color: var(--agriva-ink);
+}
+.plant-market-theme [data-storefront-hero="plant"] {
+  background: #f7f6ef !important;
+  color: var(--agriva-ink);
+}
+.plant-market-theme [data-storefront-hero="plant"] h1 {
+  max-width: 12ch;
+  font-size: clamp(2.25rem, 6vw, 4.75rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.plant-market-quick-categories {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.plant-market-quick-categories::-webkit-scrollbar { display: none; }
+.plant-market-theme .storefront-catalogue > section:first-child {
+  border-color: #e2e8de;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 8px 28px rgba(23,54,41,.045);
+}
+.plant-market-theme .storefront-catalogue > section:first-child input {
+  min-height: 2.9rem;
+  font-size: 16px;
+}
+.plant-market-theme [data-storefront-product="plant"] {
+  border-color: #e4e8dd;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 7px 22px rgba(23,54,41,.055);
+}
+.plant-market-theme [data-storefront-product="plant"] > div:first-child {
+  background: #edf1e8;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:first-child > a {
+  aspect-ratio: 4 / 4.5;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:first-child img {
+  padding: .55rem !important;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:last-child {
+  padding: .85rem .9rem 1rem;
+}
+.plant-market-theme [data-storefront-product="plant"] h3 {
+  min-height: 2.75rem;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.plant-market-theme [data-storefront-product="plant"] button,
+.plant-market-theme [data-storefront-product="plant"] a[aria-label*="এখনই কিনুন"] {
+  border-radius: .85rem;
+}
+.plant-market-theme [data-storefront-product="plant"] button[aria-label*="উইশলিস্ট"] {
+  min-width: 2.65rem;
+  min-height: 2.65rem;
+  border-radius: 999px;
+}
+.plant-market-header {
+  box-shadow: 0 2px 14px rgba(23,54,41,.035);
+}
+.plant-market-mobile-nav {
+  padding-top: .5rem;
+  padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
+}
+.plant-market-mobile-nav__item {
+  min-height: 3.25rem;
+  border-radius: 1rem;
+}
+.plant-market-mobile-nav__item.is-active {
+  background: #e8f0e7;
+  color: #0b6b4f;
+}
+[data-storefront-detail="plant"] {
+  background: #f7f6ef;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type {
+  overflow: hidden;
+  border-color: #e2e8de;
+  border-radius: 1.6rem;
+  box-shadow: 0 12px 36px rgba(23,54,41,.06);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+  min-height: 22rem;
+  background: #edf1e8;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+  padding: 1.25rem;
+}
+[data-storefront-detail="plant"] #buy-plant {
+  scroll-margin-bottom: 8rem;
+}
+[data-storefront-detail="plant"] #plant-product-details {
+  border-radius: 1.35rem;
+}
+.plant-market-theme .plant-market-cart-panel,
+.plant-market-theme .plant-market-checkout-panel {
+  border-color: #e2e8de;
+  border-radius: 1.4rem;
+  background: #fffefa;
+  box-shadow: 0 8px 26px rgba(23,54,41,.045);
+}
+@media (max-width: 767px) {
+  .plant-market-theme [data-storefront-hero="plant"] > div {
+    gap: 1.1rem;
+    padding-top: 1.35rem;
+    padding-bottom: 1.35rem;
+  }
+  .plant-market-theme [data-storefront-hero="plant"] h1 {
+    margin-top: .8rem;
+    font-size: clamp(2.05rem, 9vw, 3rem);
+    line-height: 1.13;
+  }
+  .plant-market-theme [data-storefront-hero="plant"] p {
+    line-height: 1.75;
+  }
+  .plant-market-theme .plant-market-hero-visual {
+    max-width: none;
+  }
+  .plant-market-theme .plant-market-hero-visual > div:last-child {
+    aspect-ratio: 1.16 / 1;
+    max-height: 21rem;
+    border-radius: 1.45rem;
+  }
+  .plant-market-quick-categories {
+    padding-top: .85rem;
+    padding-bottom: .85rem;
+  }
+  .plant-market-theme .storefront-catalogue > section:first-child {
+    padding: .85rem;
+    border-radius: 1.15rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] {
+    border-radius: 1.05rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child {
+    padding: .7rem .7rem .8rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] h3 {
+    min-height: 2.5rem;
+    font-size: .82rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
+    grid-template-columns: 1fr;
+  }
+  [data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+    min-height: 19rem;
+    padding: .85rem;
+  }
+  [data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+    padding: 1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .plant-market-theme [data-storefront-hero="plant"] > div {
+    gap: 4rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:first-child > a {
+    aspect-ratio: 1 / 1;
+  }
+}
