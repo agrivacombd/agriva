@@ -58,9 +58,9 @@ INSERT INTO public.plant_market_order_items(id,order_id,product_id) VALUES
  ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001');
 
 \echo 'Apply verified buyer review schema'
-\i supabase/migrations/20261205160000_plant_market_verified_buyer_reviews.sql
+\i supabase/migrations/20261205145008_plant_market_verified_buyer_reviews.sql
 \echo 'Apply review reporting and moderation schema'
-\i supabase/migrations/20261205180000_plant_market_review_moderation.sql
+\i supabase/migrations/20261205145017_plant_market_review_moderation.sql
 
 INSERT INTO public.plant_market_product_reviews(
  id,product_id,order_item_id,buyer_id,rating,review,status
