@@ -178,4 +178,5 @@ assert.match(reviewAdminPage, /requireAdminPage\("reviews\.moderate"\)/, "admin 
 assert.match(adminAuthz, /"reviews\.moderate"/, "review moderation has a dedicated admin capability");
 assert.match(adminShell, /href: "\/admin\/plant-market-reviews"/, "admin navigation links to Plant Market review moderation");
 assert.match(plantDetail, /PlantMarketReviewReportButton reviewId=\{review\.id\}/, "public product reviews expose reporting for each review");
-\nconsole.log("Separate Marketplace, Plant Market, public seller profile, verified buyer review, and review moderation smoke checks passed.");
+
+console.log("Separate Marketplace, Plant Market, public seller profile, verified buyer review, and review moderation smoke checks passed.");
