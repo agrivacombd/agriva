@@ -7,6 +7,8 @@ assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
 const routes = ["/marketplace", "/plant-market"];
 const browser = await chromium.launch({ headless: true });
+const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
 const results = [];
 const pageErrors = [];
 
@@ -15,7 +17,7 @@ try {
     { name: "mobile", width: 390, height: 844 },
     { name: "desktop", width: 1440, height: 1000 },
   ]) {
-    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, extraHTTPHeaders });
     page.on("pageerror", error => pageErrors.push({ route: page.url(), message: error.message }));
 
     for (const route of routes) {
