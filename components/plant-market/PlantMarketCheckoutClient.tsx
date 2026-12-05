@@ -43,7 +43,7 @@ const optionalFields: Array<[keyof AddressForm, string]> = [
 
 const fieldClass = "mt-1.5 min-h-12 w-full rounded-xl border border-[#dce5dc] bg-white px-4 py-3 text-sm text-[#173629] outline-none transition placeholder:text-[#8a988d] focus:border-[#0b6b4f] focus:ring-4 focus:ring-[#0b6b4f]/10";
 
-export default function PlantMarketঅর্ডার নিশ্চিতকরণClient({ codEnabled }: { codEnabled: boolean }) {
+export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: boolean }) {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
