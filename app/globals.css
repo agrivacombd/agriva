@@ -273,3 +273,43 @@ body {
     aspect-ratio: 4 / 5;
   }
 }
+
+
+/* Product detail pages retain the same two distinct storefront identities. */
+[data-storefront-detail="marketplace"] {
+  background: #f4f7f3;
+}
+[data-storefront-detail="marketplace"] [aria-labelledby="product-title"] {
+  border-color: #dce8df;
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 44px rgba(19, 63, 43, .07);
+}
+[data-storefront-detail="plant"] {
+  background: #f7f5ed;
+  color: #263b2e;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type {
+  border-color: #e7e2d5;
+  border-radius: 1.6rem;
+  background: #fffefa;
+  box-shadow: 0 14px 38px rgba(48, 62, 42, .07);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+  background: linear-gradient(145deg, #f0f1e6, #faf9f1);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+  color: #263b2e;
+}
+[data-storefront-detail="plant"] > div > section > div {
+  border-color: #e7e2d5;
+  background: #fffefa;
+}
+[data-storefront-detail="plant"] #plant-product-details {
+  border-color: #e7e2d5;
+  background: #fffefa;
+}
+@media (max-width: 767px) {
+  [data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+    min-height: 19rem;
+  }
+}
