@@ -129,8 +129,8 @@ export default async function PlantMarketPage() {
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2">
               {categoryNames.map((category) => (
-                <a key={category} href="#plant-catalogue" className="group flex min-w-[150px] items-center gap-3 rounded-2xl border border-[#e1e9e2] bg-[#f7f8f3] px-4 py-3 text-sm font-semibold text-[#315d43] transition hover:border-[#b8c7b8] hover:bg-[#eef3eb] sm:min-w-[180px]">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#71865c]"><Sprout size={18}/></span><span className="line-clamp-2">{category}</span>
+                <a key={category} href={`/plant-market?category=${encodeURIComponent(category)}#plant-catalogue`} className="group flex min-w-[150px] items-center gap-3 rounded-2xl border border-[#e1e9e2] bg-[#f7f8f3] px-4 py-3 text-sm font-semibold text-[#315d43] transition hover:border-[#b8c7b8] hover:bg-[#eef3eb] sm:min-w-[180px]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#71865c]"><Sprout size={18}/></span><span className="min-w-0"><span className="line-clamp-2">{category}</span><span className="mt-1 block text-[10px] font-medium text-[#718071]">{products.filter((product) => product.category === category).length.toLocaleString("bn-BD")}টি পণ্য</span></span>
                 </a>
               ))}
             </div>
