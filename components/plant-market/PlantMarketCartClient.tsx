@@ -137,7 +137,7 @@ export default function PlantMarketCartClient() {
               <p className="text-lg font-semibold text-[#173629]">পণ্যের মোট</p>
               <p className="text-2xl font-semibold text-[#0b6b4f]">৳{total.toLocaleString("bn-BD")}</p>
             </div>
-            <p className="mt-2 text-xs leading-5 text-slate-500">ডেলিভারি চার্জ ও চূড়ান্ত মূল্য Checkout-এ দেখানো হবে। একাধিক seller থাকলে আলাদা seller order তৈরি হতে পারে।</p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">ডেলিভারি চার্জ ও চূড়ান্ত মূল্য অর্ডার নিশ্চিতকরণের পাতায় দেখানো হবে। একাধিক বিক্রেতা থাকলে তাঁদের জন্য আলাদা অর্ডার তৈরি হতে পারে।</p>
             {valid
               ? <div className="mt-4 flex flex-wrap gap-3">
                   <Link href="/plant-market/checkout" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#0b6b4f] px-6 py-3 font-bold text-white transition hover:bg-[#064b39]">অর্ডার সম্পন্ন করুন</Link>
