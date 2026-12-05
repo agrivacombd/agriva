@@ -15,28 +15,44 @@ export async function GET() {
     .limit(100);
   if (reportError) return NextResponse.json({ error: "রিপোর্টের তালিকা লোড করা যায়নি।" }, { status: 503 });
 
-  const { data: reviews, error: reviewError } = await access.supabase
+  const { data: recentReviews, error: reviewError } = await access.supabase
     .from("plant_market_product_reviews")
     .select("id,product_id,rating,review,created_at,status")
     .order("created_at", { ascending: false })
     .limit(100);
   if (reviewError) return NextResponse.json({ error: "রিভিউয়ের তালিকা লোড করা যায়নি।" }, { status: 503 });
 
-  const productIds = [...new Set((reviews || []).map(review => review.product_id))];
+  const reportedReviewIds = [...new Set((reports || []).map(report => report.review_id))];
+  const { data: reportedReviews, error: reportedReviewError } = reportedReviewIds.length
+    ? await access.supabase.from("plant_market_product_reviews")
+        .select("id,product_id,rating,review,created_at,status").in("id", reportedReviewIds)
+    : { data: [], error: null };
+  if (reportedReviewError) return NextResponse.json({ error: "রিপোর্ট করা রিভিউ লোড করা যায়নি।" }, { status: 503 });
+  const reviewById = new Map([...(recentReviews || []), ...(reportedReviews || [])].map(review => [review.id, review]));
+  const reviews = [...reviewById.values()];
+
+  const { data: audit, error: auditError } = await access.supabase
+    .from("plant_market_product_review_moderation_audit")
+    .select("id,review_id,report_id,actor_id,action,reason,created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (auditError) return NextResponse.json({ error: "Moderation audit লোড করা যায়নি।" }, { status: 503 });
+
+  const productIds = [...new Set(reviews.map(review => review.product_id))];
   const { data: products, error: productError } = productIds.length
     ? await access.supabase.from("plant_market_products").select("id,name,slug").in("id", productIds)
     : { data: [], error: null };
   if (productError) return NextResponse.json({ error: "পণ্যের তথ্য লোড করা যায়নি।" }, { status: 503 });
 
   const productById = new Map((products || []).map(product => [product.id, product]));
-  const reviewById = new Map((reviews || []).map(review => [review.id, review]));
   return NextResponse.json({
     reports: (reports || []).map(report => ({
       ...report,
       review: reviewById.get(report.review_id) || null,
       product: reviewById.get(report.review_id) ? productById.get(reviewById.get(report.review_id)!.product_id) || null : null,
     })),
-    reviews: (reviews || []).map(review => ({ ...review, product: productById.get(review.product_id) || null })),
+    reviews: (recentReviews || []).map(review => ({ ...review, product: productById.get(review.product_id) || null })),
+    audit: audit || [],
   });
 }
 
@@ -51,20 +67,21 @@ export async function PATCH(request: NextRequest) {
   const note = typeof body.note === "string" ? body.note.trim() : "";
   if (!UUID.test(id) || note.length > 500) return NextResponse.json({ error: "তথ্য সঠিক নয়।" }, { status: 400 });
 
-  let rpcName: string;
-  let rpcArgs: Record<string, string>;
+  let error;
   if (action === "hide" || action === "restore") {
     if (action === "hide" && note.length < 5) return NextResponse.json({ error: "রিভিউ hide করার কারণ কমপক্ষে ৫ অক্ষরের হতে হবে।" }, { status: 400 });
-    rpcName = "admin_moderate_plant_market_product_review";
-    rpcArgs = { p_review_id: id, p_action: action, p_reason: note };
+    const result = await access.supabase.rpc("admin_moderate_plant_market_product_review", {
+      p_review_id: id, p_action: action, p_reason: note,
+    });
+    error = result.error;
   } else if (action === "resolve" || action === "dismiss") {
-    rpcName = "admin_resolve_plant_market_product_review_report";
-    rpcArgs = { p_report_id: id, p_status: action === "resolve" ? "resolved" : "dismissed", p_note: note };
+    const result = await access.supabase.rpc("admin_resolve_plant_market_product_review_report", {
+      p_report_id: id, p_status: action === "resolve" ? "resolved" : "dismissed", p_note: note,
+    });
+    error = result.error;
   } else {
     return NextResponse.json({ error: "অবৈধ moderation action।" }, { status: 400 });
   }
-
-  const { error } = await access.supabase.rpc(rpcName, rpcArgs);
   if (error) {
     if (error.code === "42501") return NextResponse.json({ error: "Admin permission যাচাই করা যায়নি।" }, { status: 403 });
     if (error.code === "23505") return NextResponse.json({ error: "রেকর্ডটির অবস্থা ইতিমধ্যে পরিবর্তিত হয়েছে। রিফ্রেশ করুন।" }, { status: 409 });
