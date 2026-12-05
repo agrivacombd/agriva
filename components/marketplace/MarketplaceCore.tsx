@@ -64,6 +64,7 @@ function ProductCard({
   addingToCart: boolean;
   cartBusy: boolean;
 }) {
+  const isPlantMarket = productHrefPrefix === "/plant-market";
   const hasPrice = product.price !== null && product.price !== undefined && String(product.price).trim() !== "";
   const hasStock = product.stock !== null && product.stock !== undefined;
   const inStock = Number(product.stock || 0) > 0;
@@ -77,8 +78,8 @@ function ProductCard({
   const unit = product.unit ? unitLabels[product.unit] || product.unit : null;
 
   return (
-    <article data-rank-product-id={product.id} data-storefront-product={productHrefPrefix === "/plant-market" ? "plant" : "marketplace"} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]">
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#eaf9ee] via-[#f0fbf3] to-[#f8fcf7]">
+    <article data-rank-product-id={product.id} data-storefront-product={productHrefPrefix === "/plant-market" ? "plant" : "marketplace"} className={isPlantMarket ? "group flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-[#e1e9e2] bg-[#fffefa] shadow-[0_8px_24px_rgba(23,54,41,.045)] transition duration-300 hover:-translate-y-0.5 hover:border-[#b8c7b8] hover:shadow-[0_16px_36px_rgba(23,54,41,.10)]" : "group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]"}>
+      <div className={isPlantMarket ? "relative overflow-hidden bg-[#f0f2e9]" : "relative overflow-hidden bg-gradient-to-b from-[#eaf9ee] via-[#f0fbf3] to-[#f8fcf7]"}>
         <Link href={detailHref} onClick={recordListingClick} className="relative flex aspect-[1/1] items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700" aria-label={product.name + " পণ্যের বিস্তারিত দেখুন"}>
           {product.image_url ? (
             <Image src={product.image_url} alt={product.name + " পণ্যের ছবি"} fill unoptimized sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" onError={(event) => { event.currentTarget.style.display = "none"; }} className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] sm:p-4" />
@@ -89,25 +90,25 @@ function ProductCard({
             </div>
           )}
         </Link>
-        <span className={"absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-sm " + (inStock ? "bg-emerald-700 text-white" : "bg-slate-900/85 text-white")}>
+        <span className={"absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-sm " + (inStock ? (isPlantMarket ? "bg-[#e5eee4] text-[#315d43]" : "bg-emerald-700 text-white") : "bg-slate-900/85 text-white")}>
           {inStock ? "স্টকে আছে" : hasStock ? "স্টক শেষ" : "স্টক যাচাই করুন"}
         </span>
         <div className="absolute right-3 top-3 flex flex-col gap-2">
           <button type="button" onClick={onWish} aria-pressed={wished} aria-label={wished ? "উইশলিস্ট থেকে সরান" : "উইশলিস্টে রাখুন"}
-            className={"grid h-10 w-10 place-items-center rounded-xl border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (wished ? "border-rose-200 bg-rose-50 text-rose-600" : "border-white/80 bg-white/95 text-slate-500 hover:text-rose-600")}>
+            className={"grid h-10 w-10 place-items-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (wished ? "border-rose-200 bg-rose-50 text-rose-600" : "border-white/80 bg-white/95 text-slate-500 hover:text-rose-600")}>
             <svg viewBox="0 0 24 24" fill={wished ? "currentColor" : "none"} className="h-5 w-5" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.8a4.5 4.5 0 0 1 8.8-1.2 4.5 4.5 0 0 1 8.8 1.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
           </button>
         </div>
       </div>
       <div className="flex flex-1 flex-col px-3 pb-3 pt-4 sm:px-4 sm:pb-4">
-        <p className="truncate text-[10px] font-semibold text-emerald-700">{getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug)?.category.name || product.category || "কৃষি পণ্য"}</p>
-        <h3 className="mt-1.5 min-h-12 break-words text-sm font-black leading-6 text-slate-900 sm:text-base">
+        <p className="truncate text-[10px] font-semibold text-[#71865c]">{getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug)?.category.name || product.category || (isPlantMarket ? "Plant Market" : "কৃষি পণ্য")}</p>
+        <h3 className={"mt-1.5 min-h-12 break-words text-sm leading-6 sm:text-base " + (isPlantMarket ? "font-bold text-[#173629]" : "font-black text-slate-900")}>
           <Link href={detailHref} onClick={recordListingClick} className="line-clamp-2 hover:text-emerald-800 focus-visible:outline-none focus-visible:underline">{product.name}</Link>
         </h3>
         <div className="mt-auto border-t border-slate-100 pt-3">
           <p className="text-[10px] font-semibold text-slate-500">মূল্য</p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-            <p className="text-lg font-black tracking-tight text-emerald-900 sm:text-xl">
+            <p className={"text-lg tracking-tight sm:text-xl " + (isPlantMarket ? "font-bold text-[#0b6b4f]" : "font-black text-emerald-900")}>
               {hasPrice && Number(product.price) >= 0 ? <>৳{money(product.price as number | string)}{unit && <span className="ml-1 text-[10px] font-semibold text-slate-500">/ {unit}</span>}</> : <span className="text-xs">দাম জানতে যোগাযোগ করুন</span>}
             </p>
           </div>
@@ -117,7 +118,7 @@ function ProductCard({
                 <Link href={detailHref + "#product-direct-cod"} onClick={recordListingClick}
                   aria-label={product.name + " এখনই কিনুন"}
                   className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
-                  Buy Now
+                  {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
                 </Link>
               ) : (
                 <span aria-disabled="true" className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-slate-100 px-2 py-2 text-center text-xs font-bold text-slate-500">
@@ -129,7 +130,7 @@ function ProductCard({
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "Adding…" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
               </button>
             </div>
           ) : (
@@ -145,7 +146,7 @@ function ProductCard({
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "যোগ হচ্ছে…" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
               </button>
             </div>
           )}
