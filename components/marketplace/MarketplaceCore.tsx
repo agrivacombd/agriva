@@ -139,7 +139,7 @@ function ProductCard({
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
-                Buy Now
+                {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
@@ -407,7 +407,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               {query && <button type="button" onClick={() => setQuery("")} className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-200" aria-label="সার্চ মুছুন">মুছুন</button>}
             </label>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-slate-500">জনপ্রিয়:</span>
+              <span className="text-[11px] font-bold text-slate-500">{isPlantMarket ? "দ্রুত খুঁজুন:" : "জনপ্রিয়:"}</span>
               {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : ["ধানের বীজ", "জৈব সার", "কৃষি যন্ত্রপাতি"]).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100">{term}</button>)}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="দ্রুত পণ্য ফিল্টার">
@@ -497,7 +497,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             </div>
           )}
           {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">Plant Market Cart দেখুন</Link></div>}
-          {isPlantMarket && <p className="mt-2 text-xs text-slate-500">Buy Now পুরো Plant Market Cart-এর Checkout খুলবে। আগে যোগ করা পণ্য থাকলে Order Summary দেখে নিশ্চিত করুন।</p>}
+          {isPlantMarket && <p className="mt-2 text-xs text-slate-500">এখনই কিনুন নির্বাচন করলে Plant Market Cart-এর Checkout খুলবে। আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশ দেখে নিশ্চিত করুন।</p>}
           {!isPlantMarket && allowPersonal && (interests.length>0 || wishlist.length>0) && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-white p-3">
               <p className="text-xs leading-5 text-slate-600">আপনার আগ্রহ অনুযায়ী পণ্য <span className="text-slate-400">· এই ব্রাউজারে</span></p>
