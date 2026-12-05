@@ -68,7 +68,14 @@ export default function PlantMarketProductReview() {
       const response=await fetch("/api/admin/plant-market-products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||"Edit failed");
-      setMessage("পণ্যের তথ্য সফলভাবে আপডেট হয়েছে।");setSelected(null);await load();
+      const imageFile=data.get("product_image");
+      if(imageFile instanceof File && imageFile.size>0){
+        const upload=new FormData();upload.set("productId",product.id);upload.set("file",imageFile);
+        const imageResponse=await fetch("/api/admin/plant-market-products/upload-image",{method:"POST",body:upload});
+        const imageResult=await imageResponse.json().catch(()=>({}));
+        if(!imageResponse.ok)throw new Error("পণ্যের তথ্য সেভ হয়েছে, কিন্তু ছবি আপলোড হয়নি: "+(imageResult.error||"আবার চেষ্টা করুন।"));
+      }
+      setMessage("পণ্যের তথ্য ও ছবি সফলভাবে আপডেট হয়েছে।");setSelected(null);await load();
     }catch(error){setMessage(error instanceof Error?error.message:"পণ্য সংরক্ষণ করা যায়নি।");}
     finally{setBusy(false);}
   }
@@ -105,6 +112,9 @@ export default function PlantMarketProductReview() {
             <label className="text-xs font-bold">মূল্য (৳)<input name="price" type="number" min="0.01" step="0.01" required defaultValue={product.price} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
             <label className="text-xs font-bold">স্টক<input name="stock" type="number" min="0" step="1" required defaultValue={product.stock} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
           </div>
+          <label className="block text-xs font-bold">পণ্যের ছবি পরিবর্তন (JPEG, PNG, WebP · সর্বোচ্চ ৫ MB)
+            <input name="product_image" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block min-h-11 w-full rounded-xl border p-2 text-sm font-normal"/>
+          </label>
           <AdminProductDescriptionEditor key={product.id} value={product.description||""} productName={product.name} variant="plant" focusKeyword={product.focus_keyword||""} previewPath={"/plant-market/"+encodeURIComponent(product.slug)} maxHtmlLength={5000}/>
           <label className="block text-xs font-bold">পরিচর্যার নির্দেশনা<textarea name="usage_instructions" rows={4} maxLength={2000} defaultValue={product.usage_instructions||""} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
           <button disabled={busy} className="rounded-xl bg-emerald-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50">Save Changes</button>
