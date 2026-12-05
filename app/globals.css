@@ -631,3 +631,32 @@ body {
     aspect-ratio: 1 / 1;
   }
 }
+
+
+/* Bengali-first purchase bar: both actions reuse the selected product quantity. */
+.plant-market-sticky-buy {
+  min-height: 4.65rem;
+  padding: .5rem .6rem .5rem .8rem;
+}
+.plant-market-sticky-buy__button {
+  min-height: 2.75rem;
+  padding: .55rem .75rem;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+.plant-market-sticky-buy__button--secondary {
+  border: 1px solid #0b6b4f;
+  background: #fffefa;
+  color: #0b6b4f;
+}
+.plant-market-sticky-buy__button--secondary:hover {
+  background: #e8f0e7;
+}
+.plant-market-sticky-buy__button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+@media (max-width: 390px) {
+  .plant-market-sticky-buy { gap: .35rem; padding-inline: .55rem; }
+  .plant-market-sticky-buy__button { padding-inline: .55rem; font-size: .7rem; }
+}
