@@ -192,6 +192,10 @@ export default async function PlantMarketPage() {
           <nav aria-label="গাছের বাজারের ফুটার" className="flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-white/80"><Link href="/plant-market/orders">আমার অর্ডার</Link><Link href="/plant-market/cart">কার্ট</Link><Link href="/marketplace">কৃষি মার্কেটপ্লেস</Link><Link href="/green-exchange">গাছ বিনিময়</Link></nav>
         </div>
       </footer>
+      <div className="plant-market-mobile-action md:hidden" aria-label="দ্রুত কেনাকাটা">
+        <a href="#plant-catalogue" className="plant-market-mobile-action__primary">গাছ খুঁজুন</a>
+        <Link href="/plant-market/cart" className="plant-market-mobile-action__secondary">কার্ট দেখুন</Link>
+      </div>
       <PlantMarketMobileNav />
     </main>
   );
