@@ -38,6 +38,10 @@ jobs:
           PREVIEW_URL: ${{ vars.PLANT_MARKET_PREVIEW_URL || 'https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app' }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::error::Add the VERCEL_AUTOMATION_BYPASS_SECRET repository Actions secret to access the protected Vercel Preview."
+            exit 1
+          fi
           for attempt in $(seq 1 40); do
             status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$PREVIEW_URL/plant-market" || true)"
             if [ "$status" = "200" ]; then
