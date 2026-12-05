@@ -1,12 +1,16 @@
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Droplets, Flower2, Leaf, Package, Ruler, ShoppingCart, Sprout, Sun, Truck, UserRound } from "lucide-react";
+import { Check, Droplets, Flower2, Leaf, Package, Ruler, ShoppingCart, Sprout, Sun, Truck, UserRound, ShieldCheck } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { canonicalPlantProductSlug, resolvePlantProductSlug } from "@/lib/plant-market/product-slugs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart";
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
+import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
+import PlantMarketStickyBuyBar from "@/components/plant-market/PlantMarketStickyBuyBar";
+import PlantMarketVerifiedReviewForm from "@/components/plant-market/PlantMarketVerifiedReviewForm";
+import PlantMarketReviewReportButton from "@/components/plant-market/PlantMarketReviewReportButton";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
@@ -25,12 +29,49 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function PlantMarketProductPage({params}:Props){
   const {slug}=await params;const lookupSlug=resolvePlantProductSlug(slug);const supabase=await createSupabaseServerClient();
-  let {data:product}=await supabase.from("plant_market_products").select("id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
+  let {data:product}=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
   if(!product){
     const {data:alias}=await supabase.from("product_slug_history").select("product_id").eq("market","plant_market").eq("old_slug",lookupSlug).maybeSingle();
-    if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
+    if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
   }
   if(!product)notFound();
+  const { data: sellerVerification } = product.seller_id
+    ? await supabase.rpc("get_public_plant_seller_verified", { p_seller_id: product.seller_id })
+    : { data: false };
+  const sellerVerified = sellerVerification === true;
+  const [{ data: productReviews }, { data: { user: viewer } }] = await Promise.all([
+    supabase.from("plant_market_product_reviews")
+      .select("id,rating,review,created_at")
+      .eq("product_id", product.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase.auth.getUser(),
+  ]);
+  let reviewFormOrderItemId: string | null = null;
+  let hasReviewedPurchase = false;
+  let canReportProductReviews = false;
+  if (viewer) {
+    const { data: eligibleItems } = await supabase.from("plant_market_order_items")
+      .select("id,plant_market_orders!inner(buyer_id,status)")
+      .eq("product_id", product.id)
+      .eq("plant_market_orders.buyer_id", viewer.id)
+      .in("plant_market_orders.status", ["delivered", "completed"])
+      .limit(20);
+    const eligibleIds = (eligibleItems ?? []).map(item => item.id as string);
+    canReportProductReviews = eligibleIds.length > 0;
+    if (eligibleIds.length) {
+      const { data: reviewedIds } = await supabase.rpc("get_my_plant_market_reviewed_order_items", {
+        p_order_item_ids: eligibleIds,
+      });
+      const reviewed = new Set((reviewedIds ?? []) as string[]);
+      reviewFormOrderItemId = eligibleIds.find(id => !reviewed.has(id)) ?? null;
+      hasReviewedPurchase = !reviewFormOrderItemId;
+    }
+  }
+  const visibleReviews = productReviews ?? [];
+  const averageReviewRating = visibleReviews.length
+    ? visibleReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / visibleReviews.length
+    : 0;
   const canonicalSlug=canonicalPlantProductSlug(product.slug);
   const galleryImages: string[] = Array.isArray(product.image_urls) && product.image_urls.length ? product.image_urls.slice(0, 4) : product.image_url ? [product.image_url] : [];
   if (slug !== canonicalSlug) permanentRedirect(`/plant-market/${encodeURIComponent(canonicalSlug)}`);
@@ -94,7 +135,7 @@ export default async function PlantMarketProductPage({params}:Props){
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
+    <main data-storefront-detail="plant" className="min-h-screen bg-[#f8fafc] px-3 py-5 pb-40 text-slate-900 sm:px-6 sm:py-8 md:pb-8">
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
@@ -133,12 +174,50 @@ export default async function PlantMarketProductPage({params}:Props){
                   {product.delivery_area&&<p className="flex items-center gap-2 sm:col-span-2"><Truck size={16} aria-hidden="true" />ডেলিভারি: {product.delivery_area}</p>}
                 </div>
               </div>
-              <div className="mt-5"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} disabled={Number(product.stock)<1}/></div>
+              <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4" aria-label="বিক্রেতা যাচাইয়ের অবস্থা"><div className="flex items-start gap-3"><ShieldCheck size={20} className={sellerVerified ? "mt-0.5 shrink-0 text-emerald-700" : "mt-0.5 shrink-0 text-amber-600"} aria-hidden="true"/><div><p className="text-sm font-extrabold text-emerald-950">{sellerVerified ? "AGRIVA-তে যাচাইকৃত বিক্রেতা" : "বিক্রেতার যাচাইকরণ নিশ্চিত নয়"}</p><p className="mt-1 text-xs leading-5 text-slate-600">{sellerVerified ? "বিক্রেতার পরিচয় AGRIVA verification status অনুযায়ী যাচাইকৃত। পণ্যের বিবরণ ও ডেলিভারির তথ্য অর্ডারের আগে মিলিয়ে নিন।" : "এই পণ্যের বিক্রেতার verified status পাওয়া যায়নি। অর্ডার দেওয়ার আগে পণ্যের বিবরণ ও ডেলিভারি তথ্য ভালোভাবে যাচাই করুন।"}</p><Link href={`/plant-seller/${product.seller_id}`} className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-emerald-900 underline underline-offset-4">বিক্রেতার সব পণ্য ও প্রোফাইল দেখুন</Link></div></div></div>
+              <div id="buy-plant" className="mt-5 scroll-mt-28"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} disabled={Number(product.stock)<1}/></div>
               <div className="mt-3"><PlantProductShare name={product.name}/></div>
               <p className="mt-3 text-xs leading-5 text-slate-500">Buy Now করলে Checkout-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে Order Summary-তে সেগুলোও দেখা যাবে।</p>
             </div>
           </div>
         </article>
+
+        <section aria-label="Verified buyer product reviews" className="mt-6 rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[.14em] text-emerald-700">Verified buyer reviews</p>
+              <h2 className="mt-2 text-2xl font-black">ক্রেতাদের অভিজ্ঞতা</h2>
+            </div>
+            <div className="text-right">
+              <p className="text-xl font-black text-amber-700">{visibleReviews.length ? averageReviewRating.toFixed(1) : "—"} ★</p>
+              <p className="text-xs text-slate-500">{visibleReviews.length}টি verified review</p>
+            </div>
+          </div>
+          {visibleReviews.length ? (
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              {visibleReviews.map(review => (
+                <article key={review.id} className="rounded-2xl border border-slate-200 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-bold text-amber-700">{"★".repeat(Number(review.rating))}{"☆".repeat(5 - Number(review.rating))}</span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">Verified buyer</span>
+                  </div>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{review.review}</p>
+                  <p className="mt-3 text-xs text-slate-500">{new Date(review.created_at).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
+                  {viewer && canReportProductReviews && <PlantMarketReviewReportButton reviewId={review.id} />}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">এই পণ্যে এখনো কোনো verified buyer review নেই। ডেলিভারি সম্পন্ন হলে প্রথম review দিতে পারবেন।</p>
+          )}
+          {reviewFormOrderItemId ? (
+            <PlantMarketVerifiedReviewForm orderItemId={reviewFormOrderItemId} />
+          ) : hasReviewedPurchase ? (
+            <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">আপনার eligible purchase-এর জন্য review জমা দেওয়া হয়েছে। ধন্যবাদ!</p>
+          ) : (
+            <p className="mt-5 text-xs leading-6 text-slate-500">শুধু এই পণ্যটি কিনে delivery পাওয়া বা order completed হওয়া ক্রেতারাই verified review দিতে পারবেন।</p>
+          )}
+        </section>
 
         <section className="mt-6 grid gap-4 md:grid-cols-[1fr_1fr]">
           <div className="rounded-3xl border border-emerald-950/10 bg-white p-5 sm:p-7">
@@ -154,6 +233,17 @@ export default async function PlantMarketProductPage({params}:Props){
           </div>
         </section>
 
+        <section aria-label="নিজের গাছের যত্ন পরিকল্পনা" className="mt-6 rounded-3xl border border-[#e7e2d5] bg-[#fffefa] p-5 shadow-sm sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">YOUR PERSONAL GARDEN</p>
+              <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের Garden-এ রাখুন</h2>
+              <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ Personal Garden-এ পরিকল্পনা করে রাখতে পারবেন।</p>
+            </div>
+            <Link href="/garden" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#315d43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#244b35]">Personal Garden খুলুন →</Link>
+          </div>
+        </section>
+
         {safeDescription&&<section id="plant-product-details" aria-label="পণ্যের বিস্তারিত বিবরণ" className="scroll-mt-24 mt-6 rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm md:p-8">
           <h2 className="mb-4 text-2xl font-black text-emerald-950">পণ্যের বিস্তারিত বিবরণ</h2>
           <div className="break-words text-base leading-8 text-slate-700 [&_h2]:my-3 [&_h2]:text-lg [&_h2]:font-extrabold [&_h3]:my-2 [&_h3]:font-bold [&_p]:my-3 [&_p]:leading-8 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-300 [&_blockquote]:pl-3 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline" dangerouslySetInnerHTML={{__html:safeDescription}}/>
@@ -164,6 +254,8 @@ export default async function PlantMarketProductPage({params}:Props){
           <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{relatedProducts.map(item=><Link key={item.id} href={"/plant-market/"+encodeURIComponent(canonicalPlantProductSlug(item.slug))} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex aspect-square items-center justify-center bg-emerald-50">{item.image_url?<OptimizedImage src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain"/>:<Sprout size={48} strokeWidth={1.5} aria-hidden="true" className="text-emerald-600" />}</div><div className="p-3"><h3 className="line-clamp-2 text-sm font-extrabold">{item.name}</h3><p className="mt-2 font-black text-emerald-900">৳{Number(item.price).toLocaleString("bn-BD")} <span className="text-xs font-semibold text-slate-500">/ {unitLabels[String(item.unit||"piece").toLowerCase()]||item.unit||"পিস"}</span></p><p className="mt-1 text-xs text-slate-500">{Number(item.stock)>0?"স্টকে আছে":"স্টক শেষ"}</p></div></Link>)}</div>
         </section>}
       </div>
+      <PlantMarketStickyBuyBar price={Number(product.price)} unit={displayUnit} inStock={Number(product.stock)>0} />
+      <PlantMarketMobileNav />
     </main>
   );
 }

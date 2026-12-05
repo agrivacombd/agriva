@@ -32,4 +32,14 @@ assert.match(sitemap, /\$\{base\}\/green-exchange/);
 assert.match(sitemap, /\\u0980-\\u09ff/, "Bengali listing slugs must be indexable");
 assert.match(sitemap, /exchangeListings\.map/);
 
-console.log("Green Exchange security and route smoke tests passed.");
+
+assert.match(board, /normalize\("NFKC"\)\.toLocaleLowerCase\("bn-BD"\)/, "matching must normalize Bengali and Unicode text");
+assert.match(board, /const publicListings = listings\.filter\(item => item\.status === "active" && item\.moderation_status === "approved"\)/, "only active approved listings may influence matches");
+assert.match(board, /candidate\.owner_id !== item\.owner_id/, "a seller's own listings must not create self-matches");
+assert.match(board, /const reciprocal = matches\.some\(candidate => wantsPlant\(candidate, item\)\)/, "reciprocal wanted-item matches must be detected");
+assert.match(board, /const sameDistrict = matches\.some\(/, "district locality must be considered independently");
+assert.match(board, /const sameArea = matches\.some\(/, "area locality must be considered independently");
+assert.match(board, /hasPlantMatch: matches\.length > 0, reciprocalMatch: reciprocal, localMatch/, "match indicators must remain independently available");
+assert.match(board, /সম্ভাব্য মিল পোস্টের/, "heuristic matching must be disclosed as a possibility, not confirmed availability");
+
+console.log("Green Exchange security, route, and matching smoke tests passed.");

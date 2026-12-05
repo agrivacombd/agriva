@@ -4,6 +4,7 @@ import { Sprout, Flower2 } from "lucide-react";
 import MarketplaceCore, { type MarketplaceProduct } from "@/components/marketplace/MarketplaceCore";
 import { createClient } from "@supabase/supabase-js";
 import { canonicalPlantProductSlug } from "@/lib/plant-market/product-slugs";
+import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
 
 export const dynamic = "force-dynamic";
 
@@ -77,9 +78,9 @@ export default async function PlantMarketPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f5f8f1] text-[#17351f]">
+    <main data-storefront="plant" className="min-h-screen bg-[#f5f8f1] pb-24 text-[#17351f] md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema).replace(/</g, "\\u003c") }} />
-      <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_82%_18%,rgba(190,242,100,.22),transparent_34%),linear-gradient(120deg,#0b3021_0%,#145b3c_55%,#246b45_100%)] text-white">
+      <section data-storefront-hero="plant" className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_82%_18%,rgba(190,242,100,.22),transparent_34%),linear-gradient(120deg,#0b3021_0%,#145b3c_55%,#246b45_100%)] text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-80 w-80 rounded-full border-[48px] border-white/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-[4%] hidden h-[27rem] w-[27rem] rounded-full border border-lime-100/20 lg:block" />
         <div className="relative mx-auto max-w-7xl px-3 py-4 min-[375px]:px-4 min-[375px]:py-5 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
@@ -103,7 +104,7 @@ export default async function PlantMarketPage() {
         </div>
       </section>
 
-      <section id="plant-catalogue" className="mx-auto max-w-7xl scroll-mt-4 px-3 py-4 min-[375px]:px-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <section id="plant-catalogue" data-storefront-catalogue="plant" className="mx-auto max-w-7xl scroll-mt-4 px-3 py-4 min-[375px]:px-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <div className="mb-8 border-b border-emerald-900/10 pb-6 sm:mb-9">
           <p className="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700">Plants & gardening</p>
           <h2 className="mt-2 text-2xl font-black tracking-tight text-[#17351f] sm:text-3xl">{products.length ? "Plant Market-এ খুঁজুন" : "Plant Market-এ নতুন পণ্য আসছে"}</h2>
@@ -132,6 +133,7 @@ export default async function PlantMarketPage() {
           <article className="rounded-2xl border border-emerald-950/10 bg-white p-5"><h3 className="font-extrabold">গাছ বিনিময়</h3><p className="mt-2 text-sm leading-6 text-slate-600">কেনার পাশাপাশি অনুমোদিত Green Exchange পোস্টে বিনিময়ের প্রস্তাব দিতে পারেন।</p></article><article className="rounded-2xl border border-emerald-950/10 bg-white p-5"><h3 className="font-extrabold">নিজের Garden</h3><p className="mt-2 text-sm leading-6 text-slate-600">কেনা গাছের যত্নের কাজ ও নির্ধারিত তারিখ Personal Garden-এ রাখুন।</p><Link href="/garden" className="mt-3 inline-flex min-h-10 items-center font-bold text-emerald-800 underline underline-offset-4">Garden খুলুন</Link></article><article className="rounded-2xl border border-emerald-950/10 bg-white p-5"><h3 className="font-extrabold">Green Impact</h3><p className="mt-2 text-sm leading-6 text-slate-600">অনুমোদিত listing ও সম্পন্ন বিনিময়ের aggregate হিসাব দেখুন।</p><Link href="/impact" className="mt-3 inline-flex min-h-10 items-center font-bold text-emerald-800 underline underline-offset-4">Impact দেখুন</Link></article>
         </div>
       </section>
+      <PlantMarketMobileNav />
     </main>
   );
 }
