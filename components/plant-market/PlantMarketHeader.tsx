@@ -1,0 +1,39 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Search, ShoppingBag, UserRound, Sprout } from "lucide-react";
+
+export default function PlantMarketHeader() {
+  return (
+    <header className="plant-market-header sticky top-0 z-[65] border-b border-[#e1e9e2] bg-[#fffefa]/95 backdrop-blur">
+      <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <Link href="/plant-market" aria-label="AGRIVA Plant Market হোম" className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
+          <Image src="/branding/agriva-agriculture-brand-logo.svg" alt="AGRIVA" width={640} height={158} priority className="h-9 w-[116px] object-contain object-left sm:h-10 sm:w-[142px]" />
+          <span className="hidden border-l border-[#dfe7df] pl-2.5 text-[11px] font-extrabold uppercase leading-4 tracking-[.13em] text-[#315d43] min-[390px]:block">Plant<br/>Market</span>
+        </Link>
+
+        <nav aria-label="Plant Market প্রধান নেভিগেশন" className="ml-5 hidden items-center gap-1 lg:flex">
+          <a href="/plant-market#plant-catalogue" className="rounded-full px-3 py-2 text-sm font-bold text-[#315d43] transition hover:bg-[#eef3eb]">গাছ কিনুন</a>
+          <a href="/plant-market#plant-categories" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">ক্যাটাগরি</a>
+          <Link href="/garden" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">গাছের যত্ন</Link>
+          <Link href="/green-exchange" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">Green Exchange</Link>
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <a href="/plant-market#plant-catalogue" aria-label="গাছ খুঁজুন" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#dfe7df] px-3 text-sm font-semibold text-[#315d43] transition hover:bg-[#f2f5ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]">
+            <Search size={17} aria-hidden="true"/><span className="hidden sm:inline">গাছ খুঁজুন</span>
+          </a>
+          <Link href="/account" aria-label="আমার অ্যাকাউন্ট" className="grid h-10 w-10 place-items-center rounded-full text-[#53685a] transition hover:bg-[#eef3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]"><UserRound size={19}/></Link>
+          <Link href="/plant-market/cart" aria-label="Plant Market কার্ট" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0b6b4f] px-3.5 text-sm font-bold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
+            <ShoppingBag size={17}/><span className="hidden sm:inline">কার্ট</span>
+          </Link>
+          <Link href="/marketplace" className="hidden rounded-full px-3 py-2 text-xs font-bold text-[#66776b] underline-offset-4 hover:text-[#0b6b4f] hover:underline xl:inline-flex">Marketplace</Link>
+        </div>
+      </div>
+      <div className="border-t border-[#edf0e9] bg-[#f7f8f3] px-4 py-2 text-center text-[11px] font-medium text-[#607166] lg:hidden">
+        <Link href="/marketplace" className="inline-flex items-center gap-1.5 underline underline-offset-2"><Sprout size={13}/> সাধারণ Marketplace-এ যান</Link>
+      </div>
+    </header>
+  );
+}
