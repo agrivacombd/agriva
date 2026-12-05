@@ -490,4 +490,64 @@ Test:
 
 This specification resolves the visual and language direction. Before implementation, review the final page hierarchy, Bangla microcopy and token mapping. Any proposed feature requiring new product attributes, new policy promises, new payment/delivery rules, schema or API work must be separately scoped and approved.
 
-**No application code or production system was changed to create this specification.**
+
+
+---
+
+## 13. Recommended experience enhancements — incorporated
+
+The following recommendations strengthen Plant Market as a premium botanical shopping and discovery experience while keeping the first release focused on existing product data and commerce capabilities.
+
+### 13.1 Lifestyle-based plant discovery
+
+Where current catalogue data supports it, organize discovery around customer intent as well as product category. Potential groupings include ঘরের জন্য গাছ, বারান্দার জন্য গাছ, ফুলের গাছ and কম যত্নে বাঁচে এমন গাছ.
+
+**Data gate:** groupings must be backed by reliable product attributes or an explicitly curated, owner-managed collection. Do not infer suitability from a product name or image. If the data is unavailable, retain category-based discovery until it is ready.
+
+### 13.2 Premium product-card refinement
+
+Prioritize large consistent photography, product name and optional scientific name, clearly presented price/unit, accurate stock state, verified seller status where supported, restrained wishlist control and one clear primary action. Quick Add is allowed only under current cart rules; otherwise show product details. Avoid crowded metadata, fake urgency, unsupported ratings and decorative badges.
+
+### 13.3 Useful plant-care information
+
+Show sunlight, watering, plant size, pot size, age, flowering season and other verified highlights only when the corresponding stored fields are populated. Use simple Bangla labels and text alongside visual cues. Do not generate care advice from images, titles or broad categories. Omit missing attributes rather than guessing.
+
+### 13.4 Trust-focused cart and checkout
+
+Show product, quantity, unit price and subtotal clearly. Show delivery fee and final total only when supplied by the trusted checkout calculation. If delivery is calculated later, explain that before order confirmation. Keep address fields, COD availability, stock validation, idempotency and order finalization unchanged. Do not imply free delivery, guaranteed delivery time, replacement or return terms unless approved policy and current system behavior support the claim.
+
+### 13.5 Curated collections
+
+Use editorial collections only when their source is reliable: নতুন এসেছে requires reliable created_at ordering; নির্বাচিত গাছ requires a real owner-curated collection; ফুলের গাছ or Indoor Collection requires accurate attributes or curated membership. Do not use বেস্ট সেলার, জনপ্রিয় or ট্রেন্ডিং without evidence from an approved sales or ranking source. Hide empty collections.
+
+### 13.6 Wishlist and recently viewed
+
+Retain the existing browser-local wishlist behavior and do not imply account sync. Provide clear add/remove states and accessible labels. A lightweight recently viewed section may be considered only if it uses locally available browsing state without new backend requirements, privacy surprises or material performance cost. Both remain secondary to discovery and purchase actions.
+
+### 13.7 Editorial Plant Journal
+
+A Plant Journal can build trust through useful Bangla content about plant care, plant selection and home greenery. Link only to an existing, maintained content destination. If no content system or approved articles exist, do not create dead links or placeholder articles. A full journal/CMS and publishing workflow are future scope requiring separate approval.
+
+### 13.8 Premium mobile experience
+
+Mobile must be intentionally designed rather than merely compressed desktop: keep search and cart easy to reach, use readable two-column cards, compact accessible filter/sort controls, unobstructed sticky purchase actions, clear checkout summary and reachable primary action. Respect safe-area insets, reduced motion, touch targets and accessibility requirements in Sections 6 and 8.
+
+### 13.9 Priority and release boundary
+
+| Priority | Experience | Release treatment |
+|---|---|---|
+| P0 | Premium homepage, product cards, search/catalogue, product detail, Plant Market cart, checkout, responsive navigation | Required for visual redesign release |
+| P1 | Lifestyle discovery, populated care facts, verified curated collections, wishlist refinement, recently viewed | Include only where existing data and architecture support them without backend changes |
+| P2 | Plant Journal/CMS, advanced Plant Finder, My Garden and personalized plant tools | Future scope; separate product and technical approval required |
+
+**Release principle:** deliver the strongest experience using current verified data and existing APIs first. New schema, RPC, RLS policy, account-synced wishlist, editorial CMS, recommendation engine, delivery/payment rule or production configuration is outside this implementation scope and requires separate approval.
+
+---
+
+## 14. Updated owner review gate
+
+Review this complete specification, including the enhancements and their data/release gates, before implementation. The selected direction remains Premium Botanical + Bangla-first. P0 defines the visual redesign; P1 is conditional on existing data and architecture; P2 is future scope.
+
+Implementation remains limited to the approved PR branch and Preview environment. Product owner review of Preview is required before merge. No merge, production deployment, production migration or production configuration change is authorized by this document.
+
+**This document is a design and implementation specification only; updating it does not change application code or production systems.**
