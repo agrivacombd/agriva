@@ -15,7 +15,7 @@ const items = [
 export default function PlantMarketMobileNav() {
   const pathname = usePathname() || "/plant-market";
   return (
-    <nav aria-label="Plant Market mobile navigation" className="plant-market-mobile-nav md:hidden">
+    <nav aria-label="Plant Market মোবাইল নেভিগেশন" className="plant-market-mobile-nav md:hidden">
       {items.map(({ href, label, Icon, active }) => {
         const isActive = active(pathname);
         return (
