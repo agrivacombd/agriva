@@ -172,6 +172,7 @@ assert.match(reviewAdminApi, /requireAdminApi\("reviews\.moderate"\)/, "review m
 assert.match(reviewAdminApi, /admin_moderate_plant_market_product_review/, "review hide and restore use the admin moderation RPC");
 assert.match(reviewAdminApi, /admin_resolve_plant_market_product_review_report/, "report resolution uses the admin-only RPC");
 assert.match(reviewAdminApi, /plant_market_product_review_moderation_audit/, "admin API returns moderation audit history");
+assert.match(reviewAdminApi, /\.eq\("status", "hidden"\)/, "admin queue separately loads hidden reviews beyond the recent published review window");
 assert.match(reviewReportUi, /এই রিভিউ রিপোর্ট করুন/, "published reviews expose a buyer report action");
 assert.match(plantDetail, /canReportProductReviews = eligibleIds\.length > 0/, "only buyers with a delivered or completed purchase see the report control");
 assert.match(reviewAdminUi, /Hide review[\s\S]*?Restore review/, "admin UI supports hiding and restoring reviews");
