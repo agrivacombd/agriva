@@ -430,7 +430,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
       </section>
 
       {isPlantMarket ? (
-        <div className="relative z-10 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5] px-4 py-2.5 sm:sticky sm:top-2 sm:rounded-xl sm:border sm:mx-0 sm:bg-[#f6f8f5]/95 sm:shadow-sm sm:backdrop-blur-xl">
+        <div className="sticky top-0 z-40 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl sm:rounded-xl sm:border sm:top-2 sm:mx-0">
           <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
             <SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার
             {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)}</span>}
