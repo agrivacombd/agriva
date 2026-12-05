@@ -27,7 +27,7 @@ Apply only after schema reconciliation and staging rehearsal. Keep this order:
 
 1. `20261205150000_public_plant_seller_profile.sql`
    - Adds the privacy-limited public seller verification boolean RPC.
-   - Prerequisites: `public.gardener_profiles`, `public.plant_market_products`, and `public.is_admin()` / existing project authorization conventions as applicable.
+   - Prerequisites: `public.gardener_profiles` and `public.plant_market_products`.
 2. `20261205160000_plant_market_verified_buyer_reviews.sql`
    - Adds verified-buyer review storage, public-column read grants, buyer submission RPC and reviewed-order-item lookup RPC.
    - Prerequisites: `public.plant_market_products`, `public.plant_market_order_items`, `public.plant_market_orders`, `auth.users`, `auth.uid()`, and `public.is_admin()`.
