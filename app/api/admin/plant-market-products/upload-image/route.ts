@@ -5,11 +5,7 @@ import { requireAdminApi } from "@/lib/admin/authz";
 export const runtime = "nodejs";
 const MAX_BYTES = 5 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const TYPES: Record<string, { extension: string; contentType: string }> = {
-  jpeg: { extension: "jpg", contentType: "image/jpeg" },
-  png: { extension: "png", contentType: "image/png" },
-  webp: { extension: "webp", contentType: "image/webp" },
-};
+const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export async function POST(request: NextRequest) {
   const access = await requireAdminApi("catalog.edit");
@@ -17,39 +13,89 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const productId = form?.get("productId");
   const file = form?.get("file");
-  if (typeof productId !== "string" || !UUID.test(productId) || !(file instanceof File) || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+  if (typeof productId !== "string" || !UUID.test(productId) || !(file instanceof File) || !TYPES.includes(file.type)) {
     return NextResponse.json({ error: "একটি বৈধ পণ্য ও JPEG, PNG অথবা WebP ছবি নির্বাচন করুন।" }, { status: 400 });
   }
-  if (file.size < 100 || file.size > MAX_BYTES) return NextResponse.json({ error: "ছবির আকার ৫ MB-এর মধ্যে হতে হবে।" }, { status: 413 });
+  if (file.size < 100 || file.size > MAX_BYTES) return NextResponse.json({ error: "অপ্টিমাইজ করার পর প্রতিটি ছবির সাইজ ৫ MB-এর মধ্যে হতে হবে।" }, { status: 413 });
 
   const { data: product, error: lookupError } = await access.supabase.from("plant_market_products")
-    .select("id,image_url").eq("id", productId).maybeSingle();
+    .select("id,image_url,image_urls").eq("id", productId).maybeSingle();
   if (lookupError || !product) return NextResponse.json({ error: "Plant Market পণ্যটি পাওয়া যায়নি।" }, { status: 404 });
+  const currentUrls: string[] = Array.isArray(product.image_urls) && product.image_urls.length
+    ? product.image_urls : product.image_url ? [product.image_url] : [];
+  if (currentUrls.length >= 4) return NextResponse.json({ error: "একটি পণ্যে সর্বোচ্চ ৪টি ছবি রাখা যাবে।" }, { status: 409 });
 
   let bytes: Buffer;
-  let format: string;
   try {
-    bytes = Buffer.from(await file.arrayBuffer());
-    const metadata = await sharp(bytes, { limitInputPixels: 25_000_000, failOn: "error" }).metadata();
-    if (!metadata.width || !metadata.height || !metadata.format || !TYPES[metadata.format]) throw new Error("Invalid image");
-    format = metadata.format;
+    const input = Buffer.from(await file.arrayBuffer());
+    const metadata = await sharp(input, { limitInputPixels: 25_000_000, failOn: "error" }).metadata();
+    if (!metadata.width || !metadata.height || !["jpeg", "png", "webp"].includes(metadata.format || "")) throw new Error("Invalid image");
+    bytes = await sharp(input, { limitInputPixels: 25_000_000 })
+      .rotate().resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 86, effort: 5 }).toBuffer();
+    if (bytes.length > MAX_BYTES) {
+      bytes = await sharp(input, { limitInputPixels: 25_000_000 })
+        .rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 78, effort: 6 }).toBuffer();
+    }
+    if (bytes.length > MAX_BYTES) throw new Error("Image remains too large");
   } catch {
-    return NextResponse.json({ error: "ছবিটি পড়া যাচ্ছে না। একটি সঠিক JPEG, PNG অথবা WebP ফাইল দিন।" }, { status: 400 });
+    return NextResponse.json({ error: "ছবিটি অপ্টিমাইজ করা যায়নি। অন্য ছবি নির্বাচন করুন।" }, { status: 400 });
   }
 
   const storage = access.supabase.storage.from("product-images");
-  const path = productId + "/" + crypto.randomUUID() + "." + TYPES[format].extension;
-  const uploaded = await storage.upload(path, bytes, { contentType: TYPES[format].contentType, cacheControl: "3600", upsert: false });
+  const path = productId + "/" + crypto.randomUUID() + ".webp";
+  const uploaded = await storage.upload(path, bytes, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
   if (uploaded.error) {
     console.error("Plant Market image upload failed", { code: uploaded.error.name || "unknown" });
-    return NextResponse.json({ error: "ছবি Storage-এ আপলোড করা যায়নি। Storage bucket ও permission যাচাই করুন।" }, { status: 500 });
+    return NextResponse.json({ error: "ছবি Storage-এ আপলোড করা যায়নি। Storage permission যাচাই করুন।" }, { status: 500 });
   }
   const imageUrl = storage.getPublicUrl(path).data.publicUrl;
+  const nextUrls = [...currentUrls, imageUrl];
   const { error: updateError } = await access.supabase.from("plant_market_products")
-    .update({ image_url: imageUrl, updated_at: new Date().toISOString() }).eq("id", productId);
+    .update({ image_urls: nextUrls, image_url: nextUrls[0], updated_at: new Date().toISOString() }).eq("id", productId);
   if (updateError) {
     await storage.remove([path]);
     return NextResponse.json({ error: "ছবি আপলোড হয়েছে, কিন্তু পণ্যে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।" }, { status: 500 });
   }
-  return NextResponse.json({ ok: true, image_url: imageUrl });
+  return NextResponse.json({ ok: true, image_url: imageUrl, image_urls: nextUrls });
+}
+
+
+export async function PATCH(request: NextRequest) {
+  const access = await requireAdminApi("catalog.edit");
+  if (!access.ok) return access.response;
+  const body = await request.json().catch(() => null);
+  const productId = typeof body?.productId === "string" ? body.productId : "";
+  const submitted: unknown[] = Array.isArray(body?.image_urls) ? body.image_urls : [];
+  const imageUrls = submitted.filter((value): value is string => typeof value === "string" && value.trim().length > 0).map(value => value.trim());
+  if (!UUID.test(productId) || imageUrls.length > 4 || imageUrls.length !== submitted.length || new Set(imageUrls).size !== imageUrls.length) {
+    return NextResponse.json({ error: "সর্বোচ্চ ৪টি বৈধ পণ্যের ছবি দিন।" }, { status: 400 });
+  }
+  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
+  try {
+    const origin = new URL(storageUrl).origin;
+    const valid = imageUrls.every(value => {
+      const url = new URL(value);
+      const parts = url.pathname.split("/");
+      const objectName = parts.pop() || "";
+      const folder = parts.pop() || "";
+      return url.origin === origin && url.protocol === "https:" &&
+        folder === productId &&
+        /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(?:jpg|png|webp)$/i.test(objectName) &&
+        url.pathname.startsWith("/storage/v1/object/public/product-images/") &&
+        !url.search && !url.hash;
+    });
+    if (!valid) return NextResponse.json({ error: "শুধু এই পণ্যের AGRIVA Storage ছবিই ব্যবহার করা যাবে।" }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
+  }
+  const { data: product, error: lookupError } = await access.supabase.from("plant_market_products")
+    .select("id").eq("id", productId).maybeSingle();
+  if (lookupError || !product) return NextResponse.json({ error: "Plant Market পণ্যটি পাওয়া যায়নি।" }, { status: 404 });
+  const { error } = await access.supabase.from("plant_market_products")
+    .update({ image_urls: imageUrls, image_url: imageUrls[0] || null, updated_at: new Date().toISOString() }).eq("id", productId);
+  if (error) return NextResponse.json({ error: "ছবিগুলো পণ্যে সংরক্ষণ করা যায়নি।" }, { status: 400 });
+  return NextResponse.json({ ok: true, image_urls: imageUrls });
 }
