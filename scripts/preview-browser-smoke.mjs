@@ -33,6 +33,9 @@ try {
         bodyTextLength: (document.body?.innerText || "").trim().length,
       }));
       assert.ok(state.title, `${route} has no document title`);
+      assert.ok(!/^login\b/i.test(state.title.trim()), `${route} rendered the Vercel authentication page instead of the application: ${state.title}`);
+      assert.ok(!/vercel/i.test(await page.locator("body").innerText()), `${route} rendered Vercel protection content instead of the application`);
+      assert.ok(state.headingCount > 0, `${route} has no visible page heading`);
       assert.ok(state.bodyTextLength > 80, `${route} rendered almost no visible text`);
       assert.ok(state.documentWidth <= state.viewportWidth + 1,
         `${route} horizontal overflow at ${viewport.width}px: ${JSON.stringify(state)}`);
