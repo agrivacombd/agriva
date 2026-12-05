@@ -95,4 +95,15 @@ assert.ok(sharedCatalogue.includes('isPlantMarket ? ["ইনডোর গাছ"
 assert.ok(!sharedCatalogue.includes('"BUY NOW"'), "detail-page navigation must not imply instant purchase");
 assert.ok(plantCartButton.includes("response.status === 401"), "guests must be offered a sign-in path");
 
-console.log("Separate Marketplace and Plant Market module-access smoke checks passed.");
+
+const sellerProfile = read("app/plant-seller/[sellerId]/page.tsx");
+assert.match(sellerProfile, /\.eq\("seller_id", sellerId\)/, "public seller profile must be scoped to the requested seller");
+assert.match(sellerProfile, /\.eq\("status", "active"\)/, "public seller profile must expose active products only");
+assert.match(sellerProfile, /select\("verification_status"\)/, "seller verification must use the existing Gardener verification field");
+assert.match(sellerProfile, /gardenerProfile\?\.verification_status === "verified"/, "only an explicit verified status may display a verified badge");
+assert.match(sellerProfile, /isUuid\(sellerId\)/, "public seller profile route must validate UUID path input");
+assert.doesNotMatch(sellerProfile, /select\([^\n]*(phone|email|evidence_paths|experience_note)/i, "public seller profile must not query private contact or verification evidence");
+assert.match(sellerProfile, /ব্যক্তিগত ফোন নম্বর, ইমেইল, বাড়ির ঠিকানা বা verification evidence প্রকাশ করা হয় না/, "public profile must disclose its privacy boundary");
+assert.match(plantDetail, /href=\{\`\/plant-seller\/\$\{product\.seller_id\}\`\}/, "Plant Market product details must link to the matching seller profile");
+
+console.log("Separate Marketplace, Plant Market, and public seller profile smoke checks passed.");
