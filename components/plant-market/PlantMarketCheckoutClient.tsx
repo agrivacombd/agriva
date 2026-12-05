@@ -62,20 +62,23 @@ export default function PlantMarketCheckoutClient() {
   useEffect(() => {
     let active = true;
     const supabase = createSupabaseBrowserClient();
-    supabase.rpc("get_public_site_settings").then(({ data, error }) => {
-      if (!active) return;
-      if (error) {
+    void (async () => {
+      try {
+        const { data, error } = await supabase.rpc("get_public_site_settings");
+        if (!active) return;
+        if (error) {
+          setCodEnabled(false);
+          setMessage("Cash on Delivery সেটিং যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
+          return;
+        }
+        const setting = (data ?? []).find((item: { key: string; value: string }) => item.key === "cod_enabled");
+        setCodEnabled(setting?.value === "true");
+      } catch {
+        if (!active) return;
         setCodEnabled(false);
         setMessage("Cash on Delivery সেটিং যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
-        return;
       }
-      const setting = (data ?? []).find((item: { key: string; value: string }) => item.key === "cod_enabled");
-      setCodEnabled(setting?.value === "true");
-    }).catch(() => {
-      if (!active) return;
-      setCodEnabled(false);
-      setMessage("Cash on Delivery সেটিং যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
-    });
+    })();
     return () => { active = false; };
   }, []);
 
