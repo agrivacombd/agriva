@@ -136,12 +136,12 @@ export default async function PlantMarketProductPage({params}:Props){
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
-    <main data-storefront-detail="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] px-3 pb-40 pt-5 text-[#173629] sm:px-6 sm:pt-8 md:pb-8">
+    <main data-storefront-detail="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-40 pt-0 text-[#173629] md:pb-8">
       <PlantMarketHeader />
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto mt-5 max-w-7xl px-3 sm:mt-8 sm:px-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#527451] sm:text-sm">
           <Link href="/">AGRIVA</Link><span className="text-slate-400">/</span><Link href="/plant-market">Plant Market</Link><span className="text-slate-400">/</span><span className="text-slate-500">{product.name}</span>
         </nav>
