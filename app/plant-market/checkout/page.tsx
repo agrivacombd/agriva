@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PlantMarketCheckoutClient from "@/components/plant-market/PlantMarketCheckoutClient";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
+import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Plant Market Checkout | AGRIVA", robots: { index: false, follow: false } };
@@ -10,16 +11,17 @@ export default async function PlantMarketCheckoutPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <main className="min-h-screen bg-[#f7f5ed] px-4 pb-28 py-10 text-[#263b2e] sm:px-6">
+    <main className="plant-market-theme min-h-screen bg-[#f6f8f5] px-4 pb-28 py-8 text-[#173629] sm:px-6 sm:py-10">
+      <PlantMarketHeader />
       <div className="mx-auto max-w-5xl">
-        <Link href="/plant-market/cart" className="font-bold text-[#315d43] underline">← Plant Market Cart</Link>
-        <h1 className="mt-4 text-3xl font-black">Plant Market Checkout</h1>
+        <Link href="/plant-market/cart" className="font-semibold text-[#0b6b4f] underline underline-offset-4">← Plant Market Cart</Link>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#173629] sm:text-4xl">Plant Market Checkout</h1>
         {!user ? (
           <section className="mt-5 rounded-2xl border border-[#e7e2d5] bg-[#fffefa] p-6">
             <p className="text-sm text-slate-600">Checkout চালিয়ে যেতে আগে লগইন করুন। আপনার Plant Market cart অ্যাকাউন্টে সংরক্ষিত থাকবে।</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href={"/login?next=" + encodeURIComponent("/plant-market/checkout")} className="rounded-xl bg-[#315d43] px-5 py-3 font-bold text-white">লগইন করুন</Link>
-              <Link href={"/signup?next=" + encodeURIComponent("/plant-market/checkout")} className="rounded-xl border border-[#d9e2d5] px-5 py-3 font-bold text-[#315d43]">অ্যাকাউন্ট তৈরি করুন</Link>
+              <Link href={"/login?next=" + encodeURIComponent("/plant-market/checkout")} className="rounded-full bg-[#0b6b4f] px-5 py-3 font-bold text-white transition hover:bg-[#064b39]">লগইন করুন</Link>
+              <Link href={"/signup?next=" + encodeURIComponent("/plant-market/checkout")} className="rounded-full border border-[#cbd8cb] px-5 py-3 font-bold text-[#315d43] transition hover:bg-[#eef3eb]">অ্যাকাউন্ট তৈরি করুন</Link>
             </div>
           </section>
         ) : (
