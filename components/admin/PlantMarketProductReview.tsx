@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { productDescriptionToText } from "@/lib/marketplace/product-description";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
+import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 
 type Product = {
   id:string;seller_id:string;name:string;slug:string;scientific_name:string|null;category:string;category_slug:string;
-  description:string|null;price:number|string;stock:number;unit:string;image_url:string|null;status:string;
+  description:string|null;price:number|string;stock:number;unit:string;image_url:string|null;image_urls?:string[]|null;status:string;
   created_at:string;updated_at:string;plant_size:string|null;pot_size:string|null;plant_age:string|null;
   sunlight:string|null;watering:string|null;flowering_season:string|null;delivery_area:string|null;
   seo_title:string|null;seo_description:string|null;focus_keyword:string|null;image_alt:string|null;
@@ -68,9 +69,13 @@ export default function PlantMarketProductReview() {
       const response=await fetch("/api/admin/plant-market-products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||"Edit failed");
-      const imageFile=data.get("product_image");
-      if(imageFile instanceof File && imageFile.size>0){
-        const upload=new FormData();upload.set("productId",product.id);upload.set("file",imageFile);
+      const imageFiles=data.getAll("product_images").filter((file):file is File=>file instanceof File && file.size>0);
+      const currentImages=Array.isArray(product.image_urls)&&product.image_urls.length?product.image_urls:product.image_url?[product.image_url]:[];
+      if(currentImages.length+imageFiles.length>4)throw new Error("একটি পণ্যে সর্বোচ্চ ৪টি ছবি রাখা যাবে।");
+      for(const originalFile of imageFiles){
+        const optimizedFile=await optimizeImageForUpload(originalFile);
+        if(optimizedFile.size>5*1024*1024)throw new Error("ছবিটি ৫ MB-এর মধ্যে আনা যায়নি। কম রেজোলিউশনের ছবি দিন।");
+        const upload=new FormData();upload.set("productId",product.id);upload.set("file",optimizedFile);
         const imageResponse=await fetch("/api/admin/plant-market-products/upload-image",{method:"POST",body:upload});
         const imageResult=await imageResponse.json().catch(()=>({}));
         if(!imageResponse.ok)throw new Error("পণ্যের তথ্য সেভ হয়েছে, কিন্তু ছবি আপলোড হয়নি: "+(imageResult.error||"আবার চেষ্টা করুন।"));
@@ -92,7 +97,7 @@ export default function PlantMarketProductReview() {
     {message&&<p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">{message}</p>}
     {loading?<p className="rounded-xl bg-white p-6">পণ্য লোড হচ্ছে…</p>:items.length===0?<p className="rounded-xl border bg-white p-8 text-center">এই Filter-এ কোনো Plant Market পণ্য নেই।</p>:<div className="space-y-4">{items.map(product=><article key={product.id} className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap gap-4">
-        <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-emerald-50">{product.image_url?<OptimizedImage src={product.image_url} alt={product.name} className="h-full w-full object-contain"/>:<div className="grid h-full place-items-center text-4xl">🪴</div>}</div>
+        <div className="grid h-28 w-28 shrink-0 grid-cols-2 gap-1 overflow-hidden rounded-xl bg-emerald-50">{(product.image_urls?.length?product.image_urls:product.image_url?[product.image_url]:[]).slice(0,4).map((url,index)=><OptimizedImage key={url} src={url} alt={product.name+" ছবি "+(index+1)} className="h-full w-full object-contain"/>)}{!product.image_url&&!product.image_urls?.length&&<div className="col-span-2 grid place-items-center text-4xl">🪴</div>}</div>
         <div className="min-w-0 flex-1"><div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-black">{product.name}</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900">{product.status}</span></div>
           <p className="mt-1 text-xs text-slate-500">{product.category} · {product.scientific_name||"—"}</p>
           <p className="mt-1 font-black text-emerald-900">৳{Number(product.price).toLocaleString("bn-BD")} · স্টক {product.stock} {product.unit}</p>
@@ -112,9 +117,11 @@ export default function PlantMarketProductReview() {
             <label className="text-xs font-bold">মূল্য (৳)<input name="price" type="number" min="0.01" step="0.01" required defaultValue={product.price} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
             <label className="text-xs font-bold">স্টক<input name="stock" type="number" min="0" step="1" required defaultValue={product.stock} className="mt-1 block min-h-11 w-full rounded-xl border px-3"/></label>
           </div>
-          <label className="block text-xs font-bold">পণ্যের ছবি পরিবর্তন (JPEG, PNG, WebP · সর্বোচ্চ ৫ MB)
-            <input name="product_image" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block min-h-11 w-full rounded-xl border p-2 text-sm font-normal"/>
-          </label>
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3">
+            <p className="text-xs font-bold">পণ্যের ছবি ({(product.image_urls?.length || (product.image_url?1:0))}/4)</p>
+            <p className="mt-1 text-xs text-slate-600">সর্বোচ্চ ৪টি ছবি। নতুন ছবি আপলোডের আগে স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হয়ে ৫ MB-এর মধ্যে থাকবে।</p>
+            <input name="product_images" type="file" multiple accept="image/jpeg,image/png,image/webp" className="mt-2 block min-h-11 w-full rounded-xl border p-2 text-sm font-normal"/>
+          </div>
           <AdminProductDescriptionEditor key={product.id} value={product.description||""} productName={product.name} variant="plant" focusKeyword={product.focus_keyword||""} previewPath={"/plant-market/"+encodeURIComponent(product.slug)} maxHtmlLength={5000}/>
           <label className="block text-xs font-bold">পরিচর্যার নির্দেশনা<textarea name="usage_instructions" rows={4} maxLength={2000} defaultValue={product.usage_instructions||""} className="mt-1 w-full rounded-xl border p-3 text-sm"/></label>
           <button disabled={busy} className="rounded-xl bg-emerald-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50">Save Changes</button>
