@@ -130,4 +130,19 @@ assert.match(plantDetail, /plant_market_product_reviews/, "product details must 
 assert.match(plantDetail, /rpc\("get_public_plant_seller_verified", \{ p_seller_id: product\.seller_id \}\)/, "public product pages must use the privacy-safe seller verification RPC");
 assert.doesNotMatch(plantDetail, /from\("gardener_profiles"\)/, "public product pages must not read private Gardener profile rows");
 
-console.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
+
+const sellerPublicMigration = read("supabase/migrations/20261205170000_plant_market_seller_public_profiles.sql");
+const sellerCentre = read("app/plant-seller/products/page.tsx");
+assert.match(sellerPublicMigration, /CREATE TABLE IF NOT EXISTS public\.plant_market_seller_public_profiles/, "seller-entered public identity must use its own table");
+assert.match(sellerPublicMigration, /GRANT SELECT \(seller_id, display_name, bio, updated_at\)[\s\S]*?TO anon, authenticated/, "public readers may access only seller public identity columns");
+assert.match(sellerPublicMigration, /FOR INSERT TO authenticated[\s\S]*?WITH CHECK \(seller_id = \(SELECT auth\.uid\(\)\)\)/, "only the authenticated seller may create their public profile");
+assert.match(sellerPublicMigration, /FOR UPDATE TO authenticated[\s\S]*?USING \(seller_id = \(SELECT auth\.uid\(\)\)\)/, "only the profile owner may update their public identity");
+assert.match(sellerCentre, /async function savePublicProfile\(formData:FormData\)/, "seller centre must provide a server-side profile save action");
+assert.match(sellerCentre, /onConflict:"seller_id"/, "seller public profile must upsert by authenticated seller id");
+assert.match(sellerCentre, /name\.length<2\|\|name\.length>80\|\|bio\.length>500/, "seller public profile input limits must be enforced server-side");
+assert.match(sellerCentre, /name="displayName"/, "seller centre must provide a public display name field");
+assert.match(sellerCentre, /name="bio"/, "seller centre must provide a public bio field");
+assert.match(sellerProfile, /plant_market_seller_public_profiles/, "public seller page must read seller-entered public identity");
+assert.match(sellerProfile, /publicProfile\?\.display_name/, "public seller page must display the seller-entered display name");
+assert.match(sellerProfile, /publicProfile\?\.bio/, "public seller page must display the seller-entered bio");
+\nconsole.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
