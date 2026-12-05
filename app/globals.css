@@ -149,3 +149,127 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Separate mobile-first storefront identities: Marketplace vs Plant Market. */
+[data-storefront="marketplace"] {
+  --storefront-accent: #0b6b4f;
+  --storefront-soft: #edf7ef;
+  --storefront-ink: #173629;
+}
+[data-storefront="marketplace"] [data-storefront-hero="marketplace"] {
+  background-image:
+    radial-gradient(ellipse at 86% 12%, rgba(190, 242, 100, .16), transparent 34%),
+    linear-gradient(118deg, #103b2a 0%, #145b3c 58%, #0b6b4f 100%);
+}
+[data-storefront="marketplace"] [data-storefront-catalogue="marketplace"] {
+  scroll-margin-top: 6rem;
+}
+[data-storefront-product="marketplace"] {
+  border-color: #dce9df;
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(15, 55, 32, .055);
+}
+[data-storefront-product="marketplace"] > div:first-child {
+  background: linear-gradient(145deg, #eaf6ed, #f7fbf6);
+}
+
+/* Plant Market is intentionally warmer, more editorial and image-led. */
+[data-storefront="plant"] {
+  --storefront-accent: #315d43;
+  --storefront-soft: #f0f1e6;
+  --storefront-ink: #263b2e;
+  background: #f7f5ed;
+  color: #263b2e;
+}
+[data-storefront="plant"] [data-storefront-hero="plant"] {
+  background-color: #173d2b;
+  background-image:
+    radial-gradient(ellipse at 84% 16%, rgba(215, 222, 166, .24), transparent 32%),
+    linear-gradient(122deg, #183b2b 0%, #315d43 57%, #71815d 100%) !important;
+}
+[data-storefront="plant"] [data-storefront-hero="plant"] h1 {
+  max-width: 14ch;
+  letter-spacing: -.035em;
+}
+[data-storefront="plant"] [data-storefront-catalogue="plant"] {
+  scroll-margin-top: 6rem;
+}
+[data-storefront="plant"] .storefront-catalogue > section:first-child {
+  border-color: #e6e3d7;
+  border-radius: 1.4rem;
+  background: #fffefa;
+  box-shadow: 0 10px 30px rgba(48, 62, 42, .045);
+}
+[data-storefront-product="plant"] {
+  border-color: #e7e2d5;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 9px 26px rgba(48, 62, 42, .07);
+}
+[data-storefront-product="plant"] > div:first-child {
+  background: linear-gradient(145deg, #f0f1e6 0%, #faf9f1 100%);
+}
+[data-storefront-product="plant"] > div:first-child > a {
+  aspect-ratio: 4 / 5;
+}
+[data-storefront-product="plant"] > div:first-child img {
+  padding: .45rem !important;
+}
+[data-storefront-product="plant"] h3 {
+  color: #263b2e;
+}
+[data-storefront-product="plant"] .text-emerald-900 {
+  color: #315d43;
+}
+.plant-market-mobile-nav {
+  position: fixed;
+  z-index: 65;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .125rem;
+  padding: .45rem .4rem calc(.45rem + env(safe-area-inset-bottom));
+  border-top: 1px solid #e5e2d6;
+  background: rgba(255, 254, 250, .97);
+  box-shadow: 0 -8px 28px rgba(38, 59, 46, .08);
+  backdrop-filter: blur(16px);
+}
+.plant-market-mobile-nav__item {
+  display: flex;
+  min-width: 0;
+  min-height: 3.1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .22rem;
+  border-radius: .8rem;
+  color: #68776a;
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.plant-market-mobile-nav__item.is-active {
+  background: #edf1e6;
+  color: #315d43;
+}
+.plant-market-mobile-nav__item:focus-visible {
+  outline: 2px solid #527a58;
+  outline-offset: -2px;
+}
+@media (min-width: 768px) {
+  .plant-market-mobile-nav { display: none; }
+}
+@media (max-width: 640px) {
+  [data-storefront="plant"] [data-storefront-hero="plant"] {
+    border-radius: 0 0 1.5rem 1.5rem;
+  }
+  [data-storefront="plant"] [data-storefront-catalogue="plant"] {
+    padding-top: 1.5rem;
+  }
+  [data-storefront-product="plant"] > div:first-child > a {
+    aspect-ratio: 4 / 5;
+  }
+}
