@@ -8,7 +8,7 @@ import { INTEREST_CHANGED, INTEREST_KEY, clearInterest, personalizationAllowed, 
 } from "@/lib/marketplace/personalization";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, CheckCircle2, Heart, X, Sprout, Flower2, Grid2X2, Calculator, Search } from "lucide-react";
+import { ShoppingCart, CheckCircle2, Heart, X, Sprout, Flower2, Grid2X2, Calculator, Search, SlidersHorizontal } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import MarketplaceAuthModal from "@/components/marketplace/MarketplaceAuthModal";
@@ -205,7 +205,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
     }
     try { window.localStorage.setItem(wishlistStorageKey, JSON.stringify(next)); } catch { /* Local saving is optional in private browser modes. */ }
   }
-  const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
+  const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);\n  const [plantFiltersOpen, setPlantFiltersOpen] = useState(false);
   const [addingProductId, setAddingProductId] = useState<string | null>(null);
   const addRequestInFlightRef = useRef(false);
   const [cartSummary, setCartSummary] = useState<{ lines: number; units: number }>({ lines: 0, units: 0 });
@@ -425,7 +425,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               </div>
   
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="দ্রুত পণ্য ফিল্টার">
+            {(!isPlantMarket || plantFiltersOpen) && <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="দ্রুত পণ্য ফিল্টার">
               <button type="button" aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)}
                 className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (inStockOnly ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-200 bg-white text-emerald-900 hover:bg-emerald-50")}>
                 <CheckCircle2 size={15} aria-hidden="true" /> শুধু স্টকে আছে
@@ -461,9 +461,9 @@ export default function MarketplaceCore({ products, showCategories = true, avail
         </nav>}
       </div>}
 
-      {showCategories && <section className="mt-5 hidden sm:block" aria-label="ক্যাটাগরি অনুযায়ী কেনাকাটা">
+      {showCategories && <section className="mt-5 hidden sm:block" aria-label={isPlantMarket ? "গাছের ধরন অনুযায়ী কেনাকাটা" : "ক্যাটাগরি অনুযায়ী কেনাকাটা"}>
         <div className="mb-3 flex items-end justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">Shop by category</p><h2 className="mt-1 text-lg font-black text-slate-950">ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন</h2></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">{isPlantMarket ? "গাছের ধরন" : "Shop by category"}</p><h2 className="mt-1 text-lg font-black text-slate-950">{isPlantMarket ? "গাছের ধরন অনুযায়ী বাছাই করুন" : "ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন"}</h2></div>
           <button type="button" onClick={() => setCategory("all")} className="text-xs font-bold text-emerald-800 hover:underline">সব ক্যাটাগরি দেখুন</button>
         </div>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-7">
