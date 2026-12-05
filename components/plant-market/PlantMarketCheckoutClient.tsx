@@ -108,7 +108,7 @@ export default function PlantMarketঅর্ডার নিশ্চিতক�
       keyRef.current = "";
       setConfirmed(true);
       setItems([]);
-      setMessage("Plant Market অর্ডার নিশ্চিত হয়েছে।");
+      setMessage("গাছের বাজারের অর্ডার নিশ্চিত হয়েছে।");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "অর্ডার নিশ্চিতকরণ ব্যর্থ হয়েছে।");
     } finally {
