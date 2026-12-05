@@ -77,7 +77,7 @@ function ProductCard({
   const unit = product.unit ? unitLabels[product.unit] || product.unit : null;
 
   return (
-    <article data-rank-product-id={product.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]">
+    <article data-rank-product-id={product.id} data-storefront-product={productHrefPrefix === "/plant-market" ? "plant" : "marketplace"} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]">
       <div className="relative overflow-hidden bg-gradient-to-b from-[#eaf9ee] via-[#f0fbf3] to-[#f8fcf7]">
         <Link href={detailHref} onClick={recordListingClick} className="relative flex aspect-[1/1] items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700" aria-label={product.name + " পণ্যের বিস্তারিত দেখুন"}>
           {product.image_url ? (
@@ -395,7 +395,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   const hasActiveFilters = Boolean(query.trim()) || category !== "all" || inStockOnly || wishlistOnly;
 
   return (
-    <div ref={catalogueRef} className={"mt-6 lg:mt-8 " + (showStickyCart ? "pb-32 sm:pb-24" : "")}>
+    <div ref={catalogueRef} data-storefront={isPlantMarket ? "plant" : "marketplace"} className={"storefront-catalogue mt-6 lg:mt-8 " + (showStickyCart ? "pb-32 sm:pb-24" : "")}>
       <section className="rounded-[1.35rem] border border-emerald-950/10 bg-white p-4 shadow-[0_8px_28px_rgba(15,55,32,.055)] sm:p-5" aria-label="পণ্য খুঁজুন">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
