@@ -20,6 +20,7 @@ type ExchangeRequest = {
 
 type Listing = {
   id: string;
+  owner_id: string;
   slug: string;
   title: string;
   plant_name: string;
@@ -72,12 +73,12 @@ export default function GreenExchangeBoard() {
     const currentUser = authData.user?.id ?? null;
     setUserId(currentUser);
     const publicQuery = supabase.from("green_exchange_listings")
-      .select("id,slug,title,plant_name,description,exchange_type,wanted_items,area,district,condition,quantity,status,moderation_status,created_at")
+      .select("id,owner_id,slug,title,plant_name,description,exchange_type,wanted_items,area,district,condition,quantity,status,moderation_status,created_at")
       .eq("status", "active").eq("moderation_status", "approved")
       .order("created_at", { ascending: false }).limit(100);
     const ownQuery = currentUser
       ? supabase.from("green_exchange_listings")
-          .select("id,slug,title,plant_name,description,exchange_type,wanted_items,area,district,condition,quantity,status,moderation_status,created_at")
+          .select("id,owner_id,slug,title,plant_name,description,exchange_type,wanted_items,area,district,condition,quantity,status,moderation_status,created_at")
           .eq("owner_id", currentUser).order("created_at", { ascending: false }).limit(30)
       : Promise.resolve({ data: [] as Listing[], error: null });
     const requestsQuery = currentUser
