@@ -438,15 +438,18 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             </div>
 
           </div>
-          <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 sm:w-56">
-            <span className="shrink-0">সাজান</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
-              <option value="recommended">প্রাসঙ্গিক পণ্য</option>
-               <option value="newest">নতুন পণ্য</option>
-              <option value="price-low">দাম: কম থেকে বেশি</option>
-              <option value="price-high">দাম: বেশি থেকে কম</option>
-            </select>
-          </label>
+          <div className="flex flex-wrap gap-2">
+            {isPlantMarket && <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} className={"inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}><SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার</button>}
+            <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 sm:w-56">
+              <span className="shrink-0">সাজান</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
+                <option value="recommended">প্রাসঙ্গিক পণ্য</option>
+                <option value="newest">নতুন পণ্য</option>
+                <option value="price-low">দাম: কম থেকে বেশি</option>
+                <option value="price-high">দাম: বেশি থেকে কম</option>
+              </select>
+            </label>
+          </div>
         </div>
       </section>
 
