@@ -42,7 +42,8 @@ export default async function PlantSellerPublicProfilePage({ params }: Props) {
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(60),
-    supabase.rpc("get_public_plant_seller_verified", { p_seller_id: sellerId }),\n    supabase.from("plant_market_seller_public_profiles").select("display_name,bio").eq("seller_id", sellerId).maybeSingle(),
+    supabase.rpc("get_public_plant_seller_verified", { p_seller_id: sellerId }),
+    supabase.from("plant_market_seller_public_profiles").select("display_name,bio").eq("seller_id", sellerId).maybeSingle(),
   ]);
 
   if (productsError || !products?.length) notFound();
@@ -56,10 +57,8 @@ export default async function PlantSellerPublicProfilePage({ params }: Props) {
         <Link href="/plant-market" className="font-bold text-emerald-800 underline">← Plant Market</Link>
         <header className="mt-5 rounded-3xl bg-[#123b27] p-6 text-white sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-100">AGRIVA Plant Market</p>
-          <h1 className="mt-3 text-2xl font-black sm:text-3xl">{publicProfile?.display_name || "Plant Seller"}</h1>\n          {publicProfile?.bio ? <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-emerald-50">{publicProfile.bio}</p> : <p className="mt-2 max-w-2xl text-sm leading-7 text-emerald-50">এই বিক্রেতার প্রকাশিত পণ্যগুলো দেখুন।</p>}
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-emerald-50">
-            এই বিক্রেতার বর্তমানে প্রকাশিত ও সক্রিয় গাছ এবং বাগান-সম্পর্কিত পণ্যগুলো দেখুন।
-          </p>
+          <h1 className="mt-3 text-2xl font-black sm:text-3xl">{publicProfile?.display_name || "Plant Seller"}</h1>
+          {publicProfile?.bio ? <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-7 text-emerald-50">{publicProfile.bio}</p> : <p className="mt-2 max-w-2xl text-sm leading-7 text-emerald-50">এই বিক্রেতার প্রকাশিত পণ্যগুলো দেখুন।</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <span className={sellerVerified
               ? "rounded-full bg-lime-200 px-3 py-1.5 text-xs font-extrabold text-emerald-950"
