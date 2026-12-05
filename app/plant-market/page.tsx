@@ -83,9 +83,9 @@ export default async function PlantMarketPage() {
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-[4%] hidden h-[27rem] w-[27rem] rounded-full border border-lime-100/20 lg:block" />
         <div className="relative mx-auto max-w-7xl px-3 py-3 min-[375px]:px-4 min-[375px]:py-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
           <p className="inline-flex items-center gap-2 rounded-full border border-lime-200/25 bg-lime-100/10 px-3 py-1.5 text-[10px] font-extrabold tracking-[.16em] text-lime-100 shadow-sm backdrop-blur"><Sprout size={15} strokeWidth={2} aria-hidden="true" /> <span>AGRIVA PLANT MARKET</span></p>
-          <h1 className="mt-1.5 max-w-3xl text-[clamp(1.35rem,5.5vw,1.75rem)] font-black leading-[1.2] tracking-tight sm:mt-3 sm:text-4xl sm:leading-tight lg:text-[3.2rem]">আপনার সবুজ জায়গার জন্য <span className="text-lime-300">গাছ, চারা ও বাগান সামগ্রী</span></h1>
-          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-emerald-50/90 sm:mt-3 sm:text-base sm:leading-7">ঘরের গাছ থেকে ছাদবাগান—গাছ, চারা, বীজ, টব ও বাগানের প্রয়োজনীয় পণ্য খুঁজুন। এখানে শুধু ডেটাবেসে থাকা সক্রিয় ও অনুমোদিত পণ্য দেখানো হয়।</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
+          <h1 className="mt-1 max-w-5xl text-[clamp(1.45rem,4vw,1.8rem)] font-black leading-[1.12] tracking-tight sm:mt-2 sm:text-3xl sm:leading-[1.12] lg:text-[3rem]">আপনার সবুজ জায়গার জন্য <span className="text-lime-300">গাছ, চারা ও বাগান সামগ্রী</span></h1>
+          <p className="mt-2 max-w-4xl text-xs leading-[1.55] text-emerald-50/90 sm:mt-2.5 sm:text-sm sm:leading-6 lg:text-base">ঘরের গাছ থেকে ছাদবাগান—গাছ, চারা, বীজ, টব ও বাগানের প্রয়োজনীয় পণ্য খুঁজুন। এখানে শুধু ডেটাবেসে থাকা সক্রিয় ও অনুমোদিত পণ্য দেখানো হয়।</p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3">
             {products.length ? (
               <a href="#plant-catalogue" className="inline-flex min-h-10 items-center justify-center rounded-lg bg-lime-300 px-4 py-2 text-sm font-extrabold text-[#17351f] shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:bg-lime-200 focus:outline-none focus:ring-2 focus:ring-white">গাছ ও পণ্য দেখুন</a>
             ) : (
@@ -93,7 +93,7 @@ export default async function PlantMarketPage() {
             )}
             <Link href="/sell-on-plant-market" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-white/30 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white">Plant Seller হন</Link>
           </div>
-          <nav aria-label="Plant Market quick links" className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-white/15 pt-2.5 text-xs font-medium text-emerald-50/90 sm:mt-4 sm:gap-x-5 sm:text-sm">
+          <nav aria-label="Plant Market quick links" className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/15 pt-2 text-xs font-medium text-emerald-50/90 sm:mt-3 sm:gap-x-5 sm:text-sm">
             <Link href="/plant-seller/products" className="transition hover:text-lime-200 hover:underline">Seller Dashboard</Link>
             <Link href="/plant-market/cart" className="transition hover:text-lime-200 hover:underline">Plant Cart</Link>
             <Link href="/plant-market/orders" className="transition hover:text-lime-200 hover:underline">আমার অর্ডার</Link>
@@ -106,7 +106,7 @@ export default async function PlantMarketPage() {
         <div className="mb-4 border-b border-emerald-900/10 pb-3 sm:mb-5 sm:pb-4">
           <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">Plants & gardening</p>
           <h2 className="mt-1 text-xl font-black tracking-tight text-[#17351f] sm:text-2xl">{products.length ? "Plant Market-এ খুঁজুন" : "Plant Market-এ নতুন পণ্য আসছে"}</h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">{products.length ? "পণ্যের নাম লিখে খুঁজুন। পণ্যের বিস্তারিত পেজে গিয়ে মূল্য, মজুত এবং উপলভ্য কেনাকাটার ধাপ যাচাই করুন।" : "এখনো কোনো সক্রিয় ও অনুমোদিত গাছ বা বাগানের পণ্য প্রকাশ হয়নি। চাইলে গাছ বিনিময়ের পোস্ট দেখুন অথবা যাচাইয়ের জন্য নিজের পণ্য জমা দিন।"}</p>
+          <p className="mt-1 max-w-4xl text-xs leading-[1.5] text-slate-600 sm:text-sm sm:leading-5">{products.length ? "পণ্যের নাম লিখে খুঁজুন। পণ্যের বিস্তারিত পেজে গিয়ে মূল্য, মজুত এবং উপলভ্য কেনাকাটার ধাপ যাচাই করুন।" : "এখনো কোনো সক্রিয় ও অনুমোদিত গাছ বা বাগানের পণ্য প্রকাশ হয়নি। চাইলে গাছ বিনিময়ের পোস্ট দেখুন অথবা যাচাইয়ের জন্য নিজের পণ্য জমা দিন।"}</p>
         </div>
         {loadFailed ? (
           <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
