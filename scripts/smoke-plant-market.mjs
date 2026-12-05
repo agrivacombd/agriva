@@ -116,7 +116,7 @@ const reviewMigration = read("supabase/migrations/20261205160000_plant_market_ve
 const reviewApi = read("app/api/plant-market/reviews/route.ts");
 const reviewForm = read("components/plant-market/PlantMarketVerifiedReviewForm.tsx");
 assert.match(reviewMigration, /order_item_id uuid NOT NULL UNIQUE/, "each purchased order item may be reviewed only once");
-assert.match(reviewMigration, /o\.status NOT IN \('delivered','completed'\)/, "reviews require a delivered or completed order");
+assert.match(reviewMigration, /v_order_status NOT IN \('delivered','completed'\)/, "reviews require a delivered or completed order");
 assert.match(reviewMigration, /v_order_buyer_id IS DISTINCT FROM v_buyer_id/, "only the authenticated buyer may review their order item");
 assert.match(reviewMigration, /v_order_seller_id = v_buyer_id/, "seller self-reviews must be rejected");
 assert.match(reviewMigration, /REVOKE ALL ON public\.plant_market_product_reviews FROM PUBLIC, anon, authenticated/, "reviews must not allow direct table writes");
