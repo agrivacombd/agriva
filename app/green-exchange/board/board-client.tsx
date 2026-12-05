@@ -220,7 +220,7 @@ export default function GreenExchangeBoard() {
   }
 
   const normalizeMatchText = (value: string) => value.normalize("NFKC").toLocaleLowerCase("bn-BD")
-    .replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ").trim();
+    .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
   const wantsPlant = (listing: Listing, candidate: Listing) => {
     const wanted = normalizeMatchText(listing.wanted_items ?? "");
     if (!wanted) return false;
