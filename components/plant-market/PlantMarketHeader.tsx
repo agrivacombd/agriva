@@ -20,8 +20,12 @@ export default function PlantMarketHeader() {
           <Link href="/green-exchange" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">Green Exchange</Link>
         </nav>
 
+        <form action="/plant-market#plant-catalogue" method="get" role="search" className="ml-auto hidden min-w-0 max-w-[230px] flex-1 items-center gap-2 rounded-full border border-[#dfe7df] bg-[#f7f8f3] px-3 xl:flex">
+          <Search size={16} className="shrink-0 text-[#71865c]" aria-hidden="true"/>
+          <input type="search" name="q" placeholder="গাছ খুঁজুন..." aria-label="Plant Market-এ গাছ খুঁজুন" className="h-10 min-w-0 flex-1 bg-transparent text-xs text-[#173629] outline-none placeholder:text-[#8a988d]"/>
+        </form>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <a href="/plant-market#plant-catalogue" aria-label="গাছ খুঁজুন" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#dfe7df] px-3 text-sm font-semibold text-[#315d43] transition hover:bg-[#f2f5ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]">
+          <a href="/plant-market#plant-catalogue" aria-label="গাছ খুঁজুন" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#dfe7df] px-3 text-sm font-semibold text-[#315d43] transition hover:bg-[#f2f5ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] xl:hidden">
             <Search size={17} aria-hidden="true"/><span className="hidden sm:inline">গাছ খুঁজুন</span>
           </a>
           <Link href="/account" aria-label="আমার অ্যাকাউন্ট" className="grid h-10 w-10 place-items-center rounded-full text-[#53685a] transition hover:bg-[#eef3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]"><UserRound size={19}/></Link>
