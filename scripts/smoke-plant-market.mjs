@@ -111,4 +111,21 @@ assert.doesNotMatch(sellerProfile, /select\([^\n]*(phone|email|evidence_paths|ex
 assert.match(sellerProfile, /ব্যক্তিগত ফোন নম্বর, ইমেইল, বাড়ির ঠিকানা বা verification evidence প্রকাশ করা হয় না/, "public profile must disclose its privacy boundary");
 assert.match(plantDetail, /href=\{\`\/plant-seller\/\$\{product\.seller_id\}\`\}/, "Plant Market product details must link to the matching seller profile");
 
-console.log("Separate Marketplace, Plant Market, and public seller profile smoke checks passed.");
+
+const reviewMigration = read("supabase/migrations/20261205160000_plant_market_verified_buyer_reviews.sql");
+const reviewApi = read("app/api/plant-market/reviews/route.ts");
+const reviewForm = read("components/plant-market/PlantMarketVerifiedReviewForm.tsx");
+assert.match(reviewMigration, /order_item_id uuid NOT NULL UNIQUE/, "each purchased order item may be reviewed only once");
+assert.match(reviewMigration, /o\.status NOT IN \('delivered','completed'\)/, "reviews require a delivered or completed order");
+assert.match(reviewMigration, /v_order_buyer_id IS DISTINCT FROM v_buyer_id/, "only the authenticated buyer may review their order item");
+assert.match(reviewMigration, /v_order_seller_id = v_buyer_id/, "seller self-reviews must be rejected");
+assert.match(reviewMigration, /REVOKE ALL ON public\.plant_market_product_reviews FROM PUBLIC, anon, authenticated/, "reviews must not allow direct table writes");
+assert.match(reviewMigration, /GRANT SELECT \(id, product_id, rating, review, created_at\)[\s\S]*?TO anon, authenticated/, "public readers must not receive buyer or order identifiers");
+assert.match(reviewMigration, /submit_plant_market_product_review/, "verified review submission must use the guarded database function");
+assert.match(reviewApi, /submit_plant_market_product_review/, "review API must call the verified purchase RPC");
+assert.match(reviewApi, /rating < 1 \|\| rating > 5/, "review API must validate the rating range");
+assert.match(reviewForm, /verified purchase review/i, "review form must identify verified-purchase reviews");
+assert.match(plantDetail, /get_my_plant_market_reviewed_order_items/, "buyers must not be prompted to review the same purchase twice");
+assert.match(plantDetail, /plant_market_product_reviews/, "product details must render published verified buyer reviews");
+
+console.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
