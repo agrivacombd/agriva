@@ -261,3 +261,7 @@ Before coding, prepare and review:
 5. P0/P1/P2 scope confirmation and regression checklist.
 
 Only after this design review should implementation begin.
+
+## 15. Audit and wireframe deliverable
+
+The Phase 0 audit and Phase 1 first-pass responsive wireframes are documented in [`docs/plant-market-brand-data-audit-wireframes.md`](./plant-market-brand-data-audit-wireframes.md). This companion document records verified repository brand assets/tokens, current product/cart/checkout/order data fields, data limitations, five desktop/mobile screen wireframes, preserved functionality and owner approval questions. It is a low-fidelity structural specification; final visual design and implementation remain gated on product-owner review.
