@@ -11,6 +11,8 @@ export default function PlantMarketAddToCart({
 }: {
   productId: string;
   stock?: number;
+  price: number;
+  unit: string;
   disabled?: boolean;
 }) {
   const available = Math.max(0, Math.floor(Number(stock) || 0));
