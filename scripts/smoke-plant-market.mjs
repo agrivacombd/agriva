@@ -127,5 +127,7 @@ assert.match(reviewApi, /rating < 1 \|\| rating > 5/, "review API must validate 
 assert.match(reviewForm, /verified purchase review/i, "review form must identify verified-purchase reviews");
 assert.match(plantDetail, /get_my_plant_market_reviewed_order_items/, "buyers must not be prompted to review the same purchase twice");
 assert.match(plantDetail, /plant_market_product_reviews/, "product details must render published verified buyer reviews");
+assert.match(plantDetail, /rpc\("get_public_plant_seller_verified", \{ p_seller_id: product\.seller_id \}\)/, "public product pages must use the privacy-safe seller verification RPC");
+assert.doesNotMatch(plantDetail, /from\("gardener_profiles"\)/, "public product pages must not read private Gardener profile rows");
 
 console.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
