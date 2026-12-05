@@ -81,7 +81,7 @@ export default async function PlantMarketPage() {
   const categoryNames = Array.from(new Set(products.map((product) => product.category).filter((category): category is string => Boolean(category)))).slice(0, 6);
 
   return (
-    <main data-storefront="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 text-[#173629] md:pb-0">
+    <main id="main-content" data-storefront="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 text-[#173629] md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema).replace(/</g, "\\u003c") }} />
       <PlantMarketHeader />
 
