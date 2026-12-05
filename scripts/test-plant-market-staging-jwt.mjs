@@ -76,7 +76,11 @@ async function cleanup() {
       assert.ok([200, 204].includes(result.status), `Cleanup failed for ${table}/${id}: ${result.text}`);
     }
   };
-  await deleteRows("plant_market_product_review_moderation_audit", createdRows.audits);
+  if (createdRows.reviews.length) {
+    const reviewIds = createdRows.reviews.join(",");
+    const auditCleanup = await request(`/rest/v1/plant_market_product_review_moderation_audit?review_id=in.(${reviewIds})`, { method: "DELETE", prefer: "return=minimal" });
+    assert.ok([200, 204].includes(auditCleanup.status), `Audit cleanup failed: ${auditCleanup.text}`);
+  }
   await deleteRows("plant_market_product_review_reports", createdRows.reports);
   await deleteRows("plant_market_product_reviews", createdRows.reviews);
   await deleteRows("plant_market_order_items", createdRows.items);
