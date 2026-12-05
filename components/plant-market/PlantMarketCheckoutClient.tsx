@@ -177,7 +177,7 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
             </p>
           )}
           {codEnabled ? (
-            <button type="submit" disabled={busy || !validItems} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={busy || !validItems} className="hidden min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0b6b4f] md:inline-flex px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
               <PackageCheck size={18}/>{busy ? "অর্ডার নিশ্চিত হচ্ছে…" : "পণ্য হাতে পেয়ে মূল্য পরিশোধ-তে অর্ডার নিশ্চিত করুন"}
             </button>
           ) : (
