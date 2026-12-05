@@ -87,7 +87,7 @@ export default function PlantMarketCartClient() {
   const total = items.reduce((sum, item) => sum + Number(item.plant_market_products?.price || 0) * item.quantity, 0);
   const valid = items.every(item => item.plant_market_products?.status === "active" && item.quantity <= Number(item.plant_market_products?.stock || 0));
 
-  if (loading) return <p className="rounded-2xl border border-[#e1e9e2] bg-[#fffefa] p-6 text-[#5b6d63]">Plant Market Cart লোড হচ্ছে…</p>;
+  if (loading) return <p className="rounded-2xl border border-[#e1e9e2] bg-[#fffefa] p-6 text-[#5b6d63]">গাছের বাজারের কার্ট লোড হচ্ছে…</p>;
 
   return (
     <section className="space-y-4" aria-label="গাছের বাজারের কার্ট">
@@ -143,7 +143,7 @@ export default function PlantMarketCartClient() {
                   <Link href="/plant-market/checkout" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#0b6b4f] px-6 py-3 font-bold text-white transition hover:bg-[#064b39]">অর্ডার সম্পন্ন করুন</Link>
                   <Link href="/plant-market" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#cbd8cb] px-5 py-3 font-bold text-[#315d43] transition hover:bg-[#eef3eb]">আরও গাছ দেখুন</Link>
                 </div>
-              : <p className="mt-4 text-sm font-bold text-red-700">Checkout-এর আগে স্টক শেষ বা অকার্যকর পণ্য সরান।</p>}
+              : <p className="mt-4 text-sm font-bold text-red-700">অর্ডার নিশ্চিত করার আগে স্টক শেষ বা অকার্যকর পণ্য সরান।</p>}
           </div>
         </>
       ) : (
