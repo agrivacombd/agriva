@@ -35,7 +35,7 @@ jobs:
 
       - name: Wait for the PR Preview to respond
         env:
-          PREVIEW_URL: https://agriva-p8g6-git-feat-marketplace-plant-market-ux-agriva1.vercel.app
+          PREVIEW_URL: https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app
         run: |
           for attempt in $(seq 1 40); do
             status="$(curl -L -sS -o /dev/null -w '%{http_code}' "$PREVIEW_URL/plant-market" || true)"
@@ -51,7 +51,7 @@ jobs:
 
       - name: Run real Chromium smoke checks on mobile and desktop
         env:
-          PLAYWRIGHT_BASE_URL: https://agriva-p8g6-git-feat-marketplace-plant-market-ux-agriva1.vercel.app
+          PLAYWRIGHT_BASE_URL: https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app
         run: node scripts/preview-browser-smoke.mjs
 
       - name: Upload screenshots and browser evidence
