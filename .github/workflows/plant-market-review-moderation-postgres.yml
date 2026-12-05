@@ -3,15 +3,15 @@ name: Plant Market review moderation PostgreSQL integration
 on:
   pull_request:
     paths:
-      - "supabase/migrations/20261205160000_plant_market_verified_buyer_reviews.sql"
-      - "supabase/migrations/20261205180000_plant_market_review_moderation.sql"
+      - "supabase/migrations/20261205145008_plant_market_verified_buyer_reviews.sql"
+      - "supabase/migrations/20261205145017_plant_market_review_moderation.sql"
       - "scripts/test-plant-market-review-moderation.sql"
       - ".github/workflows/plant-market-review-moderation-postgres.yml"
   push:
     branches: [main]
     paths:
-      - "supabase/migrations/20261205160000_plant_market_verified_buyer_reviews.sql"
-      - "supabase/migrations/20261205180000_plant_market_review_moderation.sql"
+      - "supabase/migrations/20261205145008_plant_market_verified_buyer_reviews.sql"
+      - "supabase/migrations/20261205145017_plant_market_review_moderation.sql"
       - "scripts/test-plant-market-review-moderation.sql"
       - ".github/workflows/plant-market-review-moderation-postgres.yml"
 
