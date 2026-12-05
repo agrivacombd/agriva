@@ -9,6 +9,7 @@ import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
 import PlantMarketStickyBuyBar from "@/components/plant-market/PlantMarketStickyBuyBar";
+import PlantMarketVerifiedReviewForm from "@/components/plant-market/PlantMarketVerifiedReviewForm";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
@@ -37,6 +38,37 @@ export default async function PlantMarketProductPage({params}:Props){
     ? await supabase.from("gardener_profiles").select("verification_status").eq("user_id", product.seller_id).maybeSingle()
     : { data: null };
   const sellerVerified = sellerProfile?.verification_status === "verified";
+  const [{ data: productReviews }, { data: { user: viewer } }] = await Promise.all([
+    supabase.from("plant_market_product_reviews")
+      .select("id,rating,review,created_at")
+      .eq("product_id", product.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase.auth.getUser(),
+  ]);
+  let reviewFormOrderItemId: string | null = null;
+  let hasReviewedPurchase = false;
+  if (viewer) {
+    const { data: eligibleItems } = await supabase.from("plant_market_order_items")
+      .select("id,plant_market_orders!inner(buyer_id,status)")
+      .eq("product_id", product.id)
+      .eq("plant_market_orders.buyer_id", viewer.id)
+      .in("plant_market_orders.status", ["delivered", "completed"])
+      .limit(20);
+    const eligibleIds = (eligibleItems ?? []).map(item => item.id as string);
+    if (eligibleIds.length) {
+      const { data: reviewedIds } = await supabase.rpc("get_my_plant_market_reviewed_order_items", {
+        p_order_item_ids: eligibleIds,
+      });
+      const reviewed = new Set((reviewedIds ?? []) as string[]);
+      reviewFormOrderItemId = eligibleIds.find(id => !reviewed.has(id)) ?? null;
+      hasReviewedPurchase = !reviewFormOrderItemId;
+    }
+  }
+  const visibleReviews = productReviews ?? [];
+  const averageReviewRating = visibleReviews.length
+    ? visibleReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / visibleReviews.length
+    : 0;
   const canonicalSlug=canonicalPlantProductSlug(product.slug);
   const galleryImages: string[] = Array.isArray(product.image_urls) && product.image_urls.length ? product.image_urls.slice(0, 4) : product.image_url ? [product.image_url] : [];
   if (slug !== canonicalSlug) permanentRedirect(`/plant-market/${encodeURIComponent(canonicalSlug)}`);
@@ -146,6 +178,42 @@ export default async function PlantMarketProductPage({params}:Props){
             </div>
           </div>
         </article>
+
+        <section aria-label="Verified buyer product reviews" className="mt-6 rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[.14em] text-emerald-700">Verified buyer reviews</p>
+              <h2 className="mt-2 text-2xl font-black">ক্রেতাদের অভিজ্ঞতা</h2>
+            </div>
+            <div className="text-right">
+              <p className="text-xl font-black text-amber-700">{visibleReviews.length ? averageReviewRating.toFixed(1) : "—"} ★</p>
+              <p className="text-xs text-slate-500">{visibleReviews.length}টি verified review</p>
+            </div>
+          </div>
+          {visibleReviews.length ? (
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              {visibleReviews.map(review => (
+                <article key={review.id} className="rounded-2xl border border-slate-200 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-bold text-amber-700">{"★".repeat(Number(review.rating))}{"☆".repeat(5 - Number(review.rating))}</span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">Verified buyer</span>
+                  </div>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{review.review}</p>
+                  <p className="mt-3 text-xs text-slate-500">{new Date(review.created_at).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">এই পণ্যে এখনো কোনো verified buyer review নেই। ডেলিভারি সম্পন্ন হলে প্রথম review দিতে পারবেন।</p>
+          )}
+          {reviewFormOrderItemId ? (
+            <PlantMarketVerifiedReviewForm orderItemId={reviewFormOrderItemId} />
+          ) : hasReviewedPurchase ? (
+            <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">আপনার eligible purchase-এর জন্য review জমা দেওয়া হয়েছে। ধন্যবাদ!</p>
+          ) : (
+            <p className="mt-5 text-xs leading-6 text-slate-500">শুধু এই পণ্যটি কিনে delivery পাওয়া বা order completed হওয়া ক্রেতারাই verified review দিতে পারবেন।</p>
+          )}
+        </section>
 
         <section className="mt-6 grid gap-4 md:grid-cols-[1fr_1fr]">
           <div className="rounded-3xl border border-emerald-950/10 bg-white p-5 sm:p-7">
