@@ -1,3 +1,10 @@
+-- Persist the admin editor's SEO/AEO/GEO metadata on Plant Market products.
+alter table public.plant_market_products
+  add column if not exists origin text,
+  add column if not exists brand text,
+  add column if not exists highlights jsonb not null default '[]'::jsonb,
+  add column if not exists seo_keywords jsonb not null default '[]'::jsonb;
+
 -- Ensure approved Plant Market applications receive the create grant required by
 -- both the seller product form and the application-page CTA. Marketplace grants
 -- remain organization-scoped and are not touched.
