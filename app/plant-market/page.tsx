@@ -87,10 +87,10 @@ export default async function PlantMarketPage() {
 
       <section data-storefront-hero="plant" className="relative isolate overflow-hidden bg-[#f7f5ed]">
         <div className="pointer-events-none absolute -left-24 top-8 h-72 w-72 rounded-full border border-[#dce4d6] sm:h-96 sm:w-96" />
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-9 sm:px-6 sm:py-14 lg:min-h-[570px] lg:grid-cols-[1.02fr_.98fr] lg:gap-14 lg:px-8 lg:py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-7 sm:px-6 sm:py-12 lg:min-h-[570px] lg:grid-cols-[1.02fr_.98fr] lg:gap-14 lg:px-8 lg:py-16">
           <div className="relative z-10">
             <p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#527451] sm:text-xs"><Sprout size={15} aria-hidden="true" /> AGRIVA · PLANT MARKET</p>
-            <h1 className="mt-5 max-w-[13ch] text-[clamp(2.45rem,6.5vw,5.15rem)] font-semibold leading-[1.14] tracking-[-.045em] text-[#173629]">ঘরে আনুন <span className="font-serif font-normal italic text-[#71865c]">একটু সবুজ</span></h1>
+            <h1 className="mt-4 max-w-[13ch] text-[clamp(2.15rem,6.5vw,5.15rem)] font-semibold leading-[1.14] tracking-[-.045em] text-[#173629]">ঘরে আনুন <span className="font-serif font-normal italic text-[#71865c]">একটু সবুজ</span></h1>
             <p className="mt-5 max-w-lg text-sm leading-7 text-[#5b6d63] sm:text-base sm:leading-8">আপনার ঘর, বারান্দা কিংবা বাগানের জন্য পছন্দের গাছ ও প্রয়োজনীয় সামগ্রী খুঁজে নিন। পণ্যের বিবরণ দেখে নিজের পছন্দমতো বেছে নিন।</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#plant-catalogue" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-7 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">গাছ খুঁজুন <ArrowRight size={16}/></a>
@@ -102,10 +102,10 @@ export default async function PlantMarketPage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[570px]">
+          <div className="relative mx-auto w-full max-w-[570px] plant-market-hero-visual">
             <div className="absolute -right-3 -top-4 h-28 w-28 rounded-full bg-[#e2e8d9] sm:-right-6 sm:-top-7 sm:h-40 sm:w-40" />
             <div className="absolute -bottom-5 -left-5 h-24 w-24 rounded-full border border-[#b8c7b8] sm:-bottom-7 sm:-left-7 sm:h-36 sm:w-36" />
-            <div className="relative aspect-[5/4.7] overflow-hidden rounded-[46%_46%_1.4rem_1.4rem] bg-[#e6eadf] shadow-[0_24px_70px_rgba(23,54,41,.12)] sm:rounded-[48%_48%_2rem_2rem]">
+            <div className="relative aspect-[5/4.7] overflow-hidden rounded-[2rem] bg-[#e6eadf] shadow-[0_24px_70px_rgba(23,54,41,.12)] sm:rounded-[2.5rem]">
               {heroProduct?.image_url ? (
                 <Image src={heroProduct.image_url} alt={heroProduct.name} fill priority unoptimized sizes="(max-width: 1024px) 92vw, 45vw" className="object-cover" />
               ) : (
@@ -119,6 +119,16 @@ export default async function PlantMarketPage() {
           </div>
         </div>
       </section>
+
+
+      {categoryNames.length > 0 && (
+        <nav aria-label="দ্রুত ক্যাটাগরি" className="plant-market-quick-categories mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-4 sm:px-6 lg:px-8">
+          <a href="#plant-catalogue" className="shrink-0 rounded-full bg-[#0b6b4f] px-4 py-2.5 text-xs font-bold text-white">সব গাছ</a>
+          {categoryNames.map((category) => (
+            <a key={category} href={`/plant-market?category=${encodeURIComponent(category)}#plant-catalogue`} className="shrink-0 rounded-full border border-[#dfe7df] bg-[#fffefa] px-4 py-2.5 text-xs font-semibold text-[#315d43] transition hover:border-[#0b6b4f] hover:bg-[#edf3eb]">{category}</a>
+          ))}
+        </nav>
+      )}
 
       {categoryNames.length > 0 && (
         <section id="plant-categories" className="border-y border-[#e1e9e2] bg-[#fffefa]">
