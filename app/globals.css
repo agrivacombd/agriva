@@ -7,6 +7,12 @@
   --agriva-green-dark: #064b39;
   --agriva-gold: #c99a3e;
   --agriva-cream: #f6f8f3;
+  --agriva-ink: #173629;
+  --agriva-muted: #5b6d63;
+  --agriva-border: #e1e9e2;
+  --agriva-surface: #fff;
+  --agriva-page: #f6f8f5;
+  --agriva-focus: rgba(11, 107, 79, .35);
 }
 
 * { box-sizing: border-box; }
