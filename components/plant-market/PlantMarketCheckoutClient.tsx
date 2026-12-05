@@ -43,7 +43,7 @@ const optionalFields: Array<[keyof AddressForm, string]> = [
 
 const fieldClass = "mt-1.5 min-h-12 w-full rounded-xl border border-[#dce5dc] bg-white px-4 py-3 text-sm text-[#173629] outline-none transition placeholder:text-[#8a988d] focus:border-[#0b6b4f] focus:ring-4 focus:ring-[#0b6b4f]/10";
 
-export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: boolean }) {
+export default function PlantMarketঅর্ডার নিশ্চিতকরণClient({ codEnabled }: { codEnabled: boolean }) {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -91,7 +91,7 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
         body: JSON.stringify({ idempotencyKey: key, shippingAddress: form }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Checkout failed");
+      if (!response.ok) throw new Error(data.error || "অর্ডার নিশ্চিতকরণ failed");
       setTotal(Number(data.total));
       trackAnalyticsEvent("purchase", {
         transaction_id: String(data.checkoutId || ""),
@@ -110,20 +110,20 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
       setItems([]);
       setMessage("Plant Market অর্ডার নিশ্চিত হয়েছে।");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Checkout ব্যর্থ হয়েছে।");
+      setMessage(error instanceof Error ? error.message : "অর্ডার নিশ্চিতকরণ ব্যর্থ হয়েছে।");
     } finally {
       setBusy(false);
     }
   }
 
-  if (loading) return <p className="rounded-2xl border border-[#e1e9e2] bg-[#fffefa] p-6 text-sm text-[#5b6d63]">Checkout লোড হচ্ছে…</p>;
+  if (loading) return <p className="rounded-2xl border border-[#e1e9e2] bg-[#fffefa] p-6 text-sm text-[#5b6d63]">অর্ডার নিশ্চিতকরণ লোড হচ্ছে…</p>;
 
   if (confirmed) {
     return (
       <section className="rounded-[1.6rem] border border-[#dce8dc] bg-[#fffefa] p-6 text-center shadow-sm sm:p-10" aria-live="polite">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#e8f1e7] text-[#0b6b4f]"><CheckCircle2 size={30}/></span>
         <h2 className="mt-4 text-2xl font-semibold text-[#173629]">অর্ডার নিশ্চিত হয়েছে</h2>
-        <p className="mt-2 text-sm text-[#5b6d63]">Cash on Delivery · অর্ডারের মোট ৳{total.toLocaleString("bn-BD")}</p>
+        <p className="mt-2 text-sm text-[#5b6d63]">পণ্য হাতে পেয়ে মূল্য পরিশোধ · অর্ডারের মোট ৳{total.toLocaleString("bn-BD")}</p>
         <button type="button" onClick={() => router.push("/plant-market/orders")} className="mt-6 min-h-12 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#064b39]">আমার অর্ডার দেখুন</button>
       </section>
     );
@@ -178,11 +178,11 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
           )}
           {codEnabled ? (
             <button type="submit" disabled={busy || !validItems} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-              <PackageCheck size={18}/>{busy ? "অর্ডার নিশ্চিত হচ্ছে…" : "Cash on Delivery-তে অর্ডার নিশ্চিত করুন"}
+              <PackageCheck size={18}/>{busy ? "অর্ডার নিশ্চিত হচ্ছে…" : "পণ্য হাতে পেয়ে মূল্য পরিশোধ-তে অর্ডার নিশ্চিত করুন"}
             </button>
           ) : (
             <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
-              Cash on Delivery বর্তমানে বন্ধ আছে। এই মুহূর্তে অর্ডার নিশ্চিত করা যাচ্ছে না।
+              পণ্য হাতে পেয়ে মূল্য পরিশোধ বর্তমানে বন্ধ আছে। এই মুহূর্তে অর্ডার নিশ্চিত করা যাচ্ছে না।
             </p>
           )}
         </form>
@@ -202,8 +202,8 @@ export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: 
           <span className="text-sm font-semibold text-[#5b6d63]">পণ্যের মোট</span>
           <strong className="text-xl text-[#0b6b4f]">৳{subtotal.toLocaleString("bn-BD")}</strong>
         </div>
-        <p className="mt-3 text-xs leading-5 text-[#718071]">ডেলিভারি চার্জ ও চূড়ান্ত মূল্য Checkout-এর সার্ভার যাচাই করে নির্ধারণ করবে।</p>
-        <p className="mt-4 rounded-xl bg-[#f1f4ed] px-3 py-2.5 text-xs font-semibold text-[#526a51]">Cash on Delivery · Plant Market-এর আলাদা অর্ডার</p>
+        <p className="mt-3 text-xs leading-5 text-[#718071]">ডেলিভারি চার্জ ও চূড়ান্ত মূল্য অর্ডার নিশ্চিতকরণ-এর সার্ভার যাচাই করে নির্ধারণ করবে।</p>
+        <p className="mt-4 rounded-xl bg-[#f1f4ed] px-3 py-2.5 text-xs font-semibold text-[#526a51]">পণ্য হাতে পেয়ে মূল্য পরিশোধ · গাছের বাজারের আলাদা অর্ডার</p>
       </aside>
     </div>
   );
