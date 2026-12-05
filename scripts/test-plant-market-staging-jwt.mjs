@@ -5,7 +5,7 @@ const url = (process.env.STAGING_SUPABASE_URL || "").replace(/\/$/, "");
 const anonKey = process.env.STAGING_SUPABASE_ANON_KEY;
 const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 for (const [name, value] of Object.entries({ url, anonKey, serviceKey })) {
-  assert.ok(value, `${name} GitHub Actions secret is required`);
+  assert.ok(value, `${name} environment variable is required`);
 }
 
 const createdUsers = [];
@@ -96,7 +96,7 @@ async function cleanup() {
 let testError;
 try {
   const admin = await createUser("admin");
-  const member = await createUser("user");
+  const member = await createUser("farmer");
   const productId = await insert("plant_market_products", {
     seller_id: admin.id, name: "Synthetic runtime test plant", slug: `runtime-test-${randomUUID()}`,
     category: "plants", category_slug: "plants", price: 100, stock: 3, status: "active",
