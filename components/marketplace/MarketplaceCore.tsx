@@ -435,7 +435,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
                 <Heart size={15} aria-hidden="true" /> সংরক্ষিত পণ্য ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
               </button>
               {wishlistOnly && <span className="text-[11px] leading-5 text-slate-500">এই ব্রাউজারে সংরক্ষিত</span>}
-            </div>
+            </div>}
 
           </div>
           <div className="flex flex-wrap gap-2">
