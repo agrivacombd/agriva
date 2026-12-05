@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart";
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
+import PlantMarketStickyBuyBar from "@/components/plant-market/PlantMarketStickyBuyBar";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
@@ -95,7 +96,7 @@ export default async function PlantMarketProductPage({params}:Props){
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
-    <main data-storefront-detail="plant" className="min-h-screen bg-[#f8fafc] px-3 py-5 pb-24 text-slate-900 sm:px-6 sm:py-8 md:pb-8">
+    <main data-storefront-detail="plant" className="min-h-screen bg-[#f8fafc] px-3 py-5 pb-40 text-slate-900 sm:px-6 sm:py-8 md:pb-8">
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
@@ -134,7 +135,7 @@ export default async function PlantMarketProductPage({params}:Props){
                   {product.delivery_area&&<p className="flex items-center gap-2 sm:col-span-2"><Truck size={16} aria-hidden="true" />ডেলিভারি: {product.delivery_area}</p>}
                 </div>
               </div>
-              <div className="mt-5"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} disabled={Number(product.stock)<1}/></div>
+              <div id="buy-plant" className="mt-5 scroll-mt-28"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} disabled={Number(product.stock)<1}/></div>
               <div className="mt-3"><PlantProductShare name={product.name}/></div>
               <p className="mt-3 text-xs leading-5 text-slate-500">Buy Now করলে Checkout-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে Order Summary-তে সেগুলোও দেখা যাবে।</p>
             </div>
@@ -155,6 +156,17 @@ export default async function PlantMarketProductPage({params}:Props){
           </div>
         </section>
 
+        <section aria-label="নিজের গাছের যত্ন পরিকল্পনা" className="mt-6 rounded-3xl border border-[#e7e2d5] bg-[#fffefa] p-5 shadow-sm sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">YOUR PERSONAL GARDEN</p>
+              <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের Garden-এ রাখুন</h2>
+              <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ Personal Garden-এ পরিকল্পনা করে রাখতে পারবেন।</p>
+            </div>
+            <Link href="/garden" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#315d43] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#244b35]">Personal Garden খুলুন →</Link>
+          </div>
+        </section>
+
         {safeDescription&&<section id="plant-product-details" aria-label="পণ্যের বিস্তারিত বিবরণ" className="scroll-mt-24 mt-6 rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm md:p-8">
           <h2 className="mb-4 text-2xl font-black text-emerald-950">পণ্যের বিস্তারিত বিবরণ</h2>
           <div className="break-words text-base leading-8 text-slate-700 [&_h2]:my-3 [&_h2]:text-lg [&_h2]:font-extrabold [&_h3]:my-2 [&_h3]:font-bold [&_p]:my-3 [&_p]:leading-8 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-300 [&_blockquote]:pl-3 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline" dangerouslySetInnerHTML={{__html:safeDescription}}/>
@@ -165,6 +177,7 @@ export default async function PlantMarketProductPage({params}:Props){
           <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{relatedProducts.map(item=><Link key={item.id} href={"/plant-market/"+encodeURIComponent(canonicalPlantProductSlug(item.slug))} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex aspect-square items-center justify-center bg-emerald-50">{item.image_url?<OptimizedImage src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain"/>:<Sprout size={48} strokeWidth={1.5} aria-hidden="true" className="text-emerald-600" />}</div><div className="p-3"><h3 className="line-clamp-2 text-sm font-extrabold">{item.name}</h3><p className="mt-2 font-black text-emerald-900">৳{Number(item.price).toLocaleString("bn-BD")} <span className="text-xs font-semibold text-slate-500">/ {unitLabels[String(item.unit||"piece").toLowerCase()]||item.unit||"পিস"}</span></p><p className="mt-1 text-xs text-slate-500">{Number(item.stock)>0?"স্টকে আছে":"স্টক শেষ"}</p></div></Link>)}</div>
         </section>}
       </div>
+      <PlantMarketStickyBuyBar price={Number(product.price)} unit={displayUnit} inStock={Number(product.stock)>0} />
       <PlantMarketMobileNav />
     </main>
   );
