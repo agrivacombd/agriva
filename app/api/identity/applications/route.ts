@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { checkModuleAccess, findMarketplaceOrganizationWithAccess } from "@/lib/authz/module-access";
 import BANGLADESH_LOCATIONS from "@/lib/data/bangladesh-administrative-divisions.json";
 import {
   isMarketplaceSellerCategory,
@@ -61,7 +62,19 @@ export async function GET() {
     .eq("user_id", user.id).in("module", [...MODULES]).order("created_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: "Application status unavailable" }, { status: 503 });
-  return NextResponse.json({ applications: data || [] });
+  const [plantCreate, marketplaceCreate] = await Promise.all([
+    checkModuleAccess("plant_market", "create", { type: "global" }),
+    findMarketplaceOrganizationWithAccess("create"),
+  ]);
+  const applications = (data || []).map((application) => ({
+    ...application,
+    can_create: application.module === "plant_market"
+      ? plantCreate.allowed
+      : application.module === "marketplace"
+        ? marketplaceCreate.allowed
+        : false,
+  }));
+  return NextResponse.json({ applications });
 }
 
 export async function POST(request: NextRequest) {
