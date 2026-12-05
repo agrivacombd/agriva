@@ -88,7 +88,8 @@ export default function PlantMarketAddToCart({
     return url.pathname + url.search + url.hash;
   })();
 
-  return <section className="mt-6 space-y-3" aria-label="পণ্য কেনার অপশন">
+  return <>
+  <section className="mt-6 space-y-3" aria-label="পণ্য কেনার অপশন">
     {available > 0 && !disabled && <div className="flex items-center gap-3">
       <span className="text-sm font-bold text-slate-700">পরিমাণ</span>
       <div className="flex items-center overflow-hidden rounded-xl border border-emerald-200" role="group" aria-label="পণ্যের পরিমাণ">
@@ -125,5 +126,6 @@ export default function PlantMarketAddToCart({
         <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button plant-market-sticky-buy__button--secondary" aria-label="কার্টে যোগ করুন">{busy ? "অপেক্ষা…" : "কার্টে যোগ"}</button>
         <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button" aria-label="এখনই কিনুন">{busy ? "অপেক্ষা…" : "এখনই কিনুন"}</button>
       </div>
-    </div>;
+    </div>
+  </>;
 }
