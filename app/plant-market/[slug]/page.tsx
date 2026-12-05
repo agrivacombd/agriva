@@ -184,15 +184,15 @@ export default async function PlantMarketProductPage({params}:Props){
           </div>
         </article>
 
-        <section aria-label="Verified buyer product reviews" className="mt-6 rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
+        <section aria-label="যাচাইকৃত ক্রেতাদের মতামত" className="mt-6 rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[.14em] text-emerald-700">Verified buyer reviews</p>
+              <p className="text-xs font-extrabold uppercase tracking-[.14em] text-emerald-700">যাচাইকৃত ক্রেতাদের মতামত</p>
               <h2 className="mt-2 text-2xl font-black">ক্রেতাদের অভিজ্ঞতা</h2>
             </div>
             <div className="text-right">
               <p className="text-xl font-black text-amber-700">{visibleReviews.length ? averageReviewRating.toFixed(1) : "—"} ★</p>
-              <p className="text-xs text-slate-500">{visibleReviews.length}টি verified review</p>
+              <p className="text-xs text-slate-500">{visibleReviews.length.toLocaleString("bn-BD")}টি যাচাইকৃত মতামত</p>
             </div>
           </div>
           {visibleReviews.length ? (
@@ -201,7 +201,7 @@ export default async function PlantMarketProductPage({params}:Props){
                 <article key={review.id} className="rounded-2xl border border-slate-200 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-bold text-amber-700">{"★".repeat(Number(review.rating))}{"☆".repeat(5 - Number(review.rating))}</span>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">Verified buyer</span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">যাচাইকৃত ক্রেতা</span>
                   </div>
                   <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{review.review}</p>
                   <p className="mt-3 text-xs text-slate-500">{new Date(review.created_at).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
@@ -210,14 +210,14 @@ export default async function PlantMarketProductPage({params}:Props){
               ))}
             </div>
           ) : (
-            <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">এই পণ্যে এখনো কোনো verified buyer review নেই। ডেলিভারি সম্পন্ন হলে প্রথম review দিতে পারবেন।</p>
+            <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">এই পণ্যে এখনো কোনো যাচাইকৃত ক্রেতার মতামত নেই। পণ্য পাওয়ার পর যোগ্য ক্রেতারা মতামত দিতে পারবেন।</p>
           )}
           {reviewFormOrderItemId ? (
             <PlantMarketVerifiedReviewForm orderItemId={reviewFormOrderItemId} />
           ) : hasReviewedPurchase ? (
             <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">আপনার eligible purchase-এর জন্য review জমা দেওয়া হয়েছে। ধন্যবাদ!</p>
           ) : (
-            <p className="mt-5 text-xs leading-6 text-slate-500">শুধু এই পণ্যটি কিনে delivery পাওয়া বা order completed হওয়া ক্রেতারাই verified review দিতে পারবেন।</p>
+            <p className="mt-5 text-xs leading-6 text-slate-500">শুধু এই পণ্যটি কিনে ডেলিভারি পাওয়া বা অর্ডার সম্পন্ন হওয়া ক্রেতারাই যাচাইকৃত মতামত দিতে পারবেন।</p>
           )}
         </section>
 
@@ -240,7 +240,7 @@ export default async function PlantMarketProductPage({params}:Props){
         <section aria-label="নিজের গাছের যত্ন পরিকল্পনা" className="mt-6 rounded-3xl border border-[#e7e2d5] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">YOUR PERSONAL GARDEN</p>
+              <p className="text-xs font-extrabold tracking-[.14em] text-[#71815d]">PERSONAL GARDEN</p>
               <h2 className="mt-1 text-xl font-black text-[#263b2e] sm:text-2xl">গাছটির যত্নের রুটিন নিজের Garden-এ রাখুন</h2>
               <p className="mt-2 text-sm leading-6 text-[#667264]">পানি দেওয়া, সার প্রয়োগ ও গাছ পরীক্ষা করার তারিখ Personal Garden-এ পরিকল্পনা করে রাখতে পারবেন।</p>
             </div>
@@ -254,7 +254,7 @@ export default async function PlantMarketProductPage({params}:Props){
         </section>}
 
         {relatedProducts && relatedProducts.length>0 && <section aria-label="একই ধরনের আরও গাছ" className="mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-emerald-700">আরও পছন্দ</p><h2 className="mt-1 text-2xl font-black">একই ধরনের আরও গাছ ও চারা</h2></div><Link href="/plant-market" className="text-sm font-bold text-emerald-800 underline underline-offset-4">সব গাছ দেখুন →</Link></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-emerald-700">আপনার জন্য আরও গাছ</p><h2 className="mt-1 text-2xl font-semibold text-[#173629]">একই ধরনের আরও গাছ ও চারা</h2></div><Link href="/plant-market" className="text-sm font-bold text-emerald-800 underline underline-offset-4">সব গাছ দেখুন →</Link></div>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{relatedProducts.map(item=><Link key={item.id} href={"/plant-market/"+encodeURIComponent(canonicalPlantProductSlug(item.slug))} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex aspect-square items-center justify-center bg-emerald-50">{item.image_url?<OptimizedImage src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain"/>:<Sprout size={48} strokeWidth={1.5} aria-hidden="true" className="text-emerald-600" />}</div><div className="p-3"><h3 className="line-clamp-2 text-sm font-extrabold">{item.name}</h3><p className="mt-2 font-black text-emerald-900">৳{Number(item.price).toLocaleString("bn-BD")} <span className="text-xs font-semibold text-slate-500">/ {unitLabels[String(item.unit||"piece").toLowerCase()]||item.unit||"পিস"}</span></p><p className="mt-1 text-xs text-slate-500">{Number(item.stock)>0?"স্টকে আছে":"স্টক শেষ"}</p></div></Link>)}</div>
         </section>}
       </div>
