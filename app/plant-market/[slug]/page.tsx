@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart";
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
+import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({params}:Props):Promise<Metadata>{
@@ -24,13 +25,14 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function PlantMarketProductPage({params}:Props){
   const {slug}=await params;const lookupSlug=resolvePlantProductSlug(slug);const supabase=await createSupabaseServerClient();
-  let {data:product}=await supabase.from("plant_market_products").select("id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
+  let {data:product}=await supabase.from("plant_market_products").select("id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
   if(!product){
     const {data:alias}=await supabase.from("product_slug_history").select("product_id").eq("market","plant_market").eq("old_slug",lookupSlug).maybeSingle();
     if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
   }
   if(!product)notFound();
   const canonicalSlug=canonicalPlantProductSlug(product.slug);
+  const galleryImages: string[] = Array.isArray(product.image_urls) && product.image_urls.length ? product.image_urls.slice(0, 4) : product.image_url ? [product.image_url] : [];
   if (slug !== canonicalSlug) permanentRedirect(`/plant-market/${encodeURIComponent(canonicalSlug)}`);
   // Fetch a bounded candidate pool, then rank by product relevance instead of
   // requiring an exact category_slug match (which often hides useful matches).
@@ -86,7 +88,7 @@ export default async function PlantMarketProductPage({params}:Props){
   const plainDescription = productDescriptionToText(safeDescription);
   const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://agriva.com.bd").replace(/\/$/,"");
   const productUrl=`${base}/plant-market/${encodeURIComponent(canonicalSlug)}`;
-  const schema={"@context":"https://schema.org","@type":"Product",name:product.name,url:productUrl,description:plainDescription||undefined,category:product.category,image:product.image_url?[product.image_url]:undefined,brand:product.brand?{"@type":"Brand",name:product.brand}:undefined,countryOfOrigin:product.origin||undefined,keywords:[product.focus_keyword,...(Array.isArray(product.seo_keywords)?product.seo_keywords:[])].filter(Boolean).join(", ")||undefined,additionalProperty:Array.isArray(product.highlights)?product.highlights.slice(0,5).map((value:string)=>({"@type":"PropertyValue",name:"Plant feature",value})):undefined,offers:{"@type":"Offer",priceCurrency:"BDT",price:product.price,availability:Number(product.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:productUrl}};
+  const schema={"@context":"https://schema.org","@type":"Product",name:product.name,url:productUrl,description:plainDescription||undefined,category:product.category,image:galleryImages.length?galleryImages:undefined,brand:product.brand?{"@type":"Brand",name:product.brand}:undefined,countryOfOrigin:product.origin||undefined,keywords:[product.focus_keyword,...(Array.isArray(product.seo_keywords)?product.seo_keywords:[])].filter(Boolean).join(", ")||undefined,additionalProperty:Array.isArray(product.highlights)?product.highlights.slice(0,5).map((value:string)=>({"@type":"PropertyValue",name:"Plant feature",value})):undefined,offers:{"@type":"Offer",priceCurrency:"BDT",price:product.price,availability:Number(product.stock)>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:productUrl}};
   const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"হোম",item:base},{"@type":"ListItem",position:2,name:"Plant Market",item:`${base}/plant-market`},{"@type":"ListItem",position:3,name:product.name,item:productUrl}]};
   const unitLabels:Record<string,string>={piece:"পিস",pcs:"পিস",kg:"কেজি",g:"গ্রাম",pack:"প্যাকেট",bag:"বস্তা",liter:"লিটার"};
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
@@ -105,7 +107,7 @@ export default async function PlantMarketProductPage({params}:Props){
           <div className="grid lg:grid-cols-[1.05fr_.95fr]">
             <div className="relative flex min-h-[320px] items-center justify-center bg-slate-50 p-4 sm:min-h-[520px] sm:p-8">
               <div className="absolute left-4 top-4 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />Plant Market</div>
-              {product.image_url ? <OptimizedImage src={product.image_url} alt={product.image_alt||product.name} className="max-h-[520px] w-full object-contain drop-shadow-sm"/> : <Sprout size={88} strokeWidth={1.3} aria-hidden="true" className="text-emerald-600" />}
+              {galleryImages.length ? <div className="w-full max-w-2xl"><ProductImageGallery images={galleryImages} productName={product.name} imageAlt={product.image_alt||product.name}/></div> : <Sprout size={88} strokeWidth={1.3} aria-hidden="true" className="text-emerald-600" />}
             </div>
             <div className="p-5 sm:p-8 lg:p-10">
               <p className="text-sm font-bold text-emerald-700">{product.category}</p>
