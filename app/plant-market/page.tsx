@@ -78,7 +78,7 @@ export default async function PlantMarketPage() {
   };
 
   const heroProduct = products.find((product) => product.image_url) ?? products[0];
-  const categoryNames = Array.from(new Set(products.map((product) => product.category).filter(Boolean))).slice(0, 6);
+  const categoryNames = Array.from(new Set(products.map((product) => product.category).filter((category): category is string => Boolean(category)))).slice(0, 6);
 
   return (
     <main data-storefront="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 text-[#173629] md:pb-0">
