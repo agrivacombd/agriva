@@ -514,7 +514,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               {!cartNeedsLogin && <Link href={isPlantMarket?"/plant-market/cart":"/cart"} className="text-xs font-bold underline underline-offset-2">কার্ট দেখুন</Link>}
             </div>
           )}
-          {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">Plant Market Cart দেখুন</Link></div>}
+          {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">গাছের বাজারের কার্ট দেখুন</Link></div>}
           {isPlantMarket && <p className="mt-2 text-xs text-slate-500">এখনই কিনুন নির্বাচন করলে Plant Market Cart-এর Checkout খুলবে। আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশ দেখে নিশ্চিত করুন।</p>}
           {!isPlantMarket && allowPersonal && (interests.length>0 || wishlist.length>0) && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-white p-3">
@@ -588,7 +588,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
                 কার্ট দেখুন
               </Link>
               <Link href="/checkout" className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl bg-emerald-700 px-2 py-2 text-center text-[11px] font-extrabold leading-5 text-white hover:bg-emerald-800 sm:px-3 sm:text-xs">
-                COD অর্ডার নিশ্চিত করতে যান
+                পণ্য হাতে পেয়ে মূল্য পরিশোধে অর্ডার নিশ্চিত করুন
               </Link>
             </div>
           </div>
