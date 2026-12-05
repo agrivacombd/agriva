@@ -102,7 +102,7 @@ DECLARE
   v_next_status text;
   v_reason text := btrim(coalesce(p_reason,''));
 BEGIN
-  IF v_actor IS NULL OR NOT public.is_admin() THEN
+  IF v_actor IS NULL OR public.is_admin() IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
   END IF;
   IF p_review_id IS NULL OR p_action IS NULL OR p_action NOT IN ('hide','restore')
