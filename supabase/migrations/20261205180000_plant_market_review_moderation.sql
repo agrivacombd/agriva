@@ -63,6 +63,7 @@ AS $function$
 DECLARE
   v_reporter uuid := auth.uid();
   v_review_buyer uuid;
+  v_review_product uuid;
   v_review_status text;
   v_report_id uuid;
 BEGIN
@@ -73,13 +74,22 @@ BEGIN
      OR char_length(btrim(coalesce(p_details,''))) > 500 THEN
     RAISE EXCEPTION 'Invalid report input' USING ERRCODE = '22023';
   END IF;
-  SELECT buyer_id, status INTO v_review_buyer, v_review_status
+  SELECT product_id, buyer_id, status INTO v_review_product, v_review_buyer, v_review_status
     FROM public.plant_market_product_reviews WHERE id = p_review_id FOR SHARE;
   IF NOT FOUND OR v_review_status <> 'published' THEN
     RAISE EXCEPTION 'Review is not available for reporting' USING ERRCODE = '22023';
   END IF;
   IF v_review_buyer = v_reporter THEN
     RAISE EXCEPTION 'You cannot report your own review' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.plant_market_order_items oi
+    JOIN public.plant_market_orders o ON o.id = oi.order_id
+    WHERE oi.product_id = v_review_product
+      AND o.buyer_id = v_reporter
+      AND o.status IN ('delivered','completed')
+  ) THEN
+    RAISE EXCEPTION 'A delivered or completed purchase is required to report a review' USING ERRCODE = '42501';
   END IF;
   INSERT INTO public.plant_market_product_review_reports(review_id, reporter_id, reason, details)
   VALUES (p_review_id, v_reporter, p_reason, btrim(coalesce(p_details,'')))
