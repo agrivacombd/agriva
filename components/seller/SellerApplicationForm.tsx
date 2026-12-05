@@ -56,7 +56,8 @@ export default function SellerApplicationForm({ market }: Props) {
     return () => { cancelled = true; };
   }, [moduleKey]);
 
-  // Approval status controls CTA visibility; the destination route independently enforces create permission.\n  const approved = application?.status === "approved";
+  // Approval status controls CTA visibility; the destination route independently enforces create permission.
+  const approved = application?.status === "approved";
 
   return (
     <section className="rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm">
