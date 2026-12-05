@@ -335,6 +335,13 @@ export default function MarketplaceCore({ products, showCategories = true, avail
 
   const plantCategories = useMemo(() => [{slug:"all",name:"সব ক্যাটাগরি",icon:Sprout},...Array.from(new Set(products.map(p => p.category?.trim()).filter((v):v is string => Boolean(v)))).sort((a,b)=>a.localeCompare(b,"bn")).map(name=>({slug:name,name,icon:Flower2}))], [products]);
   const catalogueCategories = isPlantMarket ? plantCategories : MARKETPLACE_CATEGORIES;
+  useEffect(() => {
+    if (!isPlantMarket) return;
+    const requestedCategory = new URLSearchParams(window.location.search).get("category");
+    if (requestedCategory && plantCategories.some((item) => item.slug === requestedCategory)) {
+      setCategory(requestedCategory);
+    }
+  }, [isPlantMarket, plantCategories]);
   const categoryCounts = useMemo(() => catalogueCategories.map((item) => ({
     ...item,
     count: products.filter((product) => isPlantMarket ? (item.slug === "all" || product.category?.trim() === item.slug) : productMatchesCategory(product, item.slug)).length,
@@ -406,10 +413,13 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               <input type="search" inputMode="search" aria-label={isPlantMarket ? "গাছ, চারা বা টব খুঁজুন" : "কৃষিপণ্য খুঁজুন"} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isPlantMarket ? "গাছ, চারা বা টবের নাম লিখুন..." : "পণ্যের নাম লিখুন — যেমন ধানের বীজ, জৈব সার..."} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 sm:text-base" />
               {query && <button type="button" onClick={() => setQuery("")} className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-200" aria-label="সার্চ মুছুন">মুছুন</button>}
             </label>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-slate-500">{isPlantMarket ? "দ্রুত খুঁজুন:" : "জনপ্রিয়:"}</span>
-              {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : ["ধানের বীজ", "জৈব সার", "কৃষি যন্ত্রপাতি"]).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100">{term}</button>)}
-            </div>
+            {!isPlantMarket && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500">{isPlantMarket ? "দ্রুত খুঁজুন:" : "জনপ্রিয়:"}</span>
+                {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : ["ধানের বীজ", "জৈব সার", "কৃষি যন্ত্রপাতি"]).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100">{term}</button>)}
+              </div>
+  
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="দ্রুত পণ্য ফিল্টার">
               <button type="button" aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)}
                 className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (inStockOnly ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-200 bg-white text-emerald-900 hover:bg-emerald-50")}>
