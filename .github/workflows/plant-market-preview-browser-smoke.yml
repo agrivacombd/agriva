@@ -1,0 +1,70 @@
+name: Plant Market Preview Browser Smoke
+
+on:
+  push:
+    branches: [feat/marketplace-plant-market-mobile-ux]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plant-market-preview-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-browser-smoke:
+    name: Real-browser smoke test on Vercel Preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Wait for the PR Preview to respond
+        env:
+          PREVIEW_URL: ${{ vars.PLANT_MARKET_PREVIEW_URL || 'https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app' }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::error::Add the VERCEL_AUTOMATION_BYPASS_SECRET repository Actions secret to access the protected Vercel Preview."
+            exit 1
+          fi
+          for attempt in $(seq 1 40); do
+            status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$PREVIEW_URL/plant-market" || true)"
+            if [ "$status" = "200" ]; then
+              echo "Preview is responding with HTTP 200"
+              exit 0
+            fi
+            echo "Preview not ready yet (HTTP $status), retry $attempt/40"
+            sleep 15
+          done
+          echo "Vercel Preview did not become available"
+          exit 1
+
+      - name: Run real Chromium smoke checks on mobile and desktop
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ vars.PLANT_MARKET_PREVIEW_URL || 'https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app' }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/preview-browser-smoke.mjs
+
+      - name: Upload screenshots and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plant-market-preview-browser-smoke
+          path: test-results/preview-smoke/
+          if-no-files-found: ignore
+          retention-days: 14

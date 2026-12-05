@@ -76,7 +76,7 @@ must(checkoutClient.includes("items.some(item=>item.plant_market_products?.statu
   "Checkout must be blocked when an unavailable product remains in the cart");
 must(sellerOrders.includes("plant_market_set_order_status") && sellerOrders.includes("plant_market_orders"),
   "Plant Seller order management is not wired to Plant Market orders");
-must(buyerOrders.includes('.eq("buyer_id",user.id)'), "Buyer order history is not scoped to the authenticated buyer");
+must(/\.eq\("buyer_id",\s*user\.id\)/.test(buyerOrders), "Buyer order history is not scoped to the authenticated buyer");
 must(sellerDashboard.includes("/plant-seller/orders"), "Plant Seller dashboard has no orders link");
 
 console.log("Plant Market checkout lifecycle static regression checks passed.");

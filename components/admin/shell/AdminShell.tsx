@@ -30,6 +30,7 @@ const groups: NavGroup[] = [
     { label: "ফসল", href: "/admin/harvest", icon: Sprout },
     { label: "গাছ ও চারা", href: "/admin/plant-market-products", icon: Leaf },
     { label: "গাছ ও চারার যাচাই", href: "/admin/plant-market-applications", icon: ShieldCheck },
+    { label: "ক্রেতার রিভিউ মডারেশন", href: "/admin/plant-market-reviews", icon: ClipboardCheck },
     { label: "সবুজ বিনিময়", href: "/admin/green-exchange", icon: Leaf },
     { label: "বিশেষ অর্ডার ও RFQ", href: "/admin/custom-orders", icon: Handshake },
   ]},
@@ -135,11 +136,12 @@ export default function AdminShell({ children, adminName }: { children: React.Re
   useEffect(() => {
     if (!drawerOpen) return;
     const previousOverflow = document.body.style.overflow;
+    const drawerTrigger = drawerTriggerRef.current;
     document.body.style.overflow = "hidden";
     drawerCloseRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
-      drawerTriggerRef.current?.focus();
+      drawerTrigger?.focus();
     };
   }, [drawerOpen]);
 

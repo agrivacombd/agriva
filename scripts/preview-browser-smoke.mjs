@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
+assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
+
+const routes = ["/marketplace", "/plant-market"];
+const browser = await chromium.launch({ headless: true });
+const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
+const results = [];
+const pageErrors = [];
+
+try {
+  for (const viewport of [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "desktop", width: 1440, height: 1000 },
+  ]) {
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, extraHTTPHeaders });
+    page.on("pageerror", error => pageErrors.push({ route: page.url(), message: error.message }));
+
+    for (const route of routes) {
+      const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+      assert.ok(response, `No document response for ${route}`);
+      assert.equal(response.status(), 200, `${route} returned HTTP ${response.status()}`);
+      await page.locator("body").waitFor({ state: "visible" });
+      await page.waitForTimeout(1200);
+
+      const state = await page.evaluate(() => ({
+        title: document.title,
+        headingCount: document.querySelectorAll("h1").length,
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyTextLength: (document.body?.innerText || "").trim().length,
+      }));
+      assert.ok(state.title, `${route} has no document title`);
+      assert.ok(!/^login\b/i.test(state.title.trim()), `${route} rendered the Vercel authentication page instead of the application: ${state.title}`);
+      assert.ok(!/vercel/i.test(await page.locator("body").innerText()), `${route} rendered Vercel protection content instead of the application`);
+      assert.ok(state.headingCount > 0, `${route} has no visible page heading`);
+      assert.ok(state.bodyTextLength > 80, `${route} rendered almost no visible text`);
+      assert.ok(state.documentWidth <= state.viewportWidth + 1,
+        `${route} horizontal overflow at ${viewport.width}px: ${JSON.stringify(state)}`);
+
+      await mkdir("test-results/preview-smoke", { recursive: true });
+      await page.screenshot({
+        path: `test-results/preview-smoke/${route.slice(1)}-${viewport.name}.png`,
+        fullPage: true,
+        animations: "disabled",
+      });
+      results.push({ route, viewport: viewport.name, status: "passed", ...state });
+    }
+    await page.close();
+  }
+
+  assert.deepEqual(pageErrors, [], `Uncaught browser page errors: ${JSON.stringify(pageErrors)}`);
+  console.log(JSON.stringify({ status: "passed", baseUrl, results, pageErrors }, null, 2));
+} finally {
+  await browser.close();
+}

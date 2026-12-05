@@ -234,7 +234,7 @@ export default function SiteChrome() {
     };
   }, [menuOpen]);
 
-  if (privateRoute) return null;
+  if (privateRoute || pathname === "/plant-market" || pathname.startsWith("/plant-market/")) return null;
 
   const languageTarget = english ? (enToBn[pathname] || "/") : (bnToEn[pathname] || "/en");
   const primaryLinks = english ? enPrimaryLinks : bnPrimaryLinks;

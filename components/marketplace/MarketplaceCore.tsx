@@ -8,7 +8,7 @@ import { INTEREST_CHANGED, INTEREST_KEY, clearInterest, personalizationAllowed, 
 } from "@/lib/marketplace/personalization";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, CheckCircle2, Heart, X, Sprout, Flower2, Grid2X2, Calculator, Search } from "lucide-react";
+import { ShoppingCart, CheckCircle2, Heart, X, Sprout, Flower2, Grid2X2, Calculator, Search, SlidersHorizontal } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import MarketplaceAuthModal from "@/components/marketplace/MarketplaceAuthModal";
@@ -19,6 +19,7 @@ import { MARKETPLACE_CATEGORIES, getProductTaxonomy } from "@/lib/marketplace/ta
 export type MarketplaceProduct = {
   id: string;
   name: string;
+  scientific_name?: string | null;
   slug: string;
   category: string | null;
   category_slug?: string | null;
@@ -64,6 +65,7 @@ function ProductCard({
   addingToCart: boolean;
   cartBusy: boolean;
 }) {
+  const isPlantMarket = productHrefPrefix === "/plant-market";
   const hasPrice = product.price !== null && product.price !== undefined && String(product.price).trim() !== "";
   const hasStock = product.stock !== null && product.stock !== undefined;
   const inStock = Number(product.stock || 0) > 0;
@@ -77,8 +79,8 @@ function ProductCard({
   const unit = product.unit ? unitLabels[product.unit] || product.unit : null;
 
   return (
-    <article data-rank-product-id={product.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]">
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#eaf9ee] via-[#f0fbf3] to-[#f8fcf7]">
+    <article data-rank-product-id={product.id} data-storefront-product={productHrefPrefix === "/plant-market" ? "plant" : "marketplace"} className={isPlantMarket ? "group flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-[#e1e9e2] bg-[#fffefa] shadow-[0_8px_24px_rgba(23,54,41,.045)] transition duration-300 hover:-translate-y-0.5 hover:border-[#b8c7b8] hover:shadow-[0_16px_36px_rgba(23,54,41,.10)]" : "group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]"}>
+      <div className={isPlantMarket ? "relative overflow-hidden bg-[#f0f2e9]" : "relative overflow-hidden bg-gradient-to-b from-[#eaf9ee] via-[#f0fbf3] to-[#f8fcf7]"}>
         <Link href={detailHref} onClick={recordListingClick} className="relative flex aspect-[1/1] items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700" aria-label={product.name + " পণ্যের বিস্তারিত দেখুন"}>
           {product.image_url ? (
             <Image src={product.image_url} alt={product.name + " পণ্যের ছবি"} fill unoptimized sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" onError={(event) => { event.currentTarget.style.display = "none"; }} className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] sm:p-4" />
@@ -89,25 +91,26 @@ function ProductCard({
             </div>
           )}
         </Link>
-        <span className={"absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-sm " + (inStock ? "bg-emerald-700 text-white" : "bg-slate-900/85 text-white")}>
+        <span className={"absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-sm " + (inStock ? (isPlantMarket ? "bg-[#e5eee4] text-[#315d43]" : "bg-emerald-700 text-white") : "bg-slate-900/85 text-white")}>
           {inStock ? "স্টকে আছে" : hasStock ? "স্টক শেষ" : "স্টক যাচাই করুন"}
         </span>
         <div className="absolute right-3 top-3 flex flex-col gap-2">
           <button type="button" onClick={onWish} aria-pressed={wished} aria-label={wished ? "উইশলিস্ট থেকে সরান" : "উইশলিস্টে রাখুন"}
-            className={"grid h-10 w-10 place-items-center rounded-xl border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (wished ? "border-rose-200 bg-rose-50 text-rose-600" : "border-white/80 bg-white/95 text-slate-500 hover:text-rose-600")}>
+            className={"grid h-10 w-10 place-items-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (wished ? "border-rose-200 bg-rose-50 text-rose-600" : "border-white/80 bg-white/95 text-slate-500 hover:text-rose-600")}>
             <svg viewBox="0 0 24 24" fill={wished ? "currentColor" : "none"} className="h-5 w-5" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.8a4.5 4.5 0 0 1 8.8-1.2 4.5 4.5 0 0 1 8.8 1.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
           </button>
         </div>
       </div>
       <div className="flex flex-1 flex-col px-3 pb-3 pt-4 sm:px-4 sm:pb-4">
-        <p className="truncate text-[10px] font-semibold text-emerald-700">{getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug)?.category.name || product.category || "কৃষি পণ্য"}</p>
-        <h3 className="mt-1.5 min-h-12 break-words text-sm font-black leading-6 text-slate-900 sm:text-base">
+        <p className="truncate text-[10px] font-semibold text-[#71865c]">{(isPlantMarket ? product.category : getProductTaxonomy(product.category, product.category_slug, product.subcategory_slug)?.category.name || product.category) || (isPlantMarket ? "গাছের বাজার" : "কৃষি পণ্য")}</p>
+        <h3 className={"mt-1.5 min-h-12 break-words text-sm leading-6 sm:text-base " + (isPlantMarket ? "font-bold text-[#173629]" : "font-black text-slate-900")}>
           <Link href={detailHref} onClick={recordListingClick} className="line-clamp-2 hover:text-emerald-800 focus-visible:outline-none focus-visible:underline">{product.name}</Link>
         </h3>
+        {isPlantMarket && product.scientific_name && <p className="mb-2 truncate text-[11px] italic text-[#718071]">{product.scientific_name}</p>}
         <div className="mt-auto border-t border-slate-100 pt-3">
           <p className="text-[10px] font-semibold text-slate-500">মূল্য</p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-            <p className="text-lg font-black tracking-tight text-emerald-900 sm:text-xl">
+            <p className={"text-lg tracking-tight sm:text-xl " + (isPlantMarket ? "font-bold text-[#0b6b4f]" : "font-black text-emerald-900")}>
               {hasPrice && Number(product.price) >= 0 ? <>৳{money(product.price as number | string)}{unit && <span className="ml-1 text-[10px] font-semibold text-slate-500">/ {unit}</span>}</> : <span className="text-xs">দাম জানতে যোগাযোগ করুন</span>}
             </p>
           </div>
@@ -117,7 +120,7 @@ function ProductCard({
                 <Link href={detailHref + "#product-direct-cod"} onClick={recordListingClick}
                   aria-label={product.name + " এখনই কিনুন"}
                   className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
-                  Buy Now
+                  {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
                 </Link>
               ) : (
                 <span aria-disabled="true" className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-slate-100 px-2 py-2 text-center text-xs font-bold text-slate-500">
@@ -129,7 +132,7 @@ function ProductCard({
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "Adding…" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
               </button>
             </div>
           ) : (
@@ -138,14 +141,14 @@ function ProductCard({
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
-                Buy Now
+                {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "যোগ হচ্ছে…" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
               </button>
             </div>
           )}
@@ -203,6 +206,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
     try { window.localStorage.setItem(wishlistStorageKey, JSON.stringify(next)); } catch { /* Local saving is optional in private browser modes. */ }
   }
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
+  const [plantFiltersOpen, setPlantFiltersOpen] = useState(false);
   const [addingProductId, setAddingProductId] = useState<string | null>(null);
   const addRequestInFlightRef = useRef(false);
   const [cartSummary, setCartSummary] = useState<{ lines: number; units: number }>({ lines: 0, units: 0 });
@@ -334,6 +338,16 @@ export default function MarketplaceCore({ products, showCategories = true, avail
 
   const plantCategories = useMemo(() => [{slug:"all",name:"সব ক্যাটাগরি",icon:Sprout},...Array.from(new Set(products.map(p => p.category?.trim()).filter((v):v is string => Boolean(v)))).sort((a,b)=>a.localeCompare(b,"bn")).map(name=>({slug:name,name,icon:Flower2}))], [products]);
   const catalogueCategories = isPlantMarket ? plantCategories : MARKETPLACE_CATEGORIES;
+  useEffect(() => {
+    if (!isPlantMarket) return;
+    const params = new URLSearchParams(window.location.search);
+    const requestedQuery = params.get("q");
+    if (requestedQuery) setQuery(requestedQuery);
+    const requestedCategory = params.get("category");
+    if (requestedCategory && plantCategories.some((item) => item.slug === requestedCategory)) {
+      setCategory(requestedCategory);
+    }
+  }, [isPlantMarket, plantCategories]);
   const categoryCounts = useMemo(() => catalogueCategories.map((item) => ({
     ...item,
     count: products.filter((product) => isPlantMarket ? (item.slug === "all" || product.category?.trim() === item.slug) : productMatchesCategory(product, item.slug)).length,
@@ -395,7 +409,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   const hasActiveFilters = Boolean(query.trim()) || category !== "all" || inStockOnly || wishlistOnly;
 
   return (
-    <div ref={catalogueRef} className={"mt-6 lg:mt-8 " + (showStickyCart ? "pb-32 sm:pb-24" : "")}>
+    <div ref={catalogueRef} data-storefront={isPlantMarket ? "plant" : "marketplace"} className={"storefront-catalogue mt-6 lg:mt-8 " + (showStickyCart ? "pb-32 sm:pb-24" : "")}>
       <section className="rounded-[1.35rem] border border-emerald-950/10 bg-white p-4 shadow-[0_8px_28px_rgba(15,55,32,.055)] sm:p-5" aria-label="পণ্য খুঁজুন">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
@@ -405,36 +419,59 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               <input type="search" inputMode="search" aria-label={isPlantMarket ? "গাছ, চারা বা টব খুঁজুন" : "কৃষিপণ্য খুঁজুন"} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isPlantMarket ? "গাছ, চারা বা টবের নাম লিখুন..." : "পণ্যের নাম লিখুন — যেমন ধানের বীজ, জৈব সার..."} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 sm:text-base" />
               {query && <button type="button" onClick={() => setQuery("")} className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-200" aria-label="সার্চ মুছুন">মুছুন</button>}
             </label>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-slate-500">জনপ্রিয়:</span>
-              {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : ["ধানের বীজ", "জৈব সার", "কৃষি যন্ত্রপাতি"]).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100">{term}</button>)}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="দ্রুত পণ্য ফিল্টার">
-              <button type="button" aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)}
-                className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (inStockOnly ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-200 bg-white text-emerald-900 hover:bg-emerald-50")}>
-                <CheckCircle2 size={15} aria-hidden="true" /> শুধু স্টকে আছে
-              </button>
-              <button type="button" aria-pressed={wishlistOnly} onClick={() => setWishlistOnly(value => !value)}
-                className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (wishlistOnly ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-200 bg-white text-emerald-900 hover:bg-emerald-50")}>
-                <Heart size={15} aria-hidden="true" /> সংরক্ষিত পণ্য ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
-              </button>
-              {wishlistOnly && <span className="text-[11px] leading-5 text-slate-500">এই ব্রাউজারে সংরক্ষিত</span>}
-            </div>
-
+            {isPlantMarket && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500">দ্রুত খুঁজুন:</span>
+                {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : []).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-[#e8f0e7] px-3 py-1.5 text-[11px] font-semibold text-[#315d43] transition hover:bg-[#dce9dc]">{term}</button>)}
+              </div>
+            )}
           </div>
-          <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 sm:w-56">
+        </div>
+      </section>
+
+      {isPlantMarket ? (
+        <div className="sticky top-0 z-40 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl sm:rounded-xl sm:border sm:top-2 sm:mx-0">
+          <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
+            <SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার
+            {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)}</span>}
+          </button>
+          <label className="flex min-h-11 min-w-0 flex-1 items-center justify-end gap-2 rounded-xl border border-[#dfe7df] bg-[#fffefa] px-3 text-xs font-semibold text-[#5b6d63] sm:flex-none sm:w-60">
             <span className="shrink-0">সাজান</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
-              <option value="recommended">প্রাসঙ্গিক পণ্য</option>
-               <option value="newest">নতুন পণ্য</option>
+            <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} aria-label="পণ্য সাজান" className="min-w-0 max-w-[68%] flex-1 bg-transparent text-sm font-bold text-[#173629] outline-none">
+              <option value="recommended">প্রাসঙ্গিক</option>
+              <option value="newest">নতুন পণ্য</option>
               <option value="price-low">দাম: কম থেকে বেশি</option>
               <option value="price-high">দাম: বেশি থেকে কম</option>
             </select>
           </label>
         </div>
-      </section>
+      ) : (
+        <div className="mt-3 flex justify-end">
+          <label className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 sm:w-56">
+            <span className="shrink-0">সাজান</span>
+            <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
+              <option value="recommended">প্রাসঙ্গিক পণ্য</option>
+              <option value="newest">নতুন পণ্য</option>
+              <option value="price-low">দাম: কম থেকে বেশি</option>
+              <option value="price-high">দাম: বেশি থেকে কম</option>
+            </select>
+          </label>
+        </div>
+      )}
 
-      {showCategories && <div className="sticky top-0 z-30 -mx-4 border-b border-emerald-900/10 bg-white/95 px-4 py-2 shadow-sm backdrop-blur-md sm:hidden">
+      {isPlantMarket && plantFiltersOpen && (
+        <div id="plant-market-filter-panel" className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-[#dfe7df] bg-[#fffefa] p-3 shadow-sm" aria-label="গাছের বাজারের ফিল্টার">
+          <button type="button" aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)} className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition " + (inStockOnly ? "border-[#0b6b4f] bg-[#0b6b4f] text-white" : "border-[#dfe7df] bg-white text-[#315d43]")}>
+            <CheckCircle2 size={15} aria-hidden="true"/>শুধু স্টকে আছে
+          </button>
+          <button type="button" aria-pressed={wishlistOnly} onClick={() => setWishlistOnly(value => !value)} className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition " + (wishlistOnly ? "border-[#0b6b4f] bg-[#0b6b4f] text-white" : "border-[#dfe7df] bg-white text-[#315d43]")}>
+            <Heart size={15} aria-hidden="true"/>সংরক্ষিত পণ্য ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
+          </button>
+          {wishlistOnly && <span className="text-[11px] leading-5 text-[#5b6d63]">এই ব্রাউজারে সংরক্ষিত</span>}
+        </div>
+      )}
+
+      {showCategories && <div className={`sticky ${isPlantMarket ? "top-[64px]" : "top-0"} z-30 -mx-4 border-b border-emerald-900/10 bg-white/95 px-4 py-2 shadow-sm backdrop-blur-md sm:hidden`}>
         <button type="button" onClick={() => setMobileCategoryOpen((open) => !open)} aria-expanded={mobileCategoryOpen} aria-controls="mobile-marketplace-category-menu" className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-emerald-900/15 bg-emerald-50/70 px-3 text-left text-sm font-extrabold text-emerald-950 transition active:bg-emerald-100">
           <span className="flex min-w-0 items-center gap-2"><Grid2X2 size={18} aria-hidden="true" className="shrink-0 text-emerald-800" /><span className="shrink-0">ক্যাটাগরি</span><span className="truncate rounded-full bg-white px-2.5 py-1 text-xs font-bold text-emerald-800">{selectedCategory?.name || "সব পণ্য"}</span></span>
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={`h-5 w-5 shrink-0 transition-transform ${mobileCategoryOpen ? "rotate-180" : ""}`}><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -445,9 +482,9 @@ export default function MarketplaceCore({ products, showCategories = true, avail
         </nav>}
       </div>}
 
-      {showCategories && <section className="mt-5 hidden sm:block" aria-label="ক্যাটাগরি অনুযায়ী কেনাকাটা">
+      {showCategories && <section className="mt-5 hidden sm:block" aria-label={isPlantMarket ? "গাছের ধরন অনুযায়ী কেনাকাটা" : "ক্যাটাগরি অনুযায়ী কেনাকাটা"}>
         <div className="mb-3 flex items-end justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">Shop by category</p><h2 className="mt-1 text-lg font-black text-slate-950">ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন</h2></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">{isPlantMarket ? "গাছের ধরন" : "Shop by category"}</p><h2 className="mt-1 text-lg font-black text-slate-950">{isPlantMarket ? "গাছের ধরন অনুযায়ী বাছাই করুন" : "ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন"}</h2></div>
           <button type="button" onClick={() => setCategory("all")} className="text-xs font-bold text-emerald-800 hover:underline">সব ক্যাটাগরি দেখুন</button>
         </div>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -495,8 +532,8 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               {!cartNeedsLogin && <Link href={isPlantMarket?"/plant-market/cart":"/cart"} className="text-xs font-bold underline underline-offset-2">কার্ট দেখুন</Link>}
             </div>
           )}
-          {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">Plant Market Cart দেখুন</Link></div>}
-          {isPlantMarket && <p className="mt-2 text-xs text-slate-500">Buy Now পুরো Plant Market Cart-এর Checkout খুলবে। আগে যোগ করা পণ্য থাকলে Order Summary দেখে নিশ্চিত করুন।</p>}
+          {isPlantMarket && cartNotice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-950"><span>{cartNotice}</span><Link href="/plant-market/cart" className="font-black underline">গাছের বাজারের কার্ট দেখুন</Link></div>}
+          {isPlantMarket && <p className="mt-2 text-xs text-slate-500">এখনই কিনুন নির্বাচন করলে Plant Market Cart-এর Checkout খুলবে। আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশ দেখে নিশ্চিত করুন।</p>}
           {!isPlantMarket && allowPersonal && (interests.length>0 || wishlist.length>0) && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-white p-3">
               <p className="text-xs leading-5 text-slate-600">আপনার আগ্রহ অনুযায়ী পণ্য <span className="text-slate-400">· এই ব্রাউজারে</span></p>
@@ -569,7 +606,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
                 কার্ট দেখুন
               </Link>
               <Link href="/checkout" className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl bg-emerald-700 px-2 py-2 text-center text-[11px] font-extrabold leading-5 text-white hover:bg-emerald-800 sm:px-3 sm:text-xs">
-                COD অর্ডার নিশ্চিত করতে যান
+                পণ্য হাতে পেয়ে মূল্য পরিশোধে অর্ডার নিশ্চিত করুন
               </Link>
             </div>
           </div>

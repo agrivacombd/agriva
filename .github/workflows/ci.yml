@@ -469,17 +469,50 @@ jobs:
           printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$ANON_KEY" >> "$GITHUB_ENV"
 
       - name: Prepare production-shaped seller verification schema
+        shell: bash
         run: |
           rm -rf supabase/migrations
           mv "$RUNNER_TEMP/agriva-seller-review-migrations" supabase/migrations
-          DB_CONTAINER="$(docker ps --format '{{.ID}} {{.Image}} {{.Names}}' | awk 'tolower($0) ~ /postgres/ {print $1; exit}')"
-          if [ -z "$DB_CONTAINER" ]; then echo "Supabase PostgreSQL container not found; Docker runtime inventory:"; docker ps -a --format '{{.ID}} {{.Image}} {{.Names}} {{.Status}}'; exit 1; fi
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-plant-market-seller-review-fixture.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030100000_module_access_foundation.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030110000_identity_verification_workflow.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261127190000_admin_application_history_indexes.sql
-          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130063211_admin_seller_appointment.sql
-          docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
+
+          # Supabase CLI may select Podman on hosted runners. Detect the engine
+          # that actually owns the running Supabase PostgreSQL container instead
+          # of assuming Docker is the active runtime.
+          DB_ENGINE=""
+          DB_CONTAINER=""
+          if command -v podman >/dev/null 2>&1; then
+            DB_CONTAINER="$(podman ps --format '{{.ID}} {{.Image}} {{.Names}}' | awk 'tolower($0) ~ /postgres/ {print $1; exit}')"
+            if [ -n "$DB_CONTAINER" ]; then DB_ENGINE="podman"; fi
+          fi
+          if [ -z "$DB_CONTAINER" ] && command -v docker >/dev/null 2>&1; then
+            DB_CONTAINER="$(docker ps --format '{{.ID}} {{.Image}} {{.Names}}' | awk 'tolower($0) ~ /postgres/ {print $1; exit}')"
+            if [ -n "$DB_CONTAINER" ]; then DB_ENGINE="docker"; fi
+          fi
+          if [ -z "$DB_CONTAINER" ]; then
+            echo "Supabase PostgreSQL container not found in Podman or Docker."
+            if command -v podman >/dev/null 2>&1; then podman ps -a --format '{{.ID}} {{.Image}} {{.Names}} {{.Status}}'; fi
+            if command -v docker >/dev/null 2>&1; then docker ps -a --format '{{.ID}} {{.Image}} {{.Names}} {{.Status}}'; fi
+            exit 1
+          fi
+          echo "Using $DB_ENGINE for Supabase PostgreSQL container $DB_CONTAINER"
+          db_exec() {
+            local interactive=""
+            if [ "${1:-}" = "-i" ]; then
+              interactive="-i"
+              shift
+            fi
+            if [ -n "$interactive" ]; then
+              "$DB_ENGINE" exec "$interactive" "$DB_CONTAINER" "$@"
+            else
+              "$DB_ENGINE" exec "$DB_CONTAINER" "$@"
+            fi
+          }
+
+          db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-plant-market-seller-review-fixture.sql
+          db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030100000_module_access_foundation.sql
+          db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261030110000_identity_verification_workflow.sql
+          db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261127190000_admin_application_history_indexes.sql
+          db_exec -i psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261130063211_admin_seller_appointment.sql
+          db_exec psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
 
       - name: Install Node.js and locked application dependencies
         uses: actions/setup-node@v4

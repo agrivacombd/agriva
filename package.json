@@ -112,7 +112,8 @@
     "test:low-bandwidth-guidance": "node scripts/smoke-low-bandwidth-guidance.mjs",
     "test:smart-return-journey": "node scripts/smoke-smart-return-journey.mjs",
     "test:multi-role-path-clarity": "node scripts/smoke-multi-role-path-clarity.mjs",
-    "test:farm-loading-empty-error": "node scripts/smoke-farm-loading-empty-error.mjs"
+    "test:farm-loading-empty-error": "node scripts/smoke-farm-loading-empty-error.mjs",
+    "test:plant-market-staging-jwt": "node scripts/test-plant-market-staging-jwt.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
@@ -135,6 +136,7 @@
     "eslint-config-next": "16.4.5"
   },
   "overrides": {
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.10",
+    "cross-spawn": "7.1.2"
   }
 }

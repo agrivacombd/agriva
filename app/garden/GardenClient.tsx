@@ -41,10 +41,16 @@ const taskTypes = [
   ["repot", "টব / মাটি বদল"], ["inspect", "গাছ পরীক্ষা"], ["custom", "অন্যান্য"],
 ];
 
+function getLocalDateString() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 export default function GardenClient() {
   const router = useRouter();
   const [plants, setPlants] = useState<Plant[]>([]);
   const [tasks, setTasks] = useState<CareTask[]>([]);
+  const [taskFilter, setTaskFilter] = useState<"all" | "open" | "overdue" | "completed">("open");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -55,7 +61,7 @@ export default function GardenClient() {
   const [taskPlantId, setTaskPlantId] = useState("");
   const [taskTitle, setTaskTitle] = useState("গাছের যত্ন পরীক্ষা");
   const [taskType, setTaskType] = useState("inspect");
-  const [dueOn, setDueOn] = useState(new Date().toISOString().slice(0, 10));
+  const [dueOn, setDueOn] = useState(getLocalDateString());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -123,8 +129,15 @@ export default function GardenClient() {
     await load();
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateString();
   const openTasks = tasks.filter((task) => !task.completed_at);
+  const overdueTasks = openTasks.filter((task) => task.due_on < today);
+  const visibleTasks = tasks.filter((task) => {
+    if (taskFilter === "open") return !task.completed_at;
+    if (taskFilter === "overdue") return !task.completed_at && task.due_on < today;
+    if (taskFilter === "completed") return Boolean(task.completed_at);
+    return true;
+  });
 
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
@@ -191,9 +204,12 @@ export default function GardenClient() {
         </div>
         <div className="rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm">
           <h2 className="text-xl font-black">পরবর্তী যত্নের কাজ</h2>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Care task filter">
+            {([{ key: "open", label: `অসম্পন্ন (${openTasks.length})` }, { key: "overdue", label: `সময় পেরিয়েছে (${overdueTasks.length})` }, { key: "completed", label: "সম্পন্ন" }, { key: "all", label: "সব" }] as const).map((filter) => <button key={filter.key} type="button" aria-pressed={taskFilter === filter.key} onClick={() => setTaskFilter(filter.key)} className={"min-h-9 rounded-full border px-3 text-xs font-bold " + (taskFilter === filter.key ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-200 bg-white text-slate-700")}>{filter.label}</button>)}
+          </div>
           <div className="mt-4 space-y-3">
-            {!loading && !tasks.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">কোনো care task নেই। গাছ যোগ করে তারিখ নির্ধারণ করুন।</p>}
-            {tasks.map((task) => <article key={task.id} className={`rounded-xl border p-4 ${task.completed_at ? "border-slate-100 bg-slate-50" : task.due_on < today ? "border-amber-200 bg-amber-50" : "border-slate-100"}`}><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className={`font-bold ${task.completed_at ? "text-slate-500 line-through" : "text-slate-900"}`}>{task.title}</p><p className="mt-1 text-sm text-slate-600">{task.garden_plants?.plant_name || plants.find((p) => p.id === task.plant_id)?.plant_name} · {task.due_on}</p>{task.due_on < today && !task.completed_at && <p className="mt-1 text-xs font-bold text-amber-800">সময় পেরিয়েছে</p>}</div>{!task.completed_at && <button onClick={() => void completeTask(task.id)} className="min-h-10 shrink-0 rounded-lg border border-emerald-800 px-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">সম্পন্ন</button>}</div></article>)}
+            {!loading && !tasks.length && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">কোনো care task নেই। গাছ যোগ করে তারিখ নির্ধারণ করুন।</p>}{!loading && tasks.length > 0 && visibleTasks.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">এই filter-এ কোনো task নেই। অন্য filter নির্বাচন করুন।</p>}
+            {visibleTasks.map((task) => <article key={task.id} className={`rounded-xl border p-4 ${task.completed_at ? "border-slate-100 bg-slate-50" : task.due_on < today ? "border-amber-200 bg-amber-50" : "border-slate-100"}`}><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className={`font-bold ${task.completed_at ? "text-slate-500 line-through" : "text-slate-900"}`}>{task.title}</p><p className="mt-1 text-sm text-slate-600">{task.garden_plants?.plant_name || plants.find((p) => p.id === task.plant_id)?.plant_name} · {task.due_on}</p>{task.due_on < today && !task.completed_at && <p className="mt-1 text-xs font-bold text-amber-800">সময় পেরিয়েছে</p>}</div>{!task.completed_at && <button onClick={() => void completeTask(task.id)} className="min-h-10 shrink-0 rounded-lg border border-emerald-800 px-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">সম্পন্ন</button>}</div></article>)}
           </div>
         </div>
         <div className="rounded-2xl bg-[#eef6ed] p-5"><h2 className="font-black">আরও সবুজ হতে চান?</h2><div className="mt-3 flex flex-wrap gap-3 text-sm font-bold text-emerald-900"><Link href="/ai" className="underline underline-offset-4">Plant Assistant</Link><Link href="/plant-market" className="underline underline-offset-4">Plant Market</Link><Link href="/green-exchange/board" className="underline underline-offset-4">গাছ বিনিময়</Link></div></div>
