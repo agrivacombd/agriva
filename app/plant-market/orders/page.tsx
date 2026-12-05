@@ -79,6 +79,10 @@ export default async function PlantMarketOrdersPage() {
           </section>
         )}
       </div>
+      <div className="plant-market-mobile-action md:hidden" aria-label="আরও গাছ কেনাকাটা">
+        <Link href="/plant-market#plant-catalogue" className="plant-market-mobile-action__primary">আরও গাছ দেখুন</Link>
+        <Link href="/plant-market/cart" className="plant-market-mobile-action__secondary">কার্ট</Link>
+      </div>
       <PlantMarketMobileNav />
     </main>
   );
