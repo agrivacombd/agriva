@@ -8,9 +8,9 @@ export default function PlantMarketHeader() {
   return (
     <header className="plant-market-header sticky top-0 z-[65] border-b border-[#e1e9e2] bg-[#fffefa]/95 backdrop-blur">
       <a href="#main-content" className="sr-only fixed left-3 top-3 z-[100] rounded-xl bg-[#064b39] px-4 py-3 text-sm font-bold text-white shadow-lg focus:not-sr-only focus:outline-none focus:ring-4 focus:ring-[#c99a3e]">মূল কনটেন্টে যান</a>
-      <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[64px] max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/plant-market" aria-label="AGRIVA Plant Market হোম" className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
-          <Image src="/branding/agriva-agriculture-brand-logo.svg" alt="AGRIVA" width={640} height={158} priority className="h-9 w-[116px] object-contain object-left sm:h-10 sm:w-[142px]" />
+          <Image src="/branding/agriva-agriculture-brand-logo.svg" alt="AGRIVA" width={640} height={158} priority className="h-8 w-[108px] object-contain object-left sm:h-10 sm:w-[136px]" />
           <span className="hidden border-l border-[#dfe7df] pl-2.5 text-[11px] font-extrabold uppercase leading-4 tracking-[.13em] text-[#315d43] min-[390px]:block">Plant<br/>Market</span>
         </Link>
 
@@ -30,7 +30,7 @@ export default function PlantMarketHeader() {
             <Search size={17} aria-hidden="true"/><span className="hidden sm:inline">গাছ খুঁজুন</span>
           </a>
           <Link href="/account" aria-label="আমার অ্যাকাউন্ট" className="grid h-10 w-10 place-items-center rounded-full text-[#53685a] transition hover:bg-[#eef3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]"><UserRound size={19}/></Link>
-          <Link href="/plant-market/cart" aria-label="Plant Market কার্ট" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0b6b4f] px-3.5 text-sm font-bold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
+          <Link href="/plant-market/cart" aria-label="Plant Market কার্ট" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0b6b4f] px-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
             <ShoppingBag size={17}/><span className="hidden sm:inline">কার্ট</span>
           </Link>
           <Link href="/marketplace" className="hidden rounded-full px-3 py-2 text-xs font-bold text-[#66776b] underline-offset-4 hover:text-[#0b6b4f] hover:underline xl:inline-flex">Marketplace</Link>
