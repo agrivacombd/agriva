@@ -7,6 +7,7 @@ import { Search, ShoppingBag, UserRound, Sprout } from "lucide-react";
 export default function PlantMarketHeader() {
   return (
     <header className="plant-market-header sticky top-0 z-[65] border-b border-[#e1e9e2] bg-[#fffefa]/95 backdrop-blur">
+      <a href="#main-content" className="sr-only fixed left-3 top-3 z-[100] rounded-xl bg-[#064b39] px-4 py-3 text-sm font-bold text-white shadow-lg focus:not-sr-only focus:outline-none focus:ring-4 focus:ring-[#c99a3e]">মূল কনটেন্টে যান</a>
       <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/plant-market" aria-label="AGRIVA Plant Market হোম" className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
           <Image src="/branding/agriva-agriculture-brand-logo.svg" alt="AGRIVA" width={640} height={158} priority className="h-9 w-[116px] object-contain object-left sm:h-10 sm:w-[142px]" />
@@ -24,7 +25,7 @@ export default function PlantMarketHeader() {
           <Search size={16} className="shrink-0 text-[#71865c]" aria-hidden="true"/>
           <input type="search" name="q" placeholder="গাছ খুঁজুন..." aria-label="Plant Market-এ গাছ খুঁজুন" className="h-10 min-w-0 flex-1 bg-transparent text-xs text-[#173629] outline-none placeholder:text-[#8a988d]"/>
         </form>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 xl:ml-0">
           <a href="/plant-market#plant-catalogue" aria-label="গাছ খুঁজুন" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#dfe7df] px-3 text-sm font-semibold text-[#315d43] transition hover:bg-[#f2f5ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] xl:hidden">
             <Search size={17} aria-hidden="true"/><span className="hidden sm:inline">গাছ খুঁজুন</span>
           </a>
