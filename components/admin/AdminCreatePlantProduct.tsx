@@ -43,6 +43,8 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
   const [name, setName] = useState("");
   const [origin, setOrigin] = useState("");
   const [deliveryArea, setDeliveryArea] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
 
   const checklist = useMemo(() => {
     const text = productDescriptionToText(description);
@@ -80,9 +82,17 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
       const response = await fetch("/api/admin/plant-market-products/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "পণ্য তৈরি করা যায়নি।");
+      if (imageFile && result.product?.id) {
+        const upload = new FormData();
+        upload.set("productId", result.product.id);
+        upload.set("file", imageFile);
+        const imageResponse = await fetch("/api/admin/plant-market-products/upload-image", { method: "POST", body: upload });
+        const imageResult = await imageResponse.json().catch(() => ({}));
+        if (!imageResponse.ok) throw new Error("পণ্য Draft হয়েছে, কিন্তু ছবি যোগ হয়নি: " + (imageResult.error || "Edit Product থেকে আবার চেষ্টা করুন।"));
+      }
       setSuccess(true);
-      setMessage(result.message || "পণ্যটি Draft হিসেবে তৈরি হয়েছে।");
-      formElement.reset(); setDescription(""); setName(""); setSeoTitle(""); setSeoDescription(""); setFocusKeyword(""); setImageAlt(""); setSeoKeywords(""); setHighlights(""); setOrigin(""); setDeliveryArea("");
+      setMessage((result.message || "পণ্যটি Draft হিসেবে তৈরি হয়েছে।") + (imageFile ? " ছবিও সংরক্ষণ হয়েছে।" : " পরে Edit Product থেকে ছবি যোগ করতে পারবেন।"));
+      formElement.reset(); setDescription(""); setName(""); setSeoTitle(""); setSeoDescription(""); setFocusKeyword(""); setImageAlt(""); setSeoKeywords(""); setHighlights(""); setOrigin(""); setDeliveryArea(""); setImageFile(null); setImagePreview("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "পণ্য তৈরি করা যায়নি।");
     } finally { setBusy(false); }
@@ -101,6 +111,12 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
         {details.map(([key,label])=><label key={key} className="block text-sm font-bold">{label}<input name={key} maxLength={300} value={key === "origin" ? origin : key === "delivery_area" ? deliveryArea : undefined} onChange={key === "origin" ? e=>setOrigin(e.target.value) : key === "delivery_area" ? e=>setDeliveryArea(e.target.value) : undefined} className={input}/></label>)}
         <label className="block text-sm font-bold">SEO URL Slug<input name="seo_slug" maxLength={90} className={input} placeholder="basor-lata-flower-plant"/></label>
       </div>
+      <section className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+        <h3 className="font-extrabold">Product Image · পণ্যের ছবি</h3>
+        <p className="mt-1 text-xs text-slate-600">JPEG, PNG অথবা WebP · সর্বোচ্চ ৫ MB। নিজের বা ব্যবহারের অনুমতি আছে এমন পণ্যের ছবি দিন।</p>
+        <input aria-label="পণ্যের ছবি আপলোড" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]||null;setImageFile(file);setImagePreview(file?URL.createObjectURL(file):"");}} className="mt-3 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"/>
+        {imagePreview&&<img src={imagePreview} alt="পণ্যের ছবির প্রিভিউ" className="mt-3 h-44 w-44 rounded-xl border bg-white object-contain"/>}
+      </section>
       <div className="rounded-xl border border-slate-200 p-4">
         <h3 className="font-extrabold">SEO Metadata</h3>
         <label className="mt-3 block text-sm font-bold">SEO Title <span className="font-normal text-slate-500">({seoTitle.length}/70)</span><input name="seo_title" value={seoTitle} onChange={e=>setSeoTitle(e.target.value)} maxLength={70} className={input}/></label>
