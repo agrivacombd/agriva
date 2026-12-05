@@ -108,19 +108,20 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 - Performance advisor reports missing indexes for six foreign keys across the review/report/audit tables. Treat as a performance follow-up and review query patterns before adding indexes. Four new indexes are currently reported unused on staging; do not remove them based on low-volume staging statistics alone.
 - No production schema, grants, data or deployment was changed during this review.
 
-## Current validation status (last checked)
+## Current validation status (last checked: 2026-12-05)
 
-- Reviewed application head before this documentation-only update: `4762a7a7e92189bf15737357dc28f730aa9eefae`.
-- Latest-head checks on that application commit passed: AGRIVA CI, Plant Market Release Gate, and isolated PostgreSQL review-moderation integration. AGRIVA CI included lint, TypeScript, regression checks, production build, isolated Supabase Auth/PostgREST integration, desktop/mobile browser QA and authenticated Plant Market seller verification E2E.
-- Full dependency audit (including development tooling) reported zero critical/high/moderate/low advisories; production dependency audit reported zero vulnerabilities.
-- The four staging migrations remain applied and the four expected tables have RLS enabled; all six expected RPCs exist. The latest database review is staging-only.
-- No Vercel Preview exists for application head `4762a7a7e92189bf15737357dc28f730aa9eefae`; Vercel's daily deployment API cap previously returned a 24-hour retry window. Do not mark the latest-source Preview or Preview functional QA gate complete until a READY deployment for the exact current head exists.
-- Browser Use public-web QA could not start because the Browser Use project has insufficient credits. The repository CI's isolated desktop/mobile browser QA and authenticated seller verification E2E passed on the application head above.
-- ESLint 10 upgrade is intentionally deferred pending upstream peer-dependency compatibility; see the decision above.
-- This runbook update is documentation-only and will create a new PR head, so all required CI and the exact-head Preview gate must be rechecked afterward.
-- No production migration, production deployment or merge has been performed. PR remains Draft and requires explicit approval for production release.
-
-
+- Current PR head: `59b79e50b85ca76f953dc23ec40bbff96633f2bf`. This head includes the documentation-only authorization recheck; it is the source of truth for release gates.
+- All three GitHub Actions workflows pass on this exact head: AGRIVA CI (run 5651), Plant Market Release Gate (run 656), and Plant Market review moderation PostgreSQL integration (run 22).
+- AGRIVA CI includes dependency guard, lint, TypeScript, regression suite, production build, authenticated Plant Market seller verification E2E, isolated Supabase Auth/PostgREST integration, and desktop/mobile browser QA.
+- The isolated moderation integration test passes synthetic non-admin denial, admin hide/restore/report-resolution success, and report/audit privacy checks. It is not a substitute for runtime authorization tests using separate real staging Supabase JWTs.
+- Full dependency audit, including development tooling, reported zero critical/high/moderate/low advisories; production dependency audit reported zero vulnerabilities. Four previous ESLint warnings were removed.
+- Staging project `supabase-coral-clock` (`dhqaepsbuwhbynagfxpf`, us-east-1) is ACTIVE_HEALTHY. All four PR migrations are applied; the four related tables have RLS enabled and all six expected RPCs exist.
+- Static admin authorization review is positive: both admin moderation RPCs require a non-null `auth.uid()` and `public.is_admin() = true`, use fixed search paths, and have no PUBLIC/anon EXECUTE grant. Actual staging non-admin-denial and admin-success JWT rehearsal remains outstanding.
+- ESLint 10 remains intentionally deferred because the currently resolved React, JSX accessibility and import plugins do not declare ESLint 10 peer compatibility. Do not force-install or override peers for this release.
+- No Vercel Preview deployment exists for the exact current head. Vercel returned the free daily deployment API limit (`api-deployments-free-per-day`, more than 100 deployments). The READY Preview at `https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app` is associated with older commit `882ca45bd95d43e9f2dca69ea7bab21360f7acaa`; it must not be represented as current-head validation.
+- Public Preview browser smoke QA remains outstanding. Browser Use could not start because the project has insufficient credits, and direct Preview retrieval was unavailable in the current environment. CI desktop/mobile browser QA is green but does not replace public Preview smoke testing.
+- Final readiness remains blocked on (1) READY Preview for the exact current head and public buyer/seller/Admin smoke QA, and (2) staging runtime authorization rehearsal using non-admin and admin JWTs.
+- PR #564 remains Draft, open and unmerged. No production migration, production deployment or merge has been performed. Explicit approval is required before any production release action.
 
 ## Readiness recheck addendum (2026-12-05)
 
