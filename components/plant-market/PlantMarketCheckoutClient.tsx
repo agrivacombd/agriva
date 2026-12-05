@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, MapPin, PackageCheck } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analytics";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type Item = {
   product_id: string;
@@ -44,14 +43,13 @@ const optionalFields: Array<[keyof AddressForm, string]> = [
 
 const fieldClass = "mt-1.5 min-h-12 w-full rounded-xl border border-[#dce5dc] bg-white px-4 py-3 text-sm text-[#173629] outline-none transition placeholder:text-[#8a988d] focus:border-[#0b6b4f] focus:ring-4 focus:ring-[#0b6b4f]/10";
 
-export default function PlantMarketCheckoutClient() {
+export default function PlantMarketCheckoutClient({ codEnabled }: { codEnabled: boolean }) {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [total, setTotal] = useState(0);
-  const [codEnabled, setCodEnabled] = useState<boolean | null>(null);
   const router = useRouter();
   const keyRef = useRef("");
   const [form, setForm] = useState<AddressForm>({
@@ -59,29 +57,6 @@ export default function PlantMarketCheckoutClient() {
     unionOrArea: "", villageRoadHouse: "", landmark: "", postalCode: "",
     deliveryInstructions: "",
   });
-
-  useEffect(() => {
-    let active = true;
-    const supabase = createSupabaseBrowserClient();
-    void (async () => {
-      try {
-        const { data, error } = await supabase.rpc("get_public_site_settings");
-        if (!active) return;
-        if (error) {
-          setCodEnabled(false);
-          setMessage("Cash on Delivery সেটিং যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
-          return;
-        }
-        const setting = (data ?? []).find((item: { key: string; value: string }) => item.key === "cod_enabled");
-        setCodEnabled(setting?.value === "true");
-      } catch {
-        if (!active) return;
-        setCodEnabled(false);
-        setMessage("Cash on Delivery সেটিং যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
-      }
-    })();
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     fetch("/api/plant-market/cart", { cache: "no-store" })
@@ -104,7 +79,7 @@ export default function PlantMarketCheckoutClient() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !validItems || codEnabled !== true) return;
+    if (busy || !validItems || !codEnabled) return;
     setBusy(true);
     setMessage("");
     try {
@@ -201,13 +176,13 @@ export default function PlantMarketCheckoutClient() {
               কার্টে কোনো পণ্য নেই। <Link href="/plant-market#plant-catalogue" className="font-bold underline underline-offset-2">গাছ খুঁজুন</Link>।
             </p>
           )}
-          {codEnabled === true ? (
+          {codEnabled ? (
             <button type="submit" disabled={busy || !validItems} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
               <PackageCheck size={18}/>{busy ? "অর্ডার নিশ্চিত হচ্ছে…" : "Cash on Delivery-তে অর্ডার নিশ্চিত করুন"}
             </button>
           ) : (
             <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
-              {codEnabled === false ? "Cash on Delivery বর্তমানে বন্ধ আছে। এই মুহূর্তে অর্ডার নিশ্চিত করা যাচ্ছে না।" : "Cash on Delivery সেটিং যাচাই হচ্ছে…"}
+              Cash on Delivery বর্তমানে বন্ধ আছে। এই মুহূর্তে অর্ডার নিশ্চিত করা যাচ্ছে না।
             </p>
           )}
         </form>
