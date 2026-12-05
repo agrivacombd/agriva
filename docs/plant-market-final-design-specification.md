@@ -551,3 +551,63 @@ Review this complete specification, including the enhancements and their data/re
 Implementation remains limited to the approved PR branch and Preview environment. Product owner review of Preview is required before merge. No merge, production deployment, production migration or production configuration change is authorized by this document.
 
 **This document is a design and implementation specification only; updating it does not change application code or production systems.**
+
+
+---
+
+## 15. User-provided mobile visual reference — design translation
+
+The owner-provided three-screen botanical shopping reference is the primary visual reference for the mobile experience. Use it as inspiration for layout, hierarchy and interaction patterns, not as a pixel-perfect copy. AGRIVA's own logo, brand tokens, Bengali-first content and actual product data remain authoritative.
+
+### 15.1 Shared visual language
+
+- Use a quiet warm-cream canvas with soft sage/green supporting surfaces and AGRIVA green for primary actions and active states.
+- Keep typography clean and restrained, with strong readability in Bengali.
+- Use generous rounded image cards and product surfaces, subtle borders/shadows and calm spacing. Avoid excessive pills, badges or ornamental elements.
+- Prioritize high-quality, real Plant Market product photography with consistent crops. Never use a generic plant image as if it were the item for sale.
+- Keep the visual focus on the plant; controls and metadata should remain secondary.
+- The reference's dark pill-shaped primary action may inform CTA shape, but its colour must be adapted to AGRIVA's accessible green palette rather than copied as black.
+
+### 15.2 Mobile catalogue screen
+
+- Compact top identity row with AGRIVA logo/Plant Market descriptor and search action.
+- A short Bangla discovery headline and horizontally scrollable filter/category chips.
+- A prominent curated/product feature card with real product imagery, price, optional verified label and wishlist action.
+- A readable two-column catalogue grid below the feature area.
+- Persistent bottom navigation using existing Plant Market destinations and behavior.
+- Filter chips and featured labels must reflect real filters/curation; do not invent “Fresh Picks”, “Plant of the Month” or other editorial claims without an approved source.
+
+### 15.3 Mobile product-detail screen
+
+- Large product photograph is the dominant first element, with a clear back/navigation affordance.
+- Present the product name, optional scientific name, price and stock status immediately below the image.
+- Show care facts (such as sunlight, watering or growth stage) only when the corresponding product data exists and is reliable. Use concise Bangla labels; keep scientific terms secondary.
+- Place wishlist separately from the main purchase action.
+- Use a prominent bottom purchase CTA where appropriate, respecting safe areas and not covering content or bottom navigation.
+- Do not display inferred “Easy Care”, “Pet-Friendly”, “Air Purifier”, moisture level, light absorption or growth-stage badges unless AGRIVA has verified product-specific data for those exact claims.
+
+### 15.4 Mobile cart screen
+
+- Use compact product rows with thumbnail, product name, available variant/size only when supported, unit price and accessible plus/minus quantity controls.
+- Show subtotal and any trusted delivery amount in a distinct warm-neutral summary surface.
+- Show the calculated total from the existing trusted checkout/cart logic; never hardcode free delivery or sample prices.
+- Use a prominent full-width checkout action, with adequate bottom safe-area spacing.
+- Preserve existing Plant Market cart isolation, stock validation, login gate and checkout APIs.
+
+### 15.5 Desktop translation
+
+- Retain the same colour, typography, card, image and control language.
+- Expand the catalogue into an editorial desktop composition: wider hero, clear content columns, optional filter sidebar and a spacious product grid.
+- Product detail should use a balanced gallery-and-purchase-panel layout.
+- Cart and checkout should use a readable main-content plus order-summary layout without changing any commerce behavior.
+- Desktop should feel like the same botanical boutique, not a separate design system.
+
+### 15.6 Reference-to-AGRIVA constraints
+
+- Replace the reference brand name and any third-party visual identity with AGRIVA branding.
+- All customer-facing interface labels and actions are Bangla-first; product scientific names remain in English/Latin as supplied.
+- Adapt the reference's pale green palette to AGRIVA's existing green/gold tokens and supporting cream/sage surfaces.
+- The reference's sample products, prices, counts, labels and delivery promises are illustrative only and must never be copied as live content.
+- Keep Marketplace separate and retain shared account/core commerce services.
+- No database, API, payment, order, delivery-policy or production changes are implied by this visual reference.
+
