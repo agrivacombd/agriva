@@ -90,7 +90,7 @@ export default function PlantMarketCartClient() {
   if (loading) return <p className="rounded-2xl border border-[#e1e9e2] bg-[#fffefa] p-6 text-[#5b6d63]">Plant Market Cart লোড হচ্ছে…</p>;
 
   return (
-    <section className="space-y-4" aria-label="Plant Market cart">
+    <section className="space-y-4" aria-label="গাছের বাজারের কার্ট">
       {message && <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">{message}</p>}
       {items.length ? (
         <>
@@ -148,7 +148,7 @@ export default function PlantMarketCartClient() {
         </>
       ) : (
         <div className="rounded-2xl border border-dashed border-[#d9e2d5] bg-[#fffefa] p-8 text-center">
-          <p className="font-bold text-[#263b2e]">আপনার Plant Market কার্ট এখনো খালি।</p>
+          <p className="font-bold text-[#263b2e]">আপনার গাছের বাজারের কার্ট এখনো খালি।</p>
           <Link href="/plant-market" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#0b6b4f] underline underline-offset-4">গাছ ও পণ্য দেখুন</Link>
         </div>
       )}
