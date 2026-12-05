@@ -359,3 +359,14 @@ body {
 @media (min-width: 768px) {
   .plant-market-sticky-buy { display: none; }
 }
+
+
+/* Plant Market editorial hero: warm botanical storefront rather than the previous gradient banner. */
+[data-storefront="plant"] [data-storefront-hero="plant"] {
+  background-color: #f1f0e5 !important;
+  background-image: none !important;
+  color: #263b2e !important;
+}
+[data-storefront="plant"] [data-storefront-hero="plant"] h1 {
+  color: #243c2e !important;
+}
