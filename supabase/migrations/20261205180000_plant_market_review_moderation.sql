@@ -69,7 +69,7 @@ BEGIN
   IF v_reporter IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
   END IF;
-  IF p_review_id IS NULL OR p_reason NOT IN ('spam','offensive','misleading','irrelevant','other')
+  IF p_review_id IS NULL OR p_reason IS NULL OR p_reason NOT IN ('spam','offensive','misleading','irrelevant','other')
      OR char_length(btrim(coalesce(p_details,''))) > 500 THEN
     RAISE EXCEPTION 'Invalid report input' USING ERRCODE = '22023';
   END IF;
@@ -105,7 +105,7 @@ BEGIN
   IF v_actor IS NULL OR NOT public.is_admin() THEN
     RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
   END IF;
-  IF p_review_id IS NULL OR p_action NOT IN ('hide','restore')
+  IF p_review_id IS NULL OR p_action IS NULL OR p_action NOT IN ('hide','restore')
      OR char_length(v_reason) > 500
      OR (p_action = 'hide' AND char_length(v_reason) < 5) THEN
     RAISE EXCEPTION 'Invalid moderation input' USING ERRCODE = '22023';
@@ -148,7 +148,7 @@ BEGIN
   IF v_actor IS NULL OR NOT public.is_admin() THEN
     RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
   END IF;
-  IF p_report_id IS NULL OR p_status NOT IN ('resolved','dismissed')
+  IF p_report_id IS NULL OR p_status IS NULL OR p_status NOT IN ('resolved','dismissed')
      OR char_length(v_note) > 500 THEN
     RAISE EXCEPTION 'Invalid report resolution input' USING ERRCODE = '22023';
   END IF;
