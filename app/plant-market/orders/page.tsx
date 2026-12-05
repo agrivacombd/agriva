@@ -14,6 +14,13 @@ export default async function PlantMarketOrdersPage() {
     .select("id,seller_id,total_amount,status,payment_status,created_at,plant_market_order_items(product_name,quantity,unit_price,line_total)")
     .eq("buyer_id", user.id).order("created_at", { ascending: false }).limit(100);
 
+  const progressSteps = [
+    { key: "processing", label: "অর্ডার গ্রহণ" },
+    { key: "shipped", label: "পাঠানো হয়েছে" },
+    { key: "delivered", label: "ডেলিভারি" },
+    { key: "completed", label: "সম্পন্ন" },
+  ];
+
   const labels: Record<string, string> = {
     processing: "প্রসেসিং", shipped: "পাঠানো হয়েছে", delivered: "ডেলিভারি হয়েছে",
     completed: "সম্পন্ন", cancelled: "বাতিল",
@@ -36,12 +43,28 @@ export default async function PlantMarketOrdersPage() {
                     <p className="font-extrabold">Plant Order #{order.id.slice(0, 8)}</p>
                     <p className="mt-1 text-xs text-slate-500">{new Date(order.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" })}</p>
                   </div>
-                  <span className="rounded-full bg-[#edf1e6] px-3 py-1 text-xs font-bold text-[#315d43]">{labels[order.status] || order.status}</span>
+                  <span className={"rounded-full px-3 py-1 text-xs font-bold " + (order.status === "cancelled" ? "bg-red-50 text-red-700" : "bg-[#edf1e6] text-[#315d43]")}>{labels[order.status] || order.status}</span>
                 </div>
+                {order.status === "cancelled" ? (
+                  <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">এই অর্ডারটি বাতিল করা হয়েছে। সহায়তার প্রয়োজন হলে AGRIVA support-এর সঙ্গে যোগাযোগ করুন।</p>
+                ) : (
+                  <ol aria-label="অর্ডার অগ্রগতির ধাপ" className="mt-5 grid grid-cols-4 gap-2">
+                    {progressSteps.map((step, stepIndex) => {
+                      const activeIndex = Math.max(0, progressSteps.findIndex((item) => item.key === order.status));
+                      const isDone = stepIndex <= activeIndex;
+                      return (
+                        <li key={step.key} className="min-w-0 text-center">
+                          <span className={"mx-auto flex h-7 w-7 items-center justify-center rounded-full text-xs font-black " + (isDone ? "bg-emerald-800 text-white" : "bg-slate-100 text-slate-500")} aria-label={isDone ? "সম্পন্ন" : "অপেক্ষমাণ"}>{isDone ? "✓" : stepIndex + 1}</span>
+                          <span className={"mt-2 block text-[10px] leading-4 sm:text-xs " + (isDone ? "font-bold text-emerald-900" : "text-slate-500")}>{step.label}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
                 {(order.plant_market_order_items || []).map((item, index) => (
                   <p key={index} className="mt-3 text-sm">{item.product_name} × {item.quantity} · ৳{Number(item.line_total).toLocaleString("bn-BD")}</p>
                 ))}
-                <p className="mt-3 border-t border-[#e7e2d5] pt-3 font-black">৳{Number(order.total_amount).toLocaleString("bn-BD")} · COD · {order.payment_status}</p>
+                <p className="mt-3 border-t border-[#e7e2d5] pt-3 font-black">৳{Number(order.total_amount).toLocaleString("bn-BD")} · COD · {order.payment_status}</p><p className="mt-2 text-xs leading-5 text-slate-500">অগ্রগতির ধাপ অর্ডারের বর্তমান status থেকে দেখানো হচ্ছে; কুরিয়ার live tracking নয়।</p>
               </article>
             ))}
           </div>
