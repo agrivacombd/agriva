@@ -92,9 +92,11 @@ Use dedicated synthetic accounts and synthetic orders/reviews only. Do not use r
 - Restore a database backup only under an explicitly approved incident-recovery decision because restoring can discard writes made after the recovery point.
 - Record incident time, deployment SHA, migration versions, operator, symptoms and recovery actions.
 
-## Current blockers (last checked)
+## Current validation status (last checked)
 
-- Latest-source Vercel Preview creation was rate-limited by Vercel's daily deployment API quota; an older Preview is not an acceptable substitute for latest-source QA.
-- Browser Use functional QA is blocked by insufficient Browser Use project credits.
-- AGRIVA CI and isolated PostgreSQL moderation integration passed on the previously checked source SHA; rerun checks after any source change.
-- Staging only: all four migrations applied successfully; four tables have RLS enabled and all six expected RPCs exist. Anon can execute only the public verification RPC among the tested review-write functions. No production migration, production deployment or merge has been performed.
+- Latest dependency-remediation commit: `d824854134dee3751f54f064fa884905ca5fa012`.
+- The previous commit `99ec671317d02f856e74c9127d2b8005fe430783` passed AGRIVA CI, the isolated PostgreSQL moderation integration and the Plant Market Release Gate. Its Vercel Preview reached READY and completed a successful Next.js production build; it is not the latest source after the dependency remediation.
+- The Vercel Preview build reported one critical and one high development-tooling advisory: `cross-spawn@7.0.6` and `minimatch@11.0.1`. Production dependency audit reported zero vulnerabilities. The branch now overrides these to patched `cross-spawn@7.1.2` and `minimatch@11.0.10`; verify with a fresh full dependency audit and CI before release.
+- Browser Use public-web QA could not start because the Browser Use project has insufficient credits. The repository CI's isolated Supabase Auth/PostgREST desktop/mobile browser QA and authenticated Plant Market seller verification E2E passed on the previous commit; rerun on the dependency-remediation head.
+- A Preview must be READY for the exact latest commit before marking the Preview gate complete.
+- Staging only: all four migrations applied successfully; four tables have RLS enabled and all six expected RPCs exist. No production migration, production deployment or merge has been performed.
