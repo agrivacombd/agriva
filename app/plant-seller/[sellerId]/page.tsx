@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 
 type Props = { params: Promise<{ sellerId: string }> };
 
@@ -81,7 +82,7 @@ export default async function PlantSellerPublicProfilePage({ params }: Props) {
               <article key={product.id} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm">
                 {product.image_url ? (
                   // The image URL is supplied by the public product catalogue.
-                  <img src={product.image_url} alt={product.name} loading="lazy" className="h-44 w-full object-cover" />
+                  <OptimizedImage src={product.image_url} alt={product.name} width={800} height={500} sizes="(max-width: 640px) 100vw, 33vw" className="h-44 w-full object-cover" />
                 ) : (
                   <div className="flex h-44 items-center justify-center bg-emerald-50 text-sm font-semibold text-emerald-800">AGRIVA Plant Market</div>
                 )}
