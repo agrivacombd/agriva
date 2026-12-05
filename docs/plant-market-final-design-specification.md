@@ -611,3 +611,41 @@ The owner-provided three-screen botanical shopping reference is the primary visu
 - Keep Marketplace separate and retain shared account/core commerce services.
 - No database, API, payment, order, delivery-policy or production changes are implied by this visual reference.
 
+
+
+---
+
+## 16. Owner's expanded visual reference and final interaction requirements
+
+The owner supplied three additional mobile references: a compact cart screen, a premium botanical product overview, and a plant discovery/product-detail app. These supersede earlier generic marketplace-style visual cues for the Plant Market mobile experience.
+
+### 16.1 Plant Market catalogue / discovery
+
+- The catalogue entry point must feel like a botanical shopping app, with AGRIVA identity, Bengali discovery copy, search, clear category access and an explicit **ফিল্টার** control beside **সাজান**.
+- Supported filters remain limited to verified data and existing behavior: category, in-stock-only and browser-saved products. Do not add unsupported pet-safe, indoor/outdoor, sunlight, difficulty, ratings or delivery filters.
+- The sort control must expose only the currently supported ordering: relevance/recommended, newest, price low-to-high and price high-to-low; all labels in Bengali.
+- Product cards should prioritize a real plant image, Bengali product name, optional scientific name in Latin script, current price/unit, stock state and wishlist. Do not invent ratings, reviews, promotional discounts or product attributes.
+- Maintain a refined, spacious two-column mobile grid and an editorial, wider desktop catalogue using the same AGRIVA design tokens.
+
+### 16.2 Single-product experience
+
+- Large, high-quality plant image/gallery first, with calm botanical background and concise product summary.
+- Bengali UI for category, stock, price, quantity, care details, seller information, reviews, navigation and feedback messages. Product scientific names remain in English/Latin exactly as supplied.
+- Both **কার্টে যোগ করুন** and **এখনই কিনুন** must be available in the main purchase area.
+- On mobile, a persistent sticky purchase bar must show the current price and both actions. The sticky actions must use the same selected quantity and same validated add-to-cart/checkout flow as the main purchase controls.
+- Respect stock limits, authentication/login continuation, existing Plant Market cart isolation and checkout semantics. Do not bypass the existing cart API.
+- Do not introduce payment methods or payment promises that are not enabled in AGRIVA.
+
+### 16.3 Cart and checkout
+
+- Cart rows use real product thumbnails, Bengali product names, unit prices, quantity controls, line totals and remove actions.
+- Keep the selected-item/cart total logic grounded in existing backend data; delivery charges and final payable amount remain server-calculated and are not hardcoded.
+- Use Bengali for all visible labels, actions, validation, empty states, loading and error messages. Scientific product names are the only intended English-language product field.
+- Checkout retains existing Bangladesh address inputs, COD enablement guard, idempotency and order creation behavior. Translate “Cash on Delivery” in the UI to **পণ্য হাতে পেয়ে মূল্য পরিশোধ** without changing the underlying payment method or backend values.
+
+### 16.4 Branding and localization
+
+- AGRIVA logo and official green/gold tokens remain authoritative. Reference brands, names, prices, ratings, payment logos and sample product content must not be copied.
+- Keep warm cream and muted sage as supporting surfaces only; primary actions and selected states use AGRIVA green.
+- Bengali-first applies to all Plant Market customer-facing UI, including header, navigation, filter/sort, product details, cart, checkout, empty/error/success states and footer. Keep proper nouns such as AGRIVA, and scientific names, where necessary.
+- This visual refinement does not authorize schema, API, RPC, RLS, payment, delivery-policy or production changes.
