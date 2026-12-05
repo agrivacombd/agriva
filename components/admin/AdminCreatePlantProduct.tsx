@@ -41,6 +41,8 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
   const [seoKeywords, setSeoKeywords] = useState("");
   const [highlights, setHighlights] = useState("");
   const [name, setName] = useState("");
+  const [origin, setOrigin] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState("");
 
   const checklist = useMemo(() => {
     const text = productDescriptionToText(description);
@@ -53,15 +55,11 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
       { label: "Focus keyword in description", ok: !!keyword && lower.includes(keyword) },
       { label: "Readable headings and detailed description", ok: /<(h2|h3)\\b/i.test(description) && text.split(/\\s+/).filter(Boolean).length >= 80 },
       { label: "AEO: direct answer, care/use instructions and buyer questions", ok: /কীভাবে|কেন|কত|পরিচর্যা|ব্যবহার|প্রশ্ন|উত্তর/i.test(text) },
-      { label: "GEO: origin and delivery area", ok: !!(documentValue("origin") && documentValue("delivery_area")) },
+      { label: "GEO: origin and delivery area", ok: !!(origin.trim() && deliveryArea.trim()) },
       { label: "Image alt text", ok: imageAlt.trim().length >= 8 },
       { label: "Helpful product highlights for structured data", ok: highlights.split("\\n").filter(x => x.trim()).length >= 2 },
     ];
-    function documentValue(field: string) {
-      const form = typeof document !== "undefined" ? document.querySelector<HTMLFormElement>("#admin-plant-product-form") : null;
-      return String(new FormData(form || undefined as never).get(field) || "").trim();
-    }
-  }, [description, focusKeyword, seoTitle, seoDescription, imageAlt, highlights, name]);
+  }, [description, focusKeyword, seoTitle, seoDescription, imageAlt, highlights, name, origin, deliveryArea]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +82,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
       if (!response.ok) throw new Error(result.error || "পণ্য তৈরি করা যায়নি।");
       setSuccess(true);
       setMessage(result.message || "পণ্যটি Draft হিসেবে তৈরি হয়েছে।");
-      formElement.reset(); setDescription(""); setName(""); setSeoTitle(""); setSeoDescription(""); setFocusKeyword(""); setImageAlt(""); setSeoKeywords(""); setHighlights("");
+      formElement.reset(); setDescription(""); setName(""); setSeoTitle(""); setSeoDescription(""); setFocusKeyword(""); setImageAlt(""); setSeoKeywords(""); setHighlights(""); setOrigin(""); setDeliveryArea("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "পণ্য তৈরি করা যায়নি।");
     } finally { setBusy(false); }
@@ -100,7 +98,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
         <label className="block text-sm font-bold">একক<select name="unit" className={input}><option value="piece">পিস</option><option value="pot">টব</option><option value="pack">প্যাক</option><option value="tray">ট্রে</option></select></label>
         <label className="block text-sm font-bold">মূল্য (৳) *<input name="price" required type="number" min="0.01" step="0.01" className={input}/></label>
         <label className="block text-sm font-bold">স্টক *<input name="stock" required type="number" min="0" step="1" className={input}/></label>
-        {details.map(([key,label])=><label key={key} className="block text-sm font-bold">{label}<input name={key} maxLength={300} className={input}/></label>)}
+        {details.map(([key,label])=><label key={key} className="block text-sm font-bold">{label}<input name={key} maxLength={300} value={key === "origin" ? origin : key === "delivery_area" ? deliveryArea : undefined} onChange={key === "origin" ? e=>setOrigin(e.target.value) : key === "delivery_area" ? e=>setDeliveryArea(e.target.value) : undefined} className={input}/></label>)}
         <label className="block text-sm font-bold">SEO URL Slug<input name="seo_slug" maxLength={90} className={input} placeholder="basor-lata-flower-plant"/></label>
       </div>
       <div className="rounded-xl border border-slate-200 p-4">
