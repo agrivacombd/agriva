@@ -146,4 +146,36 @@ assert.match(sellerProfile, /plant_market_seller_public_profiles/, "public selle
 assert.match(sellerProfile, /publicProfile\?\.display_name/, "public seller page must display the seller-entered display name");
 assert.match(sellerProfile, /publicProfile\?\.bio/, "public seller page must display the seller-entered bio");
 
-console.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
+
+const reviewModerationMigration = read("supabase/migrations/20261205180000_plant_market_review_moderation.sql");
+const reviewReportApi = read("app/api/plant-market/reviews/report/route.ts");
+const reviewAdminApi = read("app/api/admin/plant-market-reviews/route.ts");
+const reviewReportUi = read("components/plant-market/PlantMarketReviewReportButton.tsx");
+const reviewAdminUi = read("components/admin/PlantMarketReviewModeration.tsx");
+const reviewAdminPage = read("app/admin/plant-market-reviews/page.tsx");
+const adminAuthz = read("lib/admin/authz.ts");
+const adminShell = read("components/admin/shell/AdminShell.tsx");
+assert.match(reviewModerationMigration, /UNIQUE \(review_id, reporter_id\)/, "each buyer may report a given review only once");
+assert.match(reviewModerationMigration, /CREATE POLICY plant_market_review_reports_admin_read[\s\S]*?USING \(public\.is_admin\(\)\)/, "review reports are readable only by admins");
+assert.match(reviewModerationMigration, /CREATE POLICY plant_market_review_moderation_audit_admin_read[\s\S]*?USING \(public\.is_admin\(\)\)/, "moderation audit is readable only by admins");
+assert.match(reviewModerationMigration, /REVOKE ALL ON public\.plant_market_product_review_reports FROM PUBLIC, anon, authenticated/, "buyers cannot directly write review reports");
+assert.match(reviewModerationMigration, /REVOKE ALL ON public\.plant_market_product_review_moderation_audit FROM PUBLIC, anon, authenticated/, "moderation audit cannot be directly modified by clients");
+assert.match(reviewModerationMigration, /v_review_buyer = v_reporter/, "buyers cannot report their own review");
+assert.match(reviewModerationMigration, /v_review_status <> 'published'/, "only currently published reviews can be reported");
+assert.match(reviewModerationMigration, /NOT public\.is_admin\(\)/, "database moderation RPCs independently verify admin identity");
+assert.match(reviewModerationMigration, /moderated_by = v_actor[\s\S]*?moderated_at = now\(\)/, "hide and restore actions retain the acting admin and timestamp");
+assert.match(reviewModerationMigration, /plant_market_product_review_moderation_audit/, "moderation and report decisions create audit events");
+assert.match(reviewReportApi, /report_plant_market_product_review/, "buyer report API uses the guarded report RPC");
+assert.match(reviewReportApi, /23505/, "duplicate reports receive a conflict response");
+assert.match(reviewAdminApi, /requireAdminApi\("reviews\.moderate"\)/, "review moderation API requires a dedicated admin capability");
+assert.match(reviewAdminApi, /admin_moderate_plant_market_product_review/, "review hide and restore use the admin moderation RPC");
+assert.match(reviewAdminApi, /admin_resolve_plant_market_product_review_report/, "report resolution uses the admin-only RPC");
+assert.match(reviewAdminApi, /plant_market_product_review_moderation_audit/, "admin API returns moderation audit history");
+assert.match(reviewReportUi, /এই রিভিউ রিপোর্ট করুন/, "published reviews expose a buyer report action");
+assert.match(reviewAdminUi, /Hide review[\s\S]*?Restore review/, "admin UI supports hiding and restoring reviews");
+assert.match(reviewAdminUi, /Moderation audit history/, "admin UI displays the append-only moderation audit");
+assert.match(reviewAdminPage, /requireAdminPage\("reviews\.moderate"\)/, "admin review page enforces server-side capability checks");
+assert.match(adminAuthz, /"reviews\.moderate"/, "review moderation has a dedicated admin capability");
+assert.match(adminShell, /href: "\/admin\/plant-market-reviews"/, "admin navigation links to Plant Market review moderation");
+assert.match(plantDetail, /PlantMarketReviewReportButton reviewId=\{review\.id\}/, "public product reviews expose reporting for each review");
+\nconsole.log("Separate Marketplace, Plant Market, public seller profile, verified buyer review, and review moderation smoke checks passed.");
