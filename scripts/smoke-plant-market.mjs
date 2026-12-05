@@ -145,4 +145,5 @@ assert.match(sellerCentre, /name="bio"/, "seller centre must provide a public bi
 assert.match(sellerProfile, /plant_market_seller_public_profiles/, "public seller page must read seller-entered public identity");
 assert.match(sellerProfile, /publicProfile\?\.display_name/, "public seller page must display the seller-entered display name");
 assert.match(sellerProfile, /publicProfile\?\.bio/, "public seller page must display the seller-entered bio");
-\nconsole.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
+
+console.log("Separate Marketplace, Plant Market, public seller profile, and verified buyer review smoke checks passed.");
