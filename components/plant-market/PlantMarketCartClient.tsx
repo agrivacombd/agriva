@@ -152,6 +152,15 @@ export default function PlantMarketCartClient() {
           <Link href="/plant-market" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#0b6b4f] underline underline-offset-4">গাছ ও পণ্য দেখুন</Link>
         </div>
       )}
+      {items.length > 0 && valid && (
+        <div className="plant-market-mobile-action md:hidden" aria-label="কার্ট থেকে অর্ডার">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-semibold text-[#68776a]">পণ্যের মোট</span>
+            <strong className="block truncate text-base text-[#0b6b4f]">৳{total.toLocaleString("bn-BD")}</strong>
+          </div>
+          <Link href="/plant-market/checkout" className="plant-market-mobile-action__primary">অর্ডার করুন</Link>
+        </div>
+      )}
     </section>
   );
 }
