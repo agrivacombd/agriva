@@ -11,7 +11,7 @@ export default async function PlantMarketCartPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <main className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 pt-0 text-[#173629]">
+    <main id="main-content" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-28 pt-0 text-[#173629]">
       <PlantMarketHeader />
       <div className="mx-auto mt-6 max-w-5xl sm:mt-8 px-4 sm:px-6 lg:px-8">
         <Link href="/plant-market" className="font-semibold text-[#0b6b4f] underline underline-offset-4">← Plant Market</Link>
