@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import PlantMarketAddToCart from "@/components/plant-market/PlantMarketAddToCart";
 import PlantProductShare from "@/components/plant-market/PlantProductShare";
 import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav";
+import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 import PlantMarketStickyBuyBar from "@/components/plant-market/PlantMarketStickyBuyBar";
 import PlantMarketVerifiedReviewForm from "@/components/plant-market/PlantMarketVerifiedReviewForm";
 import PlantMarketReviewReportButton from "@/components/plant-market/PlantMarketReviewReportButton";
@@ -135,27 +136,28 @@ export default async function PlantMarketProductPage({params}:Props){
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
-    <main data-storefront-detail="plant" className="min-h-screen bg-[#f8fafc] px-3 py-5 pb-40 text-slate-900 sm:px-6 sm:py-8 md:pb-8">
+    <main data-storefront-detail="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] px-3 pb-40 pt-5 text-[#173629] sm:px-6 sm:pt-8 md:pb-8">
+      <PlantMarketHeader />
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
       <div className="mx-auto max-w-7xl">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-800 sm:text-sm">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#527451] sm:text-sm">
           <Link href="/">AGRIVA</Link><span className="text-slate-400">/</span><Link href="/plant-market">Plant Market</Link><span className="text-slate-400">/</span><span className="text-slate-500">{product.name}</span>
         </nav>
 
-        <article className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <article className="mt-4 overflow-hidden rounded-[1.75rem] border border-[#e1e9e2] bg-[#fffefa] shadow-[0_12px_40px_rgba(23,54,41,.06)]">
           <div className="grid lg:grid-cols-[1.05fr_.95fr]">
-            <div className="relative flex min-h-[320px] items-center justify-center bg-slate-50 p-4 sm:min-h-[520px] sm:p-8">
-              <div className="absolute left-4 top-4 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />Plant Market</div>
+            <div className="relative flex min-h-[320px] items-center justify-center bg-[#f0f2e9] p-4 sm:min-h-[520px] sm:p-8">
+              <div className="absolute left-4 top-4 rounded-full border border-[#e1e9e2] bg-[#fffefa] px-3 py-1.5 text-xs font-bold text-[#315d43] shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />Plant Market</div>
               {galleryImages.length ? <div className="w-full max-w-2xl"><ProductImageGallery images={galleryImages} productName={product.name} imageAlt={product.image_alt||product.name}/></div> : <Sprout size={88} strokeWidth={1.3} aria-hidden="true" className="text-emerald-600" />}
             </div>
             <div className="p-5 sm:p-8 lg:p-10">
-              <p className="text-sm font-bold text-emerald-700">{product.category}</p>
-              <h1 className="mt-2 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{product.name}</h1>
+              <p className="text-sm font-bold text-[#71865c]">{product.category}</p>
+              <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-[#173629] sm:text-4xl">{product.name}</h1>
               {product.scientific_name&&<p className="mt-2 text-sm italic text-slate-500">{product.scientific_name}</p>}
               <div className="mt-5 flex flex-wrap items-baseline gap-2">
-                <p className="text-4xl font-black tracking-tight text-emerald-950">৳{Number(product.price).toLocaleString("bn-BD")}</p>
+                <p className="text-4xl font-semibold tracking-tight text-[#0b6b4f]">৳{Number(product.price).toLocaleString("bn-BD")}</p>
                 <span className="text-sm font-semibold text-slate-500">/ {displayUnit}</span>
               </div>
               <div className="mt-3 flex items-center gap-2">
@@ -177,12 +179,12 @@ export default async function PlantMarketProductPage({params}:Props){
               <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4" aria-label="বিক্রেতা যাচাইয়ের অবস্থা"><div className="flex items-start gap-3"><ShieldCheck size={20} className={sellerVerified ? "mt-0.5 shrink-0 text-emerald-700" : "mt-0.5 shrink-0 text-amber-600"} aria-hidden="true"/><div><p className="text-sm font-extrabold text-emerald-950">{sellerVerified ? "AGRIVA-তে যাচাইকৃত বিক্রেতা" : "বিক্রেতার যাচাইকরণ নিশ্চিত নয়"}</p><p className="mt-1 text-xs leading-5 text-slate-600">{sellerVerified ? "বিক্রেতার পরিচয় AGRIVA verification status অনুযায়ী যাচাইকৃত। পণ্যের বিবরণ ও ডেলিভারির তথ্য অর্ডারের আগে মিলিয়ে নিন।" : "এই পণ্যের বিক্রেতার verified status পাওয়া যায়নি। অর্ডার দেওয়ার আগে পণ্যের বিবরণ ও ডেলিভারি তথ্য ভালোভাবে যাচাই করুন।"}</p><Link href={`/plant-seller/${product.seller_id}`} className="mt-3 inline-flex min-h-10 items-center text-sm font-bold text-emerald-900 underline underline-offset-4">বিক্রেতার সব পণ্য ও প্রোফাইল দেখুন</Link></div></div></div>
               <div id="buy-plant" className="mt-5 scroll-mt-28"><PlantMarketAddToCart productId={product.id} stock={Number(product.stock)} disabled={Number(product.stock)<1}/></div>
               <div className="mt-3"><PlantProductShare name={product.name}/></div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">Buy Now করলে Checkout-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে Order Summary-তে সেগুলোও দেখা যাবে।</p>
+              <p className="mt-3 text-xs leading-5 text-slate-500">এখনই কিনুন নির্বাচন করলে Checkout-এ যাবেন। কার্টে আগে যোগ করা পণ্য থাকলে অর্ডারের সারাংশে সেগুলোও দেখা যাবে।</p>
             </div>
           </div>
         </article>
 
-        <section aria-label="Verified buyer product reviews" className="mt-6 rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm sm:p-7">
+        <section aria-label="Verified buyer product reviews" className="mt-6 rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[.14em] text-emerald-700">Verified buyer reviews</p>
@@ -219,19 +221,21 @@ export default async function PlantMarketProductPage({params}:Props){
           )}
         </section>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-[1fr_1fr]">
-          <div className="rounded-3xl border border-emerald-950/10 bg-white p-5 sm:p-7">
-            <h2 className="flex items-center gap-2 text-xl font-black text-emerald-950"><Sprout size={22} aria-hidden="true" />এই গাছটি কোথায় ভালো মানাবে?</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-700">{product.usage_instructions||"আপনার বাগান, বারান্দা বা ঘরের উপযোগী জায়গা বেছে নিন। গাছের নির্দিষ্ট আলো ও পানি দেওয়ার নির্দেশনা অনুসরণ করলে পরিচর্যা সহজ হবে।"}</p>
-            {product.origin&&<p className="mt-3 text-sm text-slate-500">উৎপত্তিস্থল: {product.origin}</p>}
-          </div>
-          <div className="rounded-3xl border border-emerald-950/10 bg-white p-5 sm:p-7">
-            <h2 className="flex items-center gap-2 text-xl font-black text-emerald-950"><UserRound size={22} aria-hidden="true" />দ্রুত পরিচর্যা গাইড</h2>
-            <dl className="mt-3 space-y-3">
-              {[[ "সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল/ফল আসার সময়",product.flowering_season,Flower2]].filter((x)=>x[1]).map(([label,value,Icon])=><div key={label} className="flex gap-3 rounded-2xl bg-emerald-50/70 p-3"><Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-700" /><div><dt className="text-sm font-bold text-emerald-900">{label}</dt><dd className="mt-1 text-sm leading-6 text-slate-700">{value}</dd></div></div>)}
-            </dl>
-          </div>
-        </section>
+        {(product.usage_instructions || product.origin || product.sunlight || product.watering || product.flowering_season) && (
+          <section className="mt-6 grid gap-4 md:grid-cols-2">
+            {(product.usage_instructions || product.origin) && <div className="rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 sm:p-7">
+              <h2 className="flex items-center gap-2 text-xl font-semibold text-[#173629]"><Sprout size={22} aria-hidden="true" />গাছের ব্যবহার ও পরিচিতি</h2>
+              {product.usage_instructions && <p className="mt-3 text-sm leading-7 text-[#5b6d63]">{product.usage_instructions}</p>}
+              {product.origin && <p className="mt-3 text-sm text-[#5b6d63]">উৎপত্তিস্থল: {product.origin}</p>}
+            </div>}
+            {(product.sunlight || product.watering || product.flowering_season) && <div className="rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 sm:p-7">
+              <h2 className="flex items-center gap-2 text-xl font-semibold text-[#173629]"><Leaf size={22} aria-hidden="true" />গাছের যত্ন</h2>
+              <dl className="mt-3 space-y-3">
+                {[[ "সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2]].filter((x)=>x[1]).map(([label,value,Icon])=><div key={label} className="flex gap-3 rounded-2xl bg-[#f1f4ed] p-3"><Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[#527451]" /><div><dt className="text-sm font-bold text-[#315d43]">{label}</dt><dd className="mt-1 text-sm leading-6 text-[#5b6d63]">{value}</dd></div></div>)}
+              </dl>
+            </div>}
+          </section>
+        )}
 
         <section aria-label="নিজের গাছের যত্ন পরিকল্পনা" className="mt-6 rounded-3xl border border-[#e7e2d5] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
