@@ -166,16 +166,16 @@ SELECT public.admin_resolve_plant_market_product_review_report(
   WHERE review_id='50000000-0000-4000-8000-000000000001'),
  'resolved','Reviewed and actioned.'
 );
-DO $
+DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM public.plant_market_product_review_moderation_audit;
   IF n <> 3 THEN RAISE EXCEPTION 'admin cannot read all audit events'; END IF;
   SELECT count(*) INTO n FROM public.plant_market_product_review_reports WHERE status='resolved';
   IF n <> 1 THEN RAISE EXCEPTION 'admin cannot read resolved buyer report'; END IF;
-END $;
+END $$;
 RESET ROLE;
-DO $
+DO $$
 DECLARE n integer; v_status text; v_actor uuid; v_moderated_by uuid;
 BEGIN
   SELECT count(*) INTO n FROM public.plant_market_product_review_moderation_audit;
@@ -193,7 +193,7 @@ BEGIN
   END IF;
   SELECT count(*) INTO n FROM public.plant_market_product_review_reports WHERE status='resolved';
   IF n <> 1 THEN RAISE EXCEPTION 'report was not resolved'; END IF;
-END $;
+END $$;
 
 \echo 'Anon cannot execute buyer report RPC or read private moderation tables'
 DO $$
