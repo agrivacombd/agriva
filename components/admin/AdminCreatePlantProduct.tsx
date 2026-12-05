@@ -37,9 +37,10 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     if (busy) return;
     setBusy(true); setMessage(""); setSuccess(false);
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     const body: Record<string, string | number> = {};
     for (const key of ["seller_id", "name", "scientific_name", "category_slug", "price", "stock", "unit", "description", "seo_slug", "plant_size", "pot_size", "plant_age", "sunlight", "watering", "flowering_season", "delivery_area", "seo_title", "seo_description", "focus_keyword", "image_alt", "usage_instructions"]) {
       body[key] = String(form.get(key) ?? "");
@@ -52,7 +53,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
       if (!response.ok) throw new Error(result.error || "পণ্য তৈরি করা যায়নি।");
       setSuccess(true);
       setMessage(result.message || "পণ্যটি Draft হিসেবে তৈরি হয়েছে।");
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "পণ্য তৈরি করা যায়নি।");
     } finally { setBusy(false); }
@@ -70,7 +71,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
         <label className="block text-sm font-bold">একক<select name="unit" className={input}><option value="piece">পিস</option><option value="pot">টব</option><option value="pack">প্যাক</option><option value="tray">ট্রে</option></select></label>
         <label className="block text-sm font-bold">মূল্য (৳) *<input name="price" required type="number" min="0.01" step="0.01" className={input}/></label>
         <label className="block text-sm font-bold">স্টক *<input name="stock" required type="number" min="0" step="1" className={input}/></label>
-        {fields.slice(1).map(([key, label]) => <label key={key} className="block text-sm font-bold">{label}<input name={key} maxLength={key === "seo_description" ? 200 : key === "seo_title" ? 70 : 300} className={input}/></label>)}
+        {fields.slice(1).map(([key, label]) => <label key={key} className="block text-sm font-bold">{label}<input name={key} maxLength={key === "seo_description" ? 200 : key === "seo_title" ? 70 : key === "seo_slug" ? 90 : 300} className={input}/></label>)}
       </div>
       <label className="block text-sm font-bold">পণ্যের বিবরণ<textarea name="description" rows={6} maxLength={5000} className={input} placeholder="পণ্যের বৈশিষ্ট্য, পরিচর্যা ও সরবরাহের তথ্য লিখুন"/></label>
       <button disabled={busy} className="min-h-12 w-full rounded-xl bg-emerald-900 px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? "তৈরি হচ্ছে…" : "Plant Market-এ Draft পণ্য তৈরি করুন"}</button>
