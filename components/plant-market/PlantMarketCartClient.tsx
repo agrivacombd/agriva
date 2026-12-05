@@ -132,7 +132,7 @@ export default function PlantMarketCartClient() {
             );
           })}
 
-          <div className="rounded-[1.4rem] border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm">
+          <div className="plant-market-cart-panel rounded-[1.4rem] border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-lg font-semibold text-[#173629]">পণ্যের মোট</p>
               <p className="text-2xl font-semibold text-[#0b6b4f]">৳{total.toLocaleString("bn-BD")}</p>
@@ -140,7 +140,7 @@ export default function PlantMarketCartClient() {
             <p className="mt-2 text-xs leading-5 text-slate-500">ডেলিভারি চার্জ ও চূড়ান্ত মূল্য Checkout-এ দেখানো হবে। একাধিক seller থাকলে আলাদা seller order তৈরি হতে পারে।</p>
             {valid
               ? <div className="mt-4 flex flex-wrap gap-3">
-                  <Link href="/plant-market/checkout" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#0b6b4f] px-6 py-3 font-bold text-white transition hover:bg-[#064b39]">Checkout করুন</Link>
+                  <Link href="/plant-market/checkout" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#0b6b4f] px-6 py-3 font-bold text-white transition hover:bg-[#064b39]">অর্ডার সম্পন্ন করুন</Link>
                   <Link href="/plant-market" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#cbd8cb] px-5 py-3 font-bold text-[#315d43] transition hover:bg-[#eef3eb]">আরও গাছ দেখুন</Link>
                 </div>
               : <p className="mt-4 text-sm font-bold text-red-700">Checkout-এর আগে স্টক শেষ বা অকার্যকর পণ্য সরান।</p>}
