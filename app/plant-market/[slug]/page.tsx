@@ -135,27 +135,27 @@ export default async function PlantMarketProductPage({params}:Props){
   const unitLabels:Record<string,string>={piece:"পিস",pcs:"পিস",kg:"কেজি",g:"গ্রাম",pack:"প্যাকেট",bag:"বস্তা",liter:"লিটার"};
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
   return (
-    <main data-storefront-detail="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-40 pt-0 text-[#173629] md:pb-8">
+    <main data-storefront-detail="plant" className="plant-market-theme min-h-screen bg-[#f7f9f7] pb-40 pt-0 text-[#17351f] md:pb-8">
       <PlantMarketHeader />
       <ProductClickTracker market="plant-market" productId={product.id}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")}}/>
-      <div className="mx-auto mt-5 max-w-7xl px-3 sm:mt-8 sm:px-6">
+      <div className="mx-auto max-w-7xl px-3 py-3 sm:px-5 sm:py-5 lg:px-8 lg:py-7">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#527451] sm:text-sm">
           <Link href="/">AGRIVA</Link><span className="text-slate-400">/</span><Link href="/plant-market">গাছের বাজার</Link><span className="text-slate-400">/</span><span className="text-slate-500">{product.name}</span>
         </nav>
 
-        <article className="mt-4 overflow-hidden rounded-[1.75rem] border border-[#e1e9e2] bg-[#fffefa] shadow-[0_12px_40px_rgba(23,54,41,.06)]">
-          <div className="grid lg:grid-cols-[1.05fr_.95fr]">
-            <div className="relative flex min-h-[320px] items-center justify-center bg-[#f0f2e9] p-4 sm:min-h-[520px] sm:p-8">
+        <article className="mt-3 grid min-w-0 overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_18px_60px_rgba(19,63,43,.08)] lg:grid-cols-[minmax(0,1.03fr)_minmax(0,.97fr)] lg:items-start lg:rounded-3xl">
+          <div className="min-w-0 border-b border-slate-100 bg-[#f8faf7] p-3 sm:p-5 lg:sticky lg:top-24 lg:self-start lg:border-b-0 lg:border-r lg:p-6">
+            <div className="relative flex min-h-[280px] min-w-0 items-center justify-center rounded-xl bg-[#f8faf7] p-2 sm:min-h-[420px] sm:p-4">
               <div className="absolute left-4 top-4 rounded-full border border-[#e1e9e2] bg-[#fffefa] px-3 py-1.5 text-xs font-bold text-[#315d43] shadow-sm"><Leaf size={14} aria-hidden="true" className="mr-1 inline-block" />গাছের বাজার</div>
               {galleryImages.length ? <div className="w-full max-w-2xl"><ProductImageGallery images={galleryImages} productName={product.name} imageAlt={product.image_alt||product.name}/></div> : <Sprout size={88} strokeWidth={1.3} aria-hidden="true" className="text-emerald-600" />}
             </div>
-            <div className="p-5 sm:p-8 lg:p-10">
-              <p className="text-sm font-bold text-[#71865c]">{product.category}</p>
-              <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-[#173629] sm:text-4xl">{product.name}</h1>
+            <div className="min-w-0 px-4 pb-6 pt-5 sm:p-6 lg:p-8">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold">{product.category && <span className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-emerald-800">{product.category}</span>}{product.brand && <span className="min-w-0 break-words text-slate-500">{product.brand}</span>}</div>
+              <h1 className="mt-3 break-words text-[1.5rem] font-black leading-[1.35] tracking-tight text-slate-950 sm:text-[1.85rem] lg:text-[2.1rem]">{product.name}</h1>
               {product.scientific_name&&<p className="mt-2 text-sm italic text-slate-500">{product.scientific_name}</p>}
-              <div className="mt-5 flex flex-wrap items-baseline gap-2">
+              <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5"><p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p><div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <p className="text-4xl font-semibold tracking-tight text-[#0b6b4f]">৳{Number(product.price).toLocaleString("bn-BD")}</p>
                 <span className="text-sm font-semibold text-slate-500">/ {displayUnit}</span>
               </div>
@@ -180,7 +180,18 @@ export default async function PlantMarketProductPage({params}:Props){
           </div>
         </article>
 
+        <nav aria-label="পণ্যের তথ্য দ্রুত দেখুন" className="mt-4 flex min-w-0 items-center gap-2 overflow-x-auto pb-1 text-xs font-bold sm:mt-5 sm:text-sm"><a href="#product-details" className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-emerald-200 bg-white px-4 text-emerald-900 hover:bg-emerald-50">পণ্যের তথ্য</a>{safeDescription && <a href="#product-description" className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-emerald-200 bg-white px-4 text-emerald-900 hover:bg-emerald-50">সম্পূর্ণ বিবরণ</a>}<a href="#plant-reviews" className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-emerald-200 bg-white px-4 text-emerald-900 hover:bg-emerald-50">ক্রেতাদের মতামত</a></nav>
+        <div className="mt-4 min-w-0 space-y-5 sm:mt-6 sm:space-y-6">
         <PlantProductDetails
+          name={product.name}
+          category={product.category}
+          brand={product.brand}
+          origin={product.origin}
+          priceLabel={"৳" + Number(product.price).toLocaleString("bn-BD") + " / " + displayUnit}
+          stockLabel={Number(product.stock)>0 ? "স্টকে আছে" : "সাময়িকভাবে স্টক শেষ"}
+          unitLabel={displayUnit}
+          stock={Number(product.stock)}
+          highlights={product.highlights}
           description={safeDescription}
           descriptionText={plainDescription}
           scientificName={product.scientific_name}
@@ -195,7 +206,7 @@ export default async function PlantMarketProductPage({params}:Props){
           deliveryArea={product.delivery_area}
         />
 
-        <section aria-label="যাচাইকৃত ক্রেতাদের মতামত" className="mt-6 rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
+        <section id="plant-reviews" aria-label="যাচাইকৃত ক্রেতাদের মতামত" className="mt-6 rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[.14em] text-emerald-700">যাচাইকৃত ক্রেতাদের মতামত</p>
