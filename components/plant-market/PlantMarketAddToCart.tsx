@@ -122,7 +122,7 @@ export default function PlantMarketAddToCart({
         <p className="text-[10px] font-bold text-[#657365]">বর্তমান মূল্য</p>
         <p className="truncate text-base font-black text-[#244b35]">৳{Number(price).toLocaleString("bn-BD")} <span className="text-[10px] font-semibold text-[#657365]">/ {unit}</span></p>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="plant-market-sticky-buy__actions">
         <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button plant-market-sticky-buy__button--secondary" aria-label="কার্টে যোগ করুন" title="কার্টে যোগ করুন">{busy ? "অপেক্ষা…" : "কার্টে যোগ"}</button>
         <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button" aria-label="এখনই কিনুন" title="এখনই কিনুন">{busy ? "অপেক্ষা…" : "এখনই কিনুন"}</button>
       </div>
