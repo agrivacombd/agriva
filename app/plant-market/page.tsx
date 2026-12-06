@@ -93,8 +93,8 @@ export default async function PlantMarketPage() {
             <h1 className="mt-3 max-w-[13ch] text-[clamp(2.05rem,6.2vw,4.6rem)] font-semibold leading-[1.12] tracking-[-.045em] text-[#173629]">ঘরে আনুন <span className="font-serif font-normal italic text-[#71865c]">একটু সবুজ</span></h1>
             <p className="mt-2 max-w-lg text-[13px] leading-[1.75] text-[#5b6d63] sm:mt-3 sm:text-base sm:leading-7">একটু সবুজ, একটু প্রশান্তি—আপনার প্রতিদিনের জায়গাটুকু হয়ে উঠুক আরও প্রাণবন্ত। ঘর, বারান্দা কিংবা ছাদবাগানের জন্য বেছে নিন পছন্দের গাছ, চারা ও বাগানের প্রয়োজনীয় সামগ্রী। প্রতিটি পণ্যের তথ্য দেখে নিজের পছন্দমতো নির্বাচন করুন, আর ভালোবাসায় গড়ে তুলুন নিজের ছোট্ট সবুজ জগৎ।</p>
             <div className="mt-4 flex flex-wrap gap-2 sm:mt-5 sm:gap-2.5">
-              <a href="#plant-catalogue" className="plant-market-hero-button plant-market-hero-button--primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-7 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">গাছ খুঁজুন <ArrowRight size={16}/></a>
-              <Link href="/green-exchange" className="plant-market-hero-button plant-market-hero-button--secondary inline-flex min-h-12 items-center justify-center rounded-full border border-[#b8c7b8] bg-white/60 px-6 text-sm font-bold text-[#315d43] transition hover:bg-white">গাছ বিনিময়</Link>
+              <a href="#plant-catalogue" className="plant-market-hero-button plant-market-hero-button--primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-7 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">Find Plants <ArrowRight size={16}/></a>
+              <Link href="/green-exchange" className="plant-market-hero-button plant-market-hero-button--secondary inline-flex min-h-12 items-center justify-center rounded-full border border-[#b8c7b8] bg-white/60 px-6 text-sm font-bold text-[#315d43] transition hover:bg-white">Plant Exchange</Link>
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#e1e5da] pt-2.5 text-[11px] font-medium text-[#607166] sm:mt-5 sm:gap-x-5 sm:gap-y-2 sm:pt-3 sm:text-sm">
               <span className="inline-flex items-center gap-2"><Leaf size={15}/> গাছ ও বাগানের পণ্য</span>
@@ -153,8 +153,8 @@ export default async function PlantMarketPage() {
           <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[#dfe7df] pb-3 sm:mb-5 sm:gap-3 sm:pb-4 sm:flex-row sm:items-end">
             <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">গাছের সংগ্রহ</p><h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#173629] sm:mt-2 sm:text-4xl">আপনার পছন্দের গাছ খুঁজুন</h2><p className="mt-1.5 max-w-2xl text-[13px] leading-6 text-[#5b6d63] sm:mt-2 sm:text-sm">নাম, ক্যাটাগরি ও মজুত দেখে সহজেই পছন্দের গাছটি বেছে নিন।</p></div>
             <div className="flex flex-wrap gap-2">
-              <Link href="/plant-market/cart" className="plant-market-utility-button rounded-full border border-[#cbd8cb] bg-white px-4 py-2.5 text-xs font-bold text-[#315d43] transition hover:bg-[#eef3eb]">আমার কার্ট</Link>
-              <Link href="/plant-market/orders" className="rounded-full border border-[#cbd8cb] bg-white px-4 py-2.5 text-xs font-bold text-[#315d43] transition hover:bg-[#eef3eb]">আমার অর্ডার</Link>
+              <Link href="/plant-market/cart" className="plant-market-utility-button rounded-full border border-[#cbd8cb] bg-white px-4 py-2.5 text-xs font-bold text-[#315d43] transition hover:bg-[#eef3eb]">My Cart</Link>
+              <Link href="/plant-market/orders" className="rounded-full border border-[#cbd8cb] bg-white px-4 py-2.5 text-xs font-bold text-[#315d43] transition hover:bg-[#eef3eb]">My Orders</Link>
             </div>
           </div>
           {loadFailed ? (
@@ -167,8 +167,8 @@ export default async function PlantMarketPage() {
               <h3 className="mt-4 text-2xl font-semibold text-[#173629]">এখনো কোনো পণ্য পাওয়া যায়নি</h3>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#5b6d63]">নতুন গাছ ও বাগান-সম্পর্কিত পণ্য যুক্ত হলে এখানে দেখা যাবে।</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Link href="/green-exchange/board" className="rounded-full bg-[#0b6b4f] px-5 py-3 text-sm font-bold text-white">গাছ বিনিময় দেখুন</Link>
-                <Link href="/sell-on-plant-market" className="rounded-full border border-[#bdc8b4] px-5 py-3 text-sm font-bold text-[#315d43]">বিক্রেতা হিসেবে যুক্ত হোন</Link>
+                <Link href="/green-exchange/board" className="rounded-full bg-[#0b6b4f] px-5 py-3 text-sm font-bold text-white">Explore Plant Exchange</Link>
+                <Link href="/sell-on-plant-market" className="rounded-full border border-[#bdc8b4] px-5 py-3 text-sm font-bold text-[#315d43]">Become a Seller</Link>
               </div>
             </div>
           )}
@@ -189,7 +189,7 @@ export default async function PlantMarketPage() {
       <footer className="bg-[#173629] px-4 py-10 text-white sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="text-sm font-extrabold tracking-[.16em]">AGRIVA · গাছের বাজার</p><p className="mt-2 text-xs text-white/65">গাছ ও বাগানের পণ্যের জন্য আলাদা কেনাকাটার অভিজ্ঞতা।</p></div>
-          <nav aria-label="গাছের বাজারের ফুটার" className="flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-white/80"><Link href="/plant-market/orders">আমার অর্ডার</Link><Link href="/plant-market/cart">কার্ট</Link><Link href="/marketplace">কৃষি মার্কেটপ্লেস</Link><Link href="/green-exchange">গাছ বিনিময়</Link></nav>
+          <nav aria-label="গাছের বাজারের ফুটার" className="flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-white/80"><Link href="/plant-market/orders">My Orders</Link><Link href="/plant-market/cart">কার্ট</Link><Link href="/marketplace">কৃষি মার্কেটপ্লেস</Link><Link href="/green-exchange">Plant Exchange</Link></nav>
         </div>
       </footer>
       <PlantMarketMobileNav />
