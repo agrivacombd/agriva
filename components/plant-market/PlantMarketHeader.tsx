@@ -19,7 +19,7 @@ export default function PlantMarketHeader() {
           <a href="/plant-market#plant-categories" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">ক্যাটাগরি</a>
           <Link href="/garden" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">গাছের যত্ন</Link>
           <Link href="/green-exchange" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">গাছ বিনিময়</Link>
-          <Link href="/sell-on-plant-market" className="rounded-full bg-[#0b6b4f] px-3.5 py-2 text-sm font-bold text-white transition hover:bg-[#064b39]">গাছ বিক্রি করুন</Link>
+          <Link href="/sell-on-plant-market#seller-application" className="rounded-full bg-[#0b6b4f] px-3.5 py-2 text-sm font-bold text-white transition hover:bg-[#064b39]">গাছ বিক্রি করুন</Link>
         </nav>
 
         <form action="/plant-market#plant-catalogue" method="get" role="search" className="ml-auto hidden min-w-0 max-w-[230px] flex-1 items-center gap-2 rounded-full border border-[#dfe7df] bg-[#f7f8f3] px-3 xl:flex">
@@ -38,7 +38,7 @@ export default function PlantMarketHeader() {
         </div>
       </div>
       <div className="flex items-center justify-center gap-5 border-t border-[#edf0e9] bg-[#f7f8f3] px-3 py-2 text-[11px] font-semibold text-[#607166] lg:hidden">
-        <Link href="/sell-on-plant-market" className="inline-flex min-h-7 items-center gap-1.5 text-[#0b6b4f] underline underline-offset-2"><Sprout size={13}/> গাছ বিক্রি করুন</Link>
+        <Link href="/sell-on-plant-market#seller-application" className="inline-flex min-h-7 items-center gap-1.5 text-[#0b6b4f] underline underline-offset-2"><Sprout size={13}/> গাছ বিক্রি করুন</Link>
         <span aria-hidden="true" className="h-4 w-px bg-[#d8e1d6]"/>
         <Link href="/marketplace" className="inline-flex min-h-7 items-center gap-1.5 underline underline-offset-2"><Sprout size={13}/> কৃষি মার্কেটপ্লেস</Link>
       </div>
