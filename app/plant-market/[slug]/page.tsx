@@ -1,7 +1,7 @@
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Droplets, Flower2, Leaf, Package, Ruler, ShoppingCart, Sprout, Sun, Truck, UserRound, ShieldCheck } from "lucide-react";
+import { Check, Leaf, Package, ShoppingCart, Sprout, Truck, ShieldCheck } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { canonicalPlantProductSlug, resolvePlantProductSlug } from "@/lib/plant-market/product-slugs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
