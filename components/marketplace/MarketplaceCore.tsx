@@ -118,7 +118,7 @@ function ProductCard({
             <div className="mt-3 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
               {inStock && hasPrice && Number.isFinite(Number(product.price)) && Number(product.price) >= 0 ? (
                 <Link href={detailHref + "#product-direct-cod"} onClick={recordListingClick}
-                  aria-label={product.name + " এখনই কিনুন"}
+                  aria-label={product.name + (isPlantMarket ? " Buy Now" : " এখনই কিনুন")}
                   className="inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
                   Buy Now
                 </Link>
@@ -141,7 +141,7 @@ function ProductCard({
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
                 className="plant-market-card-button plant-market-card-button--primary inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
-                {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
+                Buy Now
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
@@ -562,7 +562,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             </section>
           )}
           {paginated.length ? <>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className={"mt-4 grid grid-cols-2 gap-3 sm:gap-4 " + (isPlantMarket ? "md:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3 xl:grid-cols-4")}>
               {paginated.map((product) => <ProductCard key={product.id} product={product} productHrefPrefix={productHrefPrefix} wished={wishlist.includes(product.id)} onWish={() => toggleWishlist(product.id)} onAddToCart={() => void (isPlantMarket ? addPlantProductToCart(product) : addProductToCart(product))} onBuyNow={() => void addPlantProductToCart(product,true)} addingToCart={addingProductId === product.id} cartBusy={Boolean(addingProductId)} />)}
             </div>
             {paginated.length < visible.length && <div className="mt-7 flex justify-center">
