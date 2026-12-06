@@ -692,9 +692,12 @@ body {
   }
   .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
   .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
-    min-height: 2.65rem;
-    padding-inline: .4rem;
-    font-size: .68rem;
+    min-height: 3rem;
+    padding-inline: .25rem;
+    font-size: .72rem;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
   }
   .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button svg {
     width: .85rem;
