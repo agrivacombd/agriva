@@ -11,6 +11,7 @@ import PlantMarketMobileNav from "@/components/plant-market/PlantMarketMobileNav
 import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 import PlantMarketVerifiedReviewForm from "@/components/plant-market/PlantMarketVerifiedReviewForm";
 import PlantMarketReviewReportButton from "@/components/plant-market/PlantMarketReviewReportButton";
+import PlantProductDetails from "@/components/plant-market/PlantProductDetails";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import { productDescriptionToText, sanitizeProductDescription } from "@/lib/marketplace/product-description";
@@ -220,22 +221,6 @@ export default async function PlantMarketProductPage({params}:Props){
           )}
         </section>
 
-        {(product.usage_instructions || product.origin || product.sunlight || product.watering || product.flowering_season) && (
-          <section className="mt-6 grid gap-4 md:grid-cols-2">
-            {(product.usage_instructions || product.origin) && <div className="rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 sm:p-7">
-              <h2 className="flex items-center gap-2 text-xl font-semibold text-[#173629]"><Sprout size={22} aria-hidden="true" />গাছের ব্যবহার ও পরিচিতি</h2>
-              {product.usage_instructions && <p className="mt-3 text-sm leading-7 text-[#5b6d63]">{product.usage_instructions}</p>}
-              {product.origin && <p className="mt-3 text-sm text-[#5b6d63]">উৎপত্তিস্থল: {product.origin}</p>}
-            </div>}
-            {(product.sunlight || product.watering || product.flowering_season) && <div className="rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 sm:p-7">
-              <h2 className="flex items-center gap-2 text-xl font-semibold text-[#173629]"><Leaf size={22} aria-hidden="true" />গাছের যত্ন</h2>
-              <dl className="mt-3 space-y-3">
-                {[[ "সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2]].filter((x)=>x[1]).map(([label,value,Icon])=><div key={label} className="flex gap-3 rounded-2xl bg-[#f1f4ed] p-3"><Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[#527451]" /><div><dt className="text-sm font-bold text-[#315d43]">{label}</dt><dd className="mt-1 text-sm leading-6 text-[#5b6d63]">{value}</dd></div></div>)}
-              </dl>
-            </div>}
-          </section>
-        )}
-
         <section aria-label="নিজের গাছের যত্ন পরিকল্পনা" className="mt-6 rounded-3xl border border-[#e7e2d5] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-2xl">
@@ -247,10 +232,20 @@ export default async function PlantMarketProductPage({params}:Props){
           </div>
         </section>
 
-        {safeDescription&&<section id="plant-product-details" aria-label="পণ্যের বিস্তারিত বিবরণ" className="scroll-mt-24 mt-6 rounded-3xl border border-emerald-950/10 bg-white p-5 shadow-sm md:p-8">
-          <h2 className="mb-4 text-2xl font-black text-emerald-950">পণ্যের বিস্তারিত বিবরণ</h2>
-          <div className="break-words text-base leading-8 text-slate-700 [&_h2]:my-3 [&_h2]:text-lg [&_h2]:font-extrabold [&_h3]:my-2 [&_h3]:font-bold [&_p]:my-3 [&_p]:leading-8 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-300 [&_blockquote]:pl-3 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline" dangerouslySetInnerHTML={{__html:safeDescription}}/>
-        </section>}
+        <PlantProductDetails
+          description={safeDescription}
+          descriptionText={plainDescription}
+          scientificName={product.scientific_name}
+          plantSize={product.plant_size}
+          potSize={product.pot_size}
+          plantAge={product.plant_age}
+          sunlight={product.sunlight}
+          watering={product.watering}
+          floweringSeason={product.flowering_season}
+          usageInstructions={product.usage_instructions}
+          origin={product.origin}
+          deliveryArea={product.delivery_area}
+        />
 
         {relatedProducts && relatedProducts.length>0 && <section aria-label="একই ধরনের আরও গাছ" className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-emerald-700">আপনার জন্য আরও গাছ</p><h2 className="mt-1 text-2xl font-semibold text-[#173629]">একই ধরনের আরও গাছ ও চারা</h2></div><Link href="/plant-market" className="text-sm font-bold text-emerald-800 underline underline-offset-4">সব গাছ দেখুন →</Link></div>
