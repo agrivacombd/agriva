@@ -573,7 +573,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             {category !== "all" && <button type="button" onClick={() => setCategory("all")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">{selectedCategory?.name || "ক্যাটাগরি"} <span aria-hidden="true">×</span></button>}
             {inStockOnly && <button type="button" onClick={() => setInStockOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">শুধু স্টকে আছে <span aria-hidden="true">×</span></button>}
             {wishlistOnly && <button type="button" onClick={() => setWishlistOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">সংরক্ষিত পণ্য <span aria-hidden="true">×</span></button>}
-            <button type="button" onClick={() => { setQuery(""); setCategory("all"); setInStockOnly(false); setWishlistOnly(false); }} className="ml-auto min-h-8 px-2 text-[11px] font-extrabold text-emerald-900 underline underline-offset-2">সব মুছুন</button>
+            <button type="button" onClick={() => { setQuery(""); setCategory("all"); setInStockOnly(false); setFinderBudget("any"); setWishlistOnly(false); const url = new URL(window.location.href); url.searchParams.delete("wishlist"); window.history.replaceState(window.history.state, "", url.toString()); }} className="ml-auto min-h-8 px-2 text-[11px] font-extrabold text-emerald-900 underline underline-offset-2">সব মুছুন</button>
           </div>}
 
           {cartError && (
