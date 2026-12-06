@@ -142,7 +142,7 @@ function ProductCard({
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
-                aria-label={product.name + " কার্টে যোগ করুন"}
+                aria-label={product.name + " Add to Cart"}
                 className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-normal rounded-xl border-2 border-emerald-800 bg-white px-1 py-2 text-center text-[11px] font-extrabold leading-tight text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
                 {addingToCart ? (isPlantMarket ? "Adding…" : "যোগ হচ্ছে…") : "Add to Cart"}
