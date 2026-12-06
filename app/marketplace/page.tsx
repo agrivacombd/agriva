@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "কৃষি পণ্য কিনুন অনলাইনে | বীজ, সার ও কৃষিযন্ত্র | AGRIVA",
+  title: "কৃষি পণ্য, বীজ ও সার",
   description: "বাংলাদেশের AGRIVA Marketplace-এ কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও কৃষিপণ্য খুঁজুন। পণ্যের বিবরণ, প্রদর্শিত দাম ও স্টক দেখে বিক্রেতার সঙ্গে যোগাযোগ করুন।",
   alternates: { canonical: "/marketplace" },
   keywords: [
