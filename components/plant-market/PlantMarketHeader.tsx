@@ -19,6 +19,7 @@ export default function PlantMarketHeader() {
           <a href="/plant-market#plant-categories" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">ক্যাটাগরি</a>
           <Link href="/garden" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">গাছের যত্ন</Link>
           <Link href="/green-exchange" className="rounded-full px-3 py-2 text-sm font-semibold text-[#53685a] transition hover:bg-[#eef3eb]">গাছ বিনিময়</Link>
+          <Link href="/sell-on-plant-market" className="rounded-full bg-[#0b6b4f] px-3.5 py-2 text-sm font-bold text-white transition hover:bg-[#064b39]">গাছ বিক্রি করুন</Link>
         </nav>
 
         <form action="/plant-market#plant-catalogue" method="get" role="search" className="ml-auto hidden min-w-0 max-w-[230px] flex-1 items-center gap-2 rounded-full border border-[#dfe7df] bg-[#f7f8f3] px-3 xl:flex">
