@@ -177,7 +177,7 @@ export default async function PlantMarketPage() {
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#5b6d63]">নতুন গাছ ও বাগান-সম্পর্কিত পণ্য যুক্ত হলে এখানে দেখা যাবে।</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Link href="/green-exchange/board" className="rounded-full bg-[#0b6b4f] px-5 py-3 text-sm font-bold text-white">Explore Plant Exchange</Link>
-                <Link href="/sell-on-plant-market" className="rounded-full border border-[#bdc8b4] px-5 py-3 text-sm font-bold text-[#315d43]">Become a Seller</Link>
+                <Link href="/sell-on-plant-market#seller-application" className="rounded-full border border-[#bdc8b4] px-5 py-3 text-sm font-bold text-[#315d43]">Become a Seller</Link>
               </div>
             </div>
           )}
@@ -197,7 +197,7 @@ export default async function PlantMarketPage() {
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:min-w-[245px] lg:flex-col">
-            <Link href="/sell-on-plant-market" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">Become a Plant Seller <ArrowRight size={16}/></Link>
+            <Link href="/sell-on-plant-market#seller-application" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">Become a Plant Seller <ArrowRight size={16}/></Link>
             <Link href="/sell-on-plant-market#seller-application" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#b8c7b8] bg-white/80 px-5 py-3 text-sm font-bold text-[#315d43] transition hover:bg-white">Application Details</Link>
           </div>
         </div>
