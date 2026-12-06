@@ -101,20 +101,20 @@ export default function PlantMarketAddToCart({
     </div>}
     <div className="grid gap-3 sm:grid-cols-2">
       <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-purchase-button plant-market-purchase-button--secondary flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-emerald-900 px-5 py-3 font-extrabold text-emerald-950 transition hover:bg-emerald-50 disabled:opacity-50">
-        <ShoppingCart size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "Adding…" : "Add to Cart"}
+        <ShoppingCart size={18}/>{disabled || !available ? "Out of Stock" : busy ? "Adding…" : "Add to Cart"}
       </button>
       <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-purchase-button plant-market-purchase-button--primary flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 font-extrabold text-white transition hover:bg-emerald-800 disabled:opacity-50">
-        <Zap size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "Processing…" : "Buy Now"}
+        <Zap size={18}/>{disabled || !available ? "Out of Stock" : busy ? "Processing…" : "Buy Now"}
       </button>
     </div>
     <p className="text-xs leading-5 text-slate-500">এখনই কিনুন চাপলে পণ্যটি কার্টে যোগ হয়ে অর্ডার নিশ্চিত করার পাতায় যাবে। আগে থেকে কার্টে থাকা পণ্যও অর্ডারের সারাংশে দেখা যাবে।</p>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <Link href="/plant-market/cart" className="text-sm font-bold text-emerald-800 underline underline-offset-4">কার্ট দেখুন</Link>
+      <Link href="/plant-market/cart" className="text-sm font-bold text-emerald-800 underline underline-offset-4">View Cart</Link>
       <span className="text-xs text-slate-500">ক্যাশ অন ডেলিভারি · স্টক যাচাই সাপেক্ষে</span>
     </div>
     {message && <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
       <span>{message}</span>
-      {needsLogin && <Link href={"/login?next=" + encodeURIComponent(loginReturnPath)} className="plant-market-login-button rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white">লগইন করুন</Link>}
+      {needsLogin && <Link href={"/login?next=" + encodeURIComponent(loginReturnPath)} className="plant-market-login-button rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white">Log In</Link>}
     </div>}
   </section>
     <div className="plant-market-sticky-buy md:hidden" aria-label="দ্রুত কেনাকাটা">
