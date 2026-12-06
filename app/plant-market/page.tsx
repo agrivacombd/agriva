@@ -184,6 +184,25 @@ export default async function PlantMarketPage() {
         </div>
       </section>
 
+      <section aria-labelledby="plant-market-seller-title" className="border-y border-[#dce8d9] bg-[#edf5e9] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 lg:grid-cols-[1fr_auto] lg:gap-12">
+          <div className="max-w-3xl">
+            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#527451]">FOR NURSERIES & PLANT SELLERS</p>
+            <h2 id="plant-market-seller-title" className="mt-2 text-2xl font-semibold leading-tight text-[#173629] sm:text-3xl">আপনার গাছের ব্যবসা নিয়ে আসুন AGRIVA Plant Market-এ</h2>
+            <p className="mt-3 text-sm leading-7 text-[#536b5b] sm:text-base">আপনি কি নার্সারি চালান, নিজে গাছের চারা উৎপাদন করেন, নাকি ইনডোর প্ল্যান্ট, ফুলের গাছ বা বাগানের সামগ্রী বিক্রি করেন? Plant Market Seller হিসেবে আবেদন করে আপনার পণ্যের ছবি, দাম, মজুত ও যত্নের তথ্য ক্রেতাদের সামনে তুলে ধরার সুযোগ নিন। আবেদন যাচাই ও অনুমোদনের পর Seller Dashboard থেকে listing জমা দিতে পারবেন।</p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#536b5b] sm:text-sm">
+              <span className="inline-flex items-center gap-2"><Sprout size={15}/> নার্সারি ও স্বতন্ত্র বিক্রেতা</span>
+              <span className="inline-flex items-center gap-2"><Leaf size={15}/> গাছ, চারা ও বাগান সামগ্রী</span>
+              <span className="inline-flex items-center gap-2"><Flower2 size={15}/> যাচাইয়ের পর listing</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:min-w-[245px] lg:flex-col">
+            <Link href="/sell-on-plant-market" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">Become a Plant Seller <ArrowRight size={16}/></Link>
+            <Link href="/sell-on-plant-market#seller-application" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#b8c7b8] bg-white/80 px-5 py-3 text-sm font-bold text-[#315d43] transition hover:bg-white">Application Details</Link>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="plant-market-guide-title" className="border-y border-[#e1e9e2] bg-[#fffefa] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-14">
           <div>
