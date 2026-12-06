@@ -430,7 +430,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
       </section>
 
       {isPlantMarket ? (
-        <div className="relative z-40 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl sm:sticky sm:top-2 sm:rounded-xl sm:border sm:mx-0">
+        <div className="relative z-40 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl md:sticky md:top-2 sm:rounded-xl sm:border sm:mx-0">
           <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
             <SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার
             {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)}</span>}
@@ -471,7 +471,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
         </div>
       )}
 
-      {showCategories && <div className="relative z-30 -mx-4 border-b border-emerald-900/10 bg-white/95 px-4 py-2 shadow-sm sm:hidden">
+      {showCategories && <div className={"relative z-30 -mx-4 border-b border-emerald-900/10 bg-white/95 px-4 py-2 shadow-sm " + (isPlantMarket ? "md:hidden" : "sm:hidden")}>
         <button type="button" onClick={() => setMobileCategoryOpen((open) => !open)} aria-expanded={mobileCategoryOpen} aria-controls="mobile-marketplace-category-menu" className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-emerald-900/15 bg-emerald-50/70 px-3 text-left text-sm font-extrabold text-emerald-950 transition active:bg-emerald-100">
           <span className="flex min-w-0 items-center gap-2"><Grid2X2 size={18} aria-hidden="true" className="shrink-0 text-emerald-800" /><span className="shrink-0">ক্যাটাগরি</span><span className="truncate rounded-full bg-white px-2.5 py-1 text-xs font-bold text-emerald-800">{selectedCategory?.name || "সব পণ্য"}</span></span>
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={`h-5 w-5 shrink-0 transition-transform ${mobileCategoryOpen ? "rotate-180" : ""}`}><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -482,7 +482,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
         </nav>}
       </div>}
 
-      {showCategories && <section className="mt-5 hidden sm:block" aria-label={isPlantMarket ? "গাছের ধরন অনুযায়ী কেনাকাটা" : "ক্যাটাগরি অনুযায়ী কেনাকাটা"}>
+      {showCategories && <section className={"mt-5 hidden " + (isPlantMarket ? "md:block" : "sm:block")} aria-label={isPlantMarket ? "গাছের ধরন অনুযায়ী কেনাকাটা" : "ক্যাটাগরি অনুযায়ী কেনাকাটা"}>
         <div className="mb-3 flex items-end justify-between gap-3">
           <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">{isPlantMarket ? "গাছের ধরন" : "Shop by category"}</p><h2 className="mt-1 text-lg font-black text-slate-950">{isPlantMarket ? "গাছের ধরন অনুযায়ী বাছাই করুন" : "ক্যাটাগরি অনুযায়ী পণ্য খুঁজুন"}</h2></div>
           <button type="button" onClick={() => setCategory("all")} className="text-xs font-bold text-emerald-800 hover:underline">সব ক্যাটাগরি দেখুন</button>
