@@ -204,6 +204,8 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   }
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
   const [plantFiltersOpen, setPlantFiltersOpen] = useState(false);
+  const [finderOpen, setFinderOpen] = useState(false);
+  const [finderBudget, setFinderBudget] = useState("any");
   const [addingProductId, setAddingProductId] = useState<string | null>(null);
   const addRequestInFlightRef = useRef(false);
   const [cartSummary, setCartSummary] = useState<{ lines: number; units: number }>({ lines: 0, units: 0 });
@@ -344,6 +346,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
     if (requestedCategory && plantCategories.some((item) => item.slug === requestedCategory)) {
       setCategory(requestedCategory);
     }
+    if (params.get("wishlist") === "1") setWishlistOnly(true);
   }, [isPlantMarket, plantCategories]);
   const categoryCounts = useMemo(() => catalogueCategories.map((item) => ({
     ...item,
@@ -357,6 +360,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
         .some((value) => normalize(value).includes(search));
       return matchesSearch && (isPlantMarket ? (category === "all" || product.category?.trim() === category) : productMatchesCategory(product, category))
         && (!inStockOnly || Number(product.stock || 0) > 0)
+        && (finderBudget === "any" || (product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price)) && Number(product.price) <= Number(finderBudget)))
         && (!wishlistOnly || wishlist.includes(product.id));
     });
 
@@ -374,13 +378,13 @@ export default function MarketplaceCore({ products, showCategories = true, avail
       // The API supplies relevance order; modern JS sort is stable.
       return 0;
     });
-  }, [products, query, category, sort, inStockOnly, wishlistOnly, wishlist, isPlantMarket, allowPersonal, personalSort, interests]);
+  }, [products, query, category, sort, inStockOnly, finderBudget, wishlistOnly, wishlist, isPlantMarket, allowPersonal, personalSort, interests]);
   const suggestions=useMemo(()=>{
     if(isPlantMarket || !allowPersonal || !personalSort || sort!=="recommended" || query.trim() || wishlistOnly)return [];
     return suggestForBrowser(visible,interests,wishlist).suggested;
   },[isPlantMarket,allowPersonal,personalSort,sort,query,wishlistOnly,visible,interests,wishlist]);
 
-  useEffect(() => setPage(1), [query, category, sort, inStockOnly, wishlistOnly]);
+  useEffect(() => setPage(1), [query, category, sort, inStockOnly, finderBudget, wishlistOnly]);
   const paginated = visible.slice(0, page * PAGE_SIZE);
   const visibleProductIds = paginated.map((product) => product.id).join(",");
   useEffect(() => {
@@ -403,7 +407,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
     return () => observer.disconnect();
   }, [visibleProductIds, productHrefPrefix]);
   const selectedCategory = catalogueCategories.find((item) => item.slug === category);
-  const hasActiveFilters = Boolean(query.trim()) || category !== "all" || inStockOnly || wishlistOnly;
+  const hasActiveFilters = Boolean(query.trim()) || category !== "all" || inStockOnly || wishlistOnly || finderBudget !== "any";
 
   return (
     <div ref={catalogueRef} data-storefront={isPlantMarket ? "plant" : "marketplace"} className={"storefront-catalogue mt-6 lg:mt-8 " + (showStickyCart ? "pb-32 sm:pb-24" : "")}>
@@ -427,11 +431,19 @@ export default function MarketplaceCore({ products, showCategories = true, avail
       </section>
 
       {isPlantMarket ? (
-        <div className="relative z-40 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl md:sticky md:top-2 sm:rounded-xl sm:border sm:mx-0">
+        <div className="relative z-40 -mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl md:sticky md:top-2 sm:rounded-xl sm:border sm:mx-0">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setFinderOpen(value => !value)} aria-expanded={finderOpen} aria-controls="plant-market-smart-finder" className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4 sm:text-sm " + (finderOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#b9d1bd] bg-[#eaf3e8] text-[#315d43]")}>
+            <Sprout size={17} aria-hidden="true"/>Find Plants
+          </button>
+          <button type="button" onClick={() => setWishlistOnly(value => !value)} aria-pressed={wishlistOnly} className={"inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition sm:px-4 sm:text-sm " + (wishlistOnly ? "border-rose-300 bg-rose-50 text-rose-700" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
+            <Heart size={16} aria-hidden="true"/>Wishlist ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
+          </button>
           <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"plant-market-filter-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
             <SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার
             {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)}</span>}
           </button>
+          </div>
           <label className="flex min-h-11 min-w-0 flex-1 items-center justify-end gap-2 rounded-xl border border-[#dfe7df] bg-[#fffefa] px-3 text-xs font-semibold text-[#5b6d63] sm:flex-none sm:w-60">
             <span className="shrink-0">সাজান</span>
             <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} aria-label="পণ্য সাজান" className="min-w-0 max-w-[68%] flex-1 bg-transparent text-sm font-bold text-[#173629] outline-none">
@@ -454,6 +466,31 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             </select>
           </label>
         </div>
+      )}
+
+      {isPlantMarket && finderOpen && (
+        <section id="plant-market-smart-finder" aria-label="Smart Plant Finder" className="mt-3 rounded-2xl border border-[#cbdcc8] bg-gradient-to-br from-[#f4f8ef] to-white p-4 shadow-sm sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#71865c]">SMART PLANT FINDER</p><h3 className="mt-1 text-lg font-black text-[#173629] sm:text-xl">Find the right plant for your needs</h3><p className="mt-1 text-xs leading-5 text-[#5b6d63]">ক্যাটালগের category, বর্তমান price ও stock অনুযায়ী ফলাফল সাজানো হবে।</p></div>
+            <button type="button" onClick={() => { setCategory("all"); setFinderBudget("any"); setInStockOnly(false); }} className="min-h-9 rounded-lg px-3 text-xs font-bold text-[#315d43] underline underline-offset-4">Reset</button>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-xs font-bold text-[#315d43]">What type of plant?
+              <select value={category} onChange={(event) => setCategory(event.target.value)} className="min-h-11 rounded-xl border border-[#d7e2d5] bg-white px-3 text-sm font-semibold text-[#173629] outline-none focus:ring-2 focus:ring-[#0b6b4f]">
+                <option value="all">All plant types</option>
+                {categoryCounts.filter((item) => item.slug !== "all").map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-1.5 text-xs font-bold text-[#315d43]">Your budget
+              <select value={finderBudget} onChange={(event) => setFinderBudget(event.target.value)} className="min-h-11 rounded-xl border border-[#d7e2d5] bg-white px-3 text-sm font-semibold text-[#173629] outline-none focus:ring-2 focus:ring-[#0b6b4f]">
+                <option value="any">Any budget</option><option value="300">Up to ৳300</option><option value="800">Up to ৳800</option><option value="1500">Up to ৳1,500</option><option value="3000">Up to ৳3,000</option>
+              </select>
+            </label>
+          </div>
+          <label className="mt-3 flex min-h-10 items-center gap-2 text-xs font-semibold text-[#315d43]"><input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} className="h-4 w-4 accent-[#0b6b4f]"/>Only show in-stock plants</label>
+          <p className="mt-2 text-[11px] leading-5 text-[#718071]">আলো, পানি ও পরিচর্যার উপযোগিতা জানতে প্রতিটি গাছের বিস্তারিত তথ্য যাচাই করুন—এই তথ্য সব listing-এ নাও থাকতে পারে।</p>
+          <button type="button" onClick={() => { setFinderOpen(false); document.getElementById("marketplace-product-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#0b6b4f] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#064b39] sm:w-auto">Show matching plants</button>
+        </section>
       )}
 
       {isPlantMarket && plantFiltersOpen && (
@@ -516,6 +553,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           {hasActiveFilters && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50/70 px-3 py-2.5">
             <span className="text-[11px] font-bold text-emerald-950">চালু ফিল্টার:</span>
             {query.trim() && <button type="button" onClick={() => setQuery("")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">খোঁজ: {query} <span aria-hidden="true">×</span></button>}
+            {finderBudget !== "any" && <button type="button" onClick={() => setFinderBudget("any")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">Budget: ৳{Number(finderBudget).toLocaleString("en-BD")} ×</button>}
             {category !== "all" && <button type="button" onClick={() => setCategory("all")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">{selectedCategory?.name || "ক্যাটাগরি"} <span aria-hidden="true">×</span></button>}
             {inStockOnly && <button type="button" onClick={() => setInStockOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">শুধু স্টকে আছে <span aria-hidden="true">×</span></button>}
             {wishlistOnly && <button type="button" onClick={() => setWishlistOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">সংরক্ষিত পণ্য <span aria-hidden="true">×</span></button>}
