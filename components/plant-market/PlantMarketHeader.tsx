@@ -36,8 +36,10 @@ export default function PlantMarketHeader() {
           <Link href="/marketplace" className="hidden rounded-full px-3 py-2 text-xs font-bold text-[#66776b] underline-offset-4 hover:text-[#0b6b4f] hover:underline xl:inline-flex">কৃষি মার্কেটপ্লেস</Link>
         </div>
       </div>
-      <div className="border-t border-[#edf0e9] bg-[#f7f8f3] px-4 py-2 text-center text-[11px] font-medium text-[#607166] lg:hidden">
-        <Link href="/marketplace" className="inline-flex items-center gap-1.5 underline underline-offset-2"><Sprout size={13}/> কৃষি মার্কেটপ্লেসে যান</Link>
+      <div className="flex items-center justify-center gap-5 border-t border-[#edf0e9] bg-[#f7f8f3] px-3 py-2 text-[11px] font-semibold text-[#607166] lg:hidden">
+        <Link href="/sell-on-plant-market" className="inline-flex min-h-7 items-center gap-1.5 text-[#0b6b4f] underline underline-offset-2"><Sprout size={13}/> গাছ বিক্রি করুন</Link>
+        <span aria-hidden="true" className="h-4 w-px bg-[#d8e1d6]"/>
+        <Link href="/marketplace" className="inline-flex min-h-7 items-center gap-1.5 underline underline-offset-2"><Sprout size={13}/> কৃষি মার্কেটপ্লেস</Link>
       </div>
     </header>
   );
