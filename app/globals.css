@@ -748,3 +748,55 @@ body {
   .plant-market-sticky-buy { gap: .35rem; padding-inline: .55rem; }
   .plant-market-sticky-buy__button { padding-inline: .55rem; font-size: .7rem; }
 }
+
+
+/* Plant Market purchase actions: equal card buttons and a compact, safe-area-aware sticky bar. */
+.plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
+.plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
+  min-width: 0;
+  min-height: 3rem;
+  padding-inline: .35rem;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.plant-market-sticky-buy {
+  box-sizing: border-box;
+  width: auto;
+  max-width: 42rem;
+  min-width: 0;
+  gap: .55rem;
+  padding: .55rem .65rem;
+  bottom: calc(4.45rem + env(safe-area-inset-bottom));
+}
+.plant-market-sticky-buy > div:first-child { flex: 0 1 34%; min-width: 0; }
+.plant-market-sticky-buy__actions {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+}
+.plant-market-sticky-buy__button {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .45rem .35rem;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
+  font-size: clamp(.66rem, 2.5vw, .78rem);
+}
+@media (max-width: 360px) {
+  .plant-market-sticky-buy { inset-inline: .4rem; gap: .35rem; padding-inline: .45rem; }
+  .plant-market-sticky-buy > div:first-child { flex-basis: 31%; }
+  .plant-market-sticky-buy__actions { gap: .3rem; }
+  .plant-market-sticky-buy__button { padding-inline: .2rem; font-size: .65rem; }
+}
+@media (min-width: 768px) { .plant-market-sticky-buy { display: none; } }
