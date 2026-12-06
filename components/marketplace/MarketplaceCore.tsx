@@ -130,7 +130,7 @@ function ProductCard({
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
                 aria-label={product.name + " কার্টে যোগ করুন"}
-                className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-normal rounded-xl border-2 border-emerald-800 bg-white px-1 py-2 text-center text-[11px] font-extrabold leading-tight text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
+                className="plant-market-card-button plant-market-card-button--secondary inline-flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-normal rounded-xl border-2 border-emerald-800 bg-white px-1 py-2 text-center text-[11px] font-extrabold leading-tight text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
                 {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ" : "Add to Cart"}
               </button>
@@ -140,7 +140,7 @@ function ProductCard({
               <button type="button" disabled={!inStock || !hasPrice || cartBusy}
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
-                className="inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
+                className="plant-market-card-button plant-market-card-button--primary inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
                 {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
@@ -422,7 +422,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             {isPlantMarket && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold text-slate-500">দ্রুত খুঁজুন:</span>
-                {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : []).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full bg-[#e8f0e7] px-3 py-1.5 text-[11px] font-semibold text-[#315d43] transition hover:bg-[#dce9dc]">{term}</button>)}
+                {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : []).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="plant-market-search-chip rounded-full bg-[#e8f0e7] px-3 py-1.5 text-[11px] font-semibold text-[#315d43] transition hover:bg-[#dce9dc]">{term}</button>)}
               </div>
             )}
           </div>
@@ -431,7 +431,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
 
       {isPlantMarket ? (
         <div className="relative z-40 -mx-4 mt-3 flex items-center justify-between gap-3 border-y border-[#dfe7df] bg-[#f6f8f5]/95 px-4 py-2.5 shadow-sm backdrop-blur-xl md:sticky md:top-2 sm:rounded-xl sm:border sm:mx-0">
-          <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
+          <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"plant-market-filter-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
             <SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার
             {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)}</span>}
           </button>
@@ -477,8 +477,8 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={`h-5 w-5 shrink-0 transition-transform ${mobileCategoryOpen ? "rotate-180" : ""}`}><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </button>
         {mobileCategoryOpen && <nav id="mobile-marketplace-category-menu" aria-label="পণ্যের ক্যাটাগরি" className="mt-2 grid max-h-[55vh] grid-cols-2 gap-2 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-          <button type="button" onClick={() => { setCategory("all"); setMobileCategoryOpen(false); }} aria-pressed={category === "all"} className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold transition ${category === "all" ? "bg-emerald-900 text-white" : "bg-slate-50 text-slate-700 hover:bg-emerald-50"}`}><span>সব পণ্য</span><span className="text-[10px] opacity-75">{products.length}</span></button>
-          {categoryCounts.map((item) => <button type="button" key={item.slug} onClick={() => { setCategory(item.slug); setMobileCategoryOpen(false); }} aria-pressed={category === item.slug} className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold transition ${category === item.slug ? "bg-emerald-900 text-white" : "bg-slate-50 text-slate-700 hover:bg-emerald-50"}`}><span className="min-w-0 truncate">{typeof item.icon === "string" ? item.icon : <item.icon size={16} aria-hidden="true" className="inline-block align-middle" />} {item.name}</span><span className="shrink-0 text-[10px] opacity-75">{new Intl.NumberFormat("bn-BD").format(item.count)}</span></button>)}
+          <button type="button" onClick={() => { setCategory("all"); setMobileCategoryOpen(false); }} aria-pressed={category === "all"} className={`plant-market-category-option flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold transition ${category === "all" ? "bg-emerald-900 text-white" : "bg-slate-50 text-slate-700 hover:bg-emerald-50"}`}><span>সব পণ্য</span><span className="text-[10px] opacity-75">{products.length}</span></button>
+          {categoryCounts.map((item) => <button type="button" key={item.slug} onClick={() => { setCategory(item.slug); setMobileCategoryOpen(false); }} aria-pressed={category === item.slug} className={`plant-market-category-option flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold transition ${category === item.slug ? "bg-emerald-900 text-white" : "bg-slate-50 text-slate-700 hover:bg-emerald-50"}`}><span className="min-w-0 truncate">{typeof item.icon === "string" ? item.icon : <item.icon size={16} aria-hidden="true" className="inline-block align-middle" />} {item.name}</span><span className="shrink-0 text-[10px] opacity-75">{new Intl.NumberFormat("bn-BD").format(item.count)}</span></button>)}
         </nav>}
       </div>}
 
