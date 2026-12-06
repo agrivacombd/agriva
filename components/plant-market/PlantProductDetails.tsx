@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { BookOpen, Check, ChevronDown, Droplets, Flower2, Leaf, Package, Ruler, Sprout, Sun, Truck } from "lucide-react";
 
