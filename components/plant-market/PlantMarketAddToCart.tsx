@@ -101,10 +101,10 @@ export default function PlantMarketAddToCart({
     </div>}
     <div className="grid gap-3 sm:grid-cols-2">
       <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-purchase-button plant-market-purchase-button--secondary flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-emerald-900 px-5 py-3 font-extrabold text-emerald-950 transition hover:bg-emerald-50 disabled:opacity-50">
-        <ShoppingCart size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "যোগ হচ্ছে…" : "কার্টে যোগ করুন"}
+        <ShoppingCart size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "Adding…" : "Add to Cart"}
       </button>
       <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-purchase-button plant-market-purchase-button--primary flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 font-extrabold text-white transition hover:bg-emerald-800 disabled:opacity-50">
-        <Zap size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "প্রসেস হচ্ছে…" : "এখনই কিনুন"}
+        <Zap size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "Processing…" : "Buy Now"}
       </button>
     </div>
     <p className="text-xs leading-5 text-slate-500">এখনই কিনুন চাপলে পণ্যটি কার্টে যোগ হয়ে অর্ডার নিশ্চিত করার পাতায় যাবে। আগে থেকে কার্টে থাকা পণ্যও অর্ডারের সারাংশে দেখা যাবে।</p>
@@ -123,8 +123,8 @@ export default function PlantMarketAddToCart({
         <p className="truncate text-base font-black text-[#244b35]">৳{Number(price).toLocaleString("bn-BD")} <span className="text-[10px] font-semibold text-[#657365]">/ {unit}</span></p>
       </div>
       <div className="plant-market-sticky-buy__actions">
-        <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button plant-market-sticky-buy__button--secondary" aria-label="কার্টে যোগ করুন" title="কার্টে যোগ করুন">{busy ? "অপেক্ষা…" : "কার্টে যোগ"}</button>
-        <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button" aria-label="এখনই কিনুন" title="এখনই কিনুন">{busy ? "অপেক্ষা…" : "এখনই কিনুন"}</button>
+        <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button plant-market-sticky-buy__button--secondary" aria-label="Add to Cart" title="Add to Cart">{busy ? "Please wait…" : "Add to Cart"}</button>
+        <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-sticky-buy__button" aria-label="Buy Now" title="Buy Now">{busy ? "Please wait…" : "Buy Now"}</button>
       </div>
     </div>
   </>;
