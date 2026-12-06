@@ -39,7 +39,7 @@ export default function MarketplaceProductDetails({
   highlights, usageInstructions, unitLabel, stock, shippingClass, shippingWeightGrams,
 }: Props) {
   const preview = descriptionText.length > 180
-    ? descriptionText.slice(0, 177).replace(/\\s+\\S*$/, "") + "…"
+    ? descriptionText.slice(0, 177).replace(/\s+\S*$/, "") + "…"
     : descriptionText;
   const hasShipping = Boolean(shippingClass || (shippingWeightGrams != null && shippingWeightGrams > 0));
   const shippingLabels: Record<string, string> = {
