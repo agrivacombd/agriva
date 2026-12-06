@@ -1,4 +1,5 @@
-import { Check, Package, Scale, Truck, BookOpen, Sprout } from "lucide-react";
+import type { ReactNode } from "react";
+import { Check, Scale, Truck, BookOpen } from "lucide-react";
 import ProductDescription from "@/components/marketplace/ProductDescription";
 
 type Props = {
@@ -18,7 +19,7 @@ type Props = {
   shippingWeightGrams?: number | null;
 };
 
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <details className="group rounded-2xl border border-emerald-100 bg-white open:bg-[#fffefa]">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden [&::-webkit-details-marker]:hidden">
