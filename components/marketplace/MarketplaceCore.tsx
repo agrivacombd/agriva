@@ -119,7 +119,7 @@ function ProductCard({
               {inStock && hasPrice && Number.isFinite(Number(product.price)) && Number(product.price) >= 0 ? (
                 <Link href={detailHref + "#product-direct-cod"} onClick={recordListingClick}
                   aria-label={product.name + " এখনই কিনুন"}
-                  className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+                  className="inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
                   {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
                 </Link>
               ) : (
@@ -130,7 +130,7 @@ function ProductCard({
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
                 aria-label={product.name + " কার্টে যোগ করুন"}
-                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
+                className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-normal rounded-xl border-2 border-emerald-800 bg-white px-1 py-2 text-center text-[11px] font-extrabold leading-tight text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
                 {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
               </button>
@@ -140,13 +140,13 @@ function ProductCard({
               <button type="button" disabled={!inStock || !hasPrice || cartBusy}
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
-                className="inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-800 px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
+                className="inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
                 {isPlantMarket ? "এখনই কিনুন" : "Buy Now"}
               </button>
               <button type="button" onClick={() => { recordListingClick(); onAddToCart(); }}
                 disabled={!inStock || !hasPrice || !Number.isFinite(Number(product.price)) || Number(product.price) < 0 || cartBusy}
                 aria-label={product.name + " কার্টে যোগ করুন"}
-                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-emerald-800 bg-white px-2 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
+                className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-normal rounded-xl border-2 border-emerald-800 bg-white px-1 py-2 text-center text-[11px] font-extrabold leading-tight text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
                 {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
               </button>
