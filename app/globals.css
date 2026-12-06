@@ -274,7 +274,7 @@ body {
   outline: 2px solid #71815d;
   outline-offset: 3px;
 }
-.plant-market-theme:has(.plant-market-mobile-action) {
+.plant-market-theme:has(.plant-market-mobile-action.is-visible) {
   padding-bottom: 10rem !important;
 }
 @media (max-width: 360px) {
