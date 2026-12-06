@@ -1,6 +1,4 @@
-"use client";
-
-import { useMemo } from "react";
+import type { ReactNode } from "react";
 import { ChevronDown, Droplets, Flower2, Leaf, Package, Ruler, Sprout, Sun, Truck } from "lucide-react";
 
 type Props = {
@@ -29,7 +27,7 @@ function AccordionSection({
 }: {
   title: string;
   subtitle?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <details className="group rounded-2xl border border-[#e3eae1] bg-white open:bg-[#fffefa]">
