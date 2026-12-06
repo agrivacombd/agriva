@@ -93,17 +93,17 @@ export default function PlantMarketAddToCart({
     {available > 0 && !disabled && <div className="flex items-center gap-3">
       <span className="text-sm font-bold text-slate-700">পরিমাণ</span>
       <div className="flex items-center overflow-hidden rounded-xl border border-emerald-200" role="group" aria-label="পণ্যের পরিমাণ">
-        <button type="button" aria-label="একটি কমান" disabled={busy || quantity <= 1} onClick={()=>setQuantity(v=>Math.max(1,v-1))} className="grid h-11 w-11 place-items-center disabled:opacity-40"><Minus size={17}/></button>
+        <button type="button" aria-label="একটি কমান" disabled={busy || quantity <= 1} onClick={()=>setQuantity(v=>Math.max(1,v-1))} className="plant-market-quantity-button grid h-11 w-11 place-items-center disabled:opacity-40"><Minus size={17}/></button>
         <output aria-live="polite" className="min-w-12 text-center font-extrabold">{quantity}</output>
         <button type="button" aria-label="একটি বাড়ান" disabled={busy || quantity >= Math.min(available,100)} onClick={()=>setQuantity(v=>Math.min(available,100,v+1))} className="grid h-11 w-11 place-items-center disabled:opacity-40"><Plus size={17}/></button>
       </div>
       <span className="text-xs text-slate-500">সর্বোচ্চ {Math.min(available,100)}টি</span>
     </div>}
     <div className="grid gap-3 sm:grid-cols-2">
-      <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-emerald-900 px-5 py-3 font-extrabold text-emerald-950 transition hover:bg-emerald-50 disabled:opacity-50">
+      <button type="button" onClick={()=>void add(false)} disabled={busy || disabled || !available} className="plant-market-purchase-button plant-market-purchase-button--secondary flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-emerald-900 px-5 py-3 font-extrabold text-emerald-950 transition hover:bg-emerald-50 disabled:opacity-50">
         <ShoppingCart size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "যোগ হচ্ছে…" : "কার্টে যোগ করুন"}
       </button>
-      <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 font-extrabold text-white transition hover:bg-emerald-800 disabled:opacity-50">
+      <button type="button" onClick={()=>void add(true)} disabled={busy || disabled || !available} className="plant-market-purchase-button plant-market-purchase-button--primary flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-3 font-extrabold text-white transition hover:bg-emerald-800 disabled:opacity-50">
         <Zap size={18}/>{disabled || !available ? "স্টক শেষ" : busy ? "প্রসেস হচ্ছে…" : "এখনই কিনুন"}
       </button>
     </div>
@@ -114,7 +114,7 @@ export default function PlantMarketAddToCart({
     </div>
     {message && <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
       <span>{message}</span>
-      {needsLogin && <Link href={"/login?next=" + encodeURIComponent(loginReturnPath)} className="rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white">লগইন করুন</Link>}
+      {needsLogin && <Link href={"/login?next=" + encodeURIComponent(loginReturnPath)} className="plant-market-login-button rounded-lg bg-emerald-900 px-4 py-2 text-xs font-bold text-white">লগইন করুন</Link>}
     </div>}
   </section>
     <div className="plant-market-sticky-buy md:hidden" aria-label="দ্রুত কেনাকাটা">
