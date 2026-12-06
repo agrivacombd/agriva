@@ -29,7 +29,7 @@ export default function PlantMarketHeader() {
           <a href="/plant-market#plant-catalogue" aria-label="গাছ খুঁজুন" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#dfe7df] px-3 text-sm font-semibold text-[#315d43] transition hover:bg-[#f2f5ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] xl:hidden">
             <Search size={17} aria-hidden="true"/><span className="hidden sm:inline">গাছ খুঁজুন</span>
           </a>
-          <Link href="/account" aria-label="আমার অ্যাকাউন্ট" className="grid h-10 w-10 place-items-center rounded-full text-[#53685a] transition hover:bg-[#eef3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]"><UserRound size={19}/></Link>
+          <Link href="/dashboard" aria-label="আমার অ্যাকাউন্ট" className="grid h-10 w-10 place-items-center rounded-full text-[#53685a] transition hover:bg-[#eef3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f]"><UserRound size={19}/></Link>
           <Link href="/plant-market/cart" aria-label="গাছের বাজারের কার্ট" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0b6b4f] px-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">
             <ShoppingBag size={17}/><span className="hidden sm:inline">কার্ট</span>
           </Link>
