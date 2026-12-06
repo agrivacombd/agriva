@@ -139,7 +139,7 @@ function ProductCard({
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" disabled={!inStock || !hasPrice || cartBusy}
                 onClick={() => { recordListingClick(); onBuyNow(); }}
-                aria-label={product.name + " এখনই কিনুন"}
+                aria-label={product.name + (isPlantMarket ? " Buy Now" : " এখনই কিনুন")}
                 className="plant-market-card-button plant-market-card-button--primary inline-flex min-h-12 min-w-0 items-center justify-center whitespace-normal rounded-xl bg-emerald-800 px-2 py-2 text-center text-xs font-black leading-tight text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45">
                 Buy Now
               </button>
