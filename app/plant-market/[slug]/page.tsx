@@ -184,7 +184,6 @@ export default async function PlantMarketProductPage({params}:Props){
         </article>
 
         <nav aria-label="পণ্যের তথ্য দ্রুত দেখুন" className="mt-4 flex min-w-0 items-center gap-2 overflow-x-auto pb-1 text-xs font-bold sm:mt-5 sm:text-sm"><a href="#product-details" className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-emerald-200 bg-white px-4 text-emerald-900 hover:bg-emerald-50">পণ্যের তথ্য</a>{safeDescription && <a href="#product-description" className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-emerald-200 bg-white px-4 text-emerald-900 hover:bg-emerald-50">সম্পূর্ণ বিবরণ</a>}<a href="#plant-reviews" className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-emerald-200 bg-white px-4 text-emerald-900 hover:bg-emerald-50">ক্রেতাদের মতামত</a></nav>
-        <div className="mt-4 min-w-0 space-y-5 sm:mt-6 sm:space-y-6">
         <PlantProductDetails
           name={product.name}
           category={product.category}
