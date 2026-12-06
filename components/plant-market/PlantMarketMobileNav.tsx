@@ -9,7 +9,7 @@ const items = [
   { href: "/plant-market#plant-catalogue", label: "গাছ খুঁজুন", Icon: Flower2, active: (path: string) => path.startsWith("/plant-market/") && !["/plant-market/cart", "/plant-market/checkout", "/plant-market/orders"].includes(path) },
   { href: "/green-exchange/board", label: "বিনিময়", Icon: Leaf, active: (path: string) => path.startsWith("/green-exchange") },
   { href: "/plant-market/cart", label: "কার্ট", Icon: ShoppingBag, active: (path: string) => ["/plant-market/cart", "/plant-market/checkout"].includes(path) },
-  { href: "/account", label: "আমার", Icon: UserRound, active: (path: string) => path.startsWith("/account") || path.startsWith("/plant-market/orders") },
+  { href: "/dashboard", label: "আমার", Icon: UserRound, active: (path: string) => path.startsWith("/dashboard") || path.startsWith("/account") || path.startsWith("/plant-market/orders") },
 ];
 
 export default function PlantMarketMobileNav() {
