@@ -134,7 +134,6 @@ export default async function PlantMarketProductPage({params}:Props){
   const breadcrumbSchema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem",position:1,name:"হোম",item:base},{"@type":"ListItem",position:2,name:"গাছের বাজার",item:`${base}/plant-market`},{"@type":"ListItem",position:3,name:product.name,item:productUrl}]};
   const unitLabels:Record<string,string>={piece:"পিস",pcs:"পিস",kg:"কেজি",g:"গ্রাম",pack:"প্যাকেট",bag:"বস্তা",liter:"লিটার"};
   const displayUnit=unitLabels[String(product.unit||"piece").toLowerCase()]||product.unit||"পিস";
-  const specs=[["গাছের আকার",product.plant_size,Ruler],["টবের সাইজ",product.pot_size,Flower2],["গাছের বয়স",product.plant_age,Sprout],["সূর্যালোক",product.sunlight,Sun],["পানি",product.watering,Droplets],["ফুল ফোটার মৌসুম",product.flowering_season,Flower2],["ডেলিভারি এলাকা",product.delivery_area,Truck]].filter((item)=>item[1]);
   return (
     <main data-storefront-detail="plant" className="plant-market-theme min-h-screen bg-[#f6f8f5] pb-40 pt-0 text-[#173629] md:pb-8">
       <PlantMarketHeader />
@@ -165,9 +164,6 @@ export default async function PlantMarketProductPage({params}:Props){
                 <p className="text-sm font-semibold text-slate-600">{Number(product.stock)>0? `স্টকে আছে · ${Number(product.stock).toLocaleString("bn-BD")} ${displayUnit}`:"সাময়িকভাবে স্টক শেষ"}</p>
               </div>
               {Array.isArray(product.highlights)&&product.highlights.length>0&&<ul className="mt-5 space-y-2">{product.highlights.slice(0,4).map((item:string)=><li key={item} className="flex gap-2 text-sm leading-6 text-slate-700"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" /><span>{item}</span></li>)}</ul>}
-              <div className="mt-6 grid grid-cols-2 gap-2.5">
-                {specs.slice(0,4).map(([label,value,Icon])=><div key={label} className="rounded-2xl border border-emerald-100 bg-[#f7faf5] p-3"><div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800"><Icon size={15} aria-hidden="true" />{label}</div><div className="mt-1.5 text-sm font-semibold text-slate-700">{value}</div></div>)}
-              </div>
               <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <h2 className="font-extrabold text-emerald-950">কেনার আগে নিশ্চিন্ত থাকুন</h2>
                 <div className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
@@ -183,6 +179,21 @@ export default async function PlantMarketProductPage({params}:Props){
             </div>
           </div>
         </article>
+
+        <PlantProductDetails
+          description={safeDescription}
+          descriptionText={plainDescription}
+          scientificName={product.scientific_name}
+          plantSize={product.plant_size}
+          potSize={product.pot_size}
+          plantAge={product.plant_age}
+          sunlight={product.sunlight}
+          watering={product.watering}
+          floweringSeason={product.flowering_season}
+          usageInstructions={product.usage_instructions}
+          origin={product.origin}
+          deliveryArea={product.delivery_area}
+        />
 
         <section aria-label="যাচাইকৃত ক্রেতাদের মতামত" className="mt-6 rounded-3xl border border-[#e1e9e2] bg-[#fffefa] p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -232,20 +243,7 @@ export default async function PlantMarketProductPage({params}:Props){
           </div>
         </section>
 
-        <PlantProductDetails
-          description={safeDescription}
-          descriptionText={plainDescription}
-          scientificName={product.scientific_name}
-          plantSize={product.plant_size}
-          potSize={product.pot_size}
-          plantAge={product.plant_age}
-          sunlight={product.sunlight}
-          watering={product.watering}
-          floweringSeason={product.flowering_season}
-          usageInstructions={product.usage_instructions}
-          origin={product.origin}
-          deliveryArea={product.delivery_area}
-        />
+
 
         {relatedProducts && relatedProducts.length>0 && <section aria-label="একই ধরনের আরও গাছ" className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-emerald-700">আপনার জন্য আরও গাছ</p><h2 className="mt-1 text-2xl font-semibold text-[#173629]">একই ধরনের আরও গাছ ও চারা</h2></div><Link href="/plant-market" className="text-sm font-bold text-emerald-800 underline underline-offset-4">সব গাছ দেখুন →</Link></div>
