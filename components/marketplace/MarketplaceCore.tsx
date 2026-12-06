@@ -132,11 +132,11 @@ function ProductCard({
                 aria-label={product.name + " কার্টে যোগ করুন"}
                 className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-normal rounded-xl border-2 border-emerald-800 bg-white px-1 py-2 text-center text-[11px] font-extrabold leading-tight text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 min-[480px]:text-xs">
                 <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
-                {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ করুন" : "Add to Cart"}
+                {addingToCart ? "যোগ হচ্ছে…" : isPlantMarket ? "কার্টে যোগ" : "Add to Cart"}
               </button>
             </div>
           ) : (
-            <div className="mt-3 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" disabled={!inStock || !hasPrice || cartBusy}
                 onClick={() => { recordListingClick(); onBuyNow(); }}
                 aria-label={product.name + " এখনই কিনুন"}
