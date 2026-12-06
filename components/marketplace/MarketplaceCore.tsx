@@ -82,14 +82,11 @@ function ProductCard({
     <article data-rank-product-id={product.id} data-storefront-product={productHrefPrefix === "/plant-market" ? "plant" : "marketplace"} className={isPlantMarket ? "group flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-[#e1e9e2] bg-[#fffefa] shadow-[0_8px_24px_rgba(23,54,41,.045)] transition duration-300 hover:-translate-y-0.5 hover:border-[#b8c7b8] hover:shadow-[0_16px_36px_rgba(23,54,41,.10)]" : "group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-[0_10px_30px_rgba(15,55,32,.07)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-700/30 hover:shadow-[0_18px_44px_rgba(15,55,32,.13)]"}>
       <div className={isPlantMarket ? "relative overflow-hidden bg-[#f0f2e9]" : "relative overflow-hidden bg-gradient-to-b from-[#eaf9ee] via-[#f0fbf3] to-[#f8fcf7]"}>
         <Link href={detailHref} onClick={recordListingClick} className="relative flex aspect-[1/1] items-center justify-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700" aria-label={product.name + " পণ্যের বিস্তারিত দেখুন"}>
-          {product.image_url ? (
-            <Image src={product.image_url} alt={product.name + " পণ্যের ছবি"} fill unoptimized sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" onError={(event) => { event.currentTarget.style.display = "none"; }} className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] sm:p-4" />
-          ) : (
-            <div className="flex flex-col items-center gap-2 text-center text-emerald-700/65">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-9 w-9" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5.5-5 4.5 4 3.5-3 4.5 4"/></svg>
-              <span className="text-[10px] font-bold">ছবি শিগগিরই যোগ হবে</span>
-            </div>
-          )}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-emerald-700/65" aria-hidden="true">
+            <Sprout size={38} strokeWidth={1.4} />
+            <span className="text-[10px] font-bold">ছবি শিগগিরই যোগ হবে</span>
+          </div>
+          {product.image_url && <Image src={product.image_url} alt={product.name + " পণ্যের ছবি"} fill unoptimized sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" onError={(event) => { event.currentTarget.style.display = "none"; }} className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] sm:p-4" />}
         </Link>
         <span className={"absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-sm " + (inStock ? (isPlantMarket ? "bg-[#e5eee4] text-[#315d43]" : "bg-emerald-700 text-white") : "bg-slate-900/85 text-white")}>
           {inStock ? "স্টকে আছে" : hasStock ? "স্টক শেষ" : "স্টক যাচাই করুন"}
