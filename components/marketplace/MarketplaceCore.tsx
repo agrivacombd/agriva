@@ -92,7 +92,7 @@ function ProductCard({
           {inStock ? "স্টকে আছে" : hasStock ? "স্টক শেষ" : "স্টক যাচাই করুন"}
         </span>
         <div className="absolute right-3 top-3 flex flex-col gap-2">
-          <button type="button" onClick={onWish} aria-pressed={wished} aria-label={wished ? "উইশলিস্ট থেকে সরান" : "উইশলিস্টে রাখুন"}
+          <button type="button" onClick={onWish} aria-pressed={wished} aria-label={wished ? "Remove from Wishlist" : "Add to Wishlist"}
             className={"grid h-10 w-10 place-items-center rounded-full border shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 " + (wished ? "border-rose-200 bg-rose-50 text-rose-600" : "border-white/80 bg-white/95 text-slate-500 hover:text-rose-600")}>
             <svg viewBox="0 0 24 24" fill={wished ? "currentColor" : "none"} className="h-5 w-5" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.8a4.5 4.5 0 0 1 8.8-1.2 4.5 4.5 0 0 1 8.8 1.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
           </button>
@@ -183,13 +183,18 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   const wishlistStorageKey = isPlantMarket ? "agriva:plant-market:saved:v1" : "agriva:marketplace:saved:v1";
 
   useEffect(() => {
-    try {
-      const saved: unknown = JSON.parse(window.localStorage.getItem(wishlistStorageKey) || "[]");
-      const eligible = new Set(products.map(product => product.id));
-      setWishlist(Array.isArray(saved) ? [...new Set(saved.filter((id): id is string => typeof id === "string" && eligible.has(id)))].slice(0, 200) : []);
-    } catch {
-      setWishlist([]);
-    }
+    const syncWishlist = () => {
+      try {
+        const saved: unknown = JSON.parse(window.localStorage.getItem(wishlistStorageKey) || "[]");
+        const eligible = new Set(products.map(product => product.id));
+        setWishlist(Array.isArray(saved) ? [...new Set(saved.filter((id): id is string => typeof id === "string" && eligible.has(id)))].slice(0, 200) : []);
+      } catch {
+        setWishlist([]);
+      }
+    };
+    syncWishlist();
+    window.addEventListener("storage", syncWishlist);
+    return () => window.removeEventListener("storage", syncWishlist);
   }, [wishlistStorageKey, products]);
 
   function toggleWishlist(productId: string) {
