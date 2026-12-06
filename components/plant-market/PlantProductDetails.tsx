@@ -57,10 +57,8 @@ export default function PlantProductDetails({
   origin,
   deliveryArea,
 }: Props) {
-  const preview = useMemo(() => {
-    const text = descriptionText.replace(/\s+/g, " ").trim();
-    return text.length > 180 ? text.slice(0, 177).replace(/\s+\S*$/, "") + "…" : text;
-  }, [descriptionText]);
+  const text = descriptionText.replace(/\s+/g, " ").trim();
+  const preview = text.length > 180 ? text.slice(0, 177).replace(/\s+\S*$/, "") + "…" : text;
 
   const careItems = [
     ["সূর্যালোক", sunlight, Sun],
