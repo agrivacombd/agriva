@@ -198,16 +198,14 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   }, [wishlistStorageKey, products]);
 
   function toggleWishlistFilter() {
-    setWishlistOnly((current) => {
-      const next = !current;
-      if (isPlantMarket) {
-        const url = new URL(window.location.href);
-        if (next) url.searchParams.set("wishlist", "1");
-        else url.searchParams.delete("wishlist");
-        window.history.replaceState(window.history.state, "", url.toString());
-      }
-      return next;
-    });
+    const next = !wishlistOnly;
+    if (isPlantMarket) {
+      const url = new URL(window.location.href);
+      if (next) url.searchParams.set("wishlist", "1");
+      else url.searchParams.delete("wishlist");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
+    setWishlistOnly(next);
   }
 
   function toggleWishlist(productId: string) {
@@ -378,7 +376,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
         .some((value) => normalize(value).includes(search));
       return matchesSearch && (isPlantMarket ? (category === "all" || product.category?.trim() === category) : productMatchesCategory(product, category))
         && (!inStockOnly || Number(product.stock || 0) > 0)
-        && (finderBudget === "any" || (product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price)) && Number(product.price) <= Number(finderBudget)))
+        && (finderBudget === "any" || (product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price)) && Number(product.price) >= 0 && Number(product.price) <= Number(finderBudget)))
         && (!wishlistOnly || wishlist.includes(product.id));
     });
 
@@ -459,7 +457,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           </button>
           <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"plant-market-filter-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
             <SlidersHorizontal size={17} aria-hidden="true"/>ফিল্টার
-            {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)}</span>}
+            {(inStockOnly || wishlistOnly) && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0b6b4f] px-1 text-[10px] text-white">{Number(inStockOnly)+Number(wishlistOnly)+Number(finderBudget !== "any")}</span>}
           </button>
           </div>
           <label className="flex min-h-11 min-w-0 flex-1 items-center justify-end gap-2 rounded-xl border border-[#dfe7df] bg-[#fffefa] px-3 text-xs font-semibold text-[#5b6d63] sm:flex-none sm:w-60">
