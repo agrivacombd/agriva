@@ -7,11 +7,28 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "কৃষি পণ্য, বীজ ও সার",
-  description: "বাংলাদেশের কৃষি পণ্য এক জায়গায় খুঁজুন। বীজ, সার, ফসল সুরক্ষা, কৃষিযন্ত্র, ফসল ও প্রিমিয়াম খাদ্যশস্যের পণ্যের দাম, মজুত ও বিবরণ দেখুন।",
+  title: "কৃষি পণ্য কিনুন অনলাইনে | বীজ, সার ও কৃষিযন্ত্র | AGRIVA",
+  description: "বাংলাদেশের AGRIVA Marketplace-এ কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও কৃষিপণ্য খুঁজুন। পণ্যের বিবরণ, প্রদর্শিত দাম ও স্টক দেখে বিক্রেতার সঙ্গে যোগাযোগ করুন।",
   alternates: { canonical: "/marketplace" },
-  keywords: ["কৃষি পণ্য", "কৃষি মার্কেটপ্লেস", "কৃষি বীজ", "কৃষি সার", "কৃষি যন্ত্রপাতি", "বাংলাদেশ কৃষি পণ্য", "ফসল", "চারা", "Premium Food & Grains"],
-  openGraph: { title: "AGRIVA Marketplace | কৃষি পণ্য এক জায়গায়", description: "বীজ, সার, কৃষিযন্ত্র ও কৃষিপণ্য খুঁজুন এবং বিক্রেতার সঙ্গে যোগাযোগ করুন।", type: "website", locale: "bn_BD" },
+  keywords: [
+    "কৃষি পণ্য কিনুন", "কৃষি পণ্য অনলাইন", "বাংলাদেশ কৃষি মার্কেটপ্লেস", "কৃষি বীজ",
+    "কৃষি সার", "জৈব সার", "কৃষি যন্ত্রপাতি", "ফসল সুরক্ষা পণ্য", "কৃষি উপকরণ",
+    "কৃষি পণ্যের দাম", "agriculture marketplace Bangladesh", "buy agricultural products online Bangladesh",
+  ],
+  openGraph: {
+    title: "AGRIVA Marketplace | বাংলাদেশের কৃষিপণ্য কেনাবেচার অনলাইন মার্কেটপ্লেস",
+    description: "বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও প্রয়োজনীয় কৃষি উপকরণ খুঁজুন। পণ্যের তথ্য ও প্রাপ্যতা দেখে কেনাকাটা শুরু করুন।",
+    type: "website",
+    locale: "bn_BD",
+    siteName: "AGRIVA",
+    url: "/marketplace",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AGRIVA Marketplace | কৃষি পণ্য অনলাইনে খুঁজুন",
+    description: "বাংলাদেশের কৃষিপণ্য, বীজ, সার ও কৃষিযন্ত্রের তালিকা দেখুন AGRIVA Marketplace-এ।",
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
 };
 
 export default async function MarketplacePage({ searchParams }: { searchParams?: Promise<{ q?: string | string[] }> }) {
@@ -40,7 +57,28 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
     console.error("Marketplace catalogue load failed:", error);
   }
 
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\\/$/, "");
+  const faqItems = [
+    { question: "AGRIVA Marketplace-এ কী ধরনের পণ্য পাওয়া যায়?", answer: "Marketplace-এ অনুমোদিত তালিকা অনুযায়ী কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র এবং অন্যান্য কৃষি উপকরণ খুঁজে দেখতে পারবেন। পণ্যের সঠিক ধরন ও বিবরণ সংশ্লিষ্ট পণ্যের পাতায় দেওয়া থাকে।" },
+    { question: "কৃষি পণ্যের দাম ও স্টক কীভাবে জানব?", answer: "ক্যাটালগে পণ্যের কার্ড বা বিস্তারিত পাতা খুলে বিক্রেতার দেওয়া প্রদর্শিত দাম, একক ও স্টকের তথ্য দেখুন। অর্ডার নিশ্চিত করার আগে checkout-এ দেখানো তথ্য আবার যাচাই করুন।" },
+    { question: "AGRIVA Marketplace থেকে কীভাবে পণ্য কিনব?", answer: "ক্যাটালগে সার্চ বা ক্যাটাগরি ব্যবহার করে পণ্য খুঁজুন, পণ্যের বিবরণ ও প্রাপ্যতা যাচাই করুন, তারপর পণ্যের পাতায় দেওয়া কেনাকাটার ধাপ অনুসরণ করুন।" },
+    { question: "Marketplace-এ পণ্য বিক্রি করতে কী করতে হবে?", answer: "Sell on Marketplace পেজ থেকে বিক্রেতা হিসেবে আবেদন করুন। আবেদন যাচাই ও অনুমোদনের পর Seller Dashboard থেকে পণ্যের তথ্য জমা দিতে পারবেন।" },
+    { question: "কোনো পণ্যের বিস্তারিত তথ্য কোথায় পাব?", answer: "পণ্যের নাম বা ছবিতে ক্লিক করে পণ্যের বিস্তারিত পাতায় যান। সেখানে উপলভ্য বিবরণ, দাম, স্টক ও বিক্রেতা-সম্পর্কিত তথ্য দেখুন।" },
+  ];
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "AGRIVA", url: siteUrl, description: "বাংলাদেশের কৃষি ও কৃষিপণ্যভিত্তিক ডিজিটাল প্ল্যাটফর্ম।" },
+      { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: "AGRIVA", inLanguage: ["bn-BD", "en"], publisher: { "@id": `${siteUrl}/#organization` } },
+      { "@type": "CollectionPage", "@id": `${siteUrl}/marketplace#webpage`, url: `${siteUrl}/marketplace`, name: "কৃষি পণ্য কিনুন অনলাইনে | AGRIVA Marketplace", description: "বাংলাদেশে কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও কৃষি উপকরণ খুঁজুন।", inLanguage: "bn-BD", isPartOf: { "@id": `${siteUrl}/#website` }, about: { "@type": "Thing", name: "কৃষি পণ্য ও কৃষি উপকরণ" }, mainEntity: { "@id": `${siteUrl}/marketplace#product-list` } },
+      { "@type": "BreadcrumbList", "@id": `${siteUrl}/marketplace#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: "হোম", item: siteUrl }, { "@type": "ListItem", position: 2, name: "Marketplace", item: `${siteUrl}/marketplace` }] },
+      { "@type": "ItemList", "@id": `${siteUrl}/marketplace#product-list`, name: "AGRIVA Marketplace কৃষিপণ্যের তালিকা", numberOfItems: products.length, itemListOrder: "https://schema.org/ItemListUnordered", itemListElement: products.slice(0, 50).map((product, index) => ({ "@type": "ListItem", position: index + 1, name: product.name, url: product.slug ? `${siteUrl}/marketplace/${encodeURIComponent(product.slug)}` : `${siteUrl}/marketplace` })) },
+      { "@type": "FAQPage", "@id": `${siteUrl}/marketplace#faq`, mainEntity: faqItems.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) },
+    ],
+  };
+
   return <main data-storefront="marketplace" className="min-h-screen overflow-hidden bg-[#f7f9f5] pb-28 text-[#17351f] md:pb-0">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     <section data-storefront-hero="marketplace" className="relative isolate overflow-hidden bg-[#123f2b] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 -z-10 hidden h-96 w-96 rounded-full border-[56px] border-white/[0.06] sm:block" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-[42%] -z-10 hidden h-72 w-72 rounded-full border-[44px] border-lime-200/[0.07] sm:block" />
@@ -67,6 +105,45 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
 
     <section id="catalogue" data-storefront-catalogue="marketplace" className="mx-auto max-w-7xl scroll-mt-24 px-3 py-4 min-[375px]:px-4 sm:scroll-mt-28 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <MarketplaceCore products={products} initialQuery={initialQuery} emptyCatalogMessage={catalogueUnavailable ? "এই মুহূর্তে পণ্যের তালিকা লোড করা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।" : !products.length ? "এখনো কোনো সক্রিয় ও অনুমোদিত পণ্য (Marketplace) পাওয়া যায়নি। অনুমোদনের পর এখানে দেখা যাবে।" : undefined} />
+    </section>
+
+    <section aria-labelledby="marketplace-intro-title" className="border-y border-emerald-100 bg-white px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-14">
+        <div>
+          <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">কৃষি পণ্য কেনাবেচার অনলাইন গন্তব্য</p>
+          <h2 id="marketplace-intro-title" className="mt-2 text-2xl font-black leading-tight text-[#17351f] sm:text-3xl">বাংলাদেশের কৃষি উপকরণ খুঁজুন এক Marketplace-এ</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-600">চাষাবাদ, বাগান বা কৃষি ব্যবসার জন্য প্রয়োজনীয় পণ্য খুঁজতে AGRIVA Marketplace-এর ক্যাটালগ ব্যবহার করুন। বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র এবং অন্যান্য তালিকাভুক্ত কৃষি উপকরণ এক জায়গায় দেখুন। প্রতিটি পণ্যের নিজস্ব বিবরণ, বিক্রেতার দেওয়া দাম ও প্রাপ্যতার তথ্য যাচাই করে সিদ্ধান্ত নিন।</p>
+          <a href="#catalogue" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-900">কৃষিপণ্যের ক্যাটালগ দেখুন ↓</a>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <article className="rounded-2xl border border-emerald-100 bg-[#f6faf5] p-5"><h3 className="font-black text-[#17351f]">বীজ ও চারা</h3><p className="mt-2 text-sm leading-6 text-slate-600">ফসল, বাগান বা চাষের প্রয়োজন অনুযায়ী তালিকাভুক্ত বীজ ও চারা খুঁজুন। জাত, প্যাক সাইজ ও অন্যান্য বৈশিষ্ট্য পণ্যের বিবরণে মিলিয়ে নিন।</p></article>
+          <article className="rounded-2xl border border-emerald-100 bg-[#f6faf5] p-5"><h3 className="font-black text-[#17351f]">সার ও মাটির উপকরণ</h3><p className="mt-2 text-sm leading-6 text-slate-600">সার বা মাটির উপকরণ বাছাইয়ের আগে পণ্যের উপাদান, ব্যবহারবিধি, প্যাক সাইজ এবং লেবেলের নির্দেশনা পড়ুন।</p></article>
+          <article className="rounded-2xl border border-emerald-100 bg-[#f6faf5] p-5"><h3 className="font-black text-[#17351f]">ফসল সুরক্ষা</h3><p className="mt-2 text-sm leading-6 text-slate-600">ফসল সুরক্ষা পণ্য কেনার আগে অনুমোদন, সক্রিয় উপাদান, লক্ষ্যবস্তু ও নিরাপদ ব্যবহারের লেবেল নির্দেশনা যাচাই করুন।</p></article>
+          <article className="rounded-2xl border border-emerald-100 bg-[#f6faf5] p-5"><h3 className="font-black text-[#17351f]">কৃষিযন্ত্র ও সরঞ্জাম</h3><p className="mt-2 text-sm leading-6 text-slate-600">কাজের ধরন, যন্ত্রের ক্ষমতা, মাপ, সামঞ্জস্য ও বিক্রেতার দেওয়া পণ্যের বিবরণ তুলনা করে বেছে নিন।</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="marketplace-how-title" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+      <div className="max-w-3xl">
+        <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">সহজ কেনাকাটার ধাপ</p>
+        <h2 id="marketplace-how-title" className="mt-2 text-2xl font-black text-[#17351f] sm:text-3xl">AGRIVA Marketplace থেকে কীভাবে পণ্য খুঁজবেন</h2>
+      </div>
+      <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+        <li className="rounded-2xl border border-emerald-100 bg-white p-5"><span className="text-xs font-black text-emerald-700">ধাপ ০১</span><h3 className="mt-2 font-black">সার্চ বা ক্যাটাগরি বাছুন</h3><p className="mt-2 text-sm leading-6 text-slate-600">পণ্যের নাম লিখুন অথবা ক্যাটাগরি ও ফিল্টার ব্যবহার করে তালিকা ছোট করুন।</p></li>
+        <li className="rounded-2xl border border-emerald-100 bg-white p-5"><span className="text-xs font-black text-emerald-700">ধাপ ০২</span><h3 className="mt-2 font-black">বিবরণ ও প্রাপ্যতা যাচাই করুন</h3><p className="mt-2 text-sm leading-6 text-slate-600">পণ্যের বৈশিষ্ট্য, একক, প্রদর্শিত দাম, স্টক ও বিক্রেতার দেওয়া তথ্য পড়ুন।</p></li>
+        <li className="rounded-2xl border border-emerald-100 bg-white p-5"><span className="text-xs font-black text-emerald-700">ধাপ ০৩</span><h3 className="mt-2 font-black">অর্ডারের ধাপ অনুসরণ করুন</h3><p className="mt-2 text-sm leading-6 text-slate-600">পণ্যের পাতায় উপলভ্য কেনাকাটার নির্দেশনা অনুসরণ করুন এবং অর্ডার নিশ্চিতের আগে checkout-এর তথ্য মিলিয়ে নিন।</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="marketplace-faq-title" className="border-y border-emerald-100 bg-white px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-emerald-700">ক্রেতাদের সাধারণ জিজ্ঞাসা</p>
+        <h2 id="marketplace-faq-title" className="mt-2 text-2xl font-black text-[#17351f] sm:text-3xl">AGRIVA Marketplace FAQ</h2>
+        <div className="mt-5 divide-y divide-emerald-100 rounded-2xl border border-emerald-100 px-5 sm:px-7">
+          {faqItems.map((item) => <details key={item.question} className="py-4"><summary className="cursor-pointer font-bold text-[#17351f]">{item.question}</summary><p className="mt-2 text-sm leading-7 text-slate-600">{item.answer}</p></details>)}
+        </div>
+      </div>
     </section>
 
     <section aria-label="বিক্রেতা ও ক্রেতাদের জন্য সেবা" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
