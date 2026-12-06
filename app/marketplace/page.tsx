@@ -57,7 +57,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
     console.error("Marketplace catalogue load failed:", error);
   }
 
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
   const faqItems = [
     { question: "AGRIVA Marketplace-এ কী ধরনের পণ্য পাওয়া যায়?", answer: "Marketplace-এ অনুমোদিত তালিকা অনুযায়ী কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র এবং অন্যান্য কৃষি উপকরণ খুঁজে দেখতে পারবেন। পণ্যের সঠিক ধরন ও বিবরণ সংশ্লিষ্ট পণ্যের পাতায় দেওয়া থাকে।" },
     { question: "কৃষি পণ্যের দাম ও স্টক কীভাবে জানব?", answer: "ক্যাটালগে পণ্যের কার্ড বা বিস্তারিত পাতা খুলে বিক্রেতার দেওয়া প্রদর্শিত দাম, একক ও স্টকের তথ্য দেখুন। অর্ডার নিশ্চিত করার আগে checkout-এ দেখানো তথ্য আবার যাচাই করুন।" },
@@ -68,7 +68,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "AGRIVA", url: siteUrl, description: "বাংলাদেশের কৃষি ও কৃষিপণ্যভিত্তিক ডিজিটাল প্ল্যাটফর্ম।" },
+      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "AGRIVA", url: siteUrl, description: "বাংলাদেশের কৃষি ও কৃষিপণ্যভিত্তিক ডিজিটাল প্ল্যাটফর্ম।", areaServed: { "@type": "Country", name: "Bangladesh" } },
       { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: "AGRIVA", inLanguage: ["bn-BD", "en"], publisher: { "@id": `${siteUrl}/#organization` } },
       { "@type": "CollectionPage", "@id": `${siteUrl}/marketplace#webpage`, url: `${siteUrl}/marketplace`, name: "কৃষি পণ্য কিনুন অনলাইনে | AGRIVA Marketplace", description: "বাংলাদেশে কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও কৃষি উপকরণ খুঁজুন।", inLanguage: "bn-BD", isPartOf: { "@id": `${siteUrl}/#website` }, about: { "@type": "Thing", name: "কৃষি পণ্য ও কৃষি উপকরণ" }, mainEntity: { "@id": `${siteUrl}/marketplace#product-list` } },
       { "@type": "BreadcrumbList", "@id": `${siteUrl}/marketplace#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: "হোম", item: siteUrl }, { "@type": "ListItem", position: 2, name: "Marketplace", item: `${siteUrl}/marketplace` }] },
@@ -88,7 +88,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
           <h1 className="mt-2 text-[clamp(1.35rem,5.5vw,1.75rem)] font-black leading-[1.25] tracking-tight sm:mt-4 sm:text-4xl sm:leading-tight lg:text-[3.4rem]">কৃষির প্রয়োজনীয় পণ্য, <span className="text-lime-300">সহজেই খুঁজুন</span></h1>
           <p className="mt-2 max-w-2xl text-xs leading-5 text-emerald-50/85 sm:mt-4 sm:text-base sm:leading-8"><span className="sm:hidden">বীজ, সার ও কৃষিযন্ত্রসহ প্রয়োজনীয় পণ্য খুঁজুন এবং সহজেই অর্ডার করুন।</span><span className="hidden sm:inline">বীজ, সার, ফসল সুরক্ষা ও কৃষিযন্ত্রসহ প্রয়োজনীয় কৃষিপণ্য খুঁজে দাম ও প্রাপ্যতার তথ্য দেখুন। পছন্দের পণ্য থেকে সরাসরি বিস্তারিত জেনে বিক্রেতার সঙ্গে যোগাযোগ করুন।</span></p>
           <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-6">
-            <a href="#marketplace-product-list" className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-4 py-2 text-xs font-extrabold text-[#17351f] transition hover:bg-lime-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123f2b] sm:hidden">পণ্য দেখুন <span aria-hidden="true">↓</span></a>
+            <a href="#catalogue" className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-4 py-2 text-xs font-extrabold text-[#17351f] transition hover:bg-lime-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123f2b] sm:hidden">পণ্য দেখুন <span aria-hidden="true">↓</span></a>
             <a href="#catalogue" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/35 bg-white/10 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123f2b] sm:hidden">সার্চ করুন</a>
             <a href="#catalogue" className="hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-lime-300 px-6 py-3 text-sm font-extrabold text-[#17351f] transition hover:bg-lime-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#123f2b] sm:inline-flex">পণ্য খুঁজুন <span aria-hidden="true">↓</span></a>
           </div>
