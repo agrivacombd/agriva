@@ -111,16 +111,6 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
-        "@id": `${siteUrl}/#organization`,
-        name: "AGRIVA",
-        url: siteUrl,
-        logo: { "@type": "ImageObject", url: `${siteUrl}/agriva-logo.svg` },
-        description: "বাংলাদেশের কৃষক ও কৃষি উদ্যোক্তাদের জন্য বাংলা-প্রথম ডিজিটাল কৃষি প্ল্যাটফর্ম।",
-        areaServed: { "@type": "Country", name: "Bangladesh" },
-        knowsAbout: ["Agriculture in Bangladesh", "Seeds and agricultural inputs", "Crop care", "Farm management", "Agricultural marketplace"],
-      },
-      {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
