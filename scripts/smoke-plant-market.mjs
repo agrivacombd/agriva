@@ -92,6 +92,14 @@ assert.ok(impactFix.includes("from public.plant_market_products p") && impactFix
 assert.ok(!impactFix.includes("from public.products "), "Green Impact must never count Marketplace seeds as plant products");
 assert.ok(page.includes("persistSession: false"), "public catalogue cannot depend on stale auth cookies");
 assert.ok(sharedCatalogue.includes('isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"]'), "Plant Market search suggestions must be specific");
+assert.match(sharedCatalogue, /SMART PLANT FINDER/, "Plant Market must expose the Smart Plant Finder panel");
+assert.match(sharedCatalogue, /finderBudget === "any"/, "Smart Plant Finder must filter by a selected maximum budget");
+assert.match(sharedCatalogue, /Only show in-stock plants/, "Smart Plant Finder must support live stock filtering");
+assert.match(sharedCatalogue, /params\.get\("wishlist"\) === "1"/, "Wishlist deep links must open the saved-products view");
+assert.match(sharedCatalogue, /agriva:plant-market:saved:v1/, "Plant Market wishlist must retain its existing browser storage key");
+assert.match(sharedCatalogue, /window\.addEventListener\("storage", syncWishlist\)/, "Wishlist must synchronize changes from other browser tabs");
+const plantHeader = read("components/plant-market/PlantMarketHeader.tsx");
+assert.match(plantHeader, /plant-market\?wishlist=1#plant-catalogue/, "Plant Market header must provide a direct Wishlist entry point");
 assert.ok(!sharedCatalogue.includes('"BUY NOW"'), "detail-page navigation must not imply instant purchase");
 assert.ok(plantCartButton.includes("response.status === 401"), "guests must be offered a sign-in path");
 
