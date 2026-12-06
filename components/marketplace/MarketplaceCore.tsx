@@ -197,6 +197,19 @@ export default function MarketplaceCore({ products, showCategories = true, avail
     return () => window.removeEventListener("storage", syncWishlist);
   }, [wishlistStorageKey, products]);
 
+  function toggleWishlistFilter() {
+    setWishlistOnly((current) => {
+      const next = !current;
+      if (isPlantMarket) {
+        const url = new URL(window.location.href);
+        if (next) url.searchParams.set("wishlist", "1");
+        else url.searchParams.delete("wishlist");
+        window.history.replaceState(window.history.state, "", url.toString());
+      }
+      return next;
+    });
+  }
+
   function toggleWishlist(productId: string) {
     const next = wishlist.includes(productId) ? wishlist.filter(id => id !== productId) : [...wishlist, productId].slice(-200);
     setWishlist(next);
@@ -441,7 +454,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           <button type="button" onClick={() => setFinderOpen(value => !value)} aria-expanded={finderOpen} aria-controls="plant-market-smart-finder" className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4 sm:text-sm " + (finderOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#b9d1bd] bg-[#eaf3e8] text-[#315d43]")}>
             <Sprout size={17} aria-hidden="true"/>Find Plants
           </button>
-          <button type="button" onClick={() => setWishlistOnly(value => !value)} aria-pressed={wishlistOnly} className={"inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition sm:px-4 sm:text-sm " + (wishlistOnly ? "border-rose-300 bg-rose-50 text-rose-700" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
+          <button type="button" onClick={toggleWishlistFilter} aria-pressed={wishlistOnly} className={"inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition sm:px-4 sm:text-sm " + (wishlistOnly ? "border-rose-300 bg-rose-50 text-rose-700" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
             <Heart size={16} aria-hidden="true"/>Wishlist ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
           </button>
           <button type="button" onClick={() => setPlantFiltersOpen(value => !value)} aria-expanded={plantFiltersOpen} aria-controls="plant-market-filter-panel" className={"plant-market-filter-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold transition " + (plantFiltersOpen ? "border-[#0b6b4f] bg-[#e8f0e7] text-[#0b6b4f]" : "border-[#dfe7df] bg-[#fffefa] text-[#315d43]")}>
@@ -503,7 +516,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           <button type="button" aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)} className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition " + (inStockOnly ? "border-[#0b6b4f] bg-[#0b6b4f] text-white" : "border-[#dfe7df] bg-white text-[#315d43]")}>
             <CheckCircle2 size={15} aria-hidden="true"/>শুধু স্টকে আছে
           </button>
-          <button type="button" aria-pressed={wishlistOnly} onClick={() => setWishlistOnly(value => !value)} className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition " + (wishlistOnly ? "border-[#0b6b4f] bg-[#0b6b4f] text-white" : "border-[#dfe7df] bg-white text-[#315d43]")}>
+          <button type="button" aria-pressed={wishlistOnly} onClick={toggleWishlistFilter} className={"inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition " + (wishlistOnly ? "border-[#0b6b4f] bg-[#0b6b4f] text-white" : "border-[#dfe7df] bg-white text-[#315d43]")}>
             <Heart size={15} aria-hidden="true"/>সংরক্ষিত পণ্য ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
           </button>
           {wishlistOnly && <span className="text-[11px] leading-5 text-[#5b6d63]">এই ব্রাউজারে সংরক্ষিত</span>}
