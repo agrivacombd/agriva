@@ -9,7 +9,7 @@ import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import MetaProductView from "@/components/analytics/MetaProductView";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import ProductShareCard from "@/components/marketplace/ProductShareCard";
-import ProductDescription from "@/components/marketplace/ProductDescription";
+import MarketplaceProductDetails from "@/components/marketplace/MarketplaceProductDetails";
 import SeedProductInformation from "@/components/marketplace/SeedProductInformation";
 import { getProductTaxonomy } from "@/lib/marketplace/taxonomy";
 import { getCropGuideLinks } from "@/lib/marketplace/crop-guide-links";
@@ -303,7 +303,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {descriptionSummary && (
               <div className="mt-3 sm:mt-4">
                 <p className="line-clamp-3 break-words text-sm leading-6 text-slate-600">{descriptionSummary}</p>
-                {description && <a href="#product-description" className="mt-1.5 inline-flex min-h-9 items-center text-sm font-bold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950">সম্পূর্ণ বিবরণ দেখুন</a>}
+                {description && <a href="#product-details" className="mt-1.5 inline-flex min-h-9 items-center text-sm font-bold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950">সম্পূর্ণ বিবরণ দেখুন</a>}
               </div>
             )}
 
@@ -331,51 +331,22 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </nav>
 
         <div className="mt-4 min-w-0 space-y-5 sm:mt-6 sm:space-y-6">
-          <section id="product-details" aria-labelledby="product-details-heading" className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
-            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Product information</p>
-                <h2 id="product-details-heading" className="mt-1 text-xl font-extrabold text-slate-950 sm:text-2xl">পণ্যের বিস্তারিত তথ্য</h2>
-              </div>
-              <span className="text-xs text-slate-500">AGRIVA Marketplace</span>
-            </div>
-
-            <dl className="mt-2 grid gap-x-8 sm:grid-cols-2">
-              <div className="border-b border-slate-100 py-3">
-                <dt className="text-xs font-semibold text-slate-500">পণ্যের নাম</dt>
-                <dd className="mt-1 break-words text-sm font-semibold text-slate-900">{product.name}</dd>
-              </div>
-              {product.category && <div className="border-b border-slate-100 py-3">
-                <dt className="text-xs font-semibold text-slate-500">ক্যাটাগরি</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">{category ? <Link className="text-emerald-800 underline underline-offset-4" href={"/marketplace/category/" + category.slug}>{category.name}</Link> : product.category}</dd>
-              </div>}
-              <div className="border-b border-slate-100 py-3"><dt className="text-xs font-semibold text-slate-500">মূল্য</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{formattedPrice}</dd></div>
-              <div className="border-b border-slate-100 py-3"><dt className="text-xs font-semibold text-slate-500">প্রাপ্যতা</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{stockLabel}</dd></div>
-              {product.brand && <div className="border-b border-slate-100 py-3"><dt className="text-xs font-semibold text-slate-500">ব্র্যান্ড</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{product.brand}</dd></div>}
-              {product.origin && <div className="border-b border-slate-100 py-3"><dt className="text-xs font-semibold text-slate-500">উৎপত্তিস্থল</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{product.origin}</dd></div>}
-            </dl>
-
-            {product.highlights && product.highlights.length > 0 && (
-              <div className="mt-5">
-                <h3 className="text-base font-extrabold text-slate-900">মূল বৈশিষ্ট্য</h3>
-                <ul className="mt-2 grid gap-2 text-sm leading-6 text-slate-700 sm:grid-cols-2">
-                  {product.highlights.slice(0, 6).map(item => <li key={item} className="flex min-w-0 gap-2"><Check size={16} className="mt-1 shrink-0 text-emerald-700" aria-hidden="true" /><span className="break-words">{item}</span></li>)}
-                </ul>
-              </div>
-            )}
-
-            <div id="product-description" className="mt-5 scroll-mt-28 border-t border-slate-100 pt-5">
-              {description ? <ProductDescription html={description} /> : (
-                <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">পণ্যের বিস্তারিত বিবরণ এখনো যুক্ত হয়নি। অর্ডারের আগে বিক্রেতার কাছ থেকে specification নিশ্চিত করুন।</p>
-              )}
-            </div>
-            {product.usage_instructions && (
-              <section className="mt-5 rounded-xl bg-emerald-50 p-4">
-                <h3 className="text-base font-extrabold text-emerald-950">ব্যবহার ও প্রয়োগ নির্দেশনা</h3>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{product.usage_instructions}</p>
-              </section>
-            )}
-          </section>
+          <MarketplaceProductDetails
+            name={product.name}
+            category={category?.name || product.category}
+            brand={product.brand}
+            origin={product.origin}
+            priceLabel={formattedPrice}
+            stockLabel={stockLabel}
+            description={description}
+            descriptionText={descriptionText}
+            highlights={product.highlights}
+            usageInstructions={product.usage_instructions}
+            unitLabel={unitLabel}
+            stock={hasStock ? Number(product.stock) : null}
+            shippingClass={product.shipping_class}
+            shippingWeightGrams={product.shipping_weight_grams}
+          />
 
           {seedInformation && <SeedProductInformation sections={seedInformation.sections} details={seedInformation.details} />}
 
