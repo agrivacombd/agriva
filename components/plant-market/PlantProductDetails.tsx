@@ -63,10 +63,6 @@ export default function PlantProductDetails({
     ["গাছের বয়স", plantAge, Sprout],
     ["উৎপত্তিস্থল", origin, Leaf],
   ].filter((item) => item[1]);
-  const hasAny = Boolean(description || careItems.length || specItems.length || deliveryArea || highlights?.length);
-
-  if (!hasAny) return null;
-
   return (
     <section id="product-details" aria-labelledby="plant-product-details-heading" className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
       <div className="mb-4">
@@ -75,11 +71,11 @@ export default function PlantProductDetails({
         <p className="mt-1 text-xs text-slate-500">প্রয়োজনীয় তথ্য দেখতে প্রতিটি অংশ খুলুন।</p>
       </div>
       <div className="space-y-2.5">
-        {description && (
-          <AccordionSection title="পণ্যের পরিচিতি" subtitle={preview || "বিস্তারিত বিবরণ দেখুন"}>
+        <AccordionSection title="পণ্যের পরিচিতি" subtitle={preview || "বিস্তারিত বিবরণ দেখুন"}>
+          {description ? (
             <div id="product-description" className="scroll-mt-28 break-words text-sm leading-7 text-slate-700 [&_h2]:my-3 [&_h2]:text-base [&_h2]:font-extrabold [&_h3]:my-2 [&_h3]:font-bold [&_p]:my-2 [&_p]:leading-7 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:my-2 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-300 [&_blockquote]:pl-3 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline" dangerouslySetInnerHTML={{ __html: description }} />
-          </AccordionSection>
-        )}
+          ) : <p id="product-description" className="text-sm leading-7 text-slate-600">পণ্যের বিস্তারিত বিবরণ এখনো যুক্ত হয়নি। অর্ডারের আগে বিক্রেতার কাছ থেকে তথ্য নিশ্চিত করুন।</p>}
+        </AccordionSection>
         {careItems.length > 0 && (
           <AccordionSection title="যত্ন ও পরিচর্যা" subtitle="আলো, পানি ও পরিচর্যার তথ্য">
             <div className="grid gap-2 sm:grid-cols-2">
