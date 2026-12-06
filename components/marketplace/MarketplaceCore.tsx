@@ -559,7 +559,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
             </section>
           )}
           {paginated.length ? <>
-            <div className={"mt-4 grid grid-cols-2 gap-3 sm:gap-4 " + (isPlantMarket ? "md:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-3 xl:grid-cols-4")}>
+            <div className={"mt-4 grid grid-cols-2 gap-3 sm:gap-4 " + (isPlantMarket ? "md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "sm:grid-cols-3 xl:grid-cols-4")}>
               {paginated.map((product) => <ProductCard key={product.id} product={product} productHrefPrefix={productHrefPrefix} wished={wishlist.includes(product.id)} onWish={() => toggleWishlist(product.id)} onAddToCart={() => void (isPlantMarket ? addPlantProductToCart(product) : addProductToCart(product))} onBuyNow={() => void addPlantProductToCart(product,true)} addingToCart={addingProductId === product.id} cartBusy={Boolean(addingProductId)} />)}
             </div>
             {paginated.length < visible.length && <div className="mt-7 flex justify-center">
