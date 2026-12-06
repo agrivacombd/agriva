@@ -800,3 +800,175 @@ body {
   .plant-market-sticky-buy__button { padding-inline: .2rem; font-size: .65rem; }
 }
 @media (min-width: 768px) { .plant-market-sticky-buy { display: none; } }
+
+
+/* Plant Market Bengali storefront controls */
+.plant-market-theme .plant-market-hero-button,
+.plant-market-theme .plant-market-category-chip,
+.plant-market-theme .plant-market-utility-button,
+.plant-market-theme .plant-market-filter-button,
+.plant-market-theme .plant-market-card-button,
+.plant-market-theme .plant-market-purchase-button,
+.plant-market-theme .plant-market-login-button {
+  min-height: 2.9rem;
+  border-radius: .9rem;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.plant-market-theme .plant-market-hero-button--primary,
+.plant-market-theme .plant-market-card-button--primary,
+.plant-market-theme .plant-market-purchase-button--primary {
+  border: 1px solid #145b3e;
+  background: linear-gradient(135deg, #176b49 0%, #0c5139 100%);
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(15, 81, 57, .16), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.plant-market-theme .plant-market-hero-button--primary:hover,
+.plant-market-theme .plant-market-card-button--primary:hover,
+.plant-market-theme .plant-market-purchase-button--primary:hover {
+  border-color: #0a4932;
+  background: linear-gradient(135deg, #0f5c3e 0%, #083f2c 100%);
+  box-shadow: 0 7px 16px rgba(15, 81, 57, .22);
+  transform: translateY(-1px);
+}
+.plant-market-theme .plant-market-hero-button--secondary,
+.plant-market-theme .plant-market-category-chip--secondary,
+.plant-market-theme .plant-market-utility-button,
+.plant-market-theme .plant-market-filter-button,
+.plant-market-theme .plant-market-card-button--secondary,
+.plant-market-theme .plant-market-purchase-button--secondary {
+  border: 1px solid #c9d8c9;
+  background: #fffefa;
+  color: #24543a;
+  box-shadow: 0 2px 6px rgba(35, 70, 48, .045);
+}
+.plant-market-theme .plant-market-hero-button--secondary:hover,
+.plant-market-theme .plant-market-category-chip--secondary:hover,
+.plant-market-theme .plant-market-utility-button:hover,
+.plant-market-theme .plant-market-filter-button:hover,
+.plant-market-theme .plant-market-card-button--secondary:hover,
+.plant-market-theme .plant-market-purchase-button--secondary:hover {
+  border-color: #8eae93;
+  background: #f0f6ef;
+  box-shadow: 0 4px 10px rgba(35, 70, 48, .08);
+}
+.plant-market-theme .plant-market-category-chip:not(.plant-market-category-chip--secondary) {
+  border: 1px solid #145b3e;
+  background: #176b49;
+  color: white;
+  box-shadow: 0 4px 10px rgba(15, 81, 57, .14);
+}
+.plant-market-theme .plant-market-search-chip {
+  min-height: 2.25rem;
+  border: 1px solid #d6e3d5;
+  background: #f2f7ef;
+  color: #315d43;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.plant-market-theme .plant-market-search-chip:hover {
+  border-color: #a8c5aa;
+  background: #e8f1e5;
+}
+.plant-market-theme .plant-market-category-option {
+  min-height: 2.8rem;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+.plant-market-theme .plant-market-category-option[aria-pressed="true"] {
+  border-color: #176b49;
+  background: #176b49;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(15, 81, 57, .13);
+}
+.plant-market-theme .plant-market-card-button {
+  min-height: 2.9rem;
+  border-radius: .85rem;
+  padding-inline: .55rem;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+.plant-market-theme .plant-market-card-button--secondary {
+  border-width: 1px;
+}
+.plant-market-theme .plant-market-purchase-button {
+  min-height: 3.15rem;
+  border-radius: .95rem;
+  padding: .75rem 1rem;
+  font-size: .9rem;
+}
+.plant-market-theme .plant-market-quantity-button {
+  min-height: 2.9rem;
+  min-width: 2.9rem;
+  background: #f5f8f2;
+  color: #24543a;
+  transition: background-color .18s ease;
+}
+.plant-market-theme .plant-market-quantity-button:hover:not(:disabled) {
+  background: #e8f1e5;
+}
+.plant-market-theme .plant-market-login-button {
+  border: 1px solid #145b3e;
+  background: #176b49;
+  color: #fff;
+}
+.plant-market-theme :is(.plant-market-hero-button, .plant-market-category-chip, .plant-market-utility-button, .plant-market-filter-button, .plant-market-card-button, .plant-market-purchase-button, .plant-market-login-button):focus-visible {
+  outline: 3px solid rgba(23, 107, 73, .28);
+  outline-offset: 3px;
+}
+.plant-market-theme :is(.plant-market-card-button, .plant-market-purchase-button, .plant-market-login-button):disabled {
+  cursor: not-allowed;
+  filter: grayscale(.15);
+  opacity: .48;
+  transform: none;
+  box-shadow: none;
+}
+.plant-market-mobile-action {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: .55rem;
+  border-color: #dce7d9;
+  border-radius: 1.15rem;
+  padding: .55rem;
+  box-shadow: 0 10px 30px rgba(28, 64, 42, .16);
+}
+.plant-market-mobile-action__primary,
+.plant-market-mobile-action__secondary {
+  min-width: 0;
+  min-height: 3rem;
+  width: 100%;
+  gap: .45rem;
+  border-radius: .85rem;
+  padding-inline: .55rem;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow: none;
+}
+.plant-market-mobile-action__primary {
+  border: 1px solid #145b3e;
+  background: linear-gradient(135deg, #176b49, #0c5139);
+  box-shadow: 0 4px 10px rgba(15, 81, 57, .16);
+}
+.plant-market-mobile-action__secondary {
+  border: 1px solid #c9d8c9;
+  background: #f7faf4;
+  color: #24543a;
+}
+.plant-market-mobile-action__primary:active,
+.plant-market-mobile-action__secondary:active,
+.plant-market-theme .plant-market-purchase-button:active,
+.plant-market-theme .plant-market-card-button:active {
+  transform: scale(.985);
+}
+@media (max-width: 360px) {
+  .plant-market-mobile-action__primary,
+  .plant-market-mobile-action__secondary { font-size: .75rem; }
+}
