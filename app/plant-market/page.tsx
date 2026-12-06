@@ -11,13 +11,13 @@ import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Plant Market বাংলাদেশ | গাছ, চারা ও বাগান সামগ্রী",
-  description: "একটি ছোট্ট গাছেই বদলে যাক আপনার চারপাশ। ঘর, বারান্দা ও ছাদবাগানের জন্য পছন্দের গাছ, চারা ও বাগানের সামগ্রী খুঁজুন AGRIVA-তে।",
+  title: "Plant Market Bangladesh | গাছ, চারা ও বাগানের সামগ্রী | AGRIVA",
+  description: "AGRIVA Plant Market-এ ঘর, বারান্দা ও ছাদবাগানের জন্য গাছ, চারা, টব ও বাগানের প্রয়োজনীয় সামগ্রী খুঁজুন। পণ্যের বিবরণ ও প্রাপ্যতা দেখে পছন্দের গাছ বেছে নিন।",
   alternates: { canonical: "/plant-market" },
   keywords: ["Plant Market Bangladesh", "গাছের চারা", "ফুলের গাছ", "ফলের চারা", "বাগানের টব", "গাছের বীজ", "indoor plants Bangladesh"],
   openGraph: {
-    title: "AGRIVA গাছের বাজার | গাছ, চারা ও বাগান সামগ্রী",
-    description: "আপনার সবুজের ঠিকানা—ঘর, বারান্দা ও ছাদবাগানের পছন্দের গাছ এবং বাগানের সামগ্রী এক জায়গায়।",
+    title: "AGRIVA Plant Market — আপনার সবুজ স্বপ্নের ঠিকানা",
+    description: "ঘর, বারান্দা ও ছাদবাগানের জন্য পছন্দের গাছ, চারা ও Gardening Essentials খুঁজুন AGRIVA Plant Market-এ।",
     type: "website",
     locale: "bn_BD",
   },
@@ -57,7 +57,7 @@ export default async function PlantMarketPage() {
     "@graph": [
       {
         "@type": "ItemList",
-        name: "AGRIVA গাছের বাজার — গাছ, চারা ও বাগান সামগ্রী",
+        name: "AGRIVA Plant Market Bangladesh — গাছ, চারা ও বাগানের সামগ্রী",
         url: `${base}/plant-market`,
         numberOfItems: products.length,
         itemListElement: products.slice(0, 50).map((product, index) => ({
@@ -66,6 +66,15 @@ export default async function PlantMarketPage() {
           name: product.name,
           url: `${base}/plant-market/${encodeURIComponent(product.slug)}`,
         })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: [
+          { "@type": "Question", name: "AGRIVA Plant Market-এ কী পাওয়া যায়?", acceptedAnswer: { "@type": "Answer", text: "এখানে তালিকাভুক্ত গাছ, চারা এবং বাগানের প্রয়োজনীয় পণ্য দেখতে পারবেন। পণ্যের ধরন, বিবরণ, দাম ও প্রাপ্যতা প্রতিটি পণ্যের পাতায় দেখে নিন।" } },
+          { "@type": "Question", name: "ঘরের ভেতরের জন্য গাছ কীভাবে বেছে নেব?", acceptedAnswer: { "@type": "Answer", text: "যে জায়গায় গাছ রাখবেন সেখানে দিনের আলো কেমন আসে তা বিবেচনা করুন। এরপর গাছের আলো ও পানির প্রয়োজনীয়তার সঙ্গে আপনার জায়গা ও পরিচর্যার অভ্যাস মিলিয়ে নিন।" } },
+          { "@type": "Question", name: "কোনো গাছের দাম ও স্টক কোথায় দেখব?", acceptedAnswer: { "@type": "Answer", text: "ক্যাটালগ থেকে পণ্য নির্বাচন করে তার বিস্তারিত পাতায় বর্তমান প্রদর্শিত দাম ও প্রাপ্যতার তথ্য দেখুন। অর্ডারের আগে কার্ট ও checkout-এ দেখানো তথ্যও যাচাই করুন।" } },
+          { "@type": "Question", name: "গাছের যত্ন সম্পর্কে কোথায় জানব?", acceptedAnswer: { "@type": "Answer", text: "পণ্যের পাতায় দেওয়া যত্নের তথ্য দেখুন। আরও জানতে AGRIVA-এর Plant Science গাইড পড়তে পারেন।" } }
+        ]
       },
       {
         "@type": "BreadcrumbList",
@@ -90,8 +99,8 @@ export default async function PlantMarketPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-3 px-4 py-4 sm:gap-5 sm:px-6 sm:py-9 lg:min-h-[440px] lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:px-8 lg:py-10">
           <div className="relative z-10">
             <p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#527451] sm:text-xs"><Sprout size={15} aria-hidden="true" /> AGRIVA · গাছের বাজার</p>
-            <h1 className="mt-3 max-w-[13ch] text-[clamp(2.05rem,6.2vw,4.6rem)] font-semibold leading-[1.12] tracking-[-.045em] text-[#173629]">ঘরে আনুন <span className="font-serif font-normal italic text-[#71865c]">একটু সবুজ</span></h1>
-            <p className="mt-2 max-w-lg text-[13px] leading-[1.75] text-[#5b6d63] sm:mt-3 sm:text-base sm:leading-7">একটু সবুজ, একটু প্রশান্তি—আপনার প্রতিদিনের জায়গাটুকু হয়ে উঠুক আরও প্রাণবন্ত। ঘর, বারান্দা কিংবা ছাদবাগানের জন্য বেছে নিন পছন্দের গাছ, চারা ও বাগানের প্রয়োজনীয় সামগ্রী। প্রতিটি পণ্যের তথ্য দেখে নিজের পছন্দমতো নির্বাচন করুন, আর ভালোবাসায় গড়ে তুলুন নিজের ছোট্ট সবুজ জগৎ।</p>
+            <h1 className="mt-3 max-w-[13ch] text-[clamp(2.05rem,6.2vw,4.6rem)] font-semibold leading-[1.12] tracking-[-.045em] text-[#173629]">আপনার <span className="font-serif font-normal italic text-[#71865c]">সবুজ স্বপ্নের ঠিকানা</span></h1>
+            <p className="mt-2 max-w-lg text-[13px] leading-[1.75] text-[#5b6d63] sm:mt-3 sm:text-base sm:leading-7">ঘরের ছোট্ট কোণ থেকে বারান্দা কিংবা ছাদবাগান—আপনার প্রতিটি সবুজ স্বপ্নকে বাস্তবে রূপ দিতে পাশে আছে AGRIVA Plant Market। ক্যাটালগে খুঁজে নিন ইনডোর ও আউটডোর গাছ, ফুল ও ফলের চারা, টব এবং বাগানের প্রয়োজনীয় সামগ্রী। পণ্যের বিস্তারিত তথ্য ও প্রাপ্যতা দেখে বেছে নিন আপনার পছন্দের গাছ, আর নিজের যত্নে গড়ে তুলুন এক টুকরো সবুজ পৃথিবী।</p>
             <div className="mt-4 flex flex-wrap gap-2 sm:mt-5 sm:gap-2.5">
               <a href="#plant-catalogue" className="plant-market-hero-button plant-market-hero-button--primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b6b4f] px-7 text-sm font-bold text-white shadow-sm transition hover:bg-[#064b39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b6b4f] focus-visible:ring-offset-2">Find Plants <ArrowRight size={16}/></a>
               <Link href="/green-exchange" className="plant-market-hero-button plant-market-hero-button--secondary inline-flex min-h-12 items-center justify-center rounded-full border border-[#b8c7b8] bg-white/60 px-6 text-sm font-bold text-[#315d43] transition hover:bg-white">Plant Exchange</Link>
@@ -172,6 +181,36 @@ export default async function PlantMarketPage() {
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      <section aria-labelledby="plant-market-guide-title" className="border-y border-[#e1e9e2] bg-[#fffefa] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-14">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">A LITTLE GUIDE FOR PLANT LOVERS</p>
+            <h2 id="plant-market-guide-title" className="mt-2 text-2xl font-semibold leading-tight text-[#173629] sm:text-3xl">আপনার জায়গা ও যত্নের অভ্যাস অনুযায়ী গাছ বেছে নিন</h2>
+            <p className="mt-3 text-sm leading-7 text-[#5b6d63]">প্রথম গাছ কিনুন বা সংগ্রহ আরও বড় করুন—গাছ বাছাইয়ের আগে জায়গায় কতটা আলো আসে, পরিচর্যার জন্য কতটা সময় দিতে পারবেন এবং গাছটি কোথায় রাখবেন, তা ভেবে নিন। প্রতিটি পণ্যের বিবরণ ও প্রাপ্যতা দেখে সিদ্ধান্ত নিন।</p>
+            <Link href="/learn/plant-science" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#0b6b4f] underline underline-offset-4">গাছ সম্পর্কে আরও জানুন <ArrowRight size={15}/></Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="rounded-2xl border border-[#e3e8dc] bg-[#f7f8f3] p-5"><h3 className="font-semibold text-[#173629]">আলোর দিকে খেয়াল রাখুন</h3><p className="mt-2 text-sm leading-6 text-[#5b6d63]">গাছটি সরাসরি রোদ, উজ্জ্বল পরোক্ষ আলো, নাকি তুলনামূলক ছায়া পছন্দ করে—পণ্যের যত্নের তথ্য দেখে জায়গা ঠিক করুন।</p></article>
+            <article className="rounded-2xl border border-[#e3e8dc] bg-[#f7f8f3] p-5"><h3 className="font-semibold text-[#173629]">পানি দেওয়ার অভ্যাস বুঝুন</h3><p className="mt-2 text-sm leading-6 text-[#5b6d63]">সব গাছের পানির চাহিদা এক নয়। মাটির আর্দ্রতা ও গাছের ধরন বুঝে পানি দিন; অতিরিক্ত পানি এড়িয়ে চলুন।</p></article>
+            <article className="rounded-2xl border border-[#e3e8dc] bg-[#f7f8f3] p-5"><h3 className="font-semibold text-[#173629]">উপযুক্ত টব ও মাটি বাছুন</h3><p className="mt-2 text-sm leading-6 text-[#5b6d63]">গাছের আকার, শিকড়ের জায়গা এবং পানি নিষ্কাশনের সুবিধা বিবেচনা করে টব ও growing medium নির্বাচন করুন।</p></article>
+            <article className="rounded-2xl border border-[#e3e8dc] bg-[#f7f8f3] p-5"><h3 className="font-semibold text-[#173629]">শুরুর জন্য সহজ গাছ ভাবুন</h3><p className="mt-2 text-sm leading-6 text-[#5b6d63]">নতুন হলে আপনার ঘরের আলো ও সময়ের সঙ্গে মানানসই, তুলনামূলক কম পরিচর্যার গাছ দিয়ে শুরু করতে পারেন।</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="plant-market-faq-title" className="bg-[#f6f8f5] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#71865c]">PLANT MARKET FAQ</p>
+          <h2 id="plant-market-faq-title" className="mt-2 text-2xl font-semibold text-[#173629] sm:text-3xl">Plant Market সম্পর্কে সাধারণ প্রশ্ন</h2>
+          <div className="mt-5 divide-y divide-[#dfe7df] rounded-2xl border border-[#e1e9e2] bg-[#fffefa] px-5 sm:px-7">
+            <details className="py-4"><summary className="cursor-pointer font-semibold text-[#173629]">AGRIVA Plant Market-এ কী পাওয়া যায়?</summary><p className="mt-2 text-sm leading-6 text-[#5b6d63]">এখানে তালিকাভুক্ত গাছ, চারা এবং বাগানের প্রয়োজনীয় পণ্য দেখতে পারবেন। পণ্যের ধরন, বিবরণ, দাম ও প্রাপ্যতা প্রতিটি পণ্যের পাতায় দেখে নিন।</p></details>
+            <details className="py-4"><summary className="cursor-pointer font-semibold text-[#173629]">ঘরের ভেতরের জন্য গাছ কীভাবে বেছে নেব?</summary><p className="mt-2 text-sm leading-6 text-[#5b6d63]">যে জায়গায় গাছ রাখবেন সেখানে দিনের আলো কেমন আসে তা বিবেচনা করুন। এরপর গাছের আলো ও পানির প্রয়োজনীয়তার সঙ্গে আপনার জায়গা ও পরিচর্যার অভ্যাস মিলিয়ে নিন।</p></details>
+            <details className="py-4"><summary className="cursor-pointer font-semibold text-[#5b6d63]">কোনো গাছের দাম ও স্টক কোথায় দেখব?</summary><p className="mt-2 text-sm leading-6 text-[#5b6d63]">ক্যাটালগ থেকে পণ্য নির্বাচন করে তার বিস্তারিত পাতায় বর্তমান প্রদর্শিত দাম ও প্রাপ্যতার তথ্য দেখুন। অর্ডারের আগে কার্ট ও checkout-এ দেখানো তথ্যও যাচাই করুন।</p></details>
+            <details className="py-4"><summary className="cursor-pointer font-semibold text-[#173629]">গাছের যত্ন সম্পর্কে কোথায় জানব?</summary><p className="mt-2 text-sm leading-6 text-[#5b6d63]">পণ্যের পাতায় দেওয়া যত্নের তথ্য দেখুন। আরও জানতে AGRIVA-এর <a href="/learn/plant-science" className="font-semibold text-[#0b6b4f] underline underline-offset-2">Plant Science গাইড</a> পড়তে পারেন।</p></details>
+          </div>
         </div>
       </section>
 
