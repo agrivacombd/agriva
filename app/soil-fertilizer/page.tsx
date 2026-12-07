@@ -11,7 +11,7 @@ const faqs = [
 export const metadata: Metadata = {
   title: "মাটি পরীক্ষা ও সার পরিকল্পনাকারী",
   description: "মাটি পরীক্ষার রিপোর্ট, pH ও পুষ্টি উপাদানের তথ্য বুঝে সার পরিকল্পনা সাজান। ফলাফল যাচাই, একক ও নিরাপদ প্রয়োগের গুরুত্বপূর্ণ নির্দেশনা জানুন।",
-  alternates: { canonical: pageUrl },
+  alternates: { canonical: pageUrl, languages: { "bn-BD": pageUrl, en: "/en/soil-fertilizer", "x-default": pageUrl } },
   openGraph: { title: "মাটি পরীক্ষা ও সার পরিকল্পনাকারী | AGRIVA", description: "মাটি পরীক্ষার তথ্য ও কৃষি কর্মকর্তার সুপারিশ ধরে সার পরিকল্পনা করুন।", url: pageUrl, type: "website", locale: "bn_BD" },
   keywords: ["মাটি পরীক্ষা", "মাটি ও সার পরিকল্পনা", "মাটির pH", "NPK সার হিসাব", "soil fertilizer planner Bangladesh"],
 };
