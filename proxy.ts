@@ -35,6 +35,15 @@ function clearSupabaseAuthCookies(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
+  // Keep the English experience unpublished for now. Use a temporary redirect so
+  // it can be re-enabled later without a permanent browser/CDN redirect cache.
+  if (request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/")) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/";
+    destination.search = "";
+    return NextResponse.redirect(destination, 302);
+  }
+
   const locale = request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/") ? "en" : "bn";
   request.headers.set("x-agriva-locale", locale);
 
