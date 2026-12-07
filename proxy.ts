@@ -35,6 +35,28 @@ function clearSupabaseAuthCookies(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
+  // Keep the canonical Bangla homepage visible to search crawlers.
+  // Search engines discover the English URL through hreflang and the sitemap;
+  // geo-redirecting crawlers could otherwise hide the Bangla canonical URL.
+  const userAgent = request.headers.get("user-agent") ?? "";
+  const isSearchCrawler = /Googlebot|Google-InspectionTool|AdsBot-Google|bingbot|DuckDuckBot|Slurp|YandexBot|Applebot/i.test(userAgent);
+
+  // Choose the initial homepage language from Vercel's country header for people.
+  // A visitor's explicit language choice is remembered in a first-party cookie.
+  if (request.nextUrl.pathname === "/" && !isSearchCrawler) {
+    const preference = request.cookies.get("agriva-locale")?.value;
+    const country = request.headers.get("x-vercel-ip-country")?.toUpperCase();
+    const locale = preference === "bn" || preference === "en"
+      ? preference
+      : country === "BD" ? "bn" : "en";
+
+    if (locale === "en") {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/en";
+      return NextResponse.redirect(destination, 302);
+    }
+  }
+
   const locale = request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/") ? "en" : "bn";
   request.headers.set("x-agriva-locale", locale);
 
