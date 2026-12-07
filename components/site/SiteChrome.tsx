@@ -44,31 +44,6 @@ const enPrimaryLinks = [
   { href: "/en/crop-calendar", label: "Crop calendar" },
 ];
 
-const bnToEn: Record<string, string> = {
-  "/": "/en",
-  "/tools": "/en/tools",
-  "/krishi-calculator": "/en/agriculture-calculators",
-  "/agriculture-calculators": "/en/agriculture-calculators",
-  "/fertilizer-calculator": "/en/fertilizer-calculator",
-  "/seed-rate-calculator": "/en/seed-rate-calculator",
-  "/farming-cost-profit-calculator": "/en/farming-cost-profit-calculator",
-  "/crop-calendar": "/en/crop-calendar",
-  "/soil-fertilizer": "/en/soil-fertilizer",
-  "/crop-choice": "/en/crop-choice",
-};
-
-const enToBn: Record<string, string> = {
-  "/en": "/",
-  "/en/tools": "/tools",
-  "/en/agriculture-calculators": "/agriculture-calculators",
-  "/en/fertilizer-calculator": "/fertilizer-calculator",
-  "/en/seed-rate-calculator": "/seed-rate-calculator",
-  "/en/farming-cost-profit-calculator": "/farming-cost-profit-calculator",
-  "/en/crop-calendar": "/crop-calendar",
-  "/en/soil-fertilizer": "/soil-fertilizer",
-  "/en/crop-choice": "/crop-choice",
-};
-
 function isEnglishPath(path: string) {
   return path === "/en" || path.startsWith("/en/");
 }
