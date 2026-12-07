@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { canonicalPlantProductSlug } from "@/lib/plant-market/product-slugs";
 import { createClient } from "@supabase/supabase-js";
 import { LESSONS } from "@/lib/learn/lessons";
+import { ENGLISH_BLOG_ARTICLES } from "@/lib/content/english-blog";
 import { MARKETPLACE_CATEGORIES, matchesProductCategory, matchesSubcategory } from "@/lib/marketplace/taxonomy";
 
 type SitemapProduct = { slug: string; updated_at?: string | null; image_url?: string | null; image_urls?: string[] | null; category?: string | null; category_slug?: string | null; subcategory_slug?: string | null };
@@ -146,6 +147,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/agriculture-calculators`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/land-calculator`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/en/tools`, changeFrequency: "weekly", priority: 0.75 },
     { url: `${base}/tools/irrigation-water-calculator`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${base}/tools/harvest-date-calculator`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${base}/tools/farm-weather`, changeFrequency: "daily", priority: 0.75 },
@@ -156,6 +158,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/fertilizer-calculator`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/seed-rate-calculator`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/farming-cost-profit-calculator`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/en`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/en/agriculture-calculators`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${base}/en/fertilizer-calculator`, changeFrequency: "monthly", priority: 0.75 },
+    { url: `${base}/en/seed-rate-calculator`, changeFrequency: "monthly", priority: 0.75 },
+    { url: `${base}/en/farming-cost-profit-calculator`, changeFrequency: "monthly", priority: 0.75 },
+    { url: `${base}/en/crop-calendar`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/en/soil-fertilizer`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/en/crop-choice`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/learn`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/learn/plant-science`, changeFrequency: "weekly", priority: 0.85 },
     ...LESSONS.map((lesson) => ({url: `${base}/learn/${lesson.slug}`, changeFrequency: "monthly" as const, priority: 0.7})),
@@ -171,6 +181,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/buyer-demands`, changeFrequency: "daily", priority: 0.75 },
     { url: `${base}/transport`, changeFrequency: "weekly", priority: 0.65 },
     { url: `${base}/blog`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${base}/en/blog`, changeFrequency: "weekly", priority: 0.75, alternates: { languages: { "bn-BD": `${base}/blog`, en: `${base}/en/blog` } } },
     { url: `${base}/crop-disease`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/about-us`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${base}/contact-us`, changeFrequency: "monthly", priority: 0.4 },
@@ -209,6 +220,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.75,
     })),
+    ...ENGLISH_BLOG_ARTICLES.map((article) => ({ url: `${base}/en/blog/${article.slug}`, lastModified: new Date(article.publishedAt), changeFrequency: "monthly" as const, priority: 0.65 })),
     ...cmsArticles.map((article) => ({
       url: `${base}/blog/${article.slug}`,
       ...(article.updated_at ? { lastModified: new Date(article.updated_at) } : {}),
