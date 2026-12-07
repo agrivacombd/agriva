@@ -131,10 +131,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const languageAlternates = (banglaPath: string, englishPath: string) => ({
-    languages: {
-      "bn-BD": `${base}${banglaPath}`,
-      en: `${base}${englishPath}`,
-      "x-default": `${base}${banglaPath}`,
+    alternates: {
+      languages: {
+        "bn-BD": `${base}${banglaPath}`,
+        en: `${base}${englishPath}`,
+        "x-default": `${base}${banglaPath}`,
+      },
     },
   });
 
