@@ -35,13 +35,20 @@ function clearSupabaseAuthCookies(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
-  // Keep the English experience unpublished for now. Use a temporary redirect so
-  // it can be re-enabled later without a permanent browser/CDN redirect cache.
-  if (request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/")) {
-    const destination = request.nextUrl.clone();
-    destination.pathname = "/";
-    destination.search = "";
-    return NextResponse.redirect(destination, 302);
+  // Choose the initial homepage language from Vercel's country header.
+  // A visitor's explicit language choice is remembered in a first-party cookie.
+  if (request.nextUrl.pathname === "/") {
+    const preference = request.cookies.get("agriva-locale")?.value;
+    const country = request.headers.get("x-vercel-ip-country")?.toUpperCase();
+    const locale = preference === "bn" || preference === "en"
+      ? preference
+      : country === "BD" ? "bn" : "en";
+
+    if (locale === "en") {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/en";
+      return NextResponse.redirect(destination, 302);
+    }
   }
 
   const locale = request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/") ? "en" : "bn";
