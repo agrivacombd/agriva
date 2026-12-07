@@ -10,10 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/"],
         disallow: [
           "/admin/",
-          "/dashboard/",
           "/seller/",
           "/plant-seller/",
-          "/garden",
           "/api/",
           "/auth/",
           "/orders",
@@ -66,7 +64,6 @@ export default function robots(): MetadataRoute.Robots {
           "/admin/",
           "/seller/",
           "/plant-seller/",
-          "/garden",
           "/api/",
           "/auth/",
           "/orders",
