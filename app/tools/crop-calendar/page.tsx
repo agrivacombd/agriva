@@ -48,9 +48,27 @@ const faqJsonLd = {
   ],
 };
 
+const toolJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": siteUrl + "/tools/crop-calendar#application",
+  name: "বাংলাদেশের ফসল ক্যালেন্ডার — AGRIVA",
+  url: siteUrl + "/tools/crop-calendar",
+  description: "বাংলাদেশের প্রধান ফসলের জাতীয় বপন, রোপণ ও সংগ্রহের সময়সীমা দেখার পরিকল্পনা-সহায়ক টুল।",
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Any",
+  inLanguage: "bn-BD",
+  isAccessibleForFree: true,
+  provider: { "@id": siteUrl + "/#organization" },
+};
+
 export default function CropCalendarPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd).replace(/</g, "\\u003c") }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
