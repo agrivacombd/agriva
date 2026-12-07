@@ -85,7 +85,7 @@ const organizationJsonLd = {
     "@type": "Country",
     name: "Bangladesh",
   },
-  knowsLanguage: ["bn", "en"],
+  knowsLanguage: ["bn"],
 };
 
 const websiteJsonLd = {
@@ -94,7 +94,7 @@ const websiteJsonLd = {
   "@id": `${siteUrl}/#website`,
   name: "AGRIVA",
   url: siteUrl,
-  inLanguage: ["bn-BD", "en"],
+  inLanguage: ["bn-BD"],
   publisher: { "@id": `${siteUrl}/#organization` },
 };
 
