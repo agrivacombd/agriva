@@ -72,9 +72,27 @@ const faqJsonLd = {
   ],
 };
 
+const toolJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": siteUrl + "/fertilizer-calculator#application",
+  name: "AGRIVA সার হিসাব ক্যালকুলেটর",
+  url: siteUrl + "/fertilizer-calculator",
+  description: "জমির আয়তন ও ব্যবহারকারীর দেওয়া যাচাই করা সারের হার দিয়ে মোট প্রয়োজনীয় পরিমাণ হিসাবের টুল।",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  inLanguage: "bn-BD",
+  isAccessibleForFree: true,
+  provider: { "@id": siteUrl + "/#organization" },
+};
+
 export default function FertilizerCalculatorPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd).replace(/</g, "\\u003c") }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
