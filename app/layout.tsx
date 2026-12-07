@@ -79,6 +79,15 @@ const organizationJsonLd = {
   url: siteUrl,
   logo: { "@type": "ImageObject", "@id": `${siteUrl}/#logo`, url: `${siteUrl}/branding/agriva-agriculture-brand-logo.svg`, width: 640, height: 158, caption: "AGRIVA — Growing a Better Tomorrow" },
   telephone: "+8801717504028",
+  email: "agriva.com.bd@gmail.com",
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+8801717504028",
+    email: "agriva.com.bd@gmail.com",
+    contactType: "customer support",
+    areaServed: "BD",
+    availableLanguage: ["Bengali", "English"],
+  },
   description:
     "বাংলাদেশের কৃষক ও কৃষি উদ্যোক্তাদের জন্য কৃষি পণ্য, কৃষি তথ্য এবং ডিজিটাল কৃষি সেবা।",
   areaServed: {
@@ -101,6 +110,12 @@ const websiteJsonLd = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const requestHeaders = await headers();
   const locale = requestHeaders.get("x-agriva-locale") === "en" ? "en" : "bn";
+  const localizedOrganizationJsonLd = {
+    ...organizationJsonLd,
+    description: locale === "en"
+      ? "Agricultural products, farming information and digital agriculture services for farmers and agribusinesses in Bangladesh."
+      : organizationJsonLd.description,
+  };
 
   return (
     <html lang={locale}>
@@ -108,7 +123,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(localizedOrganizationJsonLd).replace(/</g, "\\u003c"),
           }}
         />
         <script
