@@ -54,11 +54,12 @@ export const metadata: Metadata = {
     "কৃষি ক্যালকুলেটর", "কৃষি চাকরি", "AGRIVA", "agriculture Bangladesh",
     "agriculture marketplace Bangladesh", "agri tech Bangladesh",
   ],
-  alternates: { canonical: "/", languages: { "bn-BD": "/", "x-default": "/" } },
+  alternates: { canonical: "/", languages: { "bn-BD": "/", en: "/en", "x-default": "/" } },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 } },
   openGraph: {
     type: "website",
     locale: "bn_BD",
+    alternateLocale: ["en_US"],
     siteName: "AGRIVA",
     url: "/",
     title: "AGRIVA — বাংলাদেশের কৃষির ডিজিটাল সহায়ক প্ল্যাটফর্ম",
@@ -114,7 +115,7 @@ export default async function Home() {
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
         name: "AGRIVA",
-        inLanguage: "bn-BD",
+        inLanguage: ["bn-BD", "en"],
         publisher: { "@id": `${siteUrl}/#organization` },
         potentialAction: {
           "@type": "SearchAction",
