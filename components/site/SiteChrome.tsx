@@ -8,7 +8,6 @@ import {
   Calculator,
   CalendarDays,
   ChevronDown,
-  Globe2,
   LogIn,
   Menu,
   Search,
@@ -236,7 +235,6 @@ export default function SiteChrome() {
 
   if (privateRoute || pathname === "/plant-market" || pathname.startsWith("/plant-market/")) return null;
 
-  const languageTarget = english ? (enToBn[pathname] || "/") : (bnToEn[pathname] || "/en");
   const primaryLinks = english ? enPrimaryLinks : bnPrimaryLinks;
   const secondaryLinks = english ? [] : bnSecondaryLinks;
   return (
@@ -256,11 +254,7 @@ export default function SiteChrome() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <Link href={languageTarget} lang={english ? "bn" : "en"} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2 text-xs font-bold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 sm:gap-1.5 sm:px-3 sm:text-sm" aria-label={english ? "Switch language to Bangla" : "Switch language to English"}>
-              <Globe2 size={16} aria-hidden="true" />
-              <span className="hidden min-[380px]:inline">{english ? "বাংলা" : "English"}</span>
-              <ChevronDown size={13} className="hidden min-[480px]:block" aria-hidden="true" />
-            </Link>
+            
 
             <div className="hidden items-center gap-2 lg:flex">
               {authReady && (signedIn ? (
@@ -388,7 +382,7 @@ export default function SiteChrome() {
 
             <div className="border-t border-slate-100 bg-slate-50 p-4">
               <div className="flex items-center justify-between gap-3">
-                <Link href={languageTarget} lang={english ? "bn" : "en"} onClick={() => setMenuOpen(false)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 text-sm font-bold text-emerald-900"><Globe2 size={16} />{english ? "বাংলা" : "English"}</Link>
+                
                 {authReady && (signedIn ? (
                   <div className="flex items-center gap-2">
                     <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="inline-flex min-h-10 items-center rounded-xl bg-emerald-800 px-3 text-sm font-bold text-white">{english ? "Dashboard" : "ড্যাশবোর্ড"}</Link>
