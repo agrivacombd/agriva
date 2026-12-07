@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState, type FormEvent } from "react";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 import { productDescriptionToText } from "@/lib/marketplace/product-description";
@@ -112,7 +113,7 @@ export default function AdminCreatePlantProduct({ sellers }: { sellers: Seller[]
         <h3 className="font-extrabold">Product Images · পণ্যের ছবি</h3>
         <p className="mt-1 text-xs text-slate-600">JPEG, PNG অথবা WebP · সর্বোচ্চ ৪টি ছবি। আপলোডের আগে স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হয়ে প্রতিটি ছবি ৫ MB-এর মধ্যে থাকবে।</p>
         <input aria-label="পণ্যের ছবি আপলোড" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>{const files=Array.from(e.target.files||[]);if(files.length>4){setMessage("সর্বোচ্চ ৪টি ছবি নির্বাচন করুন।");return;}setImageFiles(files);setImagePreviews(files.map(file=>URL.createObjectURL(file)));}} className="mt-3 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"/>
-        {imagePreviews.length>0&&<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{imagePreviews.map((src,index)=><img key={src} src={src} alt={"পণ্যের ছবির প্রিভিউ "+(index+1)} className="h-32 w-full rounded-xl border bg-white object-contain"/>)}</div>}
+        {imagePreviews.length>0&&<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{imagePreviews.map((src,index)=><Image key={src} src={src} alt={"পণ্যের ছবির প্রিভিউ "+(index+1)} width={640} height={320} unoptimized className="h-32 w-full rounded-xl border bg-white object-contain"/>)}</div>}
       </section>
       <div className="rounded-xl border border-slate-200 p-4">
         <h3 className="font-extrabold">SEO Metadata</h3>

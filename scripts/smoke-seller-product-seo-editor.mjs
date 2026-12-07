@@ -9,6 +9,7 @@ const marketplaceApi = read("app/api/seller/products/route.ts");
 const plantApi = read("app/api/plant-seller/products/route.ts");
 const marketplacePage = read("app/marketplace/[productId]/page.tsx");
 const plantPage = read("app/plant-market/[slug]/page.tsx");
+const plantDetails = read("components/plant-market/PlantProductDetails.tsx");
 const migration = read("supabase/migrations/20261106120000_add_seller_product_seo_fields.sql");
 for (const field of ["seo_title","seo_description","focus_keyword","related_keywords","brand","origin","highlights","usage_instructions","image_alt"]) {
   assert.ok(editor.includes(field), `SEO editor must expose ${field}`);
@@ -65,7 +66,8 @@ assert.match(richEditor, /window\.confirm/, "inserting outline must not silently
 assert.match(plantApi, /sanitizeProductDescription\(rawDescription\)/, "untrusted seller HTML must be sanitized server-side");
 assert.match(plantApi, /rawDescription\.length>5000/, "Plant Market API must reject overlong HTML before writing");
 assert.match(plantPage, /sanitizeProductDescription\(product\.description \|\| ""\)/, "public product detail must sanitize stored descriptions again");
-assert.match(plantPage, /dangerouslySetInnerHTML=\{\{__html:safeDescription\}\}/, "public product detail must render sanitized rich text");
+assert.match(plantPage, /description=\{safeDescription\}/, "public product detail must pass sanitized rich text into the details component");
+assert.match(plantDetails, /dangerouslySetInnerHTML=\{\{ __html: description \}\}/, "details component must render only the sanitized rich text it receives");
 assert.match(plantPage, /productDescriptionToText\(safeDescription\)/, "Product schema description must be plain text");
 assert.match(plantPage, /productDescriptionToText\(sanitizeProductDescription\(data\.description\|\|""\)\)/, "SEO metadata must be plain text");
 assert.match(descriptionHelpers, /ALLOWED_TAGS/, "Shared description sanitizer must allowlist formatting");

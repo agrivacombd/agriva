@@ -171,7 +171,7 @@ export default function SellOnPlantMarketPage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
-                href="/account/verification?module=plant_market"
+                href="#seller-application"
                 className="inline-flex min-h-14 items-center justify-center rounded-xl bg-[#1c633e] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(28,99,62,.22)] transition hover:-translate-y-0.5 hover:bg-[#164f32] focus:outline-none focus:ring-4 focus:ring-[#1c633e]/20"
               >
                 Plant Seller আবেদন করুন <span className="ml-2" aria-hidden="true">→</span>

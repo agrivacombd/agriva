@@ -45,24 +45,32 @@ const toolLinks = [
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
 
 export const metadata: Metadata = {
-  title: "কৃষি সেবা, বীজ, বাজারদর ও কৃষি টুলস",
+  title: "AGRIVA | বাংলাদেশের কৃষি সেবা, কৃষি মার্কেটপ্লেস ও স্মার্ট কৃষি টুলস",
   description:
-    "বাংলাদেশের কৃষক ও কৃষি উদ্যোক্তাদের জন্য AGRIVA—ফসলের সহায়তা, কৃষি পণ্য, বাজারদর, চাষের হিসাব, কৃষি চাকরি ও বাংলা-ইংরেজি CV Builder এক প্ল্যাটফর্মে।",
+    "AGRIVA বাংলাদেশের কৃষক, কৃষি উদ্যোক্তা ও শিক্ষার্থীদের জন্য বাংলা কৃষি প্ল্যাটফর্ম। বীজ ও কৃষি উপকরণ কিনুন, ফসলের রোগে প্রাথমিক সহায়তা নিন, আবহাওয়া ও বাজারদর দেখুন, খামার ও চাষের হিসাব রাখুন।",
+  keywords: [
+    "কৃষি", "বাংলাদেশ কৃষি", "কৃষি সেবা", "কৃষি মার্কেটপ্লেস", "বীজ কিনুন",
+    "কৃষি উপকরণ", "ফসলের রোগ", "কৃষি আবহাওয়া", "কৃষি বাজারদর",
+    "কৃষি ক্যালকুলেটর", "কৃষি চাকরি", "AGRIVA", "agriculture Bangladesh",
+    "agriculture marketplace Bangladesh", "agri tech Bangladesh",
+  ],
   alternates: { canonical: "/", languages: { "bn-BD": "/", en: "/en", "x-default": "/" } },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 } },
   openGraph: {
     type: "website",
     locale: "bn_BD",
+    alternateLocale: ["en_US"],
     siteName: "AGRIVA",
     url: "/",
-    title: "AGRIVA — কৃষি সেবা, বীজ ও স্মার্ট কৃষি টুলস",
+    title: "AGRIVA — বাংলাদেশের কৃষির ডিজিটাল সহায়ক প্ল্যাটফর্ম",
     description:
-      "ফসলের সহায়তা, কৃষি পণ্য, বাজারদর, চাষের হিসাব ও কৃষি চাকরির দরকারি টুলস এক জায়গায়।",
+      "বীজ ও কৃষি পণ্য, ফসলের সহায়তা, আবহাওয়া, বাজারদর, খামার ব্যবস্থাপনা ও কৃষি শেখার টুলস—এক জায়গায়।",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AGRIVA — কৃষির ডিজিটাল প্ল্যাটফর্ম",
+    title: "AGRIVA — বাংলাদেশের কৃষির ডিজিটাল প্ল্যাটফর্ম",
     description:
-      "বাংলাদেশের কৃষক, কৃষি উদ্যোক্তা ও চাকরিপ্রার্থীদের জন্য দরকারি কৃষি সেবা ও টুলস।",
+      "কৃষক, কৃষি উদ্যোক্তা ও শিক্ষার্থীদের জন্য বাংলা কৃষি সেবা, মার্কেটপ্লেস ও স্মার্ট টুলস।",
   },
 };
 
@@ -92,6 +100,13 @@ export default async function Home() {
   const homepageHeroTitle = settingValue("homepage_hero_title", "কৃষির প্রতিটি ধাপে আপনার পাশে AGRIVA.");
   const homepageHeroSubtitle = settingValue("homepage_hero_subtitle", "বীজ ও কৃষি উপকরণ খুঁজুন, ফসলের বিষয়ে সহায়তা নিন, নিজের খামারের হিসাব রাখুন—কৃষির প্রয়োজনীয় ডিজিটাল টুলস এক জায়গায়, সহজ বাংলায়।");
 
+  const homepageFaqs = [
+    { question: "AGRIVA কী?", answer: "AGRIVA বাংলাদেশের কৃষক, কৃষি উদ্যোক্তা, ক্রেতা ও শিক্ষার্থীদের জন্য একটি বাংলা-প্রথম ডিজিটাল কৃষি প্ল্যাটফর্ম। এখানে কৃষি সেবা, মার্কেটপ্লেস, বাজারদর, শেখার উপকরণ ও কৃষি টুলস এক জায়গায় পাওয়া যায়।" },
+    { question: "AGRIVA-তে কী কী কৃষি সেবা পাওয়া যায়?", answer: "AGRIVA-তে AI কৃষি সহায়ক, ফসলের রোগ সম্পর্কে প্রাথমিক সহায়তা, কৃষি আবহাওয়া, ফসল ক্যালেন্ডার, খামার রেকর্ড, কৃষি ক্যালকুলেটর, কৃষি মার্কেটপ্লেস, বাজারদর ও কৃষি শেখার গাইড রয়েছে।" },
+    { question: "AGRIVA থেকে কি বীজ ও কৃষি উপকরণ কেনা যায়?", answer: "হ্যাঁ। মার্কেটপ্লেসে পণ্যের বিবরণ, বিক্রেতার তথ্য, মূল্য ও প্রাপ্যতা যাচাই করে অর্ডারের প্রক্রিয়া শুরু করতে পারেন। অর্ডারের আগে বিক্রেতার দেওয়া শর্ত ও পণ্যের তথ্য দেখে নিন।" },
+    { question: "AGRIVA কি ফসলের রোগ নির্ণয় করে?", answer: "AGRIVA-র ফসলের রোগ সহায়ক লক্ষণের ভিত্তিতে প্রাথমিক তথ্য দিতে পারে। এটি নিশ্চিত রোগ নির্ণয় বা মাঠপর্যায়ের কৃষিবিদের পরামর্শের বিকল্প নয়। প্রয়োজনে স্থানীয় কৃষি কর্মকর্তা বা বিশেষজ্ঞের সঙ্গে কথা বলুন।" },
+    { question: "AGRIVA কি শুধু বাংলাদেশের কৃষকদের জন্য?", answer: "AGRIVA-র সেবা ও তথ্য বাংলাদেশি কৃষি প্রেক্ষাপটকে গুরুত্ব দিয়ে তৈরি। কৃষক, কৃষি উদ্যোক্তা, ক্রেতা, শিক্ষার্থী ও কৃষি পেশাজীবীরা প্রাসঙ্গিক সেবা ব্যবহার করতে পারেন।" },
+  ];
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -100,16 +115,46 @@ export default async function Home() {
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
         name: "AGRIVA",
-        inLanguage: "bn-BD",
+        inLanguage: ["bn-BD", "en"],
         publisher: { "@id": `${siteUrl}/#organization` },
         potentialAction: {
           "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: `${siteUrl}/search?q={search_term_string}`,
-          },
+          target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/search?q={search_term_string}` },
           "query-input": "required name=search_term_string",
         },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${siteUrl}/#webpage`,
+        url: siteUrl,
+        name: "AGRIVA — বাংলাদেশের কৃষির ডিজিটাল সহায়ক প্ল্যাটফর্ম",
+        description: "কৃষি সেবা, বীজ ও কৃষি উপকরণ, বাজারদর, আবহাওয়া, খামার ব্যবস্থাপনা ও কৃষি শেখার বাংলা প্ল্যাটফর্ম।",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: { "@id": `${siteUrl}/#organization` },
+        inLanguage: "bn-BD",
+        mainEntity: { "@id": `${siteUrl}/#services` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${siteUrl}/#services`,
+        name: "AGRIVA কৃষি সেবা ও টুলস",
+        itemListElement: services.map((service, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: service.title,
+          description: service.detail,
+          url: `${siteUrl}${service.href}`,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${siteUrl}/#faq`,
+        inLanguage: "bn-BD",
+        mainEntity: homepageFaqs.map(({ question, answer }) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
       },
     ],
   };
@@ -412,6 +457,24 @@ export default async function Home() {
         <div className="flex min-w-0 flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-lime-50 p-4 sm:gap-5 sm:rounded-[2rem] sm:p-10 md:flex-row md:items-center">
           <div><p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-700">শুরু করুন আজই</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">আপনার কৃষিকাজকে আরও পরিকল্পিত করুন</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">কৃষি জিজ্ঞাসা দিয়ে শুরু করুন, অথবা খামার, বাজারদর ও টুলস ঘুরে দেখুন।</p></div>
           <Link href="/ai" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0b6b4f] px-5 py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#07543e]">AGRIVA ব্যবহার করুন <ArrowRight size={17} /></Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="homepage-faq-title" className="border-y border-emerald-100 bg-white py-10 sm:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">HELP & ANSWERS</p>
+            <h2 id="homepage-faq-title" className="mt-3 text-2xl font-black tracking-tight sm:text-4xl">AGRIVA সম্পর্কে সাধারণ প্রশ্ন</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">AGRIVA কীভাবে কৃষক, ক্রেতা ও কৃষি উদ্যোক্তাদের কাজে লাগে—জেনে নিন।</p>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {homepageFaqs.map(({ question, answer }) => (
+              <article key={question} className="rounded-2xl border border-emerald-100 bg-[#fbfdfb] p-5">
+                <h3 className="text-base font-extrabold leading-7 text-[#173629]">{question}</h3>
+                <p className="mt-2 text-sm leading-7 text-slate-600">{answer}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -7,6 +7,7 @@ const descriptionEditor = readFileSync("components/admin/AdminProductDescription
 const descriptionSanitizer = readFileSync("lib/marketplace/product-description.ts", "utf8");
 const productPage = readFileSync("app/marketplace/[productId]/page.tsx", "utf8");
 const productDescription = readFileSync("components/marketplace/ProductDescription.tsx", "utf8");
+const marketplaceDetails = readFileSync("components/marketplace/MarketplaceProductDetails.tsx", "utf8");
 const editImageField = readFileSync("components/admin/AdminProductImages.tsx", "utf8");
 const adminPage = readFileSync("app/admin/products/page.tsx", "utf8");
 const adminApi = readFileSync("app/api/admin/products/route.ts", "utf8");
@@ -22,7 +23,8 @@ assert.match(descriptionEditor, /SEO outline/);
 assert.match(descriptionEditor, /Focus keyword/);
 assert.match(descriptionSanitizer, /ALLOWED_TAGS/);
 assert.match(adminApi, /sanitizeProductDescription/);
-assert.match(productPage, /<ProductDescription html=\{description\} \/>/);
+assert.match(productPage, /<MarketplaceProductDetails/);
+assert.match(marketplaceDetails, /<ProductDescription html=\{description\} \/>/);
 assert.match(productDescription, /dangerouslySetInnerHTML=\{\{ __html: normalized \}\}/);
 assert.match(productPage, /productDescriptionToText/);
 assert.match(createImageField, /const MAX_IMAGES = 4/);

@@ -7,6 +7,12 @@
   --agriva-green-dark: #064b39;
   --agriva-gold: #c99a3e;
   --agriva-cream: #f6f8f3;
+  --agriva-ink: #173629;
+  --agriva-muted: #5b6d63;
+  --agriva-border: #e1e9e2;
+  --agriva-surface: #fff;
+  --agriva-page: #f6f8f5;
+  --agriva-focus: rgba(11, 107, 79, .35);
 }
 
 * { box-sizing: border-box; }
@@ -148,4 +154,860 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+
+/* Separate mobile-first storefront identities: Marketplace vs Plant Market. */
+[data-storefront="marketplace"] {
+  --storefront-accent: #0b6b4f;
+  --storefront-soft: #edf7ef;
+  --storefront-ink: #173629;
+}
+[data-storefront="marketplace"] [data-storefront-hero="marketplace"] {
+  background-image:
+    radial-gradient(ellipse at 86% 12%, rgba(190, 242, 100, .16), transparent 34%),
+    linear-gradient(118deg, #103b2a 0%, #145b3c 58%, #0b6b4f 100%);
+}
+[data-storefront="marketplace"] [data-storefront-catalogue="marketplace"] {
+  scroll-margin-top: 6rem;
+}
+[data-storefront-product="marketplace"] {
+  border-color: #dce9df;
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(15, 55, 32, .055);
+}
+[data-storefront-product="marketplace"] > div:first-child {
+  background: linear-gradient(145deg, #eaf6ed, #f7fbf6);
+}
+
+/* Plant Market is intentionally warmer, more editorial and image-led. */
+[data-storefront="plant"] {
+  --storefront-accent: #315d43;
+  --storefront-soft: #f0f1e6;
+  --storefront-ink: #263b2e;
+  background: #f7f5ed;
+  color: #263b2e;
+}
+[data-storefront="plant"] [data-storefront-hero="plant"] {
+  background-color: #173d2b;
+  background-image:
+    radial-gradient(ellipse at 84% 16%, rgba(215, 222, 166, .24), transparent 32%),
+    linear-gradient(122deg, #183b2b 0%, #315d43 57%, #71815d 100%) !important;
+}
+[data-storefront="plant"] [data-storefront-hero="plant"] h1 {
+  max-width: 14ch;
+  letter-spacing: -.035em;
+}
+[data-storefront="plant"] [data-storefront-catalogue="plant"] {
+  scroll-margin-top: 6rem;
+}
+[data-storefront="plant"] .storefront-catalogue > section:first-child {
+  border-color: #e6e3d7;
+  border-radius: 1.4rem;
+  background: #fffefa;
+  box-shadow: 0 10px 30px rgba(48, 62, 42, .045);
+}
+[data-storefront-product="plant"] {
+  border-color: #e7e2d5;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 9px 26px rgba(48, 62, 42, .07);
+}
+[data-storefront-product="plant"] > div:first-child {
+  background: linear-gradient(145deg, #f0f1e6 0%, #faf9f1 100%);
+}
+[data-storefront-product="plant"] > div:first-child > a {
+  aspect-ratio: 4 / 5;
+}
+[data-storefront-product="plant"] > div:first-child img {
+  padding: .45rem !important;
+}
+[data-storefront-product="plant"] h3 {
+  color: #263b2e;
+}
+[data-storefront-product="plant"] .text-emerald-900 {
+  color: #315d43;
+}
+.plant-market-mobile-action {
+  position: fixed;
+  z-index: 64;
+  inset-inline: .65rem;
+  bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  display: flex;
+  min-height: 4.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  border: 1px solid #e5e2d6;
+  border-radius: 1.05rem;
+  padding: .5rem .65rem .5rem .85rem;
+  background: rgba(255, 254, 250, .97);
+  box-shadow: 0 8px 26px rgba(38, 59, 46, .13);
+  backdrop-filter: blur(16px);
+}
+.plant-market-mobile-action__primary,
+.plant-market-mobile-action__secondary {
+  display: inline-flex;
+  min-height: 2.8rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: .8rem;
+  padding: .6rem .95rem;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.plant-market-mobile-action__primary {
+  background: #0b6b4f;
+  color: #fff;
+}
+.plant-market-mobile-action__secondary {
+  border: 1px solid #b8c7b8;
+  background: #fffefa;
+  color: #315d43;
+}
+.plant-market-mobile-action__primary:focus-visible,
+.plant-market-mobile-action__secondary:focus-visible {
+  outline: 2px solid #71815d;
+  outline-offset: 3px;
+}
+.plant-market-theme:has(.plant-market-mobile-action.is-visible) {
+  padding-bottom: 10rem !important;
+}
+@media (max-width: 360px) {
+  .plant-market-mobile-action { gap: .35rem; padding-inline: .5rem; }
+  .plant-market-mobile-action__primary,
+  .plant-market-mobile-action__secondary { padding-inline: .6rem; font-size: .73rem; }
+}
+@media (min-width: 768px) {
+  .plant-market-mobile-action { display: none; }
+  .plant-market-theme:has(.plant-market-mobile-action) { padding-bottom: 0 !important; }
+}
+.plant-market-mobile-nav {
+  position: fixed;
+  z-index: 65;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .125rem;
+  padding: .45rem .4rem calc(.45rem + env(safe-area-inset-bottom));
+  border-top: 1px solid #e5e2d6;
+  background: rgba(255, 254, 250, .97);
+  box-shadow: 0 -8px 28px rgba(38, 59, 46, .08);
+  backdrop-filter: blur(16px);
+}
+.plant-market-mobile-nav__item {
+  display: flex;
+  min-width: 0;
+  min-height: 3.1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .22rem;
+  border-radius: .8rem;
+  color: #68776a;
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.plant-market-mobile-nav__item.is-active {
+  background: #edf1e6;
+  color: #315d43;
+}
+.plant-market-mobile-nav__item:focus-visible {
+  outline: 2px solid #527a58;
+  outline-offset: -2px;
+}
+@media (min-width: 768px) {
+  .plant-market-mobile-nav { display: none; }
+}
+@media (max-width: 640px) {
+  [data-storefront="plant"] [data-storefront-hero="plant"] {
+    border-radius: 0 0 1.5rem 1.5rem;
+  }
+  [data-storefront="plant"] [data-storefront-catalogue="plant"] {
+    padding-top: 1.5rem;
+  }
+  [data-storefront-product="plant"] > div:first-child > a {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+
+/* Product detail pages retain the same two distinct storefront identities. */
+[data-storefront-detail="marketplace"] {
+  background: #f4f7f3;
+}
+[data-storefront-detail="marketplace"] [aria-labelledby="product-title"] {
+  border-color: #dce8df;
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 44px rgba(19, 63, 43, .07);
+}
+[data-storefront-detail="plant"] {
+  background: #f7f5ed;
+  color: #263b2e;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type {
+  border-color: #e7e2d5;
+  border-radius: 1.6rem;
+  background: #fffefa;
+  box-shadow: 0 14px 38px rgba(48, 62, 42, .07);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+  background: linear-gradient(145deg, #f0f1e6, #faf9f1);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+  color: #263b2e;
+}
+[data-storefront-detail="plant"] > div > section > div {
+  border-color: #e7e2d5;
+  background: #fffefa;
+}
+[data-storefront-detail="plant"] #plant-product-details {
+  border-color: #e7e2d5;
+  background: #fffefa;
+}
+@media (max-width: 767px) {
+  [data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+    min-height: 19rem;
+  }
+}
+
+
+/* Plant Market mobile conversion bar sits above the persistent five-item nav. */
+.plant-market-sticky-buy {
+  position: fixed;
+  z-index: 64;
+  inset-inline: .65rem;
+  bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  display: flex;
+  min-height: 4.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border: 1px solid #e5e2d6;
+  border-radius: 1.1rem;
+  padding: .55rem .7rem .55rem .9rem;
+  background: rgba(255, 254, 250, .97);
+  box-shadow: 0 8px 26px rgba(38, 59, 46, .13);
+  backdrop-filter: blur(16px);
+}
+.plant-market-sticky-buy__button {
+  display: inline-flex;
+  min-height: 2.85rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border-radius: .8rem;
+  padding: .65rem 1rem;
+  background: #315d43;
+  color: white;
+  font-size: .82rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.plant-market-sticky-buy__button {
+  min-width: 5.6rem;
+  padding-inline: .7rem;
+  white-space: nowrap;
+}
+.plant-market-sticky-buy__button--secondary {
+  border: 1.5px solid #315d43;
+  background: #fffefa;
+  color: #315d43;
+}
+.plant-market-sticky-buy__button--secondary:hover { background: #edf3eb; }
+.plant-market-sticky-buy__button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 360px) {
+  .plant-market-sticky-buy { gap: .35rem; padding-inline: .5rem; }
+  .plant-market-sticky-buy__button { min-width: 0; padding-inline: .55rem; font-size: .74rem; }
+}
+.plant-market-sticky-buy__button:focus-visible {
+  outline: 2px solid #71815d;
+  outline-offset: 3px;
+}
+.plant-market-sticky-buy__button.is-disabled {
+  background: #a5ada2;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .plant-market-sticky-buy { display: none; }
+}
+
+
+/* Plant Market editorial hero: warm botanical storefront rather than the previous gradient banner. */
+[data-storefront="plant"] [data-storefront-hero="plant"] {
+  background-color: #f1f0e5 !important;
+  background-image: none !important;
+  color: #263b2e !important;
+}
+[data-storefront="plant"] [data-storefront-hero="plant"] h1 {
+  color: #243c2e !important;
+}
+
+
+/* Premium Botanical Plant Market storefront tokens and page-level refinements. */
+.plant-market-theme {
+  --plant-market-green: var(--agriva-green, #0b6b4f);
+  --plant-market-deep: var(--agriva-green-dark, #064b39);
+  --plant-market-ink: #173629;
+  --plant-market-muted: #5b6d63;
+  --plant-market-border: #e1e9e2;
+  --plant-market-cream: #f7f5ed;
+  color: var(--plant-market-ink);
+}
+.plant-market-header a { text-decoration: none; }
+.plant-market-header a:focus-visible {
+  outline: 2px solid #0b6b4f;
+  outline-offset: 3px;
+}
+[data-storefront="plant"] .storefront-catalogue {
+  margin-top: 0;
+}
+[data-storefront="plant"] .storefront-catalogue > section:first-child {
+  border-color: #e1e9e2;
+  border-radius: 1.5rem;
+  background: #fffefa;
+  box-shadow: 0 10px 32px rgba(23, 54, 41, .045);
+}
+[data-storefront-product="plant"] {
+  border-color: #e1e9e2;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 8px 24px rgba(23, 54, 41, .045);
+}
+[data-storefront-product="plant"] > div:first-child {
+  background: #f0f2e9;
+}
+[data-storefront-product="plant"] > div:first-child > a {
+  aspect-ratio: 4 / 5;
+}
+[data-storefront-product="plant"] h3 { color: #173629; }
+[data-storefront-product="plant"] .text-emerald-900 { color: #0b6b4f; }
+[data-storefront-detail="plant"] {
+  background: #f6f8f5;
+  color: #173629;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type {
+  border-color: #e1e9e2;
+  border-radius: 1.75rem;
+  background: #fffefa;
+  box-shadow: 0 12px 40px rgba(23, 54, 41, .06);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+  background: #f0f2e9;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+  color: #173629;
+}
+[data-storefront-detail="plant"] > div > section > div {
+  border-color: #e1e9e2;
+  background: #fffefa;
+}
+[data-storefront-detail="plant"] #plant-product-details {
+  border-color: #e1e9e2;
+  background: #fffefa;
+}
+.plant-market-mobile-nav {
+  border-top-color: #e1e9e2;
+  background: rgba(255, 254, 250, .97);
+}
+.plant-market-mobile-nav__item.is-active {
+  background: #eaf1e8;
+  color: #0b6b4f;
+}
+.plant-market-sticky-buy {
+  border-color: #e1e9e2;
+  background: rgba(255, 254, 250, .97);
+}
+.plant-market-sticky-buy__button {
+  background: #0b6b4f;
+}
+.plant-market-sticky-buy__button:hover { background: #064b39; }
+@media (prefers-reduced-motion: reduce) {
+  .plant-market-theme *, .plant-market-header * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Owner-approved Premium Botanical mobile direction — Plant Market only. */
+.plant-market-theme {
+  background: #f7f6ef;
+  color: var(--agriva-ink);
+}
+.plant-market-theme [data-storefront-hero="plant"] {
+  background: #f7f6ef !important;
+  color: var(--agriva-ink);
+}
+.plant-market-theme [data-storefront-hero="plant"] h1 {
+  max-width: 12ch;
+  font-size: clamp(2.25rem, 6vw, 4.75rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.plant-market-quick-categories {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.plant-market-quick-categories::-webkit-scrollbar { display: none; }
+.plant-market-theme .storefront-catalogue > section:first-child {
+  border-color: #e2e8de;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 8px 28px rgba(23,54,41,.045);
+}
+.plant-market-theme .storefront-catalogue > section:first-child input {
+  min-height: 2.9rem;
+  font-size: 16px;
+}
+.plant-market-theme [data-storefront-product="plant"] {
+  border-color: #e4e8dd;
+  border-radius: 1.35rem;
+  background: #fffefa;
+  box-shadow: 0 7px 22px rgba(23,54,41,.055);
+}
+.plant-market-theme [data-storefront-product="plant"] > div:first-child {
+  background: #edf1e8;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:first-child > a {
+  aspect-ratio: 4 / 4.5;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:first-child img {
+  padding: .55rem !important;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:last-child {
+  padding: .85rem .9rem 1rem;
+}
+.plant-market-theme [data-storefront-product="plant"] h3 {
+  min-height: 2.75rem;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.plant-market-theme [data-storefront-product="plant"] button,
+.plant-market-theme [data-storefront-product="plant"] a[aria-label*="এখনই কিনুন"] {
+  border-radius: .85rem;
+}
+.plant-market-theme [data-storefront-product="plant"] button[aria-label*="উইশলিস্ট"] {
+  min-width: 2.65rem;
+  min-height: 2.65rem;
+  border-radius: 999px;
+}
+.plant-market-header {
+  box-shadow: 0 2px 14px rgba(23,54,41,.035);
+}
+.plant-market-mobile-nav {
+  padding-top: .5rem;
+  padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
+}
+.plant-market-mobile-nav__item {
+  min-height: 3.25rem;
+  border-radius: 1rem;
+}
+.plant-market-mobile-nav__item.is-active {
+  background: #e8f0e7;
+  color: #0b6b4f;
+}
+[data-storefront-detail="plant"] {
+  background: #f7f6ef;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type {
+  overflow: hidden;
+  border-color: #e2e8de;
+  border-radius: 1.6rem;
+  box-shadow: 0 12px 36px rgba(23,54,41,.06);
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+  min-height: 22rem;
+  background: #edf1e8;
+}
+[data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+  padding: 1.25rem;
+}
+[data-storefront-detail="plant"] #buy-plant {
+  scroll-margin-bottom: 8rem;
+}
+[data-storefront-detail="plant"] #plant-product-details {
+  border-radius: 1.35rem;
+}
+.plant-market-theme .plant-market-cart-panel,
+.plant-market-theme .plant-market-checkout-panel {
+  border-color: #e2e8de;
+  border-radius: 1.4rem;
+  background: #fffefa;
+  box-shadow: 0 8px 26px rgba(23,54,41,.045);
+}
+@media (max-width: 767px) {
+  .plant-market-theme [data-storefront-hero="plant"] > div {
+    gap: 1.1rem;
+    padding-top: 1.35rem;
+    padding-bottom: 1.35rem;
+  }
+  .plant-market-theme [data-storefront-hero="plant"] h1 {
+    margin-top: .8rem;
+    font-size: clamp(2.05rem, 9vw, 3rem);
+    line-height: 1.13;
+  }
+  .plant-market-theme [data-storefront-hero="plant"] p {
+    line-height: 1.75;
+  }
+  .plant-market-theme .plant-market-hero-visual {
+    max-width: none;
+  }
+  .plant-market-theme .plant-market-hero-visual > div:last-child {
+    aspect-ratio: 1.16 / 1;
+    max-height: 21rem;
+    border-radius: 1.45rem;
+  }
+  .plant-market-quick-categories {
+    padding-top: .85rem;
+    padding-bottom: .85rem;
+  }
+  .plant-market-theme .storefront-catalogue > section:first-child {
+    padding: .85rem;
+    border-radius: 1.15rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] {
+    border-radius: 1.05rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child {
+    padding: .7rem .7rem .8rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] h3 {
+    min-height: 2.5rem;
+    font-size: .82rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
+    min-height: 3rem;
+    padding-inline: .25rem;
+    font-size: .72rem;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button svg {
+    width: .85rem;
+    height: .85rem;
+  }
+  [data-storefront-detail="plant"] > div > article:first-of-type > div > div:first-child {
+    min-height: 19rem;
+    padding: .85rem;
+  }
+  [data-storefront-detail="plant"] > div > article:first-of-type > div > div:last-child {
+    padding: 1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .plant-market-theme [data-storefront-hero="plant"] > div {
+    gap: 4rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:first-child > a {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+
+/* Bengali-first purchase bar: both actions reuse the selected product quantity. */
+.plant-market-sticky-buy {
+  min-height: 4.65rem;
+  padding: .5rem .6rem .5rem .8rem;
+}
+.plant-market-sticky-buy__button {
+  min-height: 2.75rem;
+  padding: .55rem .75rem;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+.plant-market-sticky-buy__button--secondary {
+  border: 1px solid #0b6b4f;
+  background: #fffefa;
+  color: #0b6b4f;
+}
+.plant-market-sticky-buy__button--secondary:hover {
+  background: #e8f0e7;
+}
+.plant-market-sticky-buy__button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+@media (max-width: 390px) {
+  .plant-market-sticky-buy { gap: .35rem; padding-inline: .55rem; }
+  .plant-market-sticky-buy__button { padding-inline: .55rem; font-size: .7rem; }
+}
+
+
+/* Plant Market purchase actions: equal card buttons and a compact, safe-area-aware sticky bar. */
+.plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
+.plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
+  min-width: 0;
+  min-height: 3rem;
+  padding-inline: .35rem;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.plant-market-sticky-buy {
+  box-sizing: border-box;
+  width: auto;
+  max-width: 42rem;
+  min-width: 0;
+  gap: .55rem;
+  padding: .55rem .65rem;
+  bottom: calc(4.45rem + env(safe-area-inset-bottom));
+}
+.plant-market-sticky-buy > div:first-child { flex: 0 1 34%; min-width: 0; }
+.plant-market-sticky-buy__actions {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+}
+.plant-market-sticky-buy__button {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .45rem .35rem;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
+  font-size: clamp(.66rem, 2.5vw, .78rem);
+}
+@media (max-width: 360px) {
+  .plant-market-sticky-buy { inset-inline: .4rem; gap: .35rem; padding-inline: .45rem; }
+  .plant-market-sticky-buy > div:first-child { flex-basis: 31%; }
+  .plant-market-sticky-buy__actions { gap: .3rem; }
+  .plant-market-sticky-buy__button { padding-inline: .2rem; font-size: .65rem; }
+}
+@media (min-width: 768px) { .plant-market-sticky-buy { display: none; } }
+
+
+/* Plant Market Bengali storefront controls */
+.plant-market-theme .plant-market-hero-button,
+.plant-market-theme .plant-market-category-chip,
+.plant-market-theme .plant-market-utility-button,
+.plant-market-theme .plant-market-filter-button,
+.plant-market-theme .plant-market-card-button,
+.plant-market-theme .plant-market-purchase-button,
+.plant-market-theme .plant-market-login-button {
+  min-height: 2.9rem;
+  border-radius: .9rem;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.plant-market-theme .plant-market-hero-button--primary,
+.plant-market-theme .plant-market-card-button--primary,
+.plant-market-theme .plant-market-purchase-button--primary {
+  border: 1px solid #145b3e;
+  background: linear-gradient(135deg, #176b49 0%, #0c5139 100%);
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(15, 81, 57, .16), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.plant-market-theme .plant-market-hero-button--primary:hover,
+.plant-market-theme .plant-market-card-button--primary:hover,
+.plant-market-theme .plant-market-purchase-button--primary:hover {
+  border-color: #0a4932;
+  background: linear-gradient(135deg, #0f5c3e 0%, #083f2c 100%);
+  box-shadow: 0 7px 16px rgba(15, 81, 57, .22);
+  transform: translateY(-1px);
+}
+.plant-market-theme .plant-market-hero-button--secondary,
+.plant-market-theme .plant-market-category-chip--secondary,
+.plant-market-theme .plant-market-utility-button,
+.plant-market-theme .plant-market-filter-button,
+.plant-market-theme .plant-market-card-button--secondary,
+.plant-market-theme .plant-market-purchase-button--secondary {
+  border: 1px solid #c9d8c9;
+  background: #fffefa;
+  color: #24543a;
+  box-shadow: 0 2px 6px rgba(35, 70, 48, .045);
+}
+.plant-market-theme .plant-market-hero-button--secondary:hover,
+.plant-market-theme .plant-market-category-chip--secondary:hover,
+.plant-market-theme .plant-market-utility-button:hover,
+.plant-market-theme .plant-market-filter-button:hover,
+.plant-market-theme .plant-market-card-button--secondary:hover,
+.plant-market-theme .plant-market-purchase-button--secondary:hover {
+  border-color: #8eae93;
+  background: #f0f6ef;
+  box-shadow: 0 4px 10px rgba(35, 70, 48, .08);
+}
+.plant-market-theme .plant-market-category-chip:not(.plant-market-category-chip--secondary) {
+  border: 1px solid #145b3e;
+  background: #176b49;
+  color: white;
+  box-shadow: 0 4px 10px rgba(15, 81, 57, .14);
+}
+.plant-market-theme .plant-market-search-chip {
+  min-height: 2.25rem;
+  border: 1px solid #d6e3d5;
+  background: #f2f7ef;
+  color: #315d43;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.plant-market-theme .plant-market-search-chip:hover {
+  border-color: #a8c5aa;
+  background: #e8f1e5;
+}
+.plant-market-theme .plant-market-category-option {
+  min-height: 2.8rem;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+.plant-market-theme .plant-market-category-option[aria-pressed="true"] {
+  border-color: #176b49;
+  background: #176b49;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(15, 81, 57, .13);
+}
+.plant-market-theme .plant-market-card-button {
+  min-height: 2.9rem;
+  border-radius: .85rem;
+  padding-inline: .55rem;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+.plant-market-theme .plant-market-card-button--secondary {
+  border-width: 1px;
+}
+.plant-market-theme .plant-market-purchase-button {
+  min-height: 3.15rem;
+  border-radius: .95rem;
+  padding: .75rem 1rem;
+  font-size: .9rem;
+}
+.plant-market-theme .plant-market-quantity-button {
+  min-height: 2.9rem;
+  min-width: 2.9rem;
+  background: #f5f8f2;
+  color: #24543a;
+  transition: background-color .18s ease;
+}
+.plant-market-theme .plant-market-quantity-button:hover:not(:disabled) {
+  background: #e8f1e5;
+}
+.plant-market-theme .plant-market-login-button {
+  border: 1px solid #145b3e;
+  background: #176b49;
+  color: #fff;
+}
+.plant-market-theme :is(.plant-market-hero-button, .plant-market-category-chip, .plant-market-utility-button, .plant-market-filter-button, .plant-market-card-button, .plant-market-purchase-button, .plant-market-login-button):focus-visible {
+  outline: 3px solid rgba(23, 107, 73, .28);
+  outline-offset: 3px;
+}
+.plant-market-theme :is(.plant-market-card-button, .plant-market-purchase-button, .plant-market-login-button):disabled {
+  cursor: not-allowed;
+  filter: grayscale(.15);
+  opacity: .48;
+  transform: none;
+  box-shadow: none;
+}
+.plant-market-mobile-action {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: .55rem;
+  border-color: #dce7d9;
+  border-radius: 1.15rem;
+  padding: .55rem;
+  box-shadow: 0 10px 30px rgba(28, 64, 42, .16);
+}
+.plant-market-mobile-action__primary,
+.plant-market-mobile-action__secondary {
+  min-width: 0;
+  min-height: 3rem;
+  width: 100%;
+  gap: .45rem;
+  border-radius: .85rem;
+  padding-inline: .55rem;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow: none;
+}
+.plant-market-mobile-action__primary {
+  border: 1px solid #145b3e;
+  background: linear-gradient(135deg, #176b49, #0c5139);
+  box-shadow: 0 4px 10px rgba(15, 81, 57, .16);
+}
+.plant-market-mobile-action__secondary {
+  border: 1px solid #c9d8c9;
+  background: #f7faf4;
+  color: #24543a;
+}
+.plant-market-mobile-action__primary:active,
+.plant-market-mobile-action__secondary:active,
+.plant-market-theme .plant-market-purchase-button:active,
+.plant-market-theme .plant-market-card-button:active {
+  transform: scale(.985);
+}
+@media (max-width: 360px) {
+  .plant-market-mobile-action__primary,
+  .plant-market-mobile-action__secondary { font-size: .75rem; }
+}
+
+
+/* Plant Market card actions stay readable on narrow phones and scale up cleanly. */
+@media (max-width: 479px) {
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
+    width: 100%;
+    min-height: 2.85rem;
+    padding-inline: .65rem;
+    font-size: .78rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 480px) {
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child button,
+  .plant-market-theme [data-storefront-product="plant"] > div:last-child > div:last-child > div:last-child a {
+    min-height: 3rem;
+    padding-inline: .4rem;
+    font-size: .78rem;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+.plant-market-theme [data-storefront-product="plant"] button:focus-visible,
+.plant-market-theme [data-storefront-product="plant"] a:focus-visible,
+.plant-market-theme .plant-market-purchase-button:focus-visible,
+.plant-market-theme .plant-market-sticky-buy__button:focus-visible {
+  outline: 3px solid rgba(11, 107, 79, .35);
+  outline-offset: 2px;
 }

@@ -18,10 +18,11 @@ for (const required of ["productSlug={product.slug}", "unitPrice={Number(product
   assert.ok(page.includes(required), "Product page must pass its actual " + required);
 }
 assert.ok(page.includes("!hasRealPrice || !hasStock"), "Unavailable products should not be purchasable");
-for (const selector of ["min-[375px]:py-5", "sm:py-10", "lg:py-14", "text-[clamp(1.35rem,5.5vw,1.75rem)]", "sm:hidden", "hidden sm:inline", 'href="#catalogue"', 'href="#marketplace-product-list"', "scroll-mt-24"]) {
+for (const selector of ["min-[375px]:py-5", "sm:py-10", "lg:py-14", "text-[clamp(1.35rem,5.5vw,1.75rem)]", "sm:hidden", "hidden sm:inline", 'href="#catalogue"', "scroll-mt-24"]) {
   assert.ok(storefront.includes(selector), "Marketplace banner responsive/mobile fast-navigation contract: " + selector);
 }
-assert.ok(catalogue.includes('id="marketplace-product-list"'), "Mobile product shortcut must target the real catalogue list");
+assert.ok(storefront.includes('id="catalogue"'), "Mobile product shortcut must target the real storefront catalogue section");
+assert.ok(catalogue.includes('id="marketplace-product-list"'), "The product list must retain its internal landmark");
 
 for (const fragment of [
   "const CHOICES = [1, 2, 3, 5, 10]",
