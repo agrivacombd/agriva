@@ -30,6 +30,18 @@ for (const route of ["/blog", "/marketplace", "/plant-market", "/learn", "/crop-
   assert.ok(robots.includes(route), "robots must explicitly allow public route " + route);
 }
 assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
+const wildcardDisallow = robots.match(/userAgent: "\*"[^]*?disallow: \[([^\]]*)\]/)?.[1] ?? "";
+for (const route of ["/dashboard/", "/garden"]) {
+  assert.ok(!wildcardDisallow.includes(`"${route}"`), "general crawlers must be able to read the noindex directive: " + route);
+}
+const oaiDisallow = robots.match(/userAgent: "OAI-SearchBot"[^]*?disallow: \[([^\]]*)\]/)?.[1] ?? "";
+for (const route of ["/dashboard/", "/garden"]) {
+  assert.ok(oaiDisallow.includes(`"${route}"`), "OAI-SearchBot must not crawl private account route: " + route);
+}
+const proxy = read("proxy.ts");
+for (const crawler of ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "ClaudeBot"]) {
+  assert.ok(proxy.includes(crawler), "homepage canonical exemption must include " + crawler);
+}
 assert.ok(robots.includes('sitemap: `${base}/sitemap.xml`'));
 
 // Dynamic sitemap: only canonical, public, published records are discoverable.
