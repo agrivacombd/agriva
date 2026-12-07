@@ -39,7 +39,7 @@ export async function proxy(request: NextRequest) {
   // Search engines discover the English URL through hreflang and the sitemap;
   // geo-redirecting crawlers could otherwise hide the Bangla canonical URL.
   const userAgent = request.headers.get("user-agent") ?? "";
-  const isSearchCrawler = /Googlebot|Google-InspectionTool|AdsBot-Google|bingbot|DuckDuckBot|Slurp|YandexBot|Applebot/i.test(userAgent);
+  const isSearchCrawler = /Googlebot|Google-InspectionTool|AdsBot-Google|bingbot|DuckDuckBot|Slurp|YandexBot|Applebot|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot/i.test(userAgent);
 
   // Choose the initial homepage language from Vercel's country header for people.
   // A visitor's explicit language choice is remembered in a first-party cookie.
