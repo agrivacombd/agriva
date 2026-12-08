@@ -260,6 +260,10 @@ jobs:
         run: npm run test:buyer-demand-rfq-transaction
       - name: Buyer demand RFQ review UI and API regression test
         run: npm run test:buyer-demand-rfq-ui-api
+      - name: Bulk RFQ quote comparison arithmetic and eligibility regression
+        run: |
+          npx tsc --target ES2020 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --noEmit false --incremental false --outDir "$RUNNER_TEMP/bulk-rfq-comparison-test" scripts/smoke-bulk-rfq-comparison.ts
+          node "$RUNNER_TEMP/bulk-rfq-comparison-test/scripts/smoke-bulk-rfq-comparison.js"
       - name: Bounded HTTP request body streaming unit test
         run: npm run test:read-limited-body
       - name: Wholesaler supply matching and engagement regression test
