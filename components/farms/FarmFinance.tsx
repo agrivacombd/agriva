@@ -74,13 +74,10 @@ export default function FarmFinance() {
     setBusy(true); setMessage("");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setBusy(false); router.replace("/login?next=/farms"); return; }
-    const table = kind === "expense" ? "farm_expenses" : "farm_sales";
-    const payload = kind === "expense"
-      ? { farm_id: farmId, crop_cycle_id: cycleId || null, owner_id: user.id, category, description: description.trim(), amount: numericAmount, expense_date: date, notes: notes.trim() || null }
-      : { farm_id: farmId, crop_cycle_id: cycleId || null, owner_id: user.id, description: description.trim(), amount: numericAmount, sale_date: date, notes: notes.trim() || null };
-    const { data, error } = await supabase.from(table).insert(payload).select(kind === "expense"
-      ? "id,farm_id,crop_cycle_id,description,amount,expense_date,category,notes"
-      : "id,farm_id,crop_cycle_id,description,amount,sale_date,notes").single();
+    const result = kind === "expense"
+      ? await supabase.from("farm_expenses").insert({ farm_id: farmId, crop_cycle_id: cycleId || null, owner_id: user.id, category, description: description.trim(), amount: numericAmount, expense_date: date, notes: notes.trim() || null }).select("id,farm_id,crop_cycle_id,description,amount,expense_date,category,notes").single()
+      : await supabase.from("farm_sales").insert({ farm_id: farmId, crop_cycle_id: cycleId || null, owner_id: user.id, description: description.trim(), amount: numericAmount, sale_date: date, notes: notes.trim() || null }).select("id,farm_id,crop_cycle_id,description,amount,sale_date,notes").single();
+    const { data, error } = result;
     setBusy(false);
     if (error) { setMessage("হিসাব সংরক্ষণ হয়নি। Supabase migration 020 চালু আছে কি না দেখুন।"); return; }
     if (kind === "expense") setExpenses(current => [data as unknown as LedgerItem, ...current]);
