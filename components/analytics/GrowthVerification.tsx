@@ -6,6 +6,7 @@ const verificationMeta: Record<string, { name: string; key: string }> = {
   yandex_webmaster: { name: "yandex-verification", key: "token" },
   pinterest_verification: { name: "p:domain_verify", key: "token" },
   facebook_domain_verification: { name: "facebook-domain-verification", key: "token" },
+  openai_chatgpt_business: { name: "business-profile-verification", key: "verification_code" },
 };
 
 export default async function GrowthVerification() {
