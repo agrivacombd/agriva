@@ -15,7 +15,10 @@ export type MetaCapiEventPayload = {
   };
 };
 
-export function buildMetaCapiEvent(input: MetaCapiEventInput): MetaCapiEventPayload | null;
+export function buildMetaCapiEvent(
+  input: MetaCapiEventInput,
+  env?: Record<string, string | undefined>,
+): MetaCapiEventPayload | null;
 export function postMetaCapiEvent(
   input: MetaCapiEventInput,
   env?: Record<string, string | undefined>,
