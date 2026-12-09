@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -116,6 +117,21 @@ export async function POST(request: NextRequest) {
   if (!checkout.idempotentReplay) {
     const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
     await sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate);
+  }
+  // Replays reuse the canonical checkout ID, allowing safe Meta deduplication.
+  // No customer PII is passed to the Conversions API.
+  const marketingConsent = request.cookies.get("agriva_marketing_consent")?.value === "granted";
+  if (marketingConsent) {
+    const capiResult = await sendMetaCapiEvent({
+      eventName: "Lead",
+      eventId: String(checkout.checkoutId),
+      marketingConsent: true,
+      value: Number(checkout.total),
+      currency: "BDT",
+    });
+    if (!capiResult.ok && capiResult.reason !== "not_configured") {
+      console.warn("Meta CAPI cart Lead delivery was not confirmed", { reason: capiResult.reason });
+    }
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,
