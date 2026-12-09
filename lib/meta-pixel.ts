@@ -31,6 +31,12 @@ export function hasMarketingConsent(): boolean {
   }
 }
 
+/** Meta accepts event IDs up to 128 characters; keep IDs opaque and bounded. */
+export function isValidMetaEventId(eventId: string | undefined): eventId is string {
+  return typeof eventId === "string" && eventId.length > 0 && eventId.length <= 128 &&
+    /^[A-Za-z0-9._:-]+$/.test(eventId);
+}
+
 export function trackMetaEvent(eventName: MetaEventName, params: MetaEventParams = {}, eventId?: string): void {
   if (!hasMarketingConsent() || typeof window.fbq !== "function") return;
   const safeParams: MetaEventParams = {};
@@ -40,8 +46,11 @@ export function trackMetaEvent(eventName: MetaEventName, params: MetaEventParams
   if (Array.isArray(params.content_ids)) safeParams.content_ids = params.content_ids.filter(id => typeof id === "string" && id.length > 0 && id.length < 128);
   if (typeof params.num_items === "number" && Number.isInteger(params.num_items) && params.num_items > 0) safeParams.num_items = params.num_items;
 
-  // Use the immutable order ID for purchase deduplication if CAPI is added later.
-  if (eventName === "Purchase" && (!eventId || eventId.length > 128)) return;
+  // Lead and Purchase are order outcomes and must have a stable ID so the
+  // browser event can be paired with its server-side CAPI counterpart.
+  if ((eventName === "Lead" || eventName === "Purchase") && !isValidMetaEventId(eventId)) return;
+  if (eventId && !isValidMetaEventId(eventId)) return;
+
   if (eventId) window.fbq("track", eventName, safeParams, { eventID: eventId });
   else window.fbq("track", eventName, safeParams);
 }

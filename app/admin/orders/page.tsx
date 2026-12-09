@@ -32,6 +32,23 @@ async function updateOrderStatus(formData: FormData) {
 }
 
 
+async function recordDirectCodCollection(formData: FormData) {
+  "use server";
+  const orderId = String(formData.get("orderId") ?? "").trim();
+  const amountText = String(formData.get("collectedAmount") ?? "").trim();
+  const amount = Number(amountText);
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId) || !amountText || !Number.isFinite(amount) || amount < 0 || amount > 9999999999.99 || Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001) redirect("/admin/orders?notice=invalid");
+  const permission = await checkAdminPermission("payments.reconcile");
+  if (!permission.allowed) redirect(`/admin/orders?notice=${permission.reason === "authorization_unavailable" ? "authorization-unavailable" : "collection-forbidden"}`);
+  const { error } = await permission.supabase.rpc("record_cod_order_collection", {
+    p_order_id: orderId, p_collected_amount: amount, p_note: note || null,
+  });
+  revalidatePath("/admin/orders");
+  revalidatePath("/orders");
+  redirect(error ? "/admin/orders?notice=collection-error" : "/admin/orders?notice=collection-saved");
+}
+
 async function recordCodCollection(formData: FormData) {
   "use server";
   const checkoutId = String(formData.get("checkoutId") ?? "").trim();
@@ -80,6 +97,15 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams?:
     .limit(100);
 
   const checkoutIds = Array.from(new Set((orders ?? []).map((order) => order.checkout_id).filter(Boolean)));
+  const directOrderIds = (orders ?? []).filter((order) => !order.checkout_id && order.payment_method === "cod").map((order) => order.id);
+  const { data: directCollectionEvents } = directOrderIds.length
+    ? await supabase.from("cod_order_collection_events").select("id,order_id,collected_amount,cumulative_collected,discrepancy_amount,collected_by,created_at,note").in("order_id", directOrderIds).order("created_at", { ascending: false })
+    : { data: [] };
+  const directEventsByOrder = new Map<string, typeof directCollectionEvents>([]);
+  for (const event of directCollectionEvents ?? []) {
+    const existing = directEventsByOrder.get(event.order_id) ?? [];
+    directEventsByOrder.set(event.order_id, [...existing, event]);
+  }
   const { data: checkouts } = checkoutIds.length
     ? await supabase.from("marketplace_checkouts").select("id,total_amount,payment_status,collection_status").in("id", checkoutIds)
     : { data: [] };
@@ -165,6 +191,19 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams?:
                 <p className="mt-3 text-xs leading-5 text-[#748074]">Status update database authorization মেনে চলে। বাতিল করলে বর্তমান database RPC stock ফেরত দেওয়ার চেষ্টা করে।</p>
               </div>
 
+              {!o.checkout_id && o.payment_method === "cod" && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 lg:col-span-3">
+                <p className="text-sm font-extrabold">Direct Buy Now · COD collection audit</p>
+                {(directEventsByOrder.get(o.id) ?? []).map((event) => <p key={event.id} className="mt-2 border-t border-amber-200 pt-2 text-xs leading-5 text-[#654b18]">
+                  {new Date(event.created_at).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" })} · Admin {String(event.collected_by).slice(0, 8)} · আদায় ৳{Number(event.collected_amount).toLocaleString("bn-BD")} · মোট ৳{Number(event.cumulative_collected).toLocaleString("bn-BD")} · পার্থক্য ৳{Number(event.discrepancy_amount).toLocaleString("bn-BD")}{event.note ? ` · ${event.note}` : ""}
+                </p>)}
+                {o.payment_status !== "paid" && canReconcileCod && <form action={recordDirectCodCollection} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1.5fr_auto]">
+                  <input type="hidden" name="orderId" value={o.id}/>
+                  <label className="text-xs font-bold">এবার আদায় (৳)<input required name="collectedAmount" type="number" min="0" step="0.01" className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm" placeholder="0.00"/></label>
+                  <label className="text-xs font-bold">নোট / পার্থক্যের কারণ<input name="note" maxLength={500} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm" placeholder="ঐচ্ছিক"/></label>
+                  <AdminConfirmSubmitButton confirmMessage="এই Direct Buy Now COD collection amount audit ledger-এ স্থায়ীভাবে রেকর্ড করবেন? Amount ও note যাচাই করুন।" className="self-end rounded-lg bg-[#17452c] px-4 py-2.5 text-sm font-bold text-white">আদায় রেকর্ড</AdminConfirmSubmitButton>
+                </form>}
+                {o.payment_status !== "paid" && !canReconcileCod && <p className="mt-3 text-xs text-amber-900">COD collection action-এর জন্য delegated <strong>payments.reconcile</strong> permission প্রয়োজন।</p>}
+              </div>}
               {checkout && firstCheckoutOrder && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 lg:col-span-3">
                 <p className="text-sm font-extrabold">COD collection audit · Checkout #{String(checkout.id).slice(0, 8)}</p>
                 <p className="mt-1 text-sm">Expected: ৳{Number(checkout.total_amount).toLocaleString("bn-BD")} · Status: {checkout.collection_status} · Payment: {checkout.payment_status}</p>

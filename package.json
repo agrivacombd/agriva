@@ -113,7 +113,8 @@
     "test:smart-return-journey": "node scripts/smoke-smart-return-journey.mjs",
     "test:multi-role-path-clarity": "node scripts/smoke-multi-role-path-clarity.mjs",
     "test:farm-loading-empty-error": "node scripts/smoke-farm-loading-empty-error.mjs",
-    "test:plant-market-staging-jwt": "node scripts/test-plant-market-staging-jwt.mjs"
+    "test:plant-market-staging-jwt": "node scripts/test-plant-market-staging-jwt.mjs",
+    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

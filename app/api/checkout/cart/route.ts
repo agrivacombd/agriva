@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getBangladeshDivisionForDistrict } from "@/lib/bangladesh-division";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -116,6 +117,31 @@ export async function POST(request: NextRequest) {
   if (!checkout.idempotentReplay) {
     const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
     await sendOrderConfirmationSms(phone, checkout.checkoutId, Number(checkout.total), smsTemplate);
+  }
+  // Replays reuse the canonical checkout ID, allowing safe Meta deduplication.
+  // No customer PII is passed to the Conversions API.
+  const marketingConsent = request.cookies.get("agriva_marketing_consent")?.value === "granted";
+  if (marketingConsent) {
+    const { error: consentError } = await supabase.rpc("record_meta_checkout_consent", {
+      p_checkout_id: checkout.checkoutId,
+    });
+    if (consentError) {
+      // Fail closed: without durable consent evidence, the later Purchase outbox
+      // trigger will not enqueue a Meta event for this checkout.
+      console.warn("[checkout/cart] Marketing consent persistence failed", { code: consentError.code || "unknown" });
+    }
+  }
+  if (marketingConsent) {
+    const capiResult = await sendMetaCapiEvent({
+      eventName: "Lead",
+      eventId: String(checkout.checkoutId),
+      marketingConsent: true,
+      value: Number(checkout.total),
+      currency: "BDT",
+    });
+    if (!capiResult.ok && capiResult.reason !== "not_configured") {
+      console.warn("Meta CAPI cart Lead delivery was not confirmed", { reason: capiResult.reason });
+    }
   }
   return NextResponse.json({
     orderId: checkout.checkoutId,
