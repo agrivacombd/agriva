@@ -155,8 +155,9 @@ export default function CheckoutButton({
 
   async function addToCart(requestedQuantity = quantity) {
     if (unavailable || addRequestInFlightRef.current || addingToCart || loading) return;
-    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity || (isPackageProduct && getMarketplacePackagePrice(productSlug, requestedQuantity) === null)) { setMessage("নির্ধারিত প্যাকেজ ও স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
-    const requestedTotal = isPackageProduct ? getMarketplacePackagePrice(productSlug, requestedQuantity)! : unitPrice * requestedQuantity;
+    const requestedPackageTotal = getMarketplacePackagePrice(productSlug, requestedQuantity);
+    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity || (isPackageProduct && requestedPackageTotal === null)) { setMessage("নির্ধারিত প্যাকেজ ও স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
+    const requestedTotal = isPackageProduct ? (requestedPackageTotal ?? 0) : unitPrice * requestedQuantity;
     addRequestInFlightRef.current = true;
     setAddingToCart(true);
     setLoginRequired(false);
