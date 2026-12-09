@@ -44,16 +44,16 @@ assert.match(capi, /postMetaCapiEvent/, "Server-only CAPI wrapper must delegate 
 assert.match(capiCore, /AbortSignal\.timeout\(8000\)/, "Extracted CAPI transport must retain a bounded timeout");
 assert.match(capiUnitTests, /retries a transient server error once with the same event ID/, "CAPI unit tests must cover stable-ID retry behavior");
 assert.match(capiUnitTests, /does not call Meta when feature flag or server credentials are missing/, "CAPI unit tests must cover disabled and unconfigured delivery");
-assert.match(capi, /META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must use a server-only environment variable");
-assert.match(capi, /META_GRAPH_API_VERSION/, "CAPI Graph API version must be explicitly configured");
-assert.match(capi, /marketingConsent/, "CAPI events must require marketing consent");
-assert.match(capi, /event_id: input\.eventId/, "CAPI events must carry the stable browser deduplication ID");
-assert.match(capi, /event_name: input\.eventName/, "CAPI event name must match the browser event name");
-assert.match(capi, /event_source_url: "https:\/\/agriva\.com\.bd\//, "CAPI source URL must be a fixed trusted AGRIVA URL");
-assert.match(capi, /AbortSignal\.timeout\(8000\)/, "CAPI requests must have a bounded timeout");
-assert.match(capi, /attempt < 2/, "CAPI transport must have a bounded retry count");
-assert.doesNotMatch(capi, /phone:|email:|first_name:|last_name:|address:/, "CAPI helper must not accept or transmit customer PII");
-assert.doesNotMatch(capi, /NEXT_PUBLIC_META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must never use a public env var");
+assert.match(capiCore, /META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must use a server-only environment variable");
+assert.match(capiCore, /META_GRAPH_API_VERSION/, "CAPI Graph API version must be explicitly configured");
+assert.match(capiCore, /marketingConsent/, "CAPI events must require marketing consent");
+assert.match(capiCore, /event_id: input\.eventId/, "CAPI events must carry the stable browser deduplication ID");
+assert.match(capiCore, /event_name: input\.eventName/, "CAPI event name must match the browser event name");
+assert.match(capiCore, /event_source_url: "https:\/\/agriva\.com\.bd\//, "CAPI source URL must be a fixed trusted AGRIVA URL");
+assert.match(capiCore, /AbortSignal\.timeout\(8000\)/, "CAPI requests must have a bounded timeout");
+assert.match(capiCore, /attempt < 2/, "CAPI transport must have a bounded retry count");
+assert.doesNotMatch(capiCore, /phone:|email:|first_name:|last_name:|address:/, "CAPI helper must not accept or transmit customer PII");
+assert.doesNotMatch(capiCore, /NEXT_PUBLIC_META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must never use a public env var");
 const consentUi = read("components/analytics/GoogleAnalytics.tsx");
 const directApi = read("app/api/checkout/route.ts");
 const cartApi = read("app/api/checkout/cart/route.ts");
@@ -69,7 +69,7 @@ assert.match(cartApi, /request\.cookies\.get\("agriva_marketing_consent"\)/, "Ca
 assert.match(directApi, /eventName: "Lead"[\s\S]*?eventId: String\(order\.id\)/, "Direct checkout server Lead must use the canonical order ID");
 assert.match(cartApi, /eventName: "Lead"[\s\S]*?eventId: String\(checkout\.checkoutId\)/, "Cart server Lead must use the canonical checkout ID");
 assert.match(cartApi, /idempotentReplay[\s\S]*?sendMetaCapiEvent/, "Cart retries must reuse the same event ID for Meta deduplication");
-assert.match(capi, /META_CAPI_ENABLED !== "true"/, "Server event delivery must remain disabled unless explicitly enabled");
+assert.match(capiCore, /META_CAPI_ENABLED !== "true"/, "Server event delivery must remain disabled unless explicitly enabled");
 
 assert.match(cartApi, /record_meta_checkout_consent/, "Cart checkout must persist consent for a later Purchase event");
 assert.match(purchaseOutboxMigration, /unique \(aggregate_type, aggregate_id, event_name\)/, "Outbox must be idempotent per aggregate event");
