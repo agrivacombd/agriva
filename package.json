@@ -120,8 +120,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "lucide-react": "0.468.0",
-    "@supabase/ssr": "0.5.2",
-    "@supabase/supabase-js": "2.57.4",
+    "@supabase/ssr": "0.8.0",
+    "@supabase/supabase-js": "2.108.0",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
