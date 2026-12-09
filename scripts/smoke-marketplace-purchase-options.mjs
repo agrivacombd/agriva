@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const page = read("../app/marketplace/[productId]/page.tsx");
 const purchase = read("../components/marketplace/CheckoutButton.tsx");
+const relatedUpsell = read("../components/marketplace/RelatedProductUpsell.tsx");
 const route = read("../app/api/checkout/route.ts");
 const cartRoute = read("../app/api/checkout/cart/route.ts");
 const catalogue = read("../components/marketplace/MarketplaceCore.tsx");
@@ -105,6 +106,7 @@ for (const [slug, price] of [
 assert.ok(purchase.includes("isPackageProduct ? packageTotal : unitPrice * quantity"), "Only the selected seed products use package-total pricing; other products retain unit-price multiplication");
 assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Custom quantities must not bypass the fixed package prices");
 assert.ok(catalogue.includes("isPackagePricedProduct(product.slug)") && catalogue.includes("প্যাকেজভিত্তিক"), "Marketplace listings must show package pricing instead of a misleading per-kg price");
+assert.ok(relatedUpsell.includes("isPackagePricedProduct(product.slug)") && relatedUpsell.includes("getMarketplacePackagePrice(product.slug, requestedQuantity)"), "Related product upsells must also preserve conditional package pricing");
 assert.ok(packageMigration.includes("marketplace_package_total_price(p.slug, p_quantity, p.price)"), "Direct COD checkout must calculate package totals on the server");
 assert.ok(packageMigration.includes("marketplace_package_total_price(product_row.slug, cart_item.quantity, product_row.price)"), "Cart checkout must calculate package totals on the server");
 assert.ok(packageMigration.includes("next_unit_price := round(public.marketplace_package_total_price"), "Cart additions must persist the effective package price");
