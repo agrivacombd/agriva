@@ -52,6 +52,8 @@ const consentUi = read("components/analytics/GoogleAnalytics.tsx");
 const directApi = read("app/api/checkout/route.ts");
 const cartApi = read("app/api/checkout/cart/route.ts");
 const purchaseOutboxMigration = read("supabase/migrations/20261210140000_meta_purchase_event_outbox.sql");
+const dispatcherMigration = read("supabase/migrations/20261210150000_meta_outbox_dispatcher.sql");
+const dispatcher = read("app/api/cron/meta-outbox/route.ts");
 assert.match(consentUi, /agriva_marketing_consent/, "Consent UI must publish a same-site server-readable marketing consent cookie");
 assert.match(consentUi, /syncMarketingConsentCookie\(marketing\)/, "Consent changes must update the server-readable consent cookie");
 assert.match(directApi, /request\.cookies\.get\("agriva_marketing_consent"\)/, "Direct checkout CAPI must require the marketing consent cookie");
@@ -68,5 +70,13 @@ assert.match(purchaseOutboxMigration, /new\.payment_status = 'paid'/, "Purchase 
 assert.match(purchaseOutboxMigration, /new\.collection_status in \('collected', 'over_collected'\)/, "Purchase outbox must require completed COD collection");
 assert.match(purchaseOutboxMigration, /meta_marketing_consents/, "Purchase outbox must require stored marketing consent");
 assert.doesNotMatch(purchaseOutboxMigration, /shipping_address|phone|email|fullName/i, "Purchase outbox must not store customer PII");
+assert.match(dispatcher, /META_OUTBOX_CRON_SECRET/, "Outbox dispatcher must require a server-only cron secret");
+assert.match(dispatcher, /claim_meta_event_outbox/, "Dispatcher must atomically claim pending events");
+assert.match(dispatcher, /complete_meta_event_outbox/, "Dispatcher must acknowledge successful deliveries");
+assert.match(dispatcher, /fail_meta_event_outbox/, "Dispatcher must schedule bounded retries");
+assert.match(dispatcherMigration, /for update skip locked/i, "Outbox claims must be concurrency-safe");
+assert.match(dispatcherMigration, /current_attempt >= 8/, "Outbox retries must stop at a bounded attempt count");
+assert.match(dispatcherMigration, /to service_role/i, "Outbox RPC execution must be restricted to service_role");
+assert.doesNotMatch(dispatcher, /console\\.(log|warn|error).*access_token/i, "Dispatcher must not log CAPI credentials");
 
 console.log("Meta conversions static regression checks passed.");
