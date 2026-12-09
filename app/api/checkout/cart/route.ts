@@ -122,6 +122,16 @@ export async function POST(request: NextRequest) {
   // No customer PII is passed to the Conversions API.
   const marketingConsent = request.cookies.get("agriva_marketing_consent")?.value === "granted";
   if (marketingConsent) {
+    const { error: consentError } = await supabase.rpc("record_meta_checkout_consent", {
+      p_checkout_id: checkout.checkoutId,
+    });
+    if (consentError) {
+      // Fail closed: without durable consent evidence, the later Purchase outbox
+      // trigger will not enqueue a Meta event for this checkout.
+      console.warn("[checkout/cart] Marketing consent persistence failed", { code: consentError.code || "unknown" });
+    }
+  }
+  if (marketingConsent) {
     const capiResult = await sendMetaCapiEvent({
       eventName: "Lead",
       eventId: String(checkout.checkoutId),
