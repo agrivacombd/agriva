@@ -20,6 +20,9 @@ assert.match(pixel, /trackMetaEvent\("PageView"\)/, "PageView must track navigat
 assert.match(consent, /window\.dispatchEvent\(new Event\("agriva:consent-changed"\)\)/, "Consent change notification missing");
 assert.match(helper, /if \(!hasMarketingConsent\(\)/, "Events must respect marketing consent");
 assert.match(helper, /eventID: eventId/, "Purchase events must carry idempotent order IDs");
+assert.match(helper, /"Lead"/, "Lead must be an allowed standard event for COD order requests");
+assert.match(direct, /trackMetaEvent\("Lead",[\s\S]*?confirmedId\)/, "Direct COD order request must emit a deduplicatable Lead after server confirmation");
+assert.match(cart, /trackMetaEvent\("Lead",[\s\S]*?confirmedOrderId\)/, "Cart COD order request must emit a deduplicatable Lead after server confirmation");
 assert.doesNotMatch(direct, /trackMetaEvent\("Purchase"/, "COD order creation must not be reported as a completed Purchase");
 assert.doesNotMatch(cart, /trackMetaEvent\("Purchase"/, "Cart COD order creation must not be reported as a completed Purchase");
 assert.match(productPage, /<MetaProductView productId=\{product\.id\}/, "Marketplace product page must mount Meta ViewContent tracking");
