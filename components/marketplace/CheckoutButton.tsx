@@ -237,6 +237,15 @@ export default function CheckoutButton({
       const confirmedId = String(data.orderId || "");
       setOrderId(confirmedId);
       const orderTotal = Number(data.total);
+      if (confirmedId) {
+        trackMetaEvent("Lead", {
+          currency: "BDT",
+          ...(Number.isFinite(orderTotal) ? { value: orderTotal } : {}),
+          content_type: "product",
+          content_ids: [productId],
+          num_items: quantity,
+        }, confirmedId);
+      }
       trackAnalyticsEvent("marketplace_order_placed", {
         currency: "BDT",
         ...(Number.isFinite(orderTotal) ? { value: orderTotal } : {}),

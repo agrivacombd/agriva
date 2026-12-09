@@ -221,9 +221,20 @@ export default function Checkout() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Checkout ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+      const confirmedOrderId = String(result.orderId ?? "");
+      const orderValue = Number(result.total);
+      if (confirmedOrderId) {
+        trackMetaEvent("Lead", {
+          currency: "BDT",
+          ...(Number.isFinite(orderValue) ? { value: orderValue } : {}),
+          content_type: "product",
+          content_ids: items.map(item => item.product_id),
+          num_items: totalUnits,
+        }, confirmedOrderId);
+      }
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
-      setOrderId(String(result.orderId ?? ""));
+      setOrderId(confirmedOrderId);
       setItems([]);
       const billedTotal = Number(result.total);
       setMessage(Number.isFinite(billedTotal)
