@@ -60,6 +60,7 @@ export async function sendMetaCapiEvent(input: MetaCapiEventInput): Promise<Meta
   const event = buildEvent(input);
   if (!event) return { ok: false, reason: "invalid_event" };
 
+  if (process.env.META_CAPI_ENABLED !== "true") return { ok: false, reason: "not_configured" };
   const pixelId = process.env.META_PIXEL_ID?.trim() || process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
   const accessToken = process.env.META_CONVERSIONS_API_ACCESS_TOKEN?.trim();
   const graphVersion = process.env.META_GRAPH_API_VERSION?.trim();
