@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
 
     if (result.ok && result.eventsReceived > 0) {
       const ack = await supabase.rpc("complete_meta_event_outbox", { p_id: row.id });
-      if (ack.error) {
+      if (ack.error || ack.data !== true) {
         // Meta may already have accepted the stable event ID; let the lease expire
         // and retry with the same ID so Meta can deduplicate the delivery.
         failed += 1;
