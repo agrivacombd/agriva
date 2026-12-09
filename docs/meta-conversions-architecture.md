@@ -11,7 +11,7 @@ This implementation remains development-only until explicitly approved. Do not m
 - Checkout COD and direct Buy Now COD have separate collection ledgers / reconciliation paths.
 - Purchase outbox dispatch is protected by a bearer secret, service-role access, leases, bounded retries, and stable event IDs.
 - The GitHub Actions scheduler is opt-in and disabled unless `META_OUTBOX_SCHEDULER_ENABLED=true`. It targets the production dispatcher URL if enabled; do not enable it before an approved release.
-- CAPI transport is server-only and covered by mocked-fetch unit tests. CI does not contact Meta.
+- CAPI transport is server-only and covered by mocked-fetch unit tests. CI does not contact Meta. The event source URL can be set with server-only `META_CAPI_EVENT_SOURCE_URL` for staging; it must be HTTPS and contain no credentials, query, or fragment. If unset, it defaults to the production canonical origin.
 - The three Meta-related SQL migrations are in the draft branch and have been validated on isolated local Supabase in CI. They have not been applied to production.
 - No live Meta events, test orders, SMS, campaign edits, or production deployments have been performed in this workstream.
 
@@ -40,7 +40,7 @@ This implementation remains development-only until explicitly approved. Do not m
 5. **Outbox and dispatcher** — transactional Purchase outbox, atomic claim/ack/retry RPCs, protected dispatcher endpoint, stable IDs.
 6. **Automated QA** — static regression, mocked CAPI transport tests, isolated local Supabase migration validation, TypeScript check, and production build.
 7. **Opt-in scheduler** — GitHub Actions workflow exists but is disabled by default. It must remain disabled until production configuration, migrations, and release approvals are complete.
-8. **Staging verification** — Meta Test Events with a test event code and non-production environment only; no real customer order or live campaign required.
+8. **Staging verification** — follow `docs/meta-capi-staging-test-events-runbook.md`; use `META_CAPI_EVENT_SOURCE_URL` for the preview origin and Meta Test Events only. No staging order or dispatch is performed without separate approval.
 9. **Release gate** — review privacy, secrets, migration plan, preview QA, and explicit production authorization.
 
 ## Acceptance criteria
