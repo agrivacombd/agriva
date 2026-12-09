@@ -112,6 +112,7 @@ assert.ok(packageMigration.includes("marketplace_package_total_price(product_row
 assert.ok(packageMigration.includes("next_unit_price := round(public.marketplace_package_total_price"), "Cart additions must persist the effective package price");
 assert.ok(packageMigration.includes("Unsupported package quantity for this product"), "The database must reject unsupported package weights");
 assert.ok(packageMigration.includes("round(total / p_quantity, 2)"), "Order line unit price must reconcile with the package total");
+assert.ok(packageMigration.includes("c.status = 'active'"), "Package price backfill must not update cart items in converted or closed carts");
 
 
 assert.ok(!checkout.includes('label="বিভাগ *"') && !checkout.includes('form.division'), "Checkout must not ask for division");
