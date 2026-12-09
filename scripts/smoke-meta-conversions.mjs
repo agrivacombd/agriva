@@ -48,4 +48,15 @@ assert.match(capi, /AbortSignal\.timeout\(8000\)/, "CAPI requests must have a bo
 assert.match(capi, /attempt < 2/, "CAPI transport must have a bounded retry count");
 assert.doesNotMatch(capi, /phone:|email:|first_name:|last_name:|address:/, "CAPI helper must not accept or transmit customer PII");
 assert.doesNotMatch(capi, /NEXT_PUBLIC_META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must never use a public env var");
+const consentUi = read("components/analytics/GoogleAnalytics.tsx");
+const directApi = read("app/api/checkout/route.ts");
+const cartApi = read("app/api/checkout/cart/route.ts");
+assert.match(consentUi, /agriva_marketing_consent/, "Consent UI must publish a same-site server-readable marketing consent cookie");
+assert.match(consentUi, /syncMarketingConsentCookie\(marketing\)/, "Consent changes must update the server-readable consent cookie");
+assert.match(directApi, /request\.cookies\.get\("agriva_marketing_consent"\)/, "Direct checkout CAPI must require the marketing consent cookie");
+assert.match(cartApi, /request\.cookies\.get\("agriva_marketing_consent"\)/, "Cart checkout CAPI must require the marketing consent cookie");
+assert.match(directApi, /eventName: "Lead"[\s\S]*?eventId: String\(order\.id\)/, "Direct checkout server Lead must use the canonical order ID");
+assert.match(cartApi, /eventName: "Lead"[\s\S]*?eventId: String\(checkout\.checkoutId\)/, "Cart server Lead must use the canonical checkout ID");
+assert.match(cartApi, /idempotentReplay[\s\S]*?sendMetaCapiEvent/, "Cart retries must reuse the same event ID for Meta deduplication");
+assert.match(capi, /META_CAPI_ENABLED !== "true"/, "Server event delivery must remain disabled unless explicitly enabled");
 console.log("Meta conversions static regression checks passed.");
