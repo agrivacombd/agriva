@@ -104,6 +104,7 @@ for (const [slug, price] of [
 }
 assert.ok(purchase.includes("isPackageProduct ? packageTotal : unitPrice * quantity"), "Only the selected seed products use package-total pricing; other products retain unit-price multiplication");
 assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Custom quantities must not bypass the fixed package prices");
+assert.ok(catalogue.includes("isPackagePricedProduct(product.slug)") && catalogue.includes("প্যাকেজভিত্তিক"), "Marketplace listings must show package pricing instead of a misleading per-kg price");
 assert.ok(packageMigration.includes("marketplace_package_total_price(p.slug, p_quantity, p.price)"), "Direct COD checkout must calculate package totals on the server");
 assert.ok(packageMigration.includes("marketplace_package_total_price(product_row.slug, cart_item.quantity, product_row.price)"), "Cart checkout must calculate package totals on the server");
 assert.ok(packageMigration.includes("next_unit_price := round(public.marketplace_package_total_price"), "Cart additions must persist the effective package price");
