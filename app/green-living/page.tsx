@@ -95,6 +95,7 @@ const guides = [
     title: "বর্ষায় ছাদবাগানের যত্ন: বৃষ্টি, জলাবদ্ধতা ও ঝড়",
     description: "টবের drainage, অতিবৃষ্টি, ঝোড়ো হাওয়া ও পাতার সমস্যা সামলে বর্ষায় ছাদবাগান নিরাপদ রাখুন।",
     points: ["প্রতিটি বৃষ্টির পর মাটি ও drainage দেখুন", "ঝড়ের আগে টব ও support নিরাপদ করুন", "পাতার দাগ ও পচন নিয়মিত পরীক্ষা করুন"],
+    href: "/green-living/rooftop-gardening-during-monsoon",
   },
 ];
 
@@ -358,6 +359,7 @@ export default function GreenLivingPage() {
                 </div>
                 <h3 className="mt-4 text-lg font-extrabold leading-7 text-slate-900">{guide.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-slate-600">{guide.description}</p>
+                {guide.href ? <Link href={guide.href} className="mt-4 inline-flex min-h-10 items-center font-bold text-emerald-800 underline underline-offset-4">গাইডটি পড়ুন →</Link> : null}
                 <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm leading-6 text-slate-700">
                   {guide.points.map((point) => <li key={point} className="flex gap-2"><span aria-hidden="true" className="font-bold text-emerald-700">✓</span><span>{point}</span></li>)}
                 </ul>
