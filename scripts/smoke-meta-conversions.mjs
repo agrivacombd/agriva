@@ -104,4 +104,16 @@ assert.match(dispatcher, /META_CAPI_ENABLED !== "true"/, "Dispatcher must remain
 assert.match(adminOrders, /checkAdminPermission\("payments\.reconcile"\)/, "Admin collection action must check payments.reconcile capability");
 assert.doesNotMatch(directCodMigration, /shipping_address|phone|email|fullName/i, "Direct Purchase outbox schema must not persist customer PII");
 
+
+const metaMigrationFixture = read("scripts/test-meta-conversions-migrations-fixture.sql");
+const metaMigrationAssertions = read("scripts/test-meta-conversions-migrations-assertions.sql");
+const ciWorkflow = read(".github/workflows/ci.yml");
+assert.match(metaMigrationFixture, /create table if not exists public\.marketplace_checkouts/i, "Isolated SQL fixture must provide checkout schema");
+assert.match(metaMigrationFixture, /create table if not exists public\.marketplace_orders/i, "Isolated SQL fixture must provide direct order schema");
+assert.match(metaMigrationAssertions, /has_table_privilege\('authenticated','public\.meta_event_outbox','SELECT'\)/i, "SQL assertions must verify private outbox access");
+assert.match(metaMigrationAssertions, /has_function_privilege\('service_role','public\.claim_meta_event_outbox\(integer\)','EXECUTE'\)/i, "SQL assertions must verify service-role dispatcher access");
+assert.match(metaMigrationAssertions, /marketplace_checkout_meta_purchase_outbox/, "SQL assertions must verify checkout Purchase trigger");
+assert.match(metaMigrationAssertions, /marketplace_order_meta_purchase_outbox/, "SQL assertions must verify direct-order Purchase trigger");
+assert.match(ciWorkflow, /Validate Meta COD collection and Purchase outbox migrations on isolated Supabase[\s\S]*?20261210160000_direct_cod_collection_ledger\.sql[\s\S]*?test-meta-conversions-migrations-assertions\.sql/, "CI must apply and assert all Meta migrations on disposable local Supabase");
+
 console.log("Meta conversions static regression checks passed.");
