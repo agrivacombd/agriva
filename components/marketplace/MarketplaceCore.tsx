@@ -15,6 +15,7 @@ import MarketplaceAuthModal from "@/components/marketplace/MarketplaceAuthModal"
 import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 import { MARKETPLACE_CATEGORIES, getProductTaxonomy } from "@/lib/marketplace/taxonomy";
+import { isPackagePricedProduct } from "@/lib/marketplace/package-pricing";
 
 export type MarketplaceProduct = {
   id: string;
@@ -108,7 +109,7 @@ function ProductCard({
           <p className="text-[10px] font-semibold text-slate-500">মূল্য</p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
             <p className={"text-lg tracking-tight sm:text-xl " + (isPlantMarket ? "font-bold text-[#0b6b4f]" : "font-black text-emerald-900")}>
-              {hasPrice && Number(product.price) >= 0 ? <>৳{money(product.price as number | string)}{unit && <span className="ml-1 text-[10px] font-semibold text-slate-500">/ {unit}</span>}</> : <span className="text-xs">দাম জানতে যোগাযোগ করুন</span>}
+              {hasPrice && Number(product.price) >= 0 ? (isPackagePricedProduct(product.slug) && !isPlantMarket ? <>৳{money(product.price as number | string)} <span className="text-[10px] font-semibold text-slate-500">থেকে · প্যাকেজভিত্তিক</span></> : <>৳{money(product.price as number | string)}{unit && <span className="ml-1 text-[10px] font-semibold text-slate-500">/ {unit}</span>}</>) : <span className="text-xs">দাম জানতে যোগাযোগ করুন</span>}
             </p>
           </div>
           {productHrefPrefix === "/marketplace" ? (
@@ -607,7 +608,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
                     {item.image_url?<Image src={item.image_url} alt={item.name} fill unoptimized sizes="(max-width: 640px) 45vw, 200px" className="object-contain p-1.5" />:<span className="grid h-full place-items-center" aria-hidden="true"><Sprout size={34} strokeWidth={1.6} className="text-emerald-600" /></span>}
                   </div>
                   <span className="mt-2 line-clamp-2 min-h-10 break-words text-xs font-bold leading-5 text-slate-900 sm:text-sm">{item.name}</span>
-                  <span className="mt-auto pt-1 text-sm font-black text-emerald-900">৳{money(item.price as number | string)}</span>
+                  <span className="mt-auto pt-1 text-sm font-black text-emerald-900">{isPackagePricedProduct(item.slug) ? "৳" + money(item.price as number | string) + " থেকে" : "৳" + money(item.price as number | string)}</span>
                 </Link>)}
               </div>
             </section>

@@ -4,6 +4,7 @@ import { Check, Wheat } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import CheckoutButton from "@/components/marketplace/CheckoutButton";
+import { isPackagePricedProduct } from "@/lib/marketplace/package-pricing";
 import RelatedProductUpsell from "@/components/marketplace/RelatedProductUpsell";
 import ProductClickTracker from "@/components/marketplace/ProductClickTracker";
 import MetaProductView from "@/components/analytics/MetaProductView";
@@ -176,8 +177,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const descriptionSummary = descriptionText.length > 210 ? descriptionText.slice(0, 207).replace(/\s+\S*$/, "") + "…" : descriptionText;
   const unitLabels: Record<string, string> = { kg: "কেজি", g: "গ্রাম", piece: "পিস", pack: "প্যাকেট", liter: "লিটার", bag: "বস্তা" };
   const unitLabel = product.unit ? unitLabels[product.unit] || null : null;
+  const packagePriced = isPackagePricedProduct(product.slug);
   const formattedPrice = product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price))
-    ? "৳" + Number(product.price).toLocaleString("en-BD") + (unitLabel ? " / " + unitLabel : "")
+    ? packagePriced
+      ? "৳" + Number(product.price).toLocaleString("en-BD") + " থেকে · প্যাকেজভিত্তিক"
+      : "৳" + Number(product.price).toLocaleString("en-BD") + (unitLabel ? " / " + unitLabel : "")
     : "মূল্য উল্লেখ নেই";
   const stockLabel = isSample
     ? "নমুনা তথ্য · বাস্তব স্টক নয়"
@@ -223,7 +227,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     {
       question: product.name + " এর দাম কত?",
       answer: product.price !== null && product.price !== undefined
-        ? "এই listing-এ দেখানো বর্তমান মূল্য " + formattedPrice + "। অর্ডারের আগে checkout-এ চূড়ান্ত মূল্য ও প্রযোজ্য চার্জ যাচাই করুন।"
+        ? (packagePriced ? "প্যাকেজ মূল্য: ১ কেজি ৳৫০০, ২ কেজি ৳৮০০, ৩ কেজি ৳১,২০০, ৪ কেজি ৳১,৫০০, ৫ কেজি ৳১,৮০০ এবং ১০ কেজি ৳৩,২০০। কুরিয়ার চার্জ আলাদা।" : "এই listing-এ দেখানো বর্তমান মূল্য " + formattedPrice + "। অর্ডারের আগে checkout-এ চূড়ান্ত মূল্য ও প্রযোজ্য চার্জ যাচাই করুন।")
         : "এই listing-এ মূল্য উল্লেখ নেই। মূল্য জানতে বিক্রেতার সঙ্গে যোগাযোগ করুন বা পণ্যের অর্ডার-সংক্রান্ত নির্দেশনা দেখুন।",
     },
     {

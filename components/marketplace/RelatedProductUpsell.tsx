@@ -7,6 +7,7 @@ import { CheckCircle2, Minus, Plus, ShoppingCart, X } from "lucide-react";
 import MarketplaceAuthModal from "@/components/marketplace/MarketplaceAuthModal";
 import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
+import { getAdjacentPackageQuantity, getMarketplacePackagePrice, isPackagePricedProduct } from "@/lib/marketplace/package-pricing";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { trackProductRankEvents } from "@/lib/marketplace/product-rank-tracking";
@@ -45,12 +46,14 @@ export default function RelatedProductUpsell({ products, heading, subtitle, cate
   const addToCart = useCallback(async (product: RelatedProduct, requestedQuantity: number) => {
     const limit = maxAllowed(product.stock);
     const price = Number(product.price);
+    const packageTotal = getMarketplacePackagePrice(product.slug, requestedQuantity);
     if (addInFlight.current) return;
     if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > limit ||
-        product.price === null || !Number.isFinite(price) || price < 0) {
+        product.price === null || !Number.isFinite(price) || price < 0 || (isPackagePricedProduct(product.slug) && packageTotal === null)) {
       setNotice({ kind: "error", text: "নির্বাচিত পণ্যের দাম, পরিমাণ বা স্টক পরিবর্তিত হয়েছে। বিস্তারিত যাচাই করুন।" });
       return;
     }
+    const requestedTotal = isPackagePricedProduct(product.slug) ? (packageTotal ?? 0) : price * requestedQuantity;
     addInFlight.current = true;
     setBusyId(product.id);
     setNotice(null);
@@ -77,10 +80,10 @@ export default function RelatedProductUpsell({ products, heading, subtitle, cate
         return;
       }
       trackAnalyticsEvent("add_to_cart", {
-        currency: "BDT", item_id: product.id, quantity: requestedQuantity, value: price * requestedQuantity,
+        currency: "BDT", item_id: product.id, quantity: requestedQuantity, value: requestedTotal,
       });
       trackMetaEvent("AddToCart", {
-        currency: "BDT", value: price * requestedQuantity, content_type: "product",
+        currency: "BDT", value: requestedTotal, content_type: "product",
         content_ids: [product.id], num_items: requestedQuantity,
       });
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
@@ -175,20 +178,20 @@ export default function RelatedProductUpsell({ products, heading, subtitle, cate
                 <Link href={detailHref} onClick={() => trackProductRankEvents("marketplace", "listing_click", [product.id])}
                   className="line-clamp-2 min-h-10 break-words text-xs font-bold leading-5 text-slate-900 hover:text-emerald-800 sm:text-sm">{product.name}</Link>
                 <p className="mt-2 text-base font-black text-emerald-900 sm:text-lg">
-                  {Number.isFinite(price) && price >= 0 ? "৳" + numberBN(price) : "মূল্য যাচাই করুন"}
-                  {unit && <span className="ml-1 text-[10px] font-medium text-slate-500">/ {unit}</span>}
+                  {Number.isFinite(price) && price >= 0 ? (isPackagePricedProduct(product.slug) ? "৳" + numberBN(price) + " থেকে" : "৳" + numberBN(price)) : "মূল্য যাচাই করুন"}
+                  {!isPackagePricedProduct(product.slug) && unit && <span className="ml-1 text-[10px] font-medium text-slate-500">/ {unit}</span>}
                 </p>
                 <div className="mt-auto pt-3">
                   {purchasable ? (
                     <>
                       <div className="mb-2 flex h-10 items-center justify-between overflow-hidden rounded-lg border border-slate-200"
                         role="group" aria-label={product.name + " পরিমাণ নির্বাচন"}>
-                        <button type="button" aria-label={product.name + " পরিমাণ কমান"} disabled={busy || qty <= 1}
-                          onClick={() => updateQuantity(product.id, qty - 1, product.stock)}
+                        <button type="button" aria-label={product.name + " পরিমাণ কমান"} disabled={busy || qty <= 1 || (isPackagePricedProduct(product.slug) && getAdjacentPackageQuantity(product.slug, qty, -1, limit) === qty)}
+                          onClick={() => updateQuantity(product.id, isPackagePricedProduct(product.slug) ? getAdjacentPackageQuantity(product.slug, qty, -1, limit) : qty - 1, product.stock)}
                           className="grid h-10 w-10 place-items-center hover:bg-emerald-50 disabled:opacity-40"><Minus size={15} /></button>
                         <output aria-live="polite" className="font-black tabular-nums text-emerald-950">{numberBN(qty)}</output>
-                        <button type="button" aria-label={product.name + " পরিমাণ বাড়ান"} disabled={busy || qty >= limit}
-                          onClick={() => updateQuantity(product.id, qty + 1, product.stock)}
+                        <button type="button" aria-label={product.name + " পরিমাণ বাড়ান"} disabled={busy || qty >= limit || (isPackagePricedProduct(product.slug) && getAdjacentPackageQuantity(product.slug, qty, 1, limit) === qty)}
+                          onClick={() => updateQuantity(product.id, isPackagePricedProduct(product.slug) ? getAdjacentPackageQuantity(product.slug, qty, 1, limit) : qty + 1, product.stock)}
                           className="grid h-10 w-10 place-items-center hover:bg-emerald-50 disabled:opacity-40"><Plus size={15} /></button>
                       </div>
                       <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
