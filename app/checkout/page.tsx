@@ -346,7 +346,7 @@ export default function Checkout() {
                           </Link>
                           <div className="min-w-0 flex-1 pr-6">
                             <Link href={detailLink} className="line-clamp-2 text-sm font-black leading-5 text-slate-900 hover:text-emerald-800">{item.name}</Link>
-                            <p className="mt-1 text-[11px] text-slate-500">প্রতি {unit}: ৳{money(item.unit_price)}</p>
+                            <p className="mt-1 text-[11px] text-slate-500">{isPackagePricedProduct(item.slug) ? "প্যাকেজ মূল্য: ৳" + money(item.unit_price * item.quantity) : "প্রতি " + unit + ": ৳" + money(item.unit_price)}</p>
                             {!item.available && <p className="mt-1 text-xs font-semibold text-red-700">স্টক নেই বা পণ্য অনুপলব্ধ</p>}
                           </div>
                           <button type="button" onClick={() => void remove(item)} disabled={busy || Boolean(busyItem)}
