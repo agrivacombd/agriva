@@ -1,0 +1,49 @@
+# AGRIVA Meta Pixel + Conversions API Implementation Plan
+
+## Scope and safety
+This work is development-only until explicitly approved. Do not deploy to production, change live Meta campaigns, create real orders, send SMS, or emit live Meta events without separate approval.
+
+## Current verified baseline
+- The Meta Pixel is mounted in the root layout and loads only after explicit marketing consent.
+- Browser events include PageView, ViewContent, InitiateCheckout, and Lead.
+- COD order creation emits Lead only after the checkout API returns a confirmed order ID; it does not emit Purchase.
+- The checkout API creates COD orders and sends the existing order-confirmation SMS.
+- No Meta Conversions API implementation or CAPI Edge Function was found in the repository/Supabase project during the read-only audit.
+- The generic payment webhook is intentionally inert and must not be repurposed without provider-specific signature verification.
+- COD collection data is not currently sufficient to prove actual collection for all delivered/completed orders.
+
+## Target event model
+| Business action | Meta event | Source | Rule |
+|---|---|---|---|
+| Product detail viewed | ViewContent | Browser Pixel | Marketing consent required |
+| Checkout started | InitiateCheckout | Browser Pixel | Marketing consent required |
+| COD order accepted/created | Lead | Browser + CAPI | Only after canonical order creation; same event_id |
+| COD payment collected / order financially completed | Purchase | Server CAPI (and Pixel only when safely available) | Only after verified collection, never at order creation |
+| Online payment success (future) | Purchase | Server CAPI | Only after provider signature + amount/currency/order verification |
+
+## Deduplication contract
+- Generate/use one immutable event ID per business event.
+- Send identical event_name and event_id from browser Pixel and server CAPI for the same event.
+- Use the canonical order ID as the Lead event ID only if one Lead represents one order.
+- Use a distinct stable ID for Purchase (for example, an order-scoped purchase event ID) so Lead and Purchase are not accidentally deduplicated against each other.
+- Persist event delivery state / retry metadata so retries cannot create new event IDs.
+- Never send raw name, email, phone, postal address, or free-form address fields as custom event parameters.
+- If customer matching fields are later used, normalize and SHA-256 hash them server-side, minimize fields, and require a documented consent/legal basis.
+
+## Implementation phases
+1. **Tracking foundation**: inspect consent storage and browser event call sites; make Pixel readiness and consent transitions deterministic; verify env var names and tests.
+2. **Server CAPI transport**: add a server-only Meta CAPI client with strict env validation, timeouts, safe logging, bounded retries, and no secret exposure. Do not send events until feature-flagged and approved.
+3. **Lead parity**: emit server Lead after successful COD order creation; align event_name/event_id with browser Lead; preserve idempotent cart replay behavior.
+4. **Purchase source of truth**: identify the trusted COD collection/financial-completion workflow and its authorization boundary. Add Purchase only after verified collection; do not infer collection from delivered/completed labels while payment_status remains pending.
+5. **Persistence and retries**: add an event outbox/idempotency model with least-privilege access and safe retry semantics, after reviewing existing order schema and RPCs.
+6. **Automated QA**: static regression tests, unit tests for payload normalization/deduplication, mocked Graph API tests, and staging-only Meta Test Events verification.
+7. **Release gate**: review CI, privacy, secrets, database migration/advisors, and preview QA. Production deployment and live event validation require explicit approval.
+
+## Acceptance criteria
+- Pixel continues to respect marketing consent and does not load before consent.
+- Browser and server copies of a single Lead use the same event_name and event_id.
+- Duplicate checkout retries do not create duplicate server Lead events.
+- No Purchase is sent for order creation, pending payment, cancellation, or unverified collection.
+- Purchase is emitted once only after authoritative payment collection / verified payment success.
+- CAPI credentials remain server-only; no PII appears in logs or custom event parameters.
+- All tests pass without creating production orders or sending live Meta events.
