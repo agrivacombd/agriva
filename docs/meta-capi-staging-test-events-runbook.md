@@ -55,3 +55,6 @@ A previous account state showed Meta requiring business/account verification bef
 
 ## Exit criteria
 Staging verification is complete only when approved synthetic events appear in Test Events, consent-denied requests are blocked, Lead deduplication is confirmed, Purchase follows full collection only, and no PII is transmitted. Production release remains a separate explicit decision.
+
+
+Preview safety: the CAPI runtime requires an explicit `META_CAPI_EVENT_SOURCE_URL` whenever `VERCEL_ENV=preview` and rejects the production `agriva.com.bd` hostname. Production retains the canonical AGRIVA URL default.
