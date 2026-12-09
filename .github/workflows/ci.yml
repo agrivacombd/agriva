@@ -380,6 +380,17 @@ jobs:
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261202140000_expand_seo_landing_page_editorial_metadata.sql
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-seo-landing-page-metadata-assertions.sql
 
+      - name: Validate Meta COD collection and Purchase outbox migrations on isolated Supabase
+        run: |
+          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
+          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-meta-conversions-migrations-fixture.sql
+          for migration in supabase/migrations/20261210140000_meta_purchase_event_outbox.sql supabase/migrations/20261210150000_meta_outbox_dispatcher.sql supabase/migrations/20261210160000_direct_cod_collection_ledger.sql; do
+            echo "Applying $migration to disposable local Supabase"
+            docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$migration"
+          done
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-meta-conversions-migrations-assertions.sql
+
       - name: Install Node.js and locked app dependencies
         uses: actions/setup-node@v4
         with:
