@@ -1,0 +1,61 @@
+name: Meta Purchase outbox dispatcher
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub-hosted runners are free for public repositories. Keep this opt-in
+    # and deliberately below the dispatcher's bounded lease/retry window.
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-outbox-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Dispatch consented, collected Purchase events
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Keep scheduler disabled until explicitly enabled
+        id: gate
+        shell: bash
+        env:
+          META_OUTBOX_SCHEDULER_ENABLED: ${{ vars.META_OUTBOX_SCHEDULER_ENABLED }}
+        run: |
+          set -euo pipefail
+          if [[ "$META_OUTBOX_SCHEDULER_ENABLED" != "true" ]]; then
+            echo "Meta outbox scheduler is disabled; no request was sent."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Validate dispatcher secret
+        if: steps.gate.outputs.enabled == 'true'
+        shell: bash
+        env:
+          META_OUTBOX_CRON_SECRET: ${{ secrets.META_OUTBOX_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$META_OUTBOX_CRON_SECRET" ]]; then
+            echo "::error::META_OUTBOX_CRON_SECRET is missing; refusing to call the dispatcher."
+            exit 1
+          fi
+
+      - name: Dispatch pending Purchase events
+        if: steps.gate.outputs.enabled == 'true'
+        shell: bash
+        env:
+          META_OUTBOX_CRON_SECRET: ${{ secrets.META_OUTBOX_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 360 \
+            --request POST \
+            --header "Authorization: Bearer ${META_OUTBOX_CRON_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data '{}' \
+            "https://agriva.com.bd/api/cron/meta-outbox"
