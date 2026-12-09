@@ -44,7 +44,7 @@ assert.match(capi, /postMetaCapiEvent/, "Server-only CAPI wrapper must delegate 
 assert.match(capiCore, /AbortSignal\.timeout\(8000\)/, "Extracted CAPI transport must retain a bounded timeout");
 assert.match(capiUnitTests, /retries a transient server error once with the same event ID/, "CAPI unit tests must cover stable-ID retry behavior");
 assert.match(capiUnitTests, /does not call Meta when feature flag or server credentials are missing/, "CAPI unit tests must cover disabled and unconfigured delivery");
-assert.match(capiUnitTests, /uses the configured staging source URL and rejects unsafe source URLs/, "CAPI unit tests must cover safe staging event source configuration");
+assert.match(capiUnitTests, /preview requires an explicit non-production source URL/, "CAPI unit tests must ensure preview events cannot use the production source URL");
 assert.match(capiCore, /META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must use a server-only environment variable");
 assert.match(capiCore, /META_GRAPH_API_VERSION/, "CAPI Graph API version must be explicitly configured");
 assert.match(capiCore, /META_CAPI_EVENT_SOURCE_URL/, "CAPI event source URL must be configurable for staging");
