@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         // Meta may already have accepted the stable event ID; let the lease expire
         // and retry with the same ID so Meta can deduplicate the delivery.
         failed += 1;
-        console.warn("[meta-outbox] Ack failed", { code: ack.error.code || "unknown" });
+        console.warn("[meta-outbox] Ack failed", { code: ack.error?.code || "unknown" });
       } else {
         sent += 1;
       }
