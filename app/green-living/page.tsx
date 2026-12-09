@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-const guides = [
+const guides: { icon: string; category: string; title: string; description: string; points: string[]; href?: string }[] = [
   {
     icon: "plant",
     category: "ইনডোর প্ল্যান্ট",
