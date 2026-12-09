@@ -44,12 +44,15 @@ assert.match(capi, /postMetaCapiEvent/, "Server-only CAPI wrapper must delegate 
 assert.match(capiCore, /AbortSignal\.timeout\(8000\)/, "Extracted CAPI transport must retain a bounded timeout");
 assert.match(capiUnitTests, /retries a transient server error once with the same event ID/, "CAPI unit tests must cover stable-ID retry behavior");
 assert.match(capiUnitTests, /does not call Meta when feature flag or server credentials are missing/, "CAPI unit tests must cover disabled and unconfigured delivery");
+assert.match(capiUnitTests, /uses the configured staging source URL and rejects unsafe source URLs/, "CAPI unit tests must cover safe staging event source configuration");
 assert.match(capiCore, /META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI access token must use a server-only environment variable");
 assert.match(capiCore, /META_GRAPH_API_VERSION/, "CAPI Graph API version must be explicitly configured");
+assert.match(capiCore, /META_CAPI_EVENT_SOURCE_URL/, "CAPI event source URL must be configurable for staging");
+assert.match(capiCore, /parsed\.protocol !== "https:"/, "CAPI event source URL must require HTTPS");
 assert.match(capiCore, /marketingConsent/, "CAPI events must require marketing consent");
 assert.match(capiCore, /event_id: input\.eventId/, "CAPI events must carry the stable browser deduplication ID");
 assert.match(capiCore, /event_name: input\.eventName/, "CAPI event name must match the browser event name");
-assert.match(capiCore, /event_source_url: "https:\/\/agriva\.com\.bd\//, "CAPI source URL must be a fixed trusted AGRIVA URL");
+assert.match(capiCore, /eventSourceUrl\?\.trim\(\) \|\| "https:\/\/agriva\.com\.bd\//, "CAPI source URL must default to AGRIVA and allow explicit staging origin");
 assert.match(capiCore, /AbortSignal\.timeout\(8000\)/, "CAPI requests must have a bounded timeout");
 assert.match(capiCore, /attempt < 2/, "CAPI transport must have a bounded retry count");
 assert.doesNotMatch(capiCore, /phone:|email:|first_name:|last_name:|address:/, "CAPI helper must not accept or transmit customer PII");
@@ -93,7 +96,6 @@ assert.match(dispatcherMigration, /current_attempt >= 8/, "Outbox retries must s
 assert.match(dispatcherMigration, /to service_role/i, "Outbox RPC execution must be restricted to service_role");
 assert.doesNotMatch(dispatcher, /console\\.(log|warn|error).*access_token/i, "Dispatcher must not log CAPI credentials");
 
-
 assert.match(directCodMigration, /select \* into order_row[\s\S]*?for update/i, "Direct COD collection must serialize concurrent collection updates per order");
 assert.match(directCodMigration, /public\.is_admin\(\)/, "Direct COD collection RPC must enforce database-level admin authorization");
 assert.match(adminOrders, /checkAdminPermission\("payments\.reconcile"\)/, "Admin action must be protected by the payment reconciliation capability");
@@ -109,7 +111,6 @@ assert.match(dispatcher, /SUPABASE_SERVICE_ROLE_KEY/, "Dispatcher must use the s
 assert.match(dispatcher, /META_CAPI_ENABLED !== "true"/, "Dispatcher must remain disabled by default");
 assert.match(adminOrders, /checkAdminPermission\("payments\.reconcile"\)/, "Admin collection action must check payments.reconcile capability");
 assert.doesNotMatch(directCodMigration, /shipping_address|phone|email|fullName/i, "Direct Purchase outbox schema must not persist customer PII");
-
 
 const metaMigrationFixture = read("scripts/test-meta-conversions-migrations-fixture.sql");
 const metaMigrationAssertions = read("scripts/test-meta-conversions-migrations-assertions.sql");
