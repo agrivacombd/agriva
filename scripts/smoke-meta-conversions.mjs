@@ -60,7 +60,6 @@ assert.match(directApi, /eventName: "Lead"[\s\S]*?eventId: String\(order\.id\)/,
 assert.match(cartApi, /eventName: "Lead"[\s\S]*?eventId: String\(checkout\.checkoutId\)/, "Cart server Lead must use the canonical checkout ID");
 assert.match(cartApi, /idempotentReplay[\s\S]*?sendMetaCapiEvent/, "Cart retries must reuse the same event ID for Meta deduplication");
 assert.match(capi, /META_CAPI_ENABLED !== "true"/, "Server event delivery must remain disabled unless explicitly enabled");
-console.log("Meta conversions static regression checks passed.");
 
 assert.match(cartApi, /record_meta_checkout_consent/, "Cart checkout must persist consent for a later Purchase event");
 assert.match(purchaseOutboxMigration, /unique \(aggregate_type, aggregate_id, event_name\)/, "Outbox must be idempotent per aggregate event");
@@ -69,3 +68,5 @@ assert.match(purchaseOutboxMigration, /new\.payment_status = 'paid'/, "Purchase 
 assert.match(purchaseOutboxMigration, /new\.collection_status in \('collected', 'over_collected'\)/, "Purchase outbox must require completed COD collection");
 assert.match(purchaseOutboxMigration, /meta_marketing_consents/, "Purchase outbox must require stored marketing consent");
 assert.doesNotMatch(purchaseOutboxMigration, /shipping_address|phone|email|fullName/i, "Purchase outbox must not store customer PII");
+
+console.log("Meta conversions static regression checks passed.");
