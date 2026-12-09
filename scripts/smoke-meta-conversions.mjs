@@ -90,7 +90,7 @@ assert.doesNotMatch(dispatcher, /console\\.(log|warn|error).*access_token/i, "Di
 
 assert.match(directCodMigration, /select \* into order_row[\s\S]*?for update/i, "Direct COD collection must serialize concurrent collection updates per order");
 assert.match(directCodMigration, /public\.is_admin\(\)/, "Direct COD collection RPC must enforce database-level admin authorization");
-assert.match(directCodMigration, /payments\.reconcile/, "Admin action must be protected by the payment reconciliation capability");
+assert.match(adminOrders, /checkAdminPermission\("payments\.reconcile"\)/, "Admin action must be protected by the payment reconciliation capability");
 assert.match(directCodMigration, /enable row level security/i, "Direct COD audit and consent tables must enable RLS");
 assert.match(directCodMigration, /cod_order_collection_events_admin_read[\s\S]*?public\.is_admin\(\)/i, "Direct COD collection audit reads must be admin-only");
 assert.match(directCodMigration, /revoke all on public\.meta_marketing_order_consents from public, anon, authenticated/i, "Order consent evidence must not be client-readable");
