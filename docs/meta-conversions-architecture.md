@@ -34,8 +34,8 @@ This work is development-only until explicitly approved. Do not deploy to produc
 1. **Tracking foundation**: inspect consent storage and browser event call sites; make Pixel readiness and consent transitions deterministic; verify env var names and tests.
 2. **Server CAPI transport**: add a server-only Meta CAPI client with strict env validation, timeouts, safe logging, bounded retries, and no secret exposure. Do not send events until feature-flagged and approved.
 3. **Lead parity**: implemented a same-site marketing-consent cookie, feature-flagged server Lead calls for both COD checkout endpoints, and canonical order/checkout IDs matching the browser Pixel Lead. Cart replays reuse the same ID. Delivery stays off unless META_CAPI_ENABLED=true.
-4. **Purchase source of truth**: identify the trusted COD collection/financial-completion workflow and its authorization boundary. Add Purchase only after verified collection; do not infer collection from delivered/completed labels while payment_status remains pending.
-5. **Persistence and retries**: add an event outbox/idempotency model with least-privilege access and safe retry semantics, after reviewing existing order schema and RPCs.
+4. **Purchase source of truth**: identified `public.record_cod_collection(p_checkout_id, p_collected_amount, p_note)` as the authoritative COD collection RPC. It requires an authenticated admin, updates the checkout payment/collection state, and marks associated marketplace orders paid only when cumulative collected amount reaches or exceeds the checkout total. The Admin Orders action additionally requires `payments.reconcile`. `delivered`/`completed` status alone is not payment evidence. Important coverage gap: direct Buy Now checkout calls `finalize_marketplace_cod_order_safe` and creates marketplace orders without a `checkout_id`; the current collection ledger is checkout-scoped and cannot reconcile those orders. Production schema currently shows 38 COD marketplace orders: 15 without checkout IDs, 23 with checkout IDs; 0 marked paid. There are 15 COD checkouts and 0 fully/partially collected. Do not enable Purchase for any path until the direct-order reconciliation gap is addressed.
+5. **Persistence and retries**: add an event outbox/idempotency model with least-privilege access and safe retry semantics. The outbox must be written transactionally at the verified full-collection boundary, and direct Buy Now COD must first gain an auditable collection record or be explicitly excluded from Purchase.
 6. **Automated QA**: static regression tests, unit tests for payload normalization/deduplication, mocked Graph API tests, and staging-only Meta Test Events verification.
 7. **Release gate**: review CI, privacy, secrets, database migration/advisors, and preview QA. Production deployment and live event validation require explicit approval.
 
@@ -46,5 +46,7 @@ This work is development-only until explicitly approved. Do not deploy to produc
 - Duplicate checkout retries do not create duplicate server Lead events.
 - No Purchase is sent for order creation, pending payment, cancellation, or unverified collection.
 - Purchase is emitted once only after authoritative payment collection / verified payment success.
+- Direct Buy Now COD cannot be treated as paid until a checkout-linked or order-linked collection ledger is implemented.
+- Partial and over-collection states must be handled explicitly; Purchase value must reflect the canonical order/checkout amount, not an arbitrary collection installment.
 - CAPI credentials remain server-only; no PII appears in logs or custom event parameters.
 - All tests pass without creating production orders or sending live Meta events.
