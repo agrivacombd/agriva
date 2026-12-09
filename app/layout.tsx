@@ -6,6 +6,7 @@ import LastVisitedRouteTracker from "@/components/ux/LastVisitedRouteTracker";
 import ConnectionStatusBanner from "@/components/ux/ConnectionStatusBanner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import MetaPixel from "@/components/analytics/MetaPixel";
+import FacebookJavaScriptSdk from "@/components/analytics/FacebookJavaScriptSdk";
 import GrowthVerification from "@/components/analytics/GrowthVerification";
 import "./globals.css";
 
@@ -120,6 +121,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <GrowthVerification />
         <GoogleAnalytics />
         <MetaPixel />
+        <FacebookJavaScriptSdk />
         <PwaRegister />
         <SiteChrome />
         <LastVisitedRouteTracker />
