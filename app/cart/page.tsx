@@ -205,7 +205,7 @@ export default function Cart() {
                       </Link>
                       <div className="min-w-0 flex-1 pr-8">
                         <Link href={detailLink} className="line-clamp-2 text-sm font-black leading-6 text-slate-900 hover:text-emerald-800 sm:text-base">{item.name}</Link>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">{isPackagePricedProduct(item.slug) ? "প্যাকেজ: " + money(item.qty) + " " + unitLabel : "প্রতি " + unitLabel}: ৳{money(item.price)}</p>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">{isPackagePricedProduct(item.slug) ? "প্যাকেজ মূল্য: ৳" + money(item.price * item.qty) : "প্রতি " + unitLabel + ": ৳" + money(item.price)}</p>
                         <p className={"mt-1 text-xs font-semibold " + (item.available ? "text-emerald-700" : "text-red-700")}>
                           {item.available ? "স্টকে আছে: " + money(item.stock) + " " + unitLabel : "পণ্যটি এখন অর্ডার করা যাবে না"}
                         </p>
