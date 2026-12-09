@@ -87,4 +87,21 @@ assert.match(dispatcherMigration, /current_attempt >= 8/, "Outbox retries must s
 assert.match(dispatcherMigration, /to service_role/i, "Outbox RPC execution must be restricted to service_role");
 assert.doesNotMatch(dispatcher, /console\\.(log|warn|error).*access_token/i, "Dispatcher must not log CAPI credentials");
 
+
+assert.match(directCodMigration, /select \* into order_row[\s\S]*?for update/i, "Direct COD collection must serialize concurrent collection updates per order");
+assert.match(directCodMigration, /public\.is_admin\(\)/, "Direct COD collection RPC must enforce database-level admin authorization");
+assert.match(directCodMigration, /payments\.reconcile/, "Admin action must be protected by the payment reconciliation capability");
+assert.match(directCodMigration, /enable row level security/i, "Direct COD audit and consent tables must enable RLS");
+assert.match(directCodMigration, /cod_order_collection_events_admin_read[\s\S]*?public\.is_admin\(\)/i, "Direct COD collection audit reads must be admin-only");
+assert.match(directCodMigration, /revoke all on public\.meta_marketing_order_consents from public, anon, authenticated/i, "Order consent evidence must not be client-readable");
+assert.match(directCodMigration, /on conflict \(order_id\) do nothing/i, "Order consent evidence must be immutable after first grant");
+assert.match(dispatcherMigration, /revoke all on function public\.claim_meta_event_outbox[\s\S]*?from public, anon, authenticated/i, "Outbox claim RPC must not be callable by client roles");
+assert.match(dispatcherMigration, /locked_until = now\(\) \+ interval '2 minutes'/i, "Outbox claims must use a bounded lease");
+assert.match(dispatcherMigration, /lease_expired_max_attempts/i, "Expired max-attempt leases must be dead-lettered");
+assert.match(dispatcher, /authorization !== `Bearer \$\{cronSecret\}`/, "Dispatcher must validate the exact bearer cron secret");
+assert.match(dispatcher, /SUPABASE_SERVICE_ROLE_KEY/, "Dispatcher must use the server-only service role key");
+assert.match(dispatcher, /META_CAPI_ENABLED !== "true"/, "Dispatcher must remain disabled by default");
+assert.match(adminOrders, /checkAdminPermission\("payments\.reconcile"\)/, "Admin collection action must check payments.reconcile capability");
+assert.doesNotMatch(directCodMigration, /shipping_address|phone|email|fullName/i, "Direct Purchase outbox schema must not persist customer PII");
+
 console.log("Meta conversions static regression checks passed.");
