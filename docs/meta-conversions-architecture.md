@@ -33,7 +33,7 @@ This work is development-only until explicitly approved. Do not deploy to produc
 ## Implementation phases
 1. **Tracking foundation**: inspect consent storage and browser event call sites; make Pixel readiness and consent transitions deterministic; verify env var names and tests.
 2. **Server CAPI transport**: add a server-only Meta CAPI client with strict env validation, timeouts, safe logging, bounded retries, and no secret exposure. Do not send events until feature-flagged and approved.
-3. **Lead parity**: emit server Lead after successful COD order creation; align event_name/event_id with browser Lead; preserve idempotent cart replay behavior.
+3. **Lead parity**: implemented a same-site marketing-consent cookie, feature-flagged server Lead calls for both COD checkout endpoints, and canonical order/checkout IDs matching the browser Pixel Lead. Cart replays reuse the same ID. Delivery stays off unless META_CAPI_ENABLED=true.
 4. **Purchase source of truth**: identify the trusted COD collection/financial-completion workflow and its authorization boundary. Add Purchase only after verified collection; do not infer collection from delivered/completed labels while payment_status remains pending.
 5. **Persistence and retries**: add an event outbox/idempotency model with least-privilege access and safe retry semantics, after reviewing existing order schema and RPCs.
 6. **Automated QA**: static regression tests, unit tests for payload normalization/deduplication, mocked Graph API tests, and staging-only Meta Test Events verification.
@@ -42,6 +42,7 @@ This work is development-only until explicitly approved. Do not deploy to produc
 ## Acceptance criteria
 - Pixel continues to respect marketing consent and does not load before consent.
 - Browser and server copies of a single Lead use the same event_name and event_id.
+- Server Lead requires the same-site marketing consent cookie and META_CAPI_ENABLED=true.
 - Duplicate checkout retries do not create duplicate server Lead events.
 - No Purchase is sent for order creation, pending payment, cancellation, or unverified collection.
 - Purchase is emitted once only after authoritative payment collection / verified payment success.
