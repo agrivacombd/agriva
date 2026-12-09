@@ -60,6 +60,8 @@ export async function POST(request: NextRequest) {
   // Sending remains disabled unless META_CAPI_ENABLED=true is explicitly configured.
   const marketingConsent = request.cookies.get("agriva_marketing_consent")?.value === "granted";
   if (marketingConsent) {
+    const { error: consentError } = await supabase.rpc("record_meta_order_consent", { p_order_id: order.id });
+    if (consentError) console.warn("Meta order consent persistence failed", { code: consentError.code || "unknown" });
     const capiResult = await sendMetaCapiEvent({
       eventName: "Lead",
       eventId: String(order.id),
