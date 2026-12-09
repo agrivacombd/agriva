@@ -52,7 +52,8 @@ assert.match(capiCore, /parsed\.protocol !== "https:"/, "CAPI event source URL m
 assert.match(capiCore, /marketingConsent/, "CAPI events must require marketing consent");
 assert.match(capiCore, /event_id: input\.eventId/, "CAPI events must carry the stable browser deduplication ID");
 assert.match(capiCore, /event_name: input\.eventName/, "CAPI event name must match the browser event name");
-assert.match(capiCore, /META_CAPI_EVENT_SOURCE_URL\?\.trim\(\) \|\| "https:\/\/agriva\.com\.bd\//, "CAPI source URL must default to AGRIVA and allow explicit staging origin");
+assert.match(capiCore, /const configuredSourceUrl = env\.META_CAPI_EVENT_SOURCE_URL\?\.trim\(\)/, "CAPI source URL must read the explicit server-side override");
+assert.match(capiCore, /configuredSourceUrl \|\| "https:\/\/agriva\.com\.bd\//, "CAPI source URL must default to AGRIVA when no override is configured");
 assert.match(capiCore, /AbortSignal\.timeout\(8000\)/, "CAPI requests must have a bounded timeout");
 assert.match(capiCore, /attempt < 2/, "CAPI transport must have a bounded retry count");
 assert.doesNotMatch(capiCore, /phone:|email:|first_name:|last_name:|address:/, "CAPI helper must not accept or transmit customer PII");
