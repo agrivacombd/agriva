@@ -141,6 +141,53 @@ begin
 end;
 $function$;
 
+-- Route cart checkout through the package-aware 7-argument order writer.
+-- The older private wrapper delegated to the legacy 6-argument writer and
+-- would therefore create an order using product.price * quantity.
+CREATE OR REPLACE FUNCTION private.finalize_marketplace_cod_order(
+  p_product_id uuid,
+  p_quantity integer,
+  p_shipping_address jsonb,
+  p_reseller_id uuid DEFAULT NULL,
+  p_attribution_code text DEFAULT NULL,
+  p_attribution_expires_at timestamptz DEFAULT NULL,
+  p_visitor_token text DEFAULT NULL
+) RETURNS public.marketplace_orders
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, private, pg_temp
+AS $function$
+DECLARE
+  v_session public.attribution_sessions%rowtype;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+  IF p_reseller_id IS NULL THEN
+    IF p_attribution_code IS NOT NULL OR p_attribution_expires_at IS NOT NULL OR p_visitor_token IS NOT NULL THEN
+      RAISE EXCEPTION 'Invalid referral attribution';
+    END IF;
+    RETURN public.finalize_marketplace_cod_order(
+      p_product_id, p_quantity, p_shipping_address, NULL, NULL, NULL, NULL
+    );
+  END IF;
+  IF p_attribution_code IS NULL OR p_attribution_expires_at IS NULL OR p_visitor_token IS NULL THEN
+    RAISE EXCEPTION 'Incomplete referral attribution';
+  END IF;
+  SELECT * INTO v_session FROM public.attribution_sessions a
+  WHERE a.product_id = p_product_id
+    AND a.reseller_id = p_reseller_id
+    AND a.code = p_attribution_code
+    AND a.visitor_token = p_visitor_token
+    AND a.expires_at = p_attribution_expires_at
+    AND a.expires_at > now()
+  ORDER BY a.created_at DESC LIMIT 1;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Referral attribution is invalid or expired'; END IF;
+  RETURN public.finalize_marketplace_cod_order(
+    p_product_id, p_quantity, p_shipping_address,
+    v_session.reseller_id, v_session.code, v_session.expires_at, p_visitor_token
+  );
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.finalize_marketplace_cod_order(uuid, integer, jsonb, uuid, text, timestamptz, text) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.finalize_marketplace_cart_checkout(p_shipping_address jsonb, p_idempotency_key text, p_attribution_code text DEFAULT NULL::text, p_visitor_token text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
