@@ -116,6 +116,7 @@ const metaMigrationFixture = read("scripts/test-meta-conversions-migrations-fixt
 const metaMigrationAssertions = read("scripts/test-meta-conversions-migrations-assertions.sql");
 const ciWorkflow = read(".github/workflows/ci.yml");
 const metaScheduler = read(".github/workflows/meta-outbox-dispatch.yml");
+const stagingRunbook = read("docs/meta-capi-staging-test-events-runbook.md");
 assert.match(metaMigrationFixture, /create table if not exists public\.marketplace_checkouts/i, "Isolated SQL fixture must provide checkout schema");
 assert.match(metaMigrationFixture, /create table if not exists public\.marketplace_orders/i, "Isolated SQL fixture must provide direct order schema");
 assert.match(metaMigrationAssertions, /has_table_privilege\('authenticated','public\.meta_event_outbox','SELECT'\)/i, "SQL assertions must verify private outbox access");
