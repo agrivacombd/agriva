@@ -75,6 +75,8 @@ jobs:
         run: node scripts/smoke-direct-cod-shipping.mjs
       - name: Meta Pixel and COD conversion regression test
         run: npm run test:meta-conversions
+      - name: Meta CAPI transport unit tests (mocked fetch; no live Meta requests)
+        run: npm run test:meta-capi-unit
       - name: Smart Search smoke test syntax
         run: node --check scripts/smoke-smart-search.mjs
       - name: Marketplace personalized recommendations regression test
