@@ -14,12 +14,16 @@ const cart = read("app/checkout/page.tsx");
 
 assert.match(layout, /<MetaPixel \/>/, "MetaPixel must be mounted in the root layout");
 assert.match(pixel, /NEXT_PUBLIC_META_PIXEL_ID/, "Pixel ID must be optional, never hardcoded");
+assert.match(pixel, /fbq\('consent', 'revoke'\)/, "Pixel must default to denied before init");
+assert.match(pixel, /(!allowed && !ready)/, "A loaded Pixel should remain mounted after consent revocation");
 assert.match(pixel, /hasMarketingConsent\(\)/, "Pixel must load only after consent");
 assert.match(pixel, /agriva:consent-changed/, "Consent updates must be synchronized in same tab");
 assert.match(pixel, /trackMetaEvent\("PageView"\)/, "PageView must track navigation");
 assert.match(consent, /window\.dispatchEvent\(new Event\("agriva:consent-changed"\)\)/, "Consent change notification missing");
 assert.match(helper, /if \(!hasMarketingConsent\(\)/, "Events must respect marketing consent");
-assert.match(helper, /eventID: eventId/, "Purchase events must carry idempotent order IDs");
+assert.match(helper, /eventID: eventId/, "Deduplicated events must carry stable event IDs");
+assert.match(helper, /eventName === "Lead" \|\| eventName === "Purchase"/, "Lead and Purchase must require stable event IDs");
+assert.match(helper, /eventId.length <= 128/, "Meta event IDs must be capped at 128 characters");
 assert.match(helper, /"Lead"/, "Lead must be an allowed standard event for COD order requests");
 assert.match(direct, /trackMetaEvent\("Lead",[\s\S]*?confirmedId\)/, "Direct COD order request must emit a deduplicatable Lead after server confirmation");
 assert.match(cart, /trackMetaEvent\("Lead",[\s\S]*?confirmedOrderId\)/, "Cart COD order request must emit a deduplicatable Lead after server confirmation");
