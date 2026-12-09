@@ -35,7 +35,9 @@ export default function MetaPixel() {
     trackMetaEvent("PageView");
   }, [allowed, ready, pathname]);
 
-  if (!validPixelId || !allowed) return null;
+  // Keep an already-loaded Pixel mounted after revocation so consent can be
+  // revoked without leaving a stale script lifecycle or loading it again.
+  if (!validPixelId || (!allowed && !ready)) return null;
 
   return (
     <Script id="agriva-meta-pixel" strategy="afterInteractive" onReady={() => {
@@ -48,6 +50,8 @@ export default function MetaPixel() {
         n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);
         t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
         (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        // Explicitly deny until the consent state is synchronized by React.
+        fbq('consent', 'revoke');
         fbq('init', '${pixelId}');
       `}
     </Script>
