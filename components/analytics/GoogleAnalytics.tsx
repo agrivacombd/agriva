@@ -8,6 +8,15 @@ import { hasAnalyticsConsent } from "@/lib/analytics";
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const CONSENT_KEY = "agriva_privacy_consent_v1";
+const MARKETING_COOKIE = "agriva_marketing_consent";
+
+function syncMarketingConsentCookie(marketing: boolean) {
+  if (typeof document === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = marketing
+    ? `${MARKETING_COOKIE}=granted; Path=/; Max-Age=15552000; SameSite=Lax${secure}`
+    : `${MARKETING_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
 
 type Consent = { analytics: boolean; marketing: boolean; updatedAt: string };
 const validMeasurementId = Boolean(measurementId && /^G-[A-Z0-9]+$/.test(measurementId));
@@ -39,6 +48,7 @@ export default function GoogleAnalytics() {
       setConsent(saved);
       setAnalyticsChoice(Boolean(saved?.analytics));
       setMarketingChoice(Boolean(saved?.marketing));
+      syncMarketingConsentCookie(Boolean(saved?.marketing));
       setConsentChecked(true);
     };
     const openPreferences = () => {
@@ -88,6 +98,7 @@ export default function GoogleAnalytics() {
       setShowPreferences(false);
       return;
     }
+    syncMarketingConsentCookie(marketing);
     if (typeof window.gtag === "function") {
       window.gtag("consent", "update", {
         analytics_storage: analytics ? "granted" : "denied",
