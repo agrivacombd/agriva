@@ -108,6 +108,7 @@ assert.doesNotMatch(directCodMigration, /shipping_address|phone|email|fullName/i
 const metaMigrationFixture = read("scripts/test-meta-conversions-migrations-fixture.sql");
 const metaMigrationAssertions = read("scripts/test-meta-conversions-migrations-assertions.sql");
 const ciWorkflow = read(".github/workflows/ci.yml");
+const metaScheduler = read(".github/workflows/meta-outbox-dispatch.yml");
 assert.match(metaMigrationFixture, /create table if not exists public\.marketplace_checkouts/i, "Isolated SQL fixture must provide checkout schema");
 assert.match(metaMigrationFixture, /create table if not exists public\.marketplace_orders/i, "Isolated SQL fixture must provide direct order schema");
 assert.match(metaMigrationAssertions, /has_table_privilege\('authenticated','public\.meta_event_outbox','SELECT'\)/i, "SQL assertions must verify private outbox access");
@@ -115,5 +116,11 @@ assert.match(metaMigrationAssertions, /has_function_privilege\('service_role','p
 assert.match(metaMigrationAssertions, /marketplace_checkout_meta_purchase_outbox/, "SQL assertions must verify checkout Purchase trigger");
 assert.match(metaMigrationAssertions, /marketplace_order_meta_purchase_outbox/, "SQL assertions must verify direct-order Purchase trigger");
 assert.match(ciWorkflow, /Validate Meta COD collection and Purchase outbox migrations on isolated Supabase[\s\S]*?20261210160000_direct_cod_collection_ledger\.sql[\s\S]*?test-meta-conversions-migrations-assertions\.sql/, "CI must apply and assert all Meta migrations on disposable local Supabase");
+
+assert.match(metaScheduler, /META_OUTBOX_SCHEDULER_ENABLED/, "Meta dispatcher schedule must have an explicit opt-in gate");
+assert.match(metaScheduler, /no request was sent/, "Disabled scheduler must exit without network traffic");
+assert.match(metaScheduler, /secrets\.META_OUTBOX_CRON_SECRET/, "Scheduler must use a GitHub Actions secret for dispatcher authentication");
+assert.match(metaScheduler, /https:\/\/agriva\.com\.bd\/api\/cron\/meta-outbox/, "Scheduler must call the protected production dispatcher endpoint");
+assert.match(metaScheduler, /cron: ".*10 \* \* \* \*"/, "Meta dispatcher must use a bounded 10-minute schedule");
 
 console.log("Meta conversions static regression checks passed.");
