@@ -59,7 +59,7 @@ begin
   update public.carts set updated_at = now() where id = cart_row.id;
   return jsonb_build_object('cartId', cart_row.id, 'itemId', item_row.id, 'quantity', item_row.quantity, 'unitPrice', item_row.unit_price);
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.finalize_marketplace_cod_order(p_product_id uuid, p_quantity integer, p_shipping_address jsonb, p_reseller_id uuid, p_attribution_code text, p_attribution_expires_at timestamp with time zone, p_visitor_token text)
  RETURNS marketplace_orders
@@ -139,7 +139,7 @@ begin
 
   return o;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.finalize_marketplace_cart_checkout(p_shipping_address jsonb, p_idempotency_key text, p_attribution_code text DEFAULT NULL::text, p_visitor_token text DEFAULT NULL::text)
  RETURNS jsonb
@@ -299,7 +299,7 @@ begin
     'idempotentReplay', false
   );
 end;
-$function$
+$function$;
 
 UPDATE public.cart_items ci
 SET unit_price = round(public.marketplace_package_total_price(p.slug, ci.quantity, p.price) / ci.quantity, 2)
