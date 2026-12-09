@@ -77,7 +77,7 @@ assert.match(directCodMigration, /next_collected >= order_row.total_amount/, "Di
 assert.match(directCodMigration, /meta_marketing_order_consents/, "Direct Purchase must require persisted marketing consent");
 assert.match(directCodMigration, /new.checkout_id is null/, "Direct-order Purchase trigger must exclude cart checkouts");
 assert.match(adminOrders, /record_cod_order_collection/, "Admin orders must expose direct COD collection reconciliation");
-assert.match(apiText, /record_meta_order_consent/, "Direct COD checkout must persist consent for later Purchase");
+assert.match(directApi, /record_meta_order_consent/, "Direct COD checkout must persist consent for later Purchase");
 assert.match(dispatcher, /META_OUTBOX_CRON_SECRET/, "Outbox dispatcher must require a server-only cron secret");
 assert.match(dispatcher, /claim_meta_event_outbox/, "Dispatcher must atomically claim pending events");
 assert.match(dispatcher, /complete_meta_event_outbox/, "Dispatcher must acknowledge successful deliveries");
