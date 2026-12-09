@@ -20,7 +20,11 @@ create index if not exists cod_order_collection_events_order_idx
 
 alter table public.cod_order_collection_events enable row level security;
 revoke all on public.cod_order_collection_events from public, anon, authenticated;
+grant select on public.cod_order_collection_events to authenticated;
 grant select, insert on public.cod_order_collection_events to service_role;
+create policy cod_order_collection_events_admin_read
+  on public.cod_order_collection_events for select to authenticated
+  using (public.is_admin());
 
 create table if not exists public.meta_marketing_order_consents (
   order_id uuid primary key references public.marketplace_orders(id) on delete cascade,
