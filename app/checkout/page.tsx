@@ -10,6 +10,7 @@ import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
+import { getAdjacentPackageQuantity, getMarketplacePackagePrice, isPackagePricedProduct } from "@/lib/marketplace/package-pricing";
 
 type Item = {
   id: string;
@@ -74,7 +75,8 @@ export default function Checkout() {
   const grandTotal = delivery ? subtotal + delivery.fee : null;
   const invalidCart = items.some(item =>
     !item.available || !Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
-    item.quantity > Math.min(item.stock, 100) || !Number.isFinite(item.unit_price) || item.unit_price < 0
+    item.quantity > Math.min(item.stock, 100) || !Number.isFinite(item.unit_price) || item.unit_price < 0 ||
+    (isPackagePricedProduct(item.slug) && getMarketplacePackagePrice(item.slug, item.quantity) === null)
   );
   const checkoutDisabled = busy || Boolean(busyItem) || !codEnabled || invalidCart || !delivery || !items.length;
 
@@ -124,7 +126,7 @@ export default function Checkout() {
           id: row.id,
           product_id: row.product_id,
           quantity: Number(row.quantity),
-          unit_price: Number(product?.price ?? row.unit_price),
+          unit_price: isPackagePricedProduct(product?.slug) ? Number(row.unit_price) : Number(product?.price ?? row.unit_price),
           name: product?.name || "পণ্যটি এখন পাওয়া যাচ্ছে না",
           slug: product?.slug || null,
           image_url: product?.image_url || null,
@@ -154,7 +156,7 @@ export default function Checkout() {
 
   async function changeQuantity(item: Item, quantity: number) {
     if (busyItem || busy || confirmed || !item.available) return;
-    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > Math.min(item.stock, 100)) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > Math.min(item.stock, 100) || (isPackagePricedProduct(item.slug) && getMarketplacePackagePrice(item.slug, quantity) === null)) {
       setMessage("পরিমাণ ১ থেকে পণ্যের বর্তমান স্টক ও সর্বোচ্চ ১০০টির মধ্যে রাখুন।");
       return;
     }
@@ -162,8 +164,10 @@ export default function Checkout() {
     setMessage("");
     try {
       const supabase = createSupabaseBrowserClient();
+      const packageTotal = getMarketplacePackagePrice(item.slug, quantity);
+      const nextUnitPrice = isPackagePricedProduct(item.slug) ? Number(packageTotal) / quantity : item.unit_price;
       const { error } = await supabase.from("cart_items")
-        .update({ quantity, unit_price: item.unit_price }).eq("id", item.id);
+        .update({ quantity, unit_price: nextUnitPrice }).eq("id", item.id);
       if (error) throw error;
       idempotencyKeyRef.current = "";
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
@@ -353,12 +357,12 @@ export default function Checkout() {
                         </div>
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:pl-[84px]">
                           <div className="inline-flex h-9 items-center overflow-hidden rounded-lg border border-slate-200">
-                            <button type="button" onClick={() => void changeQuantity(item, item.quantity - 1)}
-                              disabled={busy || Boolean(busyItem) || !item.available || item.quantity <= 1}
+                            <button type="button" onClick={() => void changeQuantity(item, isPackagePricedProduct(item.slug) ? getAdjacentPackageQuantity(item.slug, item.quantity, -1, item.stock) : item.quantity - 1)}
+                              disabled={busy || Boolean(busyItem) || !item.available || item.quantity <= 1 || (isPackagePricedProduct(item.slug) && getAdjacentPackageQuantity(item.slug, item.quantity, -1, item.stock) === item.quantity)}
                               aria-label={item.name + " পরিমাণ কমান"} className="grid h-9 w-9 place-items-center bg-slate-50 hover:bg-emerald-50 disabled:opacity-40"><Minus size={15} /></button>
                             <output aria-live="polite" className="min-w-9 px-2 text-center text-sm font-extrabold">{money(item.quantity)}</output>
-                            <button type="button" onClick={() => void changeQuantity(item, item.quantity + 1)}
-                              disabled={busy || Boolean(busyItem) || !item.available || item.quantity >= Math.min(item.stock, 100)}
+                            <button type="button" onClick={() => void changeQuantity(item, isPackagePricedProduct(item.slug) ? getAdjacentPackageQuantity(item.slug, item.quantity, 1, item.stock) : item.quantity + 1)}
+                              disabled={busy || Boolean(busyItem) || !item.available || item.quantity >= Math.min(item.stock, 100) || (isPackagePricedProduct(item.slug) && getAdjacentPackageQuantity(item.slug, item.quantity, 1, item.stock) === item.quantity)}
                               aria-label={item.name + " পরিমাণ বাড়ান"} className="grid h-9 w-9 place-items-center bg-slate-50 hover:bg-emerald-50 disabled:opacity-40"><Plus size={15} /></button>
                           </div>
                           <p className="text-base font-black tabular-nums text-emerald-900">৳{money(item.unit_price * item.quantity)}</p>
