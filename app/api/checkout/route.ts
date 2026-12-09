@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE, sendOrderConfirmationSms } from "@/lib/sms/order-confirmation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 
 function cleanText(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -55,5 +56,22 @@ export async function POST(request: NextRequest) {
   if (!order) return NextResponse.json({ error: "অর্ডার তৈরি করা যায়নি।" }, { status: 400 });
   const smsTemplate = String((settings ?? []).find((setting: { key: string; value: string }) => setting.key === "order_confirmation_sms_template")?.value ?? DEFAULT_ORDER_CONFIRMATION_SMS_TEMPLATE);
   await sendOrderConfirmationSms(shippingAddress.phone, order.id, Number(order.total_amount), smsTemplate);
+  // The server trusts only the same-site consent cookie written by the privacy UI.
+  // Sending remains disabled unless META_CAPI_ENABLED=true is explicitly configured.
+  const marketingConsent = request.cookies.get("agriva_marketing_consent")?.value === "granted";
+  if (marketingConsent) {
+    const capiResult = await sendMetaCapiEvent({
+      eventName: "Lead",
+      eventId: String(order.id),
+      marketingConsent: true,
+      value: Number(order.total_amount),
+      currency: "BDT",
+      contentIds: [productId],
+      numItems: quantity,
+    });
+    if (!capiResult.ok && capiResult.reason !== "not_configured") {
+      console.warn("Meta CAPI Lead delivery was not confirmed", { reason: capiResult.reason });
+    }
+  }
   return NextResponse.json({ orderId: order.id, total: Number(order.total_amount), deliveryFee: Number(order.delivery_fee), commission: Number(order.commission_amount), resellerAttributed: Boolean(order.reseller_id), paymentMethod: "cod" });
 }
