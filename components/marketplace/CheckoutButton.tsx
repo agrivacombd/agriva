@@ -10,6 +10,7 @@ import { trackAnalyticsEvent } from "@/lib/analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
+import { getMarketplacePackagePrice, isPackagePricedProduct, MARKETPLACE_PACKAGE_CHOICES } from "@/lib/marketplace/package-pricing";
 
 type Props = {
   productId: string;
@@ -23,7 +24,7 @@ type Props = {
   disabled?: boolean;
 };
 
-const CHOICES = [1, 2, 3, 5, 10];
+const CHOICES = [1, 2, 3, 4, 5, 10];
 const numberBN = (value: number) => new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(value);
 // Numeric keyboards in Bangladesh can output Bengali digits; normalize before
 // validating, while keeping the server's integer-only cart contract unchanged.
@@ -36,12 +37,15 @@ export default function CheckoutButton({
   productId, productSlug, productName, unitPrice, stock, unitLabel, shippingClass, shippingWeightGrams, disabled = false,
 }: Props) {
   const maxQuantity = Math.min(100, Math.max(0, Math.floor(Number(stock) || 0)));
+  const isPackageProduct = isPackagePricedProduct(productSlug);
   const [quantity, setQuantity] = useState(1);
   const [customQuantityOpen, setCustomQuantityOpen] = useState(false);
   const [customQuantitySelected, setCustomQuantitySelected] = useState(false);
   const [customQuantityInput, setCustomQuantityInput] = useState("1");
+  const packageTotal = getMarketplacePackagePrice(productSlug, quantity);
+  const productTotal = isPackageProduct ? packageTotal : unitPrice * quantity;
   const delivery = calculateShippingFee([{ shipping_class: shippingClass, shipping_weight_grams: shippingWeightGrams, quantity }]);
-  const unavailable = disabled || maxQuantity === 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !delivery;
+  const unavailable = disabled || maxQuantity === 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !delivery || (isPackageProduct && packageTotal === null);
   const primaryOrderRef = useRef<HTMLButtonElement>(null);
   const [primaryOrderVisible, setPrimaryOrderVisible] = useState(true);
   const [addingToCart, setAddingToCart] = useState(false);
@@ -119,7 +123,7 @@ export default function CheckoutButton({
   }
 
   function selectQuantity(value: number) {
-    if (!Number.isSafeInteger(value) || maxQuantity < 1) return;
+    if (!Number.isSafeInteger(value) || maxQuantity < 1 || (isPackageProduct && getMarketplacePackagePrice(productSlug, value) === null)) return;
     setQuantity(Math.min(maxQuantity, Math.max(1, value)));
     setCustomQuantitySelected(false);
     setCustomQuantityOpen(false);
@@ -151,7 +155,8 @@ export default function CheckoutButton({
 
   async function addToCart(requestedQuantity = quantity) {
     if (unavailable || addRequestInFlightRef.current || addingToCart || loading) return;
-    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity) { setMessage("পণ্যের স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
+    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity || (isPackageProduct && getMarketplacePackagePrice(productSlug, requestedQuantity) === null)) { setMessage("নির্ধারিত প্যাকেজ ও স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
+    const requestedTotal = isPackageProduct ? getMarketplacePackagePrice(productSlug, requestedQuantity)! : unitPrice * requestedQuantity;
     addRequestInFlightRef.current = true;
     setAddingToCart(true);
     setLoginRequired(false);
@@ -176,9 +181,9 @@ export default function CheckoutButton({
         return;
       }
       trackAnalyticsEvent("add_to_cart", {
-        currency: "BDT", item_id: productId, quantity: requestedQuantity, value: unitPrice * requestedQuantity,
+        currency: "BDT", item_id: productId, quantity: requestedQuantity, value: requestedTotal,
       });
-      trackMetaEvent("AddToCart", { currency: "BDT", value: unitPrice * requestedQuantity, content_type: "product", content_ids: [productId], num_items: requestedQuantity });
+      trackMetaEvent("AddToCart", { currency: "BDT", value: requestedTotal, content_type: "product", content_ids: [productId], num_items: requestedQuantity });
       setCartAdded(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
       setMessage(numberBN(requestedQuantity) + " " + unitLabel + " কার্টে যোগ হয়েছে।");
@@ -203,7 +208,7 @@ export default function CheckoutButton({
       setMessage("সঠিক মোবাইল নম্বর দিন। উদাহরণ: 01XXXXXXXXX");
       return;
     }
-    trackMetaEvent("InitiateCheckout", { currency: "BDT", value: unitPrice * quantity + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
+    trackMetaEvent("InitiateCheckout", { currency: "BDT", value: (productTotal ?? 0) + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
     directCheckoutInFlightRef.current = true;
     setLoading(true);
     setLoginRequired(false);
@@ -270,7 +275,7 @@ export default function CheckoutButton({
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="পরিমাণ নির্বাচন">
-          {CHOICES.filter(value => value <= maxQuantity).map(value => (
+          {CHOICES.filter(value => value <= maxQuantity && (!isPackageProduct || MARKETPLACE_PACKAGE_CHOICES.includes(value as (typeof MARKETPLACE_PACKAGE_CHOICES)[number]))).map(value => (
             <button key={value} type="button" aria-pressed={quantity === value && !customQuantitySelected && !customQuantityOpen}
               disabled={unavailable || loading || addingToCart || Boolean(orderId)}
               onClick={() => selectQuantity(value)} aria-label={numberBN(value) + " " + unitLabel + " নির্বাচন করুন"}
@@ -279,16 +284,16 @@ export default function CheckoutButton({
               {numberBN(value)}<span className="hidden sm:inline"> {unitLabel}</span>
             </button>
           ))}
-          <button type="button" onClick={toggleCustomQuantity}
+          {!isPackageProduct && <button type="button" onClick={toggleCustomQuantity}
             aria-pressed={customQuantityOpen || customQuantitySelected}
             aria-expanded={customQuantityOpen} aria-controls="agriva-custom-product-quantity"
             disabled={unavailable || loading || addingToCart || Boolean(orderId)}
             className={"min-h-11 rounded-xl border px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 " +
               (customQuantityOpen || customQuantitySelected ? "border-emerald-700 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-700" : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400")}>
             Custom{customQuantitySelected && !customQuantityOpen ? " · " + numberBN(quantity) : ""}
-          </button>
+          </button>}
         </div>
-        {customQuantityOpen && (
+        {!isPackageProduct && customQuantityOpen && (
           <div id="agriva-custom-product-quantity" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
             <label htmlFor="agriva-custom-quantity-input" className="block text-xs font-bold text-emerald-950">
               আপনার প্রয়োজনীয় পরিমাণ লিখুন
@@ -314,17 +319,17 @@ export default function CheckoutButton({
         )}
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 sm:mt-4 sm:gap-3 sm:border-t sm:border-slate-100 sm:pt-4">
-          <div className="inline-flex h-11 items-center overflow-hidden rounded-xl border border-slate-200" role="group" aria-label="পরিমাণ বাড়ান বা কমান">
+          {!isPackageProduct && <div className="inline-flex h-11 items-center overflow-hidden rounded-xl border border-slate-200" role="group" aria-label="পরিমাণ বাড়ান বা কমান">
             <button type="button" aria-label="পরিমাণ কমান" disabled={unavailable || quantity <= 1 || loading || addingToCart || Boolean(orderId)}
               onClick={() => selectQuantity(quantity - 1)} className="grid h-11 w-11 place-items-center hover:bg-emerald-50 disabled:opacity-40"><Minus size={18} /></button>
             <output aria-live="polite" className="min-w-12 border-x border-slate-200 px-3 text-center font-black tabular-nums">{numberBN(quantity)}</output>
             <button type="button" aria-label="পরিমাণ বাড়ান" disabled={unavailable || quantity >= maxQuantity || loading || addingToCart || Boolean(orderId)}
               onClick={() => selectQuantity(quantity + 1)} className="grid h-11 w-11 place-items-center hover:bg-emerald-50 disabled:opacity-40"><Plus size={18} /></button>
-          </div>
+          </div>}
           <div className="text-right">
-            <p className="text-xs text-slate-500">পণ্যের মোট মূল্য (ডেলিভারি ছাড়া)</p>
-            <p aria-live="polite" className="text-2xl font-black text-emerald-700">৳{numberBN(unitPrice * quantity)}</p>
-            <p className="text-xs text-slate-500">৳{numberBN(unitPrice)} × {numberBN(quantity)} {unitLabel} · ডেলিভারি {delivery ? "৳" + numberBN(delivery.fee) : "যাচাই প্রয়োজন"}</p>
+            <p className="text-xs text-slate-500">{isPackageProduct ? "নির্বাচিত প্যাকেজের মূল্য" : "পণ্যের মোট মূল্য (ডেলিভারি ছাড়া)"}</p>
+            <p aria-live="polite" className="text-2xl font-black text-emerald-700">৳{numberBN(productTotal ?? 0)}</p>
+            <p className="text-xs text-slate-500">{isPackageProduct ? numberBN(quantity) + " " + unitLabel + " প্যাকেজ" : "৳" + numberBN(unitPrice) + " × " + numberBN(quantity) + " " + unitLabel} · ডেলিভারি {delivery ? "৳" + numberBN(delivery.fee) : "যাচাই প্রয়োজন"}</p>
           </div>
         </div>
       </div>
@@ -378,9 +383,9 @@ export default function CheckoutButton({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
               <span className="text-sm font-bold">সর্বমোট (ডেলিভারিসহ)</span>
-              <strong className="text-lg text-emerald-800">{delivery ? "৳" + numberBN(unitPrice * quantity + delivery.fee) : "ওজন যাচাই প্রয়োজন"}</strong>
+              <strong className="text-lg text-emerald-800">{delivery ? "৳" + numberBN((productTotal ?? 0) + delivery.fee) : "ওজন যাচাই প্রয়োজন"}</strong>
             </div>
-            <p className="text-xs leading-5 text-slate-500">পণ্যের দাম: ৳{numberBN(unitPrice * quantity)} · ডেলিভারি: {delivery ? "৳" + numberBN(delivery.fee) : "ওজন যাচাই প্রয়োজন"}। চূড়ান্ত পরিমাণ ও চার্জ সার্ভারে যাচাই হবে।</p>
+            <p className="text-xs leading-5 text-slate-500">পণ্যের দাম: ৳{numberBN(productTotal ?? 0)} · ডেলিভারি: {delivery ? "৳" + numberBN(delivery.fee) : "ওজন যাচাই প্রয়োজন"}। চূড়ান্ত পরিমাণ ও চার্জ সার্ভারে যাচাই হবে।</p>
             <button type="submit" disabled={unavailable || loading || Boolean(orderId)} className="w-full rounded-xl bg-[#17351f] px-5 py-3.5 font-black text-white hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? "অর্ডার তৈরি হচ্ছে..." : orderId ? "অর্ডার নিশ্চিত হয়েছে" : "ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন"}
             </button>
@@ -400,7 +405,7 @@ export default function CheckoutButton({
           style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}>
           <div className="mx-auto flex max-w-lg items-center gap-2">
             <div className="min-w-0 shrink-0">
-              <p aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(unitPrice * quantity)}</p>
+              <p aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(productTotal ?? 0)}</p>
               <p className="text-[10px] text-slate-500">ডেলিভারি ছাড়া</p>
             </div>
             <button type="button" disabled={loading} onClick={openDirectOrder}
