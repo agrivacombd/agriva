@@ -124,6 +124,8 @@ $function$;
 drop trigger if exists marketplace_checkout_meta_purchase_outbox
   on public.marketplace_checkouts;
 
+revoke all on function public.enqueue_meta_purchase_on_cod_collection() from public, anon, authenticated;
+
 create trigger marketplace_checkout_meta_purchase_outbox
 after update of payment_status on public.marketplace_checkouts
 for each row
