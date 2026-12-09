@@ -131,4 +131,8 @@ assert.match(metaScheduler, /secrets\.META_OUTBOX_CRON_SECRET/, "Scheduler must 
 assert.match(metaScheduler, /https:\/\/agriva\.com\.bd\/api\/cron\/meta-outbox/, "Scheduler must call the protected production dispatcher endpoint");
 assert.match(metaScheduler, /cron: ".*10 \* \* \* \*"/, "Meta dispatcher must use a bounded 10-minute schedule");
 
+assert.match(stagingRunbook, /META_CAPI_EVENT_SOURCE_URL/, "Staging runbook must require a staging event source URL");
+assert.match(stagingRunbook, /Keep the GitHub repository variable/, "Staging runbook must keep the production scheduler disabled");
+assert.match(stagingRunbook, /separate non-production Supabase project/, "Staging runbook must require isolated non-production data");
+
 console.log("Meta conversions static regression checks passed.");
