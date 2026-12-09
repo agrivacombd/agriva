@@ -4,7 +4,7 @@
  */
 const CONSENT_KEY = "agriva_privacy_consent_v1";
 
-export type MetaEventName = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase";
+export type MetaEventName = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Lead" | "Purchase";
 export type MetaEventParams = {
   currency?: "BDT";
   value?: number;
