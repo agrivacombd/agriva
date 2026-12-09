@@ -23,6 +23,9 @@ export function getAdjacentPackageQuantity(
   if (!isPackagePricedProduct(slug)) return quantity;
   const choices = MARKETPLACE_PACKAGE_CHOICES.filter(value => value <= maxStock);
   const index = choices.indexOf(quantity as (typeof MARKETPLACE_PACKAGE_CHOICES)[number]);
-  if (index < 0) return direction === 1 ? (choices[0] ?? quantity) : quantity;
+  if (index < 0) {
+    if (direction === -1) return [...choices].reverse().find(value => value < quantity) ?? quantity;
+    return choices.find(value => value > quantity) ?? quantity;
+  }
   return choices[index + direction] ?? quantity;
 }
