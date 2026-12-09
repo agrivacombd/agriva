@@ -51,6 +51,7 @@ assert.doesNotMatch(capi, /NEXT_PUBLIC_META_CONVERSIONS_API_ACCESS_TOKEN/, "CAPI
 const consentUi = read("components/analytics/GoogleAnalytics.tsx");
 const directApi = read("app/api/checkout/route.ts");
 const cartApi = read("app/api/checkout/cart/route.ts");
+const purchaseOutboxMigration = read("supabase/migrations/20261210140000_meta_purchase_event_outbox.sql");
 assert.match(consentUi, /agriva_marketing_consent/, "Consent UI must publish a same-site server-readable marketing consent cookie");
 assert.match(consentUi, /syncMarketingConsentCookie\(marketing\)/, "Consent changes must update the server-readable consent cookie");
 assert.match(directApi, /request\.cookies\.get\("agriva_marketing_consent"\)/, "Direct checkout CAPI must require the marketing consent cookie");
@@ -60,3 +61,11 @@ assert.match(cartApi, /eventName: "Lead"[\s\S]*?eventId: String\(checkout\.check
 assert.match(cartApi, /idempotentReplay[\s\S]*?sendMetaCapiEvent/, "Cart retries must reuse the same event ID for Meta deduplication");
 assert.match(capi, /META_CAPI_ENABLED !== "true"/, "Server event delivery must remain disabled unless explicitly enabled");
 console.log("Meta conversions static regression checks passed.");
+
+assert.match(cartApi, /record_meta_checkout_consent/, "Cart checkout must persist consent for a later Purchase event");
+assert.match(purchaseOutboxMigration, /unique \(aggregate_type, aggregate_id, event_name\)/, "Outbox must be idempotent per aggregate event");
+assert.match(purchaseOutboxMigration, /on conflict \(event_id\) do nothing/i, "Purchase outbox insert must be idempotent");
+assert.match(purchaseOutboxMigration, /new\.payment_status = 'paid'/, "Purchase outbox must require paid state transition");
+assert.match(purchaseOutboxMigration, /new\.collection_status in \('collected', 'over_collected'\)/, "Purchase outbox must require completed COD collection");
+assert.match(purchaseOutboxMigration, /meta_marketing_consents/, "Purchase outbox must require stored marketing consent");
+assert.doesNotMatch(purchaseOutboxMigration, /shipping_address|phone|email|fullName/i, "Purchase outbox must not store customer PII");
