@@ -33,18 +33,27 @@ test("builds a minimal event with a stable event ID and no customer PII", () => 
   assert.equal(JSON.stringify(event).includes("email"), false);
 });
 
-test("uses the configured staging source URL and rejects unsafe source URLs", () => {
+test("preview requires an explicit non-production source URL", () => {
+  assert.equal(buildMetaCapiEvent(validInput, { ...validEnv, VERCEL_ENV: "preview" }), null);
+  assert.equal(buildMetaCapiEvent(validInput, {
+    ...validEnv,
+    VERCEL_ENV: "preview",
+    META_CAPI_EVENT_SOURCE_URL: "https://agriva.com.bd/",
+  }), null);
   const staging = buildMetaCapiEvent(validInput, {
     ...validEnv,
+    VERCEL_ENV: "preview",
     META_CAPI_EVENT_SOURCE_URL: "https://agriva-preview.vercel.app/",
   });
   assert.equal(staging.event_source_url, "https://agriva-preview.vercel.app/");
   assert.equal(buildMetaCapiEvent(validInput, {
     ...validEnv,
+    VERCEL_ENV: "preview",
     META_CAPI_EVENT_SOURCE_URL: "http://agriva-preview.vercel.app/",
   }), null);
   assert.equal(buildMetaCapiEvent(validInput, {
     ...validEnv,
+    VERCEL_ENV: "preview",
     META_CAPI_EVENT_SOURCE_URL: "https://agriva.com.bd/?phone=123",
   }), null);
 });
