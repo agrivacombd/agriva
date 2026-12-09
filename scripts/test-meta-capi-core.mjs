@@ -20,10 +20,11 @@ const validEnv = {
 };
 
 test("builds a minimal event with a stable event ID and no customer PII", () => {
-  const event = buildMetaCapiEvent(validInput);
+  const event = buildMetaCapiEvent(validInput, validEnv);
   assert.equal(event.event_name, "Purchase");
   assert.equal(event.event_id, validInput.eventId);
   assert.equal(event.action_source, "website");
+  assert.equal(event.event_source_url, "https://agriva.com.bd/");
   assert.deepEqual(event.custom_data, {
     value: 1250, currency: "BDT", content_type: "product", content_ids: ["seed-1"], num_items: 2,
   });
@@ -32,17 +33,33 @@ test("builds a minimal event with a stable event ID and no customer PII", () => 
   assert.equal(JSON.stringify(event).includes("email"), false);
 });
 
+test("uses the configured staging source URL and rejects unsafe source URLs", () => {
+  const staging = buildMetaCapiEvent(validInput, {
+    ...validEnv,
+    META_CAPI_EVENT_SOURCE_URL: "https://agriva-preview.vercel.app/",
+  });
+  assert.equal(staging.event_source_url, "https://agriva-preview.vercel.app/");
+  assert.equal(buildMetaCapiEvent(validInput, {
+    ...validEnv,
+    META_CAPI_EVENT_SOURCE_URL: "http://agriva-preview.vercel.app/",
+  }), null);
+  assert.equal(buildMetaCapiEvent(validInput, {
+    ...validEnv,
+    META_CAPI_EVENT_SOURCE_URL: "https://agriva.com.bd/?phone=123",
+  }), null);
+});
+
 test("rejects missing consent and malformed event IDs", () => {
-  assert.equal(buildMetaCapiEvent({ ...validInput, marketingConsent: false }), null);
-  assert.equal(buildMetaCapiEvent({ ...validInput, eventId: "bad id" }), null);
-  assert.equal(buildMetaCapiEvent({ ...validInput, eventId: "x".repeat(129) }), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, marketingConsent: false }, validEnv), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, eventId: "bad id" }, validEnv), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, eventId: "x".repeat(129) }, validEnv), null);
 });
 
 test("rejects invalid currency, value, item count and content IDs", () => {
-  assert.equal(buildMetaCapiEvent({ ...validInput, currency: "USD" }), null);
-  assert.equal(buildMetaCapiEvent({ ...validInput, value: -1 }), null);
-  assert.equal(buildMetaCapiEvent({ ...validInput, numItems: 0 }), null);
-  assert.equal(buildMetaCapiEvent({ ...validInput, contentIds: [""] }), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, currency: "USD" }, validEnv), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, value: -1 }, validEnv), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, numItems: 0 }, validEnv), null);
+  assert.equal(buildMetaCapiEvent({ ...validInput, contentIds: [""] }, validEnv), null);
 });
 
 test("does not call Meta when feature flag or server credentials are missing", async () => {
@@ -68,7 +85,9 @@ test("sends a form-encoded Test Event with stable event ID", async () => {
   const body = new URLSearchParams(captured.options.body);
   assert.equal(body.get("access_token"), "server-secret");
   assert.equal(body.get("test_event_code"), "TEST123");
-  assert.equal(JSON.parse(body.get("data"))[0].event_id, validInput.eventId);
+  const event = JSON.parse(body.get("data"))[0];
+  assert.equal(event.event_id, validInput.eventId);
+  assert.equal(event.event_source_url, "https://agriva.com.bd/");
 });
 
 test("retries a transient server error once with the same event ID", async () => {
