@@ -14,13 +14,18 @@ begin
     raise exception 'Invalid batch size';
   end if;
 
+  update public.meta_event_outbox
+     set status = 'dead_letter', locked_until = null, updated_at = now(),
+         last_error_code = coalesce(last_error_code, 'lease_expired_max_attempts')
+   where status = 'processing' and locked_until < now() and attempt_count >= 8;
+
   return query
   with candidates as (
     select id
     from public.meta_event_outbox
     where (
       status = 'pending'
-      or (status = 'processing' and locked_until < now())
+      or (status = 'processing' and locked_until < now() and attempt_count < 8)
     )
       and available_at <= now()
     order by created_at
