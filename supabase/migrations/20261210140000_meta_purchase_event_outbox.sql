@@ -18,8 +18,8 @@ create table if not exists public.meta_event_outbox (
   id uuid primary key default gen_random_uuid(),
   event_name text not null check (event_name = 'Purchase'),
   event_id text not null unique check (event_id ~ '^purchase:[0-9a-fA-F-]{36}$'),
-  aggregate_type text not null check (aggregate_type = 'marketplace_checkout'),
-  aggregate_id uuid not null references public.marketplace_checkouts(id) on delete restrict,
+  aggregate_type text not null check (aggregate_type in ('marketplace_checkout', 'marketplace_order')),
+  aggregate_id uuid not null,
   event_time bigint not null check (event_time > 0),
   payload jsonb not null check (jsonb_typeof(payload) = 'object'),
   status text not null default 'pending'
