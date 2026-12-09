@@ -306,5 +306,9 @@ SET unit_price = round(public.marketplace_package_total_price(p.slug, ci.quantit
 FROM public.products p
 WHERE p.id = ci.product_id
   AND p.slug IN ('black-rice-seeds', 'pakistani-basmati-seed')
-  AND ci.quantity IN (1, 2, 3, 4, 5, 10);
+  AND ci.quantity IN (1, 2, 3, 4, 5, 10)
+  AND EXISTS (
+    SELECT 1 FROM public.carts c
+    WHERE c.id = ci.cart_id AND c.status = 'active'
+  );
 COMMIT;
