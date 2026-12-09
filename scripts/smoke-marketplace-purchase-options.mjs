@@ -25,7 +25,7 @@ assert.ok(storefront.includes('id="catalogue"'), "Mobile product shortcut must t
 assert.ok(catalogue.includes('id="marketplace-product-list"'), "The product list must retain its internal landmark");
 
 for (const fragment of [
-  "const CHOICES = [1, 2, 3, 5, 10]",
+  "const CHOICES = [1, 2, 3, 4, 5, 10]",
   "Math.min(100, Math.max(0, Math.floor(Number(stock) || 0)))",
   "setQuantity(Math.min(maxQuantity, Math.max(1, value)))",
   "unitPrice * quantity",
@@ -72,8 +72,8 @@ for (const fragment of [
   'sm:grid-cols-2',
   'item.image_url',
   'item.unit',
-  'changeQuantity(item, item.quantity + 1)',
-  'changeQuantity(item, item.quantity - 1)',
+  'getAdjacentPackageQuantity(item.slug, item.quantity, 1, item.stock) : item.quantity + 1',
+  'getAdjacentPackageQuantity(item.slug, item.quantity, -1, item.stock) : item.quantity - 1',
   'void remove(item)',
   'subtotal',
   'invalidCart',
@@ -93,6 +93,23 @@ assert.ok(checkout.includes('select("id,name,slug,image_url,unit,shipping_class,
   "Checkout must use current catalogue price, stock and images");
 assert.ok(!checkout.includes('৳১০০') && !checkout.includes('৳100') && !checkout.includes('৳৬৫০'),
   "Checkout must not invent shipping fees or discounts");
+
+const packagePricing = read("../lib/marketplace/package-pricing.ts");
+const packageMigration = read("../supabase/migrations/20261210143000_marketplace_package_pricing.sql");
+for (const [slug, price] of [
+  ["black-rice-seeds", "1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200"],
+  ["pakistani-basmati-seed", "1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200"],
+]) {
+  assert.ok(packagePricing.includes('"'+slug+'"') && packagePricing.includes(price), "Package price map must contain all agreed prices for "+slug);
+}
+assert.ok(purchase.includes("isPackageProduct ? packageTotal : unitPrice * quantity"), "Only the selected seed products use package-total pricing; other products retain unit-price multiplication");
+assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Custom quantities must not bypass the fixed package prices");
+assert.ok(packageMigration.includes("marketplace_package_total_price(p.slug, p_quantity, p.price)"), "Direct COD checkout must calculate package totals on the server");
+assert.ok(packageMigration.includes("marketplace_package_total_price(product_row.slug, cart_item.quantity, product_row.price)"), "Cart checkout must calculate package totals on the server");
+assert.ok(packageMigration.includes("next_unit_price := round(public.marketplace_package_total_price"), "Cart additions must persist the effective package price");
+assert.ok(packageMigration.includes("Unsupported package quantity for this product"), "The database must reject unsupported package weights");
+assert.ok(packageMigration.includes("round(total / p_quantity, 2)"), "Order line unit price must reconcile with the package total");
+
 
 assert.ok(!checkout.includes('label="বিভাগ *"') && !checkout.includes('form.division'), "Checkout must not ask for division");
 assert.ok(!checkout.includes("form.deliveryInstructions") && !checkout.includes("ডেলিভারির অতিরিক্ত নির্দেশনা"), "Checkout must not ask for optional delivery instructions");
