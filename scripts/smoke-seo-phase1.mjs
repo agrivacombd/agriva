@@ -25,4 +25,17 @@ assert.ok(cvStorage.includes("CV_STORAGE_KEY") && cvStorage.includes("storage.ge
 assert.ok(buyer.includes("const [loadError, setLoadError] = useState(false)"));
 assert.ok(buyer.includes("সাময়িক সংযোগ বা ডেটা অ্যাক্সেস সমস্যার কারণে তালিকা লোড হয়নি"));
 assert.ok(buyer.includes("loadError ? (") && buyer.includes("void loadBoard()"));
+
+const marketplacePage = read("../app/marketplace/page.tsx");
+const plantMarketPage = read("../app/plant-market/page.tsx");
+assert.ok(!marketplacePage.includes('"@type": "Organization"') && !marketplacePage.includes('"@type": "WebSite"'),
+  "Marketplace must reuse the canonical Organization and WebSite entities from the root layout");
+assert.ok(marketplacePage.includes('"@id": `${siteUrl}/#website`') === false,
+  "Marketplace must not redeclare the root WebSite entity");
+const marketplaceDescription = marketplacePage.match(/description: "([^"]+)",\\n  alternates:/)?.[1] ?? "";
+assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 160,
+  "Marketplace meta description must stay within the audited 160-character limit");
+assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
+  "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
+
 console.log("Phase 1 SEO regression checks passed.");
