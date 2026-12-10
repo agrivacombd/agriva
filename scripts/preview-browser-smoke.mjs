@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/category/premium-food-grains", "/marketplace/category/seeds/rice-seeds", "/marketplace/category/premium-food-grains/edible-seeds", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
+const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/category/premium-food-grains", "/marketplace/category/seeds/rice-seeds", "/marketplace/category/seeds/vegetable-seeds", "/marketplace/category/premium-food-grains/edible-seeds", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
