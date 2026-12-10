@@ -55,12 +55,15 @@ try {
         pathname: window.location.pathname,
         structuredDataTypes: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap(script => {
           try {
-            const parsed = JSON.parse(script.textContent || "null");
-            const nodes = Array.isArray(parsed) ? parsed : [parsed];
-            return nodes.flatMap(node => [
-              ...(Array.isArray(node?.["@type"]) ? node["@type"] : [node?.["@type"]].filter(Boolean)),
-              ...(Array.isArray(node?.["@graph"]) ? node["@graph"].flatMap(item => Array.isArray(item?.["@type"]) ? item["@type"] : [item?.["@type"]].filter(Boolean)) : []),
-            ]);
+            const collectTypes = value => {
+              if (Array.isArray(value)) return value.flatMap(collectTypes);
+              if (!value || typeof value !== "object") return [];
+              return [
+                ...(Array.isArray(value["@type"]) ? value["@type"] : [value["@type"]].filter(Boolean)),
+                ...Object.entries(value).filter(([key]) => key !== "@type").flatMap(([, nested]) => collectTypes(nested)),
+              ];
+            };
+            return collectTypes(JSON.parse(script.textContent || "null"));
           } catch {
             return ["INVALID_JSON_LD"];
           }
