@@ -2,7 +2,7 @@ name: Plant Market Preview Browser Smoke
 
 on:
   push:
-    branches: [feat/marketplace-plant-market-mobile-ux, feat/marketplace-first-homepage-ux, fix/production-seo-schema-aeo]
+    branches: [feat/marketplace-plant-market-mobile-ux, feat/marketplace-first-homepage-ux]
   pull_request:
     branches: [main]
   workflow_dispatch:
