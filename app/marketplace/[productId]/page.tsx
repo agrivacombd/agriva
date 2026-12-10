@@ -194,6 +194,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${productUrl}#product`,
+    mainEntityOfPage: productUrl,
     name: product.name,
     url: productUrl,
     ...(galleryImages.length ? { image: galleryImages } : {}),
@@ -216,12 +218,25 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${productUrl}#breadcrumb`,
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "হোম", item: base },
       { "@type": "ListItem", position: 2, name: "মার্কেটপ্লেস", item: base + "/marketplace" },
       ...(category ? [{ "@type": "ListItem", position: 3, name: category.name, item: base + "/marketplace/category/" + category.slug }] : []),
       { "@type": "ListItem", position: category ? 4 : 3, name: product.name, item: productUrl },
     ],
+  };
+  const productPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${productUrl}#webpage`,
+    url: productUrl,
+    name: product.name,
+    ...(descriptionSummary ? { description: descriptionSummary } : {}),
+    inLanguage: "bn-BD",
+    isPartOf: { "@id": `${base}/#website` },
+    mainEntity: { "@id": `${productUrl}#product` },
+    breadcrumb: { "@id": `${productUrl}#breadcrumb` },
   };
   const faqs = [
     {
@@ -247,6 +262,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <main data-storefront-detail="marketplace" className="min-h-screen bg-[#f7f9f7] pb-20 text-[#17351f] sm:pb-0"><ProductClickTracker market="marketplace" productId={product.id} categorySlug={product.category_slug} subcategorySlug={product.subcategory_slug} /><MetaProductView productId={product.id} price={product.price === null ? Number.NaN : Number(product.price)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productPageJsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
 
       <div className="mx-auto max-w-7xl px-3 py-3 sm:px-5 sm:py-5 lg:px-8 lg:py-7">
