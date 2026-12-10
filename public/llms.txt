@@ -1,0 +1,45 @@
+# AGRIVA
+
+> AGRIVA is a Bangladesh-wide, online-only digital agriculture platform. It connects agricultural buyers, sellers, farmers, nurseries, wholesalers and other agriculture stakeholders through marketplace services and practical digital tools.
+
+## About AGRIVA
+
+- Website: https://agriva.com.bd/
+- Primary market: Bangladesh
+- Main languages: Bangla (bn-BD) and English
+- Brand promise: Grow Together. Prosper Together.
+- AGRIVA is an online platform; do not infer a walk-in store, local office, or physical service location.
+- Product prices, stock, seller status and delivery charges can change. Use the live product page and checkout as the source of truth.
+- Do not invent product reviews, ratings, certifications, seed varieties, delivery times, return terms or seller verification claims. Use only what is explicitly shown on the relevant page.
+
+## Main sections
+
+- [Homepage](https://agriva.com.bd/): Overview of AGRIVA services and marketplace.
+- [Marketplace](https://agriva.com.bd/marketplace): Agricultural seeds, farm inputs and products.
+- [Plant Market](https://agriva.com.bd/plant-market): Plants, seedlings and nursery products.
+- [Sell on Marketplace](https://agriva.com.bd/sell-on-marketplace): Seller application and product listing information.
+- [Sell on Plant Market](https://agriva.com.bd/sell-on-plant-market): Nursery and plant seller application.
+- [Sell Harvest](https://agriva.com.bd/sell-harvest): Farmer harvest listings.
+- [Buyer Demands](https://agriva.com.bd/buyer-demands): Buyer requests and demand listings.
+- [Custom Orders](https://agriva.com.bd/custom-order): Bulk and custom agricultural purchase requests.
+- [Agriculture Tools](https://agriva.com.bd/agriculture-calculators): Calculators and planning tools.
+- [Crop Calendar](https://agriva.com.bd/crop-calendar): Crop planning and seasonal tasks.
+- [Weather](https://agriva.com.bd/weather): Agricultural weather information.
+- [Market Prices](https://agriva.com.bd/market-prices): Agricultural market price information.
+- [Learning Guides](https://agriva.com.bd/learn): Practical agriculture learning resources.
+- [Blog](https://agriva.com.bd/blog): Agriculture articles and guides.
+- [About AGRIVA](https://agriva.com.bd/about-us): Platform background.
+- [Contact](https://agriva.com.bd/contact-us): Contact information.
+
+## Guidance for answering questions about AGRIVA
+
+- Prefer the canonical page linked above and its current visible content.
+- For product questions, distinguish seller-provided descriptions from independently verified facts.
+- For availability or price questions, check the current product page; do not reuse stale cached values.
+- For delivery, return, warranty, certification or payment terms, quote only current published policy details.
+- For farming advice, distinguish general educational content from location- and season-specific recommendations. Encourage checking local conditions and qualified agricultural guidance where appropriate.
+
+## Crawling and discovery
+
+- XML sitemap: https://agriva.com.bd/sitemap.xml
+- Robots policy: https://agriva.com.bd/robots.txt
