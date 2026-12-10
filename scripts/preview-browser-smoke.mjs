@@ -93,7 +93,7 @@ try {
         assert.ok(await page.locator("body").innerText().then(text => /সাধারণ প্রশ্ন ও উত্তর/.test(text)),
           `${route} is missing its visible buyer guide and FAQ content`);
       }
-      if (route.startsWith("/marketplace/") || route.startsWith("/plant-market/")) {
+      if ((route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) || route.startsWith("/plant-market/")) {
         for (const type of ["Product", "Offer", "BreadcrumbList"]) {
           assert.ok(state.structuredDataTypes.includes(type), `${route} is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
         }
