@@ -60,7 +60,8 @@ const marketplaceProductPage = read("../app/marketplace/[productId]/page.tsx");
 assert.ok(marketplaceProductPage.includes("const maxTitleLength = 60") &&
   marketplaceProductPage.includes("maxTitleBaseLength = maxTitleLength - [...titleSuffix].length") &&
   marketplaceProductPage.includes("preferredTitle =") &&
-  marketplaceProductPage.includes("in Bangladesh$/i"),
+  marketplaceProductPage.includes("in Bangladesh$/i") &&
+  marketplaceProductPage.includes(": preferredTitle;"),
   "Marketplace product titles must include the AGRIVA suffix within 60 characters and remove redundant country suffixes before truncation");
 const marketplaceTaxonomy = read("../lib/marketplace/taxonomy.ts");
 const marketplaceEditorialGuide = read("../components/marketplace/MarketplaceEditorialGuideSection.tsx");
