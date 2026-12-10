@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/", "/marketplace", "/plant-market", "/login"];
+const routes = ["/", "/en", "/marketplace", "/plant-market", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
@@ -19,6 +19,16 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, extraHTTPHeaders });
     page.on("pageerror", error => pageErrors.push({ route: page.url(), message: error.message }));
+    // The CI runner is outside Bangladesh. Persist the Bangla locale choice so
+    // the root route tests the actual Bangladesh-first homepage, not /en.
+    await page.context().addCookies([{
+      name: "agriva-locale",
+      value: "bn",
+      domain: new URL(baseUrl).hostname,
+      path: "/",
+      secure: true,
+      sameSite: "Lax",
+    }]);
 
     for (const route of routes) {
       const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -41,8 +51,18 @@ try {
         viewportWidth: document.documentElement.clientWidth,
         documentWidth: document.documentElement.scrollWidth,
         bodyTextLength: (document.body?.innerText || "").trim().length,
+        language: document.documentElement.lang,
+        pathname: window.location.pathname,
       }));
       assert.ok(state.title, `${route} has no document title`);
+      if (route === "/") {
+        assert.equal(state.pathname, "/", `Bangla homepage unexpectedly redirected to ${state.pathname}`);
+        assert.equal(state.language, "bn", `Bangla homepage rendered with lang=${state.language}`);
+        assert.match(state.title, /বাংলাদেশের কৃষি/, `Root route did not render the Bangladesh-first homepage: ${state.title}`);
+      }
+      if (route === "/en") {
+        assert.equal(state.language, "en", `English homepage rendered with lang=${state.language}`);
+      }
       assert.ok(!/^login\b/i.test(state.title.trim()), `${route} rendered the Vercel authentication page instead of the application: ${state.title}`);
       assert.ok(!/vercel/i.test(await page.locator("body").innerText()), `${route} rendered Vercel protection content instead of the application`);
       assert.ok(state.headingCount > 0, `${route} has no visible page heading`);
