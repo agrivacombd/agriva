@@ -17,7 +17,7 @@ assert.ok(layout.includes('"@type": "SearchAction"') && layout.includes('urlTemp
   "canonical WebSite entity must own the site search action");
 assert.ok(home.includes("#organization") && home.includes("#website"),
   "Homepage WebPage must reference the canonical Organization and WebSite entities");
-const homepageTitle = home.match(/title: "([^"]+)"/)?.[1] ?? "";
+const homepageTitle = home.match(/export const metadata: Metadata = \{[\s\S]*?title: "([^"]+)"/)?.[1] ?? "";
 const homepageDescription = home.match(/description:\s*"([^"]+)"/)?.[1] ?? "";
 assert.ok([...homepageTitle].length > 0 && [...homepageTitle].length <= 60,
   "Homepage title must stay within the audited 60-character target");
