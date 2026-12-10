@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "কৃষি পণ্য, বীজ ও সার",
-  description: "বাংলাদেশের AGRIVA Marketplace-এ কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও কৃষিপণ্য খুঁজুন। পণ্যের বিবরণ, প্রদর্শিত দাম ও স্টক দেখে বিক্রেতার সঙ্গে যোগাযোগ করুন।",
+  description: "বাংলাদেশে বীজ, সার, ফসল সুরক্ষা পণ্য ও কৃষিযন্ত্র খুঁজুন। দাম, বিবরণ ও প্রাপ্যতা যাচাই করে AGRIVA Marketplace-এ অর্ডার করুন.",
   alternates: { canonical: "/marketplace" },
   keywords: [
     "কৃষি পণ্য কিনুন", "কৃষি পণ্য অনলাইন", "বাংলাদেশ কৃষি মার্কেটপ্লেস", "কৃষি বীজ",
@@ -68,8 +68,6 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "AGRIVA", url: siteUrl, description: "বাংলাদেশের কৃষি ও কৃষিপণ্যভিত্তিক ডিজিটাল প্ল্যাটফর্ম।", areaServed: { "@type": "Country", name: "Bangladesh" } },
-      { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: "AGRIVA", inLanguage: ["bn-BD", "en"], publisher: { "@id": `${siteUrl}/#organization` } },
       { "@type": "CollectionPage", "@id": `${siteUrl}/marketplace#webpage`, url: `${siteUrl}/marketplace`, name: "কৃষি পণ্য কিনুন অনলাইনে | AGRIVA Marketplace", description: "বাংলাদেশে কৃষি বীজ, সার, ফসল সুরক্ষা পণ্য, কৃষিযন্ত্র ও কৃষি উপকরণ খুঁজুন।", inLanguage: "bn-BD", isPartOf: { "@id": `${siteUrl}/#website` }, about: { "@type": "Thing", name: "কৃষি পণ্য ও কৃষি উপকরণ" }, mainEntity: { "@id": `${siteUrl}/marketplace#product-list` } },
       { "@type": "BreadcrumbList", "@id": `${siteUrl}/marketplace#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: "হোম", item: siteUrl }, { "@type": "ListItem", position: 2, name: "Marketplace", item: `${siteUrl}/marketplace` }] },
       { "@type": "ItemList", "@id": `${siteUrl}/marketplace#product-list`, name: "AGRIVA Marketplace কৃষিপণ্যের তালিকা", numberOfItems: products.length, itemListOrder: "https://schema.org/ItemListUnordered", itemListElement: products.slice(0, 50).map((product, index) => ({ "@type": "ListItem", position: index + 1, name: product.name, url: product.slug ? `${siteUrl}/marketplace/${encodeURIComponent(product.slug)}` : `${siteUrl}/marketplace` })) },
