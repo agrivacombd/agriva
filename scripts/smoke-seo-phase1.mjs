@@ -38,4 +38,12 @@ assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
   "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
 
+
+const sellerIntentMetadata = read("../lib/seo/seller-intent-pages.ts");
+assert.ok(sellerIntentMetadata.includes('page.title.endsWith("| AGRIVA") ? { absolute: page.title } : page.title'),
+  "Seller intent titles that already contain AGRIVA must bypass the global suffix");
+const proxy = read("../proxy.ts");
+assert.ok(proxy.includes("OpenSEO-Audit"),
+  "SEO audit crawler must see the canonical Bangla homepage instead of locale redirect");
+
 console.log("Phase 1 SEO regression checks passed.");
