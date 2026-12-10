@@ -80,6 +80,15 @@ const organizationJsonLd = {
   url: siteUrl,
   logo: { "@type": "ImageObject", "@id": `${siteUrl}/#logo`, url: `${siteUrl}/branding/agriva-agriculture-brand-logo.svg`, width: 640, height: 158, caption: "AGRIVA — Growing a Better Tomorrow" },
   telephone: "+8801717504028",
+  email: "agriva.com.bd@gmail.com",
+  slogan: "Grow Together. Prosper Together.",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    telephone: "+8801717504028",
+    email: "agriva.com.bd@gmail.com",
+    availableLanguage: ["bn", "en"],
+  },
   description:
     "বাংলাদেশের কৃষক ও কৃষি উদ্যোক্তাদের জন্য কৃষি পণ্য, কৃষি তথ্য এবং ডিজিটাল কৃষি সেবা।",
   areaServed: {
@@ -97,6 +106,11 @@ const websiteJsonLd = {
   url: siteUrl,
   inLanguage: ["bn-BD", "en"],
   publisher: { "@id": `${siteUrl}/#organization` },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/search?q={search_term_string}` },
+    "query-input": "required name=search_term_string",
+  },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

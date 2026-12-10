@@ -2,6 +2,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import FacebookJavaScriptSdkClient from "./FacebookJavaScriptSdkClient";
 
 export default async function FacebookJavaScriptSdk() {
+  let appId: unknown;
+
   try {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase
@@ -11,12 +13,13 @@ export default async function FacebookJavaScriptSdk() {
       .eq("enabled", true)
       .maybeSingle();
 
-    const appId = (data?.config as Record<string, unknown> | null)?.app_id;
-    if (typeof appId !== "string" || !/^[0-9]{5,25}$/.test(appId)) return null;
-
-    return <FacebookJavaScriptSdkClient appId={appId} />;
+    appId = (data?.config as Record<string, unknown> | null)?.app_id;
   } catch {
     // A missing integration or database read failure must never break the site.
     return null;
   }
+
+  if (typeof appId !== "string" || !/^[0-9]{5,25}$/.test(appId)) return null;
+
+  return <FacebookJavaScriptSdkClient appId={appId} />;
 }

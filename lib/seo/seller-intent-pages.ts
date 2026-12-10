@@ -167,7 +167,8 @@ export function getSellerIntentMetadata(slug: string) {
   if (!page) return {};
   const url = `https://agriva.com.bd/${page.slug}`;
   return {
-    title: page.title,
+    // Titles that already contain the brand must bypass the root layout suffix.
+    title: page.title.endsWith("| AGRIVA") ? { absolute: page.title } : page.title,
     description: page.description,
     alternates: { canonical: `/${page.slug}` },
     openGraph: {

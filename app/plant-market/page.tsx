@@ -11,7 +11,7 @@ import PlantMarketHeader from "@/components/plant-market/PlantMarketHeader";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Plant Market Bangladesh | গাছ, চারা ও বাগানের সামগ্রী | AGRIVA",
+  title: "Plant Market Bangladesh | গাছ ও চারা",
   description: "AGRIVA Plant Market-এ ঘর, বারান্দা ও ছাদবাগানের জন্য গাছ, চারা, টব ও বাগানের প্রয়োজনীয় সামগ্রী খুঁজুন। পণ্যের বিবরণ ও প্রাপ্যতা দেখে পছন্দের গাছ বেছে নিন।",
   alternates: { canonical: "/plant-market" },
   keywords: ["Plant Market Bangladesh", "গাছের চারা", "ফুলের গাছ", "ফলের চারা", "বাগানের টব", "গাছের বীজ", "indoor plants Bangladesh"],
