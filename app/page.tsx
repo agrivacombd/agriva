@@ -13,20 +13,22 @@ import {
 } from "lucide-react";
 
 const services = [
+  { icon: ShoppingBasket, title: "কৃষি মার্কেটপ্লেস", subtitle: "বীজ ও কৃষি পণ্য কিনুন", detail: "পণ্যের বিবরণ, বিক্রেতা, মূল্য ও প্রাপ্যতা যাচাই করে অর্ডার করুন", href: "/marketplace", tone: "bg-lime-50 text-lime-800" },
+  { icon: Sprout, title: "গাছ ও চারা বাজার", subtitle: "Plant Market", detail: "ফল, ফুল, ঔষধি ও অন্যান্য গাছের চারা খুঁজুন", href: "/plant-market", tone: "bg-green-50 text-green-800" },
+  { icon: Wheat, title: "ফসল বিক্রি করুন", subtitle: "ক্রেতার কাছে অফার দিন", detail: "ফসলের পরিমাণ, দাম ও অবস্থান দিয়ে বিক্রির পোস্ট তৈরি করুন", href: "/sell-harvest", tone: "bg-amber-50 text-amber-800" },
+  { icon: Users, title: "ক্রেতার চাহিদা", subtitle: "চাহিদা দেখে অফার দিন", detail: "ক্রেতার ফসল, পরিমাণ, এলাকা ও সময়ের চাহিদা দেখুন", href: "/buyer-demands", tone: "bg-emerald-50 text-emerald-800" },
+  { icon: ShoppingCart, title: "বাল্ক ও কাস্টম অর্ডার", subtitle: "পাইকারদের দর তুলনা করুন", detail: "আপনার চাহিদা দিন, যাচাইকৃত পাইকারদের কোটেশন তুলনা করে সিদ্ধান্ত নিন", href: "/custom-order", tone: "bg-emerald-50 text-emerald-800" },
   { icon: Bot, title: "AI কৃষি সহায়ক", subtitle: "প্রশ্ন করুন, করণীয় জানুন", detail: "ফসল, সার, রোগ ও চাষাবাদ নিয়ে প্রাথমিক সহায়তা নিন", href: "/ai", tone: "bg-violet-50 text-violet-700" },
   { icon: Leaf, title: "ফসলের রোগ শনাক্ত", subtitle: "সমস্যা বুঝে করণীয় জানুন", detail: "ফসলের লক্ষণ নিয়ে AI-সহায়তাপ্রাপ্ত প্রাথমিক বিশ্লেষণ নিন", href: "/crop-disease", tone: "bg-rose-50 text-rose-700" },
   { icon: CloudSun, title: "কৃষি আবহাওয়া", subtitle: "আগে থেকে পরিকল্পনা করুন", detail: "নির্বাচিত এলাকার আবহাওয়া ও পূর্বাভাস দেখে কাজের পরিকল্পনা করুন", href: "/weather", tone: "bg-sky-50 text-sky-700" },
-  { icon: ShoppingBasket, title: "বীজ ও কৃষি উপকরণ", subtitle: "প্রয়োজনীয় পণ্য খুঁজুন", detail: "পণ্যের বিবরণ, বিক্রেতা ও প্রাপ্যতা যাচাই করে কেনাকাটা শুরু করুন", href: "/marketplace", tone: "bg-lime-50 text-lime-800" },
   { icon: TrendingUp, title: "কৃষিপণ্যের বাজারদর", subtitle: "দাম যাচাই করে সিদ্ধান্ত নিন", detail: "সরকারি বাজারদরের উৎসে যান এবং বিক্রির পরিকল্পনা করুন", href: "/market-prices", tone: "bg-amber-50 text-amber-700" },
   { icon: CalendarDays, title: "ফসল ক্যালেন্ডার", subtitle: "কাজের ধাপ মনে রাখুন", detail: "ফসলভিত্তিক কাজের চেকলিস্ট ও চাষের পরিকল্পনা সাজান", href: "/crop-calendar", tone: "bg-teal-50 text-teal-700" },
   { icon: Tractor, title: "আমার খামার", subtitle: "জমি ও কাজের রেকর্ড", detail: "খামার, মৌসুম ও দৈনন্দিন কাজের রেকর্ড রাখুন", href: "/farms", tone: "bg-emerald-50 text-emerald-700" },
   { icon: Zap, title: "কৃষি ক্যালকুলেটর", subtitle: "দ্রুত হিসাব করুন", detail: "বীজ, সার, চাষের খরচ ও সম্ভাব্য লাভের হিসাব করুন", href: "/agriculture-calculators", tone: "bg-orange-50 text-orange-700" },
   { icon: Sprout, title: "মাটি ও সার পরিকল্পনা", subtitle: "সুপারিশ থেকে হিসাব", detail: "মাটি পরীক্ষার রিপোর্ট বা কৃষি কর্মকর্তার সুপারিশ ধরে সার হিসাব করুন", href: "/soil-fertilizer", tone: "bg-green-50 text-green-800" },
   { icon: TrendingUp, title: "ফসল বাছাই ও লাভ তুলনা", subtitle: "চাষের আগে হিসাব মিলান", detail: "নিজের খরচ ও দামের ভিত্তিতে তিনটি ফসলের সম্ভাব্য লাভ তুলনা করুন", href: "/crop-choice", tone: "bg-cyan-50 text-cyan-800" },
-  { icon: Wheat, title: "ফসল বিক্রি করুন", subtitle: "ক্রেতার কাছে অফার দিন", detail: "ফসলের পরিমাণ, দাম ও অবস্থান দিয়ে বিক্রির পোস্ট তৈরি করুন", href: "/sell-harvest", tone: "bg-amber-50 text-amber-800" },
-  { icon: Users, title: "ক্রেতার চাহিদা", subtitle: "চাহিদা দেখে অফার দিন", detail: "ক্রেতার ফসল, পরিমাণ, এলাকা ও সময়ের চাহিদা দেখুন", href: "/buyer-demands", tone: "bg-emerald-50 text-emerald-800" },
-  { icon: ShoppingCart, title: "বাল্ক ও কাস্টম অর্ডার", subtitle: "পাইকারদের দর তুলনা করুন", detail: "আপনার চাহিদা দিন, যাচাইকৃত পাইকারদের কোটেশন তুলনা করে সিদ্ধান্ত নিন", href: "/custom-order", tone: "bg-emerald-50 text-emerald-800" },
   { icon: Truck, title: "কৃষিপণ্য পরিবহন", subtitle: "পরিবহনের ব্যবস্থা করুন", detail: "ফসল পরিবহনের অনুরোধ দিন ও প্রাপ্ত ভাড়ার অফার তুলনা করুন", href: "/transport", tone: "bg-sky-50 text-sky-800" },
+  { icon: Briefcase, title: "কৃষি চাকরি", subtitle: "কাজ ও নিয়োগের সুযোগ", detail: "কৃষি খাতের চাকরি, শ্রমিক ও নিয়োগের সুযোগ খুঁজুন", href: "/jobs", tone: "bg-blue-50 text-blue-800" },
   { icon: BookOpen, title: "কৃষি শেখা ও গাইড", subtitle: "ব্যবহারিক জ্ঞান বাড়ান", detail: "ফসল, মাটি ও সমন্বিত বালাই ব্যবস্থাপনা সম্পর্কে সহজ বাংলায় শিখুন", href: "/learn", tone: "bg-teal-50 text-teal-700" },
 ];
 
@@ -97,8 +99,8 @@ export default async function Home() {
   const settingValue = (key: string, fallback = "") => (publicSettings ?? []).find((setting: { key: string; value: string }) => setting.key === key)?.value?.trim() || fallback;
   const siteName = settingValue("site_name", "AGRIVA");
   const homepageNotice = settingValue("homepage_notice");
-  const homepageHeroTitle = settingValue("homepage_hero_title", "কৃষির প্রতিটি ধাপে আপনার পাশে AGRIVA.");
-  const homepageHeroSubtitle = settingValue("homepage_hero_subtitle", "বীজ ও কৃষি উপকরণ খুঁজুন, ফসলের বিষয়ে সহায়তা নিন, নিজের খামারের হিসাব রাখুন—কৃষির প্রয়োজনীয় ডিজিটাল টুলস এক জায়গায়, সহজ বাংলায়।");
+  const homepageHeroTitle = settingValue("homepage_hero_title", "কৃষি পণ্য কিনুন, ফসল বিক্রি করুন—কৃষির সব সেবা এক প্ল্যাটফর্মে।");
+  const homepageHeroSubtitle = settingValue("homepage_hero_subtitle", "AGRIVA Marketplace থেকে বীজ ও কৃষি পণ্য কিনুন, নিজের ফসলের ক্রেতা খুঁজুন এবং কৃষির প্রয়োজনীয় ডিজিটাল সেবা ব্যবহার করুন—সহজ বাংলায়, এক জায়গায়।");
 
   const homepageFaqs = [
     { question: "AGRIVA কী?", answer: "AGRIVA বাংলাদেশের কৃষক, কৃষি উদ্যোক্তা, ক্রেতা ও শিক্ষার্থীদের জন্য একটি বাংলা-প্রথম ডিজিটাল কৃষি প্ল্যাটফর্ম। এখানে কৃষি সেবা, মার্কেটপ্লেস, বাজারদর, শেখার উপকরণ ও কৃষি টুলস এক জায়গায় পাওয়া যায়।" },
@@ -191,7 +193,7 @@ export default async function Home() {
             </div>
             <div className="mt-5 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500 sm:flex"><span className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-600" /> এক জায়গায় বহু কৃষি সেবা</span><span className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-600" /> মোবাইল ও ডেস্কটপে ব্যবহারযোগ্য</span></div>
             <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
-              <Link href="/marketplace" className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-xl bg-[#0b6b4f] px-2 py-2.5 text-center text-[13px] font-extrabold sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#07543e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"><ShoppingCart size={17} /> বীজ কিনুন <ArrowRight size={17} /></Link>
+              <Link href="/marketplace" className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-xl bg-[#0b6b4f] px-2 py-2.5 text-center text-[13px] font-extrabold sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#07543e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"><ShoppingCart size={17} /> Marketplace দেখুন <ArrowRight size={17} /></Link>
               <Link href="#services" className="inline-flex min-h-12 min-w-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-[13px] font-bold sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm text-[#16382b] transition hover:border-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 motion-reduce:transition-none">সব সেবা দেখুন <ArrowDownRight size={17} /></Link>
             </div>
             <nav aria-label="দ্রুত কৃষি সেবা" className="mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:grid-cols-4 lg:hidden">
@@ -239,6 +241,27 @@ export default async function Home() {
               <Link href="/ai" className="mt-4 flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-600 transition hover:bg-emerald-50"><Bot size={17} className="shrink-0 text-emerald-700" /> বীজের পাশাপাশি ফসলের প্রশ্নও করুন <ArrowRight size={14} className="ml-auto shrink-0" /></Link>
             </div>
             
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-emerald-100/80 bg-white py-9 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div><p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">AGRIVA MARKETPLACE</p><h2 className="mt-3 break-words text-2xl font-black tracking-tight sm:text-4xl">কৃষি পণ্য ও বীজ কিনুন</h2><p className="mt-3 max-w-2xl leading-7 text-slate-600">বীজ, কৃষি উপকরণ ও গাছের চারা—পণ্যের বিবরণ, মূল্য ও প্রাপ্যতা দেখে আপনার প্রয়োজনীয় পণ্য বেছে নিন।</p></div>
+            <Link href="/marketplace" className="inline-flex shrink-0 items-center gap-2 text-sm font-extrabold text-emerald-800 hover:gap-3">সব পণ্য দেখুন <ArrowRight size={16} /></Link>
+          </div>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Wheat, name: "ধানের বীজ", note: "মৌসুম ও জাত অনুযায়ী বেছে নিন", tone: "bg-amber-50 text-amber-800", href: "/marketplace" },
+              { icon: Sprout, name: "সবজির বীজ", note: "বাগান ও বাণিজ্যিক চাষের জন্য", tone: "bg-lime-50 text-lime-800", href: "/marketplace" },
+              { icon: Leaf, name: "ফসলের পরিচর্যা", note: "চাষের উপকরণ ও সহায়ক পণ্য", tone: "bg-emerald-50 text-emerald-800", href: "/marketplace" },
+              { icon: PackageCheck, name: "পণ্যের তথ্য", note: "বিবরণ ও প্রাপ্যতা যাচাই করুন", tone: "bg-sky-50 text-sky-800", href: "/marketplace" },
+              { icon: Sprout, name: "গাছ ও চারা", note: "Plant Market থেকে বেছে নিন", tone: "bg-teal-50 text-teal-800", href: "/plant-market" },
+            ].map(({ icon: Icon, name, note, tone, href = "/marketplace" }) => <Link key={name} href={href} className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-[#fbfdfb] p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={23} /></span>
+              <span className="min-w-0 flex-1"><span className="block font-extrabold">{name}</span><span className="mt-1 block text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">{note}</span></span><ChevronRight size={17} className="text-slate-300 group-hover:text-emerald-700" />
+            </Link>)}
           </div>
         </div>
       </section>
@@ -366,25 +389,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="border-y border-emerald-100/80 bg-white py-9 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">AGRIVA SEED STORE</p><h2 className="mt-3 break-words text-2xl font-black tracking-tight sm:text-4xl">আপনার চাষের জন্য বীজ খুঁজুন</h2><p className="mt-3 max-w-2xl leading-7 text-slate-600">কেনার আগে জাত, প্যাকেটের পরিমাণ, পণ্যের বিবরণ ও প্রযোজ্য চাষের নির্দেশনা দেখে নিন।</p></div>
-            <Link href="/marketplace" className="inline-flex shrink-0 items-center gap-2 text-sm font-extrabold text-emerald-800 hover:gap-3">সব পণ্য দেখুন <ArrowRight size={16} /></Link>
-          </div>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: Wheat, name: "ধানের বীজ", note: "মৌসুম ও জাত অনুযায়ী বেছে নিন", tone: "bg-amber-50 text-amber-800" },
-              { icon: Sprout, name: "সবজির বীজ", note: "বাগান ও বাণিজ্যিক চাষের জন্য", tone: "bg-lime-50 text-lime-800" },
-              { icon: Leaf, name: "ফসলের পরিচর্যা", note: "চাষের উপকরণ ও সহায়ক পণ্য", tone: "bg-emerald-50 text-emerald-800" },
-              { icon: PackageCheck, name: "পণ্যের তথ্য", note: "বিবরণ ও প্রাপ্যতা যাচাই করুন", tone: "bg-sky-50 text-sky-800" },
-            ].map(({ icon: Icon, name, note, tone }) => <Link key={name} href="/marketplace" className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-[#fbfdfb] p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg">
-              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={23} /></span>
-              <span className="min-w-0 flex-1"><span className="block font-extrabold">{name}</span><span className="mt-1 block text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">{note}</span></span><ChevronRight size={17} className="text-slate-300 group-hover:text-emerald-700" />
-            </Link>)}
-          </div>
-        </div>
-      </section>
+      
 
       <section className="mx-auto max-w-7xl px-3 py-9 min-[380px]:px-4 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="grid gap-6 lg:grid-cols-[.8fr_1.2fr]">
