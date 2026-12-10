@@ -17,7 +17,7 @@ assert.equal((home.match(/"@type": "WebSite"/g) ?? []).length, 0, "homepage must
 assert.ok(layout.includes('"@type": "SearchAction"') && layout.includes('urlTemplate: `${siteUrl}/search?q={search_term_string}`'),
   "canonical WebSite entity must own the site search action");
 const homepageTitle = home.match(/title: "([^"]+)"/)?.[1] ?? "";
-const homepageDescription = home.match(/description:\\s*\\n\\s*"([^"]+)"/)?.[1] ?? "";
+const homepageDescription = home.match(/description:\s*\n\s*"([^"]+)"/)?.[1] ?? "";
 assert.ok(homepageTitle.length > 0 && homepageTitle.length <= 60, "Homepage title must stay within 60 characters");
 assert.ok(homepageDescription.length > 0 && homepageDescription.length <= 160, "Homepage meta description must stay within 160 characters");
 assert.ok(llms.includes("https://agriva.com.bd/sitemap.xml") && llms.includes("online-only") && llms.includes("Do not invent product reviews"),
