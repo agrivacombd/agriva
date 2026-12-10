@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/marketplace", "/plant-market"];
+const routes = ["/", "/marketplace", "/plant-market", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
@@ -26,6 +26,14 @@ try {
       assert.equal(response.status(), 200, `${route} returned HTTP ${response.status()}`);
       await page.locator("body").waitFor({ state: "visible" });
       await page.waitForTimeout(1200);
+
+      if (route === "/login") {
+        await page.getByRole("heading", { name: /আপনার AGRIVA অ্যাকাউন্টে লগইন করুন|Sign in to your AGRIVA account/i }).waitFor({ state: "visible" });
+        await page.locator('input[type="email"]').waitFor({ state: "visible" });
+        await page.locator('input[autocomplete="current-password"]').waitFor({ state: "visible" });
+        await page.getByRole("button", { name: /লগইন করুন|Sign in/i }).waitFor({ state: "visible" });
+      }
+
 
       const state = await page.evaluate(() => ({
         title: document.title,
@@ -50,6 +58,13 @@ try {
       });
       results.push({ route, viewport: viewport.name, status: "passed", ...state });
     }
+    // Anonymous dashboard access must return to login with a safe local next path.
+    const guardPage = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, extraHTTPHeaders });
+    const guardResponse = await guardPage.goto(baseUrl + "/dashboard", { waitUntil: "domcontentloaded", timeout: 60000 });
+    assert.ok(guardResponse, "No response for protected dashboard");
+    await guardPage.waitForURL(url => url.pathname === "/login" && url.searchParams.get("next") === "/dashboard", { timeout: 15000 });
+    results.push({ route: "/dashboard", viewport: viewport.name, status: "redirected-to-login" });
+    await guardPage.close();
     await page.close();
   }
 
