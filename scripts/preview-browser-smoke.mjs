@@ -100,7 +100,7 @@ try {
       }
       if (route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) {
         assert.ok([...state.title].length <= 60, `${route} product title exceeds 60 characters: ${state.title}`);
-        assert.ok(!/\\bin \\| AGRIVA$/i.test(state.title), `${route} product title ends with a truncated country suffix: ${state.title}`);
+        assert.ok(!/\bin(?: Bangladesh)? \| AGRIVA$/i.test(state.title), `${route} product title retains a redundant or truncated country suffix: ${state.title}`);
       }
       assert.ok(!/^login\b/i.test(state.title.trim()), `${route} rendered the Vercel authentication page instead of the application: ${state.title}`);
       assert.ok(!/vercel/i.test(await page.locator("body").innerText()), `${route} rendered Vercel protection content instead of the application`);
