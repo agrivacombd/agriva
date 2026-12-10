@@ -9,6 +9,8 @@ const cvClient = read("../components/jobs/CVBuilderClient.tsx");
 const cvStorage = read("../lib/jobs/cv/storage.ts");
 
 assert.ok(layout.includes("organizationJsonLd") && layout.includes("#organization"));
+assert.ok(layout.includes('email: "agriva.com.bd@gmail.com"') && layout.includes('"@type": "ContactPoint"') && layout.includes('slogan: "Grow Together. Prosper Together."'),
+  "Organization schema must expose verified AGRIVA contact details and brand slogan");
 assert.equal((home.match(/"@type": "Organization"/g) ?? []).length, 0, "homepage must reuse root Organization entity");
 assert.ok(home.includes("publisher: { \"@id\": `${siteUrl}/#organization` }"));
 assert.ok(layout.includes('url: "/branding/agriva-brand-social-share-1200x630.png"') &&
