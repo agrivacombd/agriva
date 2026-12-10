@@ -34,6 +34,7 @@ assert.ok(buyer.includes("loadError ? (") && buyer.includes("void loadBoard()"))
 
 const marketplacePage = read("../app/marketplace/page.tsx");
 const plantMarketPage = read("../app/plant-market/page.tsx");
+const plantProductPage = read("../app/plant-market/[slug]/page.tsx");
 assert.ok(!marketplacePage.includes('"@type": "Organization"') && !marketplacePage.includes('"@type": "WebSite"'),
   "Marketplace must reuse the canonical Organization and WebSite entities from the root layout");
 assert.ok(marketplacePage.includes('isPartOf: { "@id": `${siteUrl}/#website` }'),
@@ -43,6 +44,8 @@ assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 
   "Marketplace meta description must stay within the audited 160-character limit");
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
   "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
+assert.ok(plantProductPage.includes("title:{absolute:title}"),
+  "Plant Market product titles must bypass the global suffix to avoid duplicate AGRIVA branding");
 
 assert.ok(home.includes('aria-labelledby="marketplace-buying-guide-title"') &&
   home.includes("কৃষি পণ্য কেনার আগে ৩টি বিষয় যাচাই করুন"),
