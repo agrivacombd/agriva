@@ -17,6 +17,12 @@ assert.ok(layout.includes('"@type": "SearchAction"') && layout.includes('urlTemp
   "canonical WebSite entity must own the site search action");
 assert.ok(home.includes("#organization") && home.includes("#website"),
   "Homepage WebPage must reference the canonical Organization and WebSite entities");
+const homepageTitle = home.match(/title: "([^"]+)"/)?.[1] ?? "";
+const homepageDescription = home.match(/description:\s*"([^"]+)"/)?.[1] ?? "";
+assert.ok([...homepageTitle].length > 0 && [...homepageTitle].length <= 60,
+  "Homepage title must stay within the audited 60-character target");
+assert.ok([...homepageDescription].length > 0 && [...homepageDescription].length <= 160,
+  "Homepage meta description must stay within the audited 160-character target");
 assert.ok(layout.includes('url: "/branding/agriva-brand-social-share-1200x630.png"') &&
   layout.includes('width: 1200') && layout.includes('height: 630'),
   "SEO requires actual 1200x630 AGRIVA social preview metadata");
@@ -44,6 +50,10 @@ assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 
   "Marketplace meta description must stay within the audited 160-character limit");
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
   "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
+assert.ok(plantMarketPage.includes('"@type": "CollectionPage"') &&
+  plantMarketPage.includes('isPartOf: { "@id": `${base}/#website` }') &&
+  plantMarketPage.includes('mainEntity: { "@id": `${base}/plant-market#product-list` }'),
+  "Plant Market must expose a linked CollectionPage entity with its product ItemList");
 assert.ok(plantProductPage.includes("title:{absolute:title}"),
   "Plant Market product titles must bypass the global suffix to avoid duplicate AGRIVA branding");
 
