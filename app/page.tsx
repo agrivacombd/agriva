@@ -266,6 +266,33 @@ export default async function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="marketplace-buying-guide-title" className="border-y border-emerald-100 bg-[#f3f8f1] py-9 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[.2em] text-emerald-800">BUY WITH CLARITY</p>
+              <h2 id="marketplace-buying-guide-title" className="mt-2 text-2xl font-black leading-tight tracking-tight text-[#173629] sm:text-3xl">কৃষি পণ্য কেনার আগে ৩টি বিষয় যাচাই করুন</h2>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600">অনলাইনে বীজ বা কৃষি উপকরণ বেছে নেওয়ার সময় পণ্যের তথ্য, বিক্রেতার বিবরণ এবং checkout-এর চূড়ান্ত হিসাব মিলিয়ে নিন। এতে অর্ডারের আগে প্রয়োজনীয় বিষয়গুলো পরিষ্কার থাকে।</p>
+              <Link href="/marketplace" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0b6b4f] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#07543e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">Marketplace-এ পণ্য দেখুন <ArrowRight size={16} /></Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                { number: "০১", title: "পণ্যের বিবরণ", description: "নাম, ছবি, বৈশিষ্ট্য, বিক্রয় একক, প্রদর্শিত মূল্য ও প্রাপ্যতা মিলিয়ে নিন।", icon: PackageCheck, tone: "bg-sky-50 text-sky-800" },
+                { number: "০২", title: "বিক্রেতার তথ্য", description: "বিক্রেতার পরিচিতি, যোগাযোগের তথ্য ও listing-এ দেওয়া শর্ত পড়ুন।", icon: Store, tone: "bg-amber-50 text-amber-800" },
+                { number: "০৩", title: "Checkout-এর হিসাব", description: "পরিমাণ, delivery charge, মোট মূল্য ও ঠিকানা নিশ্চিত করে অর্ডার দিন।", icon: ShoppingCart, tone: "bg-emerald-50 text-emerald-800" },
+              ].map(({ number, title, description, icon: Icon, tone }) => (
+                <article key={number} className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5">
+                  <div className="flex items-center justify-between"><span className="text-xs font-black tracking-widest text-emerald-800">{number}</span><span className={`grid h-10 w-10 place-items-center rounded-xl ${tone}`}><Icon size={21} aria-hidden="true" /></span></div>
+                  <h3 className="mt-4 text-base font-extrabold text-[#173629]">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+          <p className="mt-4 text-xs leading-5 text-slate-500">দ্রষ্টব্য: মূল্য, stock ও delivery তথ্য অর্ডারের সময় পণ্য ও checkout-এ প্রদর্শিত তথ্য অনুযায়ী যাচাই করুন।</p>
+        </div>
+      </section>
+
       <section aria-labelledby="start-here-title" className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <div className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
