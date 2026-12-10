@@ -7,6 +7,7 @@ const buyer = read("../components/marketplace/BuyerDemandBoard.tsx");
 const cvPage = read("../app/jobs/cv-builder/page.tsx");
 const cvClient = read("../components/jobs/CVBuilderClient.tsx");
 const cvStorage = read("../lib/jobs/cv/storage.ts");
+const llms = read("../public/llms.txt");
 
 assert.ok(layout.includes("organizationJsonLd") && layout.includes("#organization"));
 assert.ok(layout.includes('email: "agriva.com.bd@gmail.com"') && layout.includes('"@type": "ContactPoint"') && layout.includes('slogan: "Grow Together. Prosper Together."'),
@@ -15,6 +16,12 @@ assert.equal((home.match(/"@type": "Organization"/g) ?? []).length, 0, "homepage
 assert.equal((home.match(/"@type": "WebSite"/g) ?? []).length, 0, "homepage must reuse the root WebSite entity");
 assert.ok(layout.includes('"@type": "SearchAction"') && layout.includes('urlTemplate: `${siteUrl}/search?q={search_term_string}`'),
   "canonical WebSite entity must own the site search action");
+const homepageTitle = home.match(/title: "([^"]+)"/)?.[1] ?? "";
+const homepageDescription = home.match(/description:\s*\n\s*"([^"]+)"/)?.[1] ?? "";
+assert.ok(homepageTitle.length > 0 && homepageTitle.length <= 60, "Homepage title must stay within 60 characters");
+assert.ok(homepageDescription.length > 0 && homepageDescription.length <= 160, "Homepage meta description must stay within 160 characters");
+assert.ok(llms.includes("https://agriva.com.bd/sitemap.xml") && llms.includes("online-only") && llms.includes("Do not invent product reviews"),
+  "llms.txt must contain canonical discovery and factuality guidance");
 assert.ok(home.includes("#organization") && home.includes("#website"),
   "Homepage WebPage must reference the canonical Organization and WebSite entities");
 assert.ok(layout.includes('url: "/branding/agriva-brand-social-share-1200x630.png"') &&
@@ -44,6 +51,11 @@ assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 
   "Marketplace meta description must stay within the audited 160-character limit");
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
   "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
+assert.ok(plantProductPage.includes("#product") && plantProductPage.includes("#webpage") && plantProductPage.includes("#breadcrumb"),
+  "Plant product schema must link Product, WebPage and Breadcrumb entities");
+const marketplaceProductPage = read("../app/marketplace/[productId]/page.tsx");
+assert.ok(marketplaceProductPage.includes("#product") && marketplaceProductPage.includes("#webpage") && marketplaceProductPage.includes("#breadcrumb"),
+  "Marketplace product schema must link Product, WebPage and Breadcrumb entities");
 assert.ok(plantProductPage.includes("title:{absolute:title}"),
   "Plant Market product titles must bypass the global suffix to avoid duplicate AGRIVA branding");
 

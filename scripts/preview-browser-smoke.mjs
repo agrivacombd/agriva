@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/", "/en", "/marketplace", "/plant-market", "/login"];
+const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
@@ -30,6 +30,9 @@ try {
       sameSite: "Lax",
     }]);
 
+    const llmsResponse = await page.request.get(baseUrl + "/llms.txt");
+    assert.equal(llmsResponse.status(), 200, "/llms.txt must be publicly accessible");
+    assert.match(await llmsResponse.text(), /AGRIVA/);
     for (const route of routes) {
       const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
       assert.ok(response, `No document response for ${route}`);
@@ -37,6 +40,16 @@ try {
       await page.locator("body").waitFor({ state: "visible" });
       await page.waitForTimeout(1200);
 
+      if (route === "/marketplace" || route === "/plant-market") {
+        await page.locator('input[type="search"]').first().waitFor({ state: "visible" });
+        const productLinks = await page.locator(route === "/marketplace" ? 'a[href^="/marketplace/"]' : 'a[href^="/plant-market/"]').count();
+        assert.ok(productLinks > 0, `${route} did not render product links`);
+      }
+      if (route === "/marketplace/black-rice-seeds" || route === "/plant-market/basor-lota-flower-plant") {
+        await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+        await page.getByRole("button", { name: /Add to Cart/i }).first().waitFor({ state: "visible" });
+        await page.getByRole("button", { name: /Buy Now/i }).first().waitFor({ state: "visible" });
+      }
       if (route === "/login") {
         await page.getByRole("heading", { name: /আপনার AGRIVA অ্যাকাউন্টে লগইন করুন|Sign in to your AGRIVA account/i }).waitFor({ state: "visible" });
         await page.locator('input[type="email"]').waitFor({ state: "visible" });
@@ -58,7 +71,7 @@ try {
       if (route === "/") {
         assert.equal(state.pathname, "/", `Bangla homepage unexpectedly redirected to ${state.pathname}`);
         assert.equal(state.language, "bn", `Bangla homepage rendered with lang=${state.language}`);
-        assert.match(state.title, /বাংলাদেশের কৃষি/, `Root route did not render the Bangladesh-first homepage: ${state.title}`);
+        assert.match(state.title, /কৃষি মার্কেটপ্লেস/, `Root route did not render the updated Bangla marketplace-first homepage: ${state.title}`);
       }
       if (route === "/en") {
         assert.equal(state.language, "en", `English homepage rendered with lang=${state.language}`);
