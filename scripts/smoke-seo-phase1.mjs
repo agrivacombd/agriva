@@ -58,8 +58,10 @@ assert.ok(plantProductPage.includes("title:{absolute:title}"),
   "Plant Market product titles must bypass the global suffix to avoid duplicate AGRIVA branding");
 const marketplaceProductPage = read("../app/marketplace/[productId]/page.tsx");
 assert.ok(marketplaceProductPage.includes("const maxTitleLength = 60") &&
-  marketplaceProductPage.includes("maxTitleBaseLength = maxTitleLength - [...titleSuffix].length"),
-  "Marketplace product titles must include the AGRIVA suffix within the 60-character target");
+  marketplaceProductPage.includes("maxTitleBaseLength = maxTitleLength - [...titleSuffix].length") &&
+  marketplaceProductPage.includes("preferredTitle =") &&
+  marketplaceProductPage.includes("in Bangladesh$/i"),
+  "Marketplace product titles must include the AGRIVA suffix within 60 characters and remove redundant country suffixes before truncation");
 const marketplaceTaxonomy = read("../lib/marketplace/taxonomy.ts");
 const marketplaceEditorialGuide = read("../components/marketplace/MarketplaceEditorialGuideSection.tsx");
 const marketplaceCategoryPage = read("../app/marketplace/category/[categorySlug]/page.tsx");
