@@ -31,7 +31,7 @@ try {
         await page.getByRole("heading", { name: /আপনার AGRIVA অ্যাকাউন্টে লগইন করুন|Sign in to your AGRIVA account/i }).waitFor({ state: "visible" });
         await page.locator('input[type="email"]').waitFor({ state: "visible" });
         await page.locator('input[autocomplete="current-password"]').waitFor({ state: "visible" });
-        await page.getByRole("button", { name: /লগইন করুন|Sign in/i }).waitFor({ state: "visible" });
+        await page.locator('button[type="submit"]').waitFor({ state: "visible" });
       }
 
 
