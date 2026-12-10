@@ -32,7 +32,7 @@ assert.ok(!marketplacePage.includes('"@type": "Organization"') && !marketplacePa
   "Marketplace must reuse the canonical Organization and WebSite entities from the root layout");
 assert.ok(marketplacePage.includes('isPartOf: { "@id": `${siteUrl}/#website` }'),
   "Marketplace must reference the root WebSite entity by @id");
-const marketplaceDescription = marketplacePage.match(/description: "([^"]+)",\\s*alternates:/)?.[1] ?? "";
+const marketplaceDescription = marketplacePage.match(/description: "([^"]+)",\s*alternates:/)?.[1] ?? "";
 assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 160,
   "Marketplace meta description must stay within the audited 160-character limit");
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
