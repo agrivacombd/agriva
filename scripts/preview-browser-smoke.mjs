@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/", "/en", "/marketplace", "/plant-market", "/login"];
+const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/category/premium-food-grains", "/marketplace/category/seeds/rice-seeds", "/marketplace/category/seeds/vegetable-seeds", "/marketplace/category/premium-food-grains/edible-seeds", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
@@ -53,6 +53,21 @@ try {
         bodyTextLength: (document.body?.innerText || "").trim().length,
         language: document.documentElement.lang,
         pathname: window.location.pathname,
+        structuredDataTypes: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap(script => {
+          try {
+            const collectTypes = value => {
+              if (Array.isArray(value)) return value.flatMap(collectTypes);
+              if (!value || typeof value !== "object") return [];
+              return [
+                ...(Array.isArray(value["@type"]) ? value["@type"] : [value["@type"]].filter(Boolean)),
+                ...Object.entries(value).filter(([key]) => key !== "@type").flatMap(([, nested]) => collectTypes(nested)),
+              ];
+            };
+            return collectTypes(JSON.parse(script.textContent || "null"));
+          } catch {
+            return ["INVALID_JSON_LD"];
+          }
+        }),
       }));
       assert.ok(state.title, `${route} has no document title`);
       if (route === "/") {
@@ -62,6 +77,30 @@ try {
       }
       if (route === "/en") {
         assert.equal(state.language, "en", `English homepage rendered with lang=${state.language}`);
+      }
+      if (route === "/") {
+        for (const type of ["Organization", "WebSite", "WebPage", "ItemList", "FAQPage"]) {
+          assert.ok(state.structuredDataTypes.includes(type), `Homepage is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
+        }
+      }
+      if (route === "/marketplace" || route === "/plant-market" || route.startsWith("/marketplace/category/")) {
+        for (const type of ["CollectionPage", "ItemList", "BreadcrumbList"]) {
+          assert.ok(state.structuredDataTypes.includes(type), `${route} is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
+        }
+      }
+      if (route.startsWith("/marketplace/category/")) {
+        assert.ok(state.structuredDataTypes.includes("FAQPage"), `${route} is missing FAQPage structured data`);
+        assert.ok(await page.locator("body").innerText().then(text => /সাধারণ প্রশ্ন ও উত্তর/.test(text)),
+          `${route} is missing its visible buyer guide and FAQ content`);
+      }
+      if ((route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) || route.startsWith("/plant-market/")) {
+        for (const type of ["Product", "Offer", "BreadcrumbList"]) {
+          assert.ok(state.structuredDataTypes.includes(type), `${route} is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
+        }
+      }
+      if (route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) {
+        assert.ok([...state.title].length <= 60, `${route} product title exceeds 60 characters: ${state.title}`);
+        assert.ok(!/\bin(?: Bangladesh)? \| AGRIVA$/i.test(state.title), `${route} product title retains a redundant or truncated country suffix: ${state.title}`);
       }
       assert.ok(!/^login\b/i.test(state.title.trim()), `${route} rendered the Vercel authentication page instead of the application: ${state.title}`);
       assert.ok(!/vercel/i.test(await page.locator("body").innerText()), `${route} rendered Vercel protection content instead of the application`);
@@ -76,6 +115,31 @@ try {
         fullPage: true,
         animations: "disabled",
       });
+      if (route === "/marketplace") {
+        const search = page.getByRole("searchbox", { name: "কৃষিপণ্য খুঁজুন" });
+        await search.fill("কালো ধানের বীজ");
+        const card = page.locator('[data-storefront-product="marketplace"]').filter({ hasText: /কালো ধানের বীজ/i }).first();
+        await card.waitFor({ state: "visible", timeout: 10000 });
+        await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
+        await page.waitForURL(url => url.pathname === "/marketplace/black-rice-seeds", { timeout: 15000 });
+        await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+        // Open the COD form to verify the buyer journey, but never submit an order.
+        await page.getByRole("button", { name: "Buy Now" }).first().click();
+        await page.getByPlaceholder("পূর্ণ নাম").waitFor({ state: "visible" });
+        await page.getByPlaceholder("01XXXXXXXXX").waitFor({ state: "visible" });
+        await page.getByText("ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন").waitFor({ state: "visible" });
+        await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+      }
+      if (route === "/plant-market") {
+        const search = page.getByRole("searchbox", { name: "গাছ, চারা বা টব খুঁজুন" });
+        await search.fill("বাসরলতা");
+        const card = page.locator('[data-storefront-product="plant"]').filter({ hasText: /বাসরলতা/i }).first();
+        await card.waitFor({ state: "visible", timeout: 10000 });
+        await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
+        await page.waitForURL(url => url.pathname === "/plant-market/basor-lota-flower-plant", { timeout: 15000 });
+        await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+        await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+      }
       results.push({ route, viewport: viewport.name, status: "passed", ...state });
     }
     // Anonymous dashboard access must return to login with a safe local next path.

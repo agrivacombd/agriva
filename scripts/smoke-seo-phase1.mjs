@@ -17,6 +17,12 @@ assert.ok(layout.includes('"@type": "SearchAction"') && layout.includes('urlTemp
   "canonical WebSite entity must own the site search action");
 assert.ok(home.includes("#organization") && home.includes("#website"),
   "Homepage WebPage must reference the canonical Organization and WebSite entities");
+const homepageTitle = home.match(/export const metadata: Metadata = \{[\s\S]*?title: "([^"]+)"/)?.[1] ?? "";
+const homepageDescription = home.match(/description:\s*"([^"]+)"/)?.[1] ?? "";
+assert.ok([...homepageTitle].length > 0 && [...homepageTitle].length <= 60,
+  "Homepage title must stay within the audited 60-character target");
+assert.ok([...homepageDescription].length > 0 && [...homepageDescription].length <= 160,
+  "Homepage meta description must stay within the audited 160-character target");
 assert.ok(layout.includes('url: "/branding/agriva-brand-social-share-1200x630.png"') &&
   layout.includes('width: 1200') && layout.includes('height: 630'),
   "SEO requires actual 1200x630 AGRIVA social preview metadata");
@@ -44,8 +50,33 @@ assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 
   "Marketplace meta description must stay within the audited 160-character limit");
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
   "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
+assert.ok(plantMarketPage.includes('"@type": "CollectionPage"') &&
+  plantMarketPage.includes('isPartOf: { "@id": `${base}/#website` }') &&
+  plantMarketPage.includes('mainEntity: { "@id": `${base}/plant-market#product-list` }'),
+  "Plant Market must expose a linked CollectionPage entity with its product ItemList");
 assert.ok(plantProductPage.includes("title:{absolute:title}"),
   "Plant Market product titles must bypass the global suffix to avoid duplicate AGRIVA branding");
+const marketplaceProductPage = read("../app/marketplace/[productId]/page.tsx");
+assert.ok(marketplaceProductPage.includes("const maxTitleLength = 60") &&
+  marketplaceProductPage.includes("maxTitleBaseLength = maxTitleLength - [...titleSuffix].length") &&
+  marketplaceProductPage.includes("preferredTitle =") &&
+  marketplaceProductPage.includes("in Bangladesh$/i") &&
+  marketplaceProductPage.includes(": preferredTitle;"),
+  "Marketplace product titles must include the AGRIVA suffix within 60 characters and remove redundant country suffixes before truncation");
+const marketplaceTaxonomy = read("../lib/marketplace/taxonomy.ts");
+const marketplaceEditorialGuide = read("../components/marketplace/MarketplaceEditorialGuideSection.tsx");
+const marketplaceCategoryPage = read("../app/marketplace/category/[categorySlug]/page.tsx");
+const marketplaceSubcategoryPage = read("../app/marketplace/category/[categorySlug]/[subcategorySlug]/page.tsx");
+for (const route of [marketplaceCategoryPage, marketplaceSubcategoryPage]) {
+  assert.ok(route.includes('"@type": "CollectionPage"') && route.includes('"@type": "ItemList"') &&
+    route.includes('"@type": "BreadcrumbList"') && route.includes('"@type": "FAQPage"'),
+    "Marketplace category pages must connect CollectionPage, ItemList, BreadcrumbList and visible FAQPage schema");
+}
+for (const phrase of ["খাদ্যপণ্য কেনার আগে প্যাকেটের তথ্য যাচাই করুন", "ধানের বীজ বাছাইয়ের আগে", "সবজির বীজ বাছাইয়ের আগে", "খাদ্য হিসেবে ব্যবহারের সিডস চিনে কিনুন"]) {
+  assert.ok(marketplaceTaxonomy.includes(phrase), `Missing researched Marketplace category guide: ${phrase}`);
+}
+assert.ok(marketplaceEditorialGuide.includes("guide.faqs.map") && marketplaceEditorialGuide.includes("guide.checklist.map"),
+  "Marketplace editorial guide must visibly render answer-first FAQs and buyer checks");
 
 assert.ok(home.includes('aria-labelledby="marketplace-buying-guide-title"') &&
   home.includes("কৃষি পণ্য কেনার আগে ৩টি বিষয় যাচাই করুন"),

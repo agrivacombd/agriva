@@ -56,7 +56,19 @@ export default async function PlantMarketPage() {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "CollectionPage",
+        "@id": `${base}/plant-market#webpage`,
+        url: `${base}/plant-market`,
+        name: "Plant Market Bangladesh | গাছ ও চারা",
+        description: "বাংলাদেশে ঘর, বারান্দা ও ছাদবাগানের জন্য গাছ, চারা ও বাগানের সামগ্রী খুঁজুন। পণ্যের বিবরণ, মূল্য ও প্রাপ্যতা যাচাই করুন।",
+        inLanguage: "bn-BD",
+        isPartOf: { "@id": `${base}/#website` },
+        about: { "@type": "Thing", name: "গাছ, চারা ও বাগানের সামগ্রী" },
+        mainEntity: { "@id": `${base}/plant-market#product-list` },
+      },
+      {
         "@type": "ItemList",
+        "@id": `${base}/plant-market#product-list`,
         name: "AGRIVA Plant Market Bangladesh — গাছ, চারা ও বাগানের সামগ্রী",
         url: `${base}/plant-market`,
         numberOfItems: products.length,
@@ -69,6 +81,8 @@ export default async function PlantMarketPage() {
       },
       {
         "@type": "FAQPage",
+        "@id": `${base}/plant-market#faq`,
+        inLanguage: "bn-BD",
         mainEntity: [
           { "@type": "Question", name: "AGRIVA Plant Market-এ কী পাওয়া যায়?", acceptedAnswer: { "@type": "Answer", text: "এখানে তালিকাভুক্ত গাছ, চারা এবং বাগানের প্রয়োজনীয় পণ্য দেখতে পারবেন। পণ্যের ধরন, বিবরণ, দাম ও প্রাপ্যতা প্রতিটি পণ্যের পাতায় দেখে নিন।" } },
           { "@type": "Question", name: "ঘরের ভেতরের জন্য গাছ কীভাবে বেছে নেব?", acceptedAnswer: { "@type": "Answer", text: "যে জায়গায় গাছ রাখবেন সেখানে দিনের আলো কেমন আসে তা বিবেচনা করুন। এরপর গাছের আলো ও পানির প্রয়োজনীয়তার সঙ্গে আপনার জায়গা ও পরিচর্যার অভ্যাস মিলিয়ে নিন।" } },
@@ -78,6 +92,7 @@ export default async function PlantMarketPage() {
       },
       {
         "@type": "BreadcrumbList",
+        "@id": `${base}/plant-market#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "AGRIVA", item: base },
           { "@type": "ListItem", position: 2, name: "গাছের বাজার", item: `${base}/plant-market` },
