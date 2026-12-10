@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getCategory, getSubcategory, MARKETPLACE_CATEGORIES, matchesSubcategory } from "@/lib/marketplace/taxonomy";
+import { getCategory, getMarketplaceSubcategoryGuide, getSubcategory, MARKETPLACE_CATEGORIES, matchesSubcategory } from "@/lib/marketplace/taxonomy";
+import MarketplaceEditorialGuideSection from "@/components/marketplace/MarketplaceEditorialGuideSection";
 import type { MarketplaceProduct } from "@/components/marketplace/MarketplaceCore";
 import MarketplaceCore from "@/components/marketplace/MarketplaceCore";
 import { MARKETPLACE_SAMPLE_PRODUCTS } from "@/lib/marketplace/sample-products";
@@ -20,9 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const subcategory = getSubcategory(categorySlug, subcategorySlug);
   if (!category || !subcategory) return { title: "সাব-ক্যাটাগরি পাওয়া যায়নি", robots: { index: false, follow: false } };
   const hasProducts = await hasIndexableSubcategoryProducts(categorySlug, subcategorySlug);
+  const editorialGuide = getMarketplaceSubcategoryGuide(categorySlug, subcategorySlug);
   const title = `${subcategory.name} | ${category.name}`;
-  // Use the taxonomy's reviewed, category-specific description instead of a repeated template.
-  const description = subcategory.description;
+  // Use the reviewed guide description when available; otherwise retain the taxonomy copy.
+  const description = editorialGuide?.metaDescription || subcategory.description;
   return {
     title, description,
     ...(hasProducts !== true ? { robots: { index: false, follow: true } } : {}),
@@ -36,6 +38,7 @@ export default async function SubcategoryPage({ params }: Props) {
   const category = getCategory(categorySlug);
   const subcategory = getSubcategory(categorySlug, subcategorySlug);
   if (!category || !subcategory) notFound();
+  const editorialGuide = getMarketplaceSubcategoryGuide(categorySlug, subcategorySlug);
   let products: MarketplaceProduct[] = [];
   try {
     const supabase = await createSupabaseServerClient();
@@ -55,14 +58,52 @@ export default async function SubcategoryPage({ params }: Props) {
   const pageUrl = `${base}/marketplace/category/${category.slug}/${subcategory.slug}`;
   const relatedSubcategories = category.subcategories.filter((item) => item.slug !== subcategory.slug);
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "CollectionPage", name: subcategory.name,
-    description: subcategory.description, url: pageUrl,
-    breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "হোম", item: base },
-      { "@type": "ListItem", position: 2, name: "মার্কেটপ্লেস", item: `${base}/marketplace` },
-      { "@type": "ListItem", position: 3, name: category.name, item: `${base}/marketplace/category/${category.slug}` },
-      { "@type": "ListItem", position: 4, name: subcategory.name, item: pageUrl },
-    ] },
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#webpage`,
+        name: subcategory.name,
+        description: editorialGuide?.metaDescription || subcategory.description,
+        url: pageUrl,
+        inLanguage: "bn-BD",
+        isPartOf: { "@id": `${base}/#website` },
+        mainEntity: { "@id": `${pageUrl}#product-list` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${pageUrl}#product-list`,
+        name: `${subcategory.name} পণ্যের তালিকা`,
+        numberOfItems: products.length,
+        itemListOrder: "https://schema.org/ItemListUnordered",
+        itemListElement: products.slice(0, 50).map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: product.name,
+          url: `${base}/marketplace/${encodeURIComponent(product.slug)}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "হোম", item: base },
+          { "@type": "ListItem", position: 2, name: "মার্কেটপ্লেস", item: `${base}/marketplace` },
+          { "@type": "ListItem", position: 3, name: category.name, item: `${base}/marketplace/category/${category.slug}` },
+          { "@type": "ListItem", position: 4, name: subcategory.name, item: pageUrl },
+        ],
+      },
+      ...(editorialGuide?.faqs.length ? [{
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        inLanguage: "bn-BD",
+        mainEntity: editorialGuide.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }] : []),
+    ],
   };
   return <main className="min-h-screen bg-[#f5f8f1] px-4 py-8 text-[#17351f] sm:px-6 sm:py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} /><div className="mx-auto max-w-7xl">
     <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500"><Link href="/" className="hover:text-emerald-800">হোম</Link><span className="mx-2" aria-hidden="true">/</span><Link href="/marketplace" className="hover:text-emerald-800">মার্কেটপ্লেস</Link><span className="mx-2" aria-hidden="true">/</span><Link href={`/marketplace/category/${category.slug}`} className="hover:text-emerald-800">{category.name}</Link><span className="mx-2" aria-hidden="true">/</span><span aria-current="page" className="font-semibold text-slate-700">{subcategory.name}</span></nav>
