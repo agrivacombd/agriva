@@ -26,7 +26,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   if(!data)return {title:"পণ্য পাওয়া যায়নি | AGRIVA",robots:{index:false,follow:false}};
   const title=(data.seo_title||`${data.name} | AGRIVA গাছের বাজার`).slice(0,70),description=(data.seo_description||productDescriptionToText(sanitizeProductDescription(data.description||""))||`${data.name} — AGRIVA গাছের বাজার-এ গাছ ও বাগান সামগ্রী।`).slice(0,160);
   const canonicalSlug=canonicalPlantProductSlug(data.slug||lookupSlug);
-  return {title,description,alternates:{canonical:`/plant-market/${encodeURIComponent(canonicalSlug)}`},openGraph:{type:"website",locale:"bn_BD",title,description,url:`/plant-market/${encodeURIComponent(canonicalSlug)}`,images:data.image_url?[{url:data.image_url,alt:data.name}]:[]},twitter:{card:data.image_url?"summary_large_image":"summary",title,description,images:data.image_url?[data.image_url]:[]}};
+  return {title:{absolute:title},description,alternates:{canonical:`/plant-market/${encodeURIComponent(canonicalSlug)}`},openGraph:{type:"website",locale:"bn_BD",title,description,url:`/plant-market/${encodeURIComponent(canonicalSlug)}`,images:data.image_url?[{url:data.image_url,alt:data.name}]:[]},twitter:{card:data.image_url?"summary_large_image":"summary",title,description,images:data.image_url?[data.image_url]:[]}};
 }
 export default async function PlantMarketProductPage({params}:Props){
   const {slug}=await params;const lookupSlug=resolvePlantProductSlug(slug);const supabase=await createSupabaseServerClient();
