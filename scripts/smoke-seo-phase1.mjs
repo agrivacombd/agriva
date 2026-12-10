@@ -72,7 +72,7 @@ for (const route of [marketplaceCategoryPage, marketplaceSubcategoryPage]) {
     route.includes('"@type": "BreadcrumbList"') && route.includes('"@type": "FAQPage"'),
     "Marketplace category pages must connect CollectionPage, ItemList, BreadcrumbList and visible FAQPage schema");
 }
-for (const phrase of ["খাদ্যপণ্য কেনার আগে প্যাকেটের তথ্য যাচাই করুন", "ধানের বীজ বাছাইয়ের আগে", "খাদ্য হিসেবে ব্যবহারের সিডস চিনে কিনুন"]) {
+for (const phrase of ["খাদ্যপণ্য কেনার আগে প্যাকেটের তথ্য যাচাই করুন", "ধানের বীজ বাছাইয়ের আগে", "সবজির বীজ বাছাইয়ের আগে", "খাদ্য হিসেবে ব্যবহারের সিডস চিনে কিনুন"]) {
   assert.ok(marketplaceTaxonomy.includes(phrase), `Missing researched Marketplace category guide: ${phrase}`);
 }
 assert.ok(marketplaceEditorialGuide.includes("guide.faqs.map") && marketplaceEditorialGuide.includes("guide.checklist.map"),
