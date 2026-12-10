@@ -127,7 +127,7 @@ assert.doesNotMatch(cmsBlogArticle, /সমন্বিত বালাই ব�
 assert.ok(subcategory.includes("const description = editorialGuide?.metaDescription || subcategory.description"), "Subcategory metadata must use the reviewed guide description when available, with curated taxonomy fallback");
 assert.ok(subcategory.includes("description: editorialGuide?.metaDescription || subcategory.description"), "CollectionPage JSON-LD must use the same reviewed description as metadata");
 assert.ok(subcategory.includes('"@type": "ItemList"') && subcategory.includes('mainEntity: { "@id": `${pageUrl}#product-list` }'), "Subcategory CollectionPage must link to its product ItemList");
-assert.ok(subcategory.includes('editorialGuide?.faqs.map') && subcategory.includes("MarketplaceEditorialGuideSection"), "Subcategory pages must publish the visible buyer FAQ in structured data");
+assert.ok(subcategory.includes('editorialGuide.faqs.map') && subcategory.includes("MarketplaceEditorialGuideSection"), "Subcategory pages must publish the visible buyer FAQ in structured data");
 assert.ok(subcategory.includes("relatedSubcategories = category.subcategories.filter"), "Sibling links must be derived from the shared category taxonomy");
 assert.ok(subcategory.includes("aria-label=\"সম্পর্কিত সাব-ক্যাটাগরি\""), "Sibling navigation must have an accessible label");
 assert.ok(subcategory.includes("item.slug"), "Sibling links must use canonical taxonomy paths");
