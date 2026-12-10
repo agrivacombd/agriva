@@ -2,7 +2,7 @@ name: Plant Market Preview Browser Smoke
 
 on:
   push:
-    branches: [feat/marketplace-plant-market-mobile-ux]
+    branches: [feat/marketplace-plant-market-mobile-ux, feat/marketplace-first-homepage-ux]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
 
       - name: Run real Chromium smoke checks on mobile and desktop
         env:
-          PLAYWRIGHT_BASE_URL: ${{ vars.PLANT_MARKET_PREVIEW_URL || 'https://agriva-p8g6-git-feat-marketplace-plant-market-mobile-ux-agriva1.vercel.app' }}
+          PLAYWRIGHT_BASE_URL: ${{ vars.PLANT_MARKET_PREVIEW_URL || 'https://agriva-p8g6-git-feat-marketplace-first-homepage-ux-agriva1.vercel.app' }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: node scripts/preview-browser-smoke.mjs
 
