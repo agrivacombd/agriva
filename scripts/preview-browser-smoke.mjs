@@ -98,6 +98,10 @@ try {
           assert.ok(state.structuredDataTypes.includes(type), `${route} is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
         }
       }
+      if (route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) {
+        assert.ok([...state.title].length <= 60, `${route} product title exceeds 60 characters: ${state.title}`);
+        assert.ok(!/\\bin \\| AGRIVA$/i.test(state.title), `${route} product title ends with a truncated country suffix: ${state.title}`);
+      }
       assert.ok(!/^login\b/i.test(state.title.trim()), `${route} rendered the Vercel authentication page instead of the application: ${state.title}`);
       assert.ok(!/vercel/i.test(await page.locator("body").innerText()), `${route} rendered Vercel protection content instead of the application`);
       assert.ok(state.headingCount > 0, `${route} has no visible page heading`);
