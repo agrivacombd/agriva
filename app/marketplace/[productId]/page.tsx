@@ -101,7 +101,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const titleBase = titleCharacters.length > maxTitleBaseLength
     ? (titleCharacters.slice(0, maxTitleBaseLength).join("").replace(/\s+\S*$/, "").trimEnd() ||
       titleCharacters.slice(0, maxTitleBaseLength).join(""))
-    : unbrandedTitle;
+    : preferredTitle;
   const title = titleBase + titleSuffix;
   const descriptionText = productDescriptionToText(sanitizeProductDescription(product.description || ""));
   const description = cleanText(product.seo_description || descriptionText || ("Explore " + name + " on AGRIVA Marketplace. Check product details, current price, availability and seller-provided information.")).slice(0, 160);
