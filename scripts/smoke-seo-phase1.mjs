@@ -56,6 +56,24 @@ assert.ok(plantMarketPage.includes('"@type": "CollectionPage"') &&
   "Plant Market must expose a linked CollectionPage entity with its product ItemList");
 assert.ok(plantProductPage.includes("title:{absolute:title}"),
   "Plant Market product titles must bypass the global suffix to avoid duplicate AGRIVA branding");
+const marketplaceProductPage = read("../app/marketplace/[productId]/page.tsx");
+assert.ok(marketplaceProductPage.includes("const maxTitleLength = 60") &&
+  marketplaceProductPage.includes("maxTitleBaseLength = maxTitleLength - [...titleSuffix].length"),
+  "Marketplace product titles must include the AGRIVA suffix within the 60-character target");
+const marketplaceTaxonomy = read("../lib/marketplace/taxonomy.ts");
+const marketplaceEditorialGuide = read("../components/marketplace/MarketplaceEditorialGuideSection.tsx");
+const marketplaceCategoryPage = read("../app/marketplace/category/[categorySlug]/page.tsx");
+const marketplaceSubcategoryPage = read("../app/marketplace/category/[categorySlug]/[subcategorySlug]/page.tsx");
+for (const route of [marketplaceCategoryPage, marketplaceSubcategoryPage]) {
+  assert.ok(route.includes('"@type": "CollectionPage"') && route.includes('"@type": "ItemList"') &&
+    route.includes('"@type": "BreadcrumbList"') && route.includes('"@type": "FAQPage"'),
+    "Marketplace category pages must connect CollectionPage, ItemList, BreadcrumbList and visible FAQPage schema");
+}
+for (const phrase of ["খাদ্যপণ্য কেনার আগে প্যাকেটের তথ্য যাচাই করুন", "ধানের বীজ বাছাইয়ের আগে", "খাদ্য হিসেবে ব্যবহারের সিডস চিনে কিনুন"]) {
+  assert.ok(marketplaceTaxonomy.includes(phrase), `Missing researched Marketplace category guide: ${phrase}`);
+}
+assert.ok(marketplaceEditorialGuide.includes("guide.faqs.map") && marketplaceEditorialGuide.includes("guide.checklist.map"),
+  "Marketplace editorial guide must visibly render answer-first FAQs and buyer checks");
 
 assert.ok(home.includes('aria-labelledby="marketplace-buying-guide-title"') &&
   home.includes("কৃষি পণ্য কেনার আগে ৩টি বিষয় যাচাই করুন"),
