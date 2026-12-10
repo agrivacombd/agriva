@@ -50,8 +50,8 @@ assert.ok(home.includes('aria-labelledby="marketplace-buying-guide-title"') &&
 for (const phrase of ["পণ্যের বিবরণ", "বিক্রেতার তথ্য", "Checkout-এর হিসাব"]) {
   assert.ok(home.includes(phrase), `Homepage buying guide must explain: ${phrase}`);
 }
-assert.ok(home.includes('href="/marketplace"') && home.includes('href="/sell-harvest"') &&
-  home.includes('href="/buyer-demands"'),
+assert.ok(home.includes('href="/marketplace"') && home.includes('href: "/sell-harvest"') &&
+  home.includes('href: "/buyer-demands"'),
   "Homepage must connect buyers and agricultural sellers to their primary journeys");
 
 
