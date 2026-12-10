@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
+const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/category/premium-food-grains", "/marketplace/category/seeds/rice-seeds", "/marketplace/category/premium-food-grains/edible-seeds", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
@@ -83,10 +83,15 @@ try {
           assert.ok(state.structuredDataTypes.includes(type), `Homepage is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
         }
       }
-      if (route === "/marketplace" || route === "/plant-market") {
-        for (const type of ["CollectionPage", "ItemList", "BreadcrumbList", "FAQPage"]) {
+      if (route === "/marketplace" || route === "/plant-market" || route.startsWith("/marketplace/category/")) {
+        for (const type of ["CollectionPage", "ItemList", "BreadcrumbList"]) {
           assert.ok(state.structuredDataTypes.includes(type), `${route} is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
         }
+      }
+      if (route.startsWith("/marketplace/category/")) {
+        assert.ok(state.structuredDataTypes.includes("FAQPage"), `${route} is missing FAQPage structured data`);
+        assert.ok(await page.locator("body").innerText().then(text => /সাধারণ প্রশ্ন ও উত্তর/.test(text)),
+          `${route} is missing its visible buyer guide and FAQ content`);
       }
       if (route.startsWith("/marketplace/") || route.startsWith("/plant-market/")) {
         for (const type of ["Product", "Offer", "BreadcrumbList"]) {
