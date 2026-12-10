@@ -40,6 +40,16 @@ assert.ok(marketplaceDescription.length > 0 && marketplaceDescription.length <= 
 assert.ok(plantMarketPage.includes('title: "Plant Market Bangladesh | গাছ ও চারা"'),
   "Plant Market title must not repeat the AGRIVA suffix from the global metadata template");
 
+assert.ok(home.includes('aria-labelledby="marketplace-buying-guide-title"') &&
+  home.includes("কৃষি পণ্য কেনার আগে ৩টি বিষয় যাচাই করুন"),
+  "Homepage must expose practical, visible Marketplace buying guidance");
+for (const phrase of ["পণ্যের বিবরণ", "বিক্রেতার তথ্য", "Checkout-এর হিসাব"]) {
+  assert.ok(home.includes(phrase), `Homepage buying guide must explain: ${phrase}`);
+}
+assert.ok(home.includes('href="/marketplace"') && home.includes('href="/sell-harvest"') &&
+  home.includes('href="/buyer-demands"'),
+  "Homepage must connect buyers and agricultural sellers to their primary journeys");
+
 
 const sellerIntentMetadata = read("../lib/seo/seller-intent-pages.ts");
 assert.ok(sellerIntentMetadata.includes('page.title.endsWith("| AGRIVA") ? { absolute: page.title } : page.title'),
