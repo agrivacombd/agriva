@@ -71,7 +71,7 @@ try {
       if (route === "/") {
         assert.equal(state.pathname, "/", `Bangla homepage unexpectedly redirected to ${state.pathname}`);
         assert.equal(state.language, "bn", `Bangla homepage rendered with lang=${state.language}`);
-        assert.match(state.title, /বাংলাদেশের কৃষি/, `Root route did not render the Bangladesh-first homepage: ${state.title}`);
+        assert.match(state.title, /কৃষি মার্কেটপ্লেস/, `Root route did not render the updated Bangla marketplace-first homepage: ${state.title}`);
       }
       if (route === "/en") {
         assert.equal(state.language, "en", `English homepage rendered with lang=${state.language}`);
