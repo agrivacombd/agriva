@@ -89,10 +89,15 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const defaultTitle = name.toLocaleLowerCase().includes("bangladesh") || name.length + countrySuffix.length > 61
     ? name : name + countrySuffix;
   const unbrandedTitle = cleanText(product.seo_title || defaultTitle).replace(/\s*\|\s*AGRIVA\s*$/i, "");
-  const titleBase = unbrandedTitle.length > 61
-    ? (unbrandedTitle.slice(0, 61).replace(/\s+\S*$/, "").trimEnd() || unbrandedTitle.slice(0, 61))
+  const titleSuffix = " | AGRIVA";
+  const maxTitleLength = 60;
+  const maxTitleBaseLength = maxTitleLength - [...titleSuffix].length;
+  const titleCharacters = [...unbrandedTitle];
+  const titleBase = titleCharacters.length > maxTitleBaseLength
+    ? (titleCharacters.slice(0, maxTitleBaseLength).join("").replace(/\s+\S*$/, "").trimEnd() ||
+      titleCharacters.slice(0, maxTitleBaseLength).join(""))
     : unbrandedTitle;
-  const title = titleBase + " | AGRIVA";
+  const title = titleBase + titleSuffix;
   const descriptionText = productDescriptionToText(sanitizeProductDescription(product.description || ""));
   const description = cleanText(product.seo_description || descriptionText || ("Explore " + name + " on AGRIVA Marketplace. Check product details, current price, availability and seller-provided information.")).slice(0, 160);
   const image = product.image_url || (Array.isArray(product.image_urls) ? product.image_urls.find(url => typeof url === "string" && url.trim()) : undefined) || undefined;
