@@ -92,7 +92,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const titleSuffix = " | AGRIVA";
   const maxTitleLength = 60;
   const maxTitleBaseLength = maxTitleLength - [...titleSuffix].length;
-  const titleCharacters = [...unbrandedTitle];
+  // Country context is already established by AGRIVA's Bangladesh-first storefront;
+  // remove the redundant English suffix before truncating a long custom SEO title.
+  const preferredTitle = [...unbrandedTitle].length > maxTitleBaseLength
+    ? unbrandedTitle.replace(/\s+in Bangladesh$/i, "")
+    : unbrandedTitle;
+  const titleCharacters = [...preferredTitle];
   const titleBase = titleCharacters.length > maxTitleBaseLength
     ? (titleCharacters.slice(0, maxTitleBaseLength).join("").replace(/\s+\S*$/, "").trimEnd() ||
       titleCharacters.slice(0, maxTitleBaseLength).join(""))
