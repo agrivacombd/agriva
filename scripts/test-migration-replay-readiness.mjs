@@ -8,7 +8,8 @@ const sourceHeader = "review_disposition";
 const dependencyHeader = "review_disposition";
 
 function fixtures({ unknownSource = 1, unknownHistory = 1, dbOnly = 1, sourceCandidates = 30, dependencyCandidates = 30 } = {}) {
-  const provenance = [provenanceHeader];
+  // Keep at least one well-formed row even when the unknown-row count is zero.
+  const provenance = [provenanceHeader, "matched,reviewed"];
   for (let i = 0; i < unknownSource; i += 1) provenance.push("unknown,unreviewed");
   const history = [historyHeader];
   for (let i = 0; i < unknownHistory; i += 1) history.push("unknown");
