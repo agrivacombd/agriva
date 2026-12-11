@@ -60,7 +60,7 @@ test("manifest validator accepts pinned source files and unresolved DB-only row"
 
 test("manifest validator rejects a modified SQL file", async (t) => {
   const { root, source, dbOnly } = await fixture(t);
-  await writeFile(path.join(root, source[1]), "select 2;\n");
+  await writeFile(path.join(root, source[1]), "select 200;\n");
   const result = await validateManifest({ csv: csv([source, dbOnly]), root });
   assert.ok(result.errors.some((error) => error.includes("blob SHA mismatch")));
   assert.ok(result.errors.some((error) => error.includes("size mismatch")));
