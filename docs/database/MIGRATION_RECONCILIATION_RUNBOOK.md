@@ -77,6 +77,24 @@ A table-name match in SQL source is only a lead. It does not establish that the 
 
 These gaps require trusted historical Git refs or a documented database change record. Do not recreate SQL from live table shape and do not write fabricated migration-history entries.
 
+## Production schema fingerprints captured (metadata only)
+
+A read-only catalog query compared seven of the Production-only tables against the existing Staging project. No table rows or `site_integrations.config` values were read.
+
+| Production table | Schema evidence observed | Staging |
+|---|---|---|
+| `admin_seller_access_controls` | 9 columns; user/module/scope constraints; RLS enabled; admin-read policy | Absent |
+| `admin_feature_permission_grants` | 9 columns; permission-key and self-grant constraints; RLS enabled; authenticated read-own-active / Super Admin write policies | Absent |
+| `marketplace_order_idempotency` | buyer + idempotency-key unique constraint; unique order link; product/buyer/order FKs; quantity 1–100; RLS enabled, no policies observed | Absent |
+| `order_sms_outbox` | unique event key; buyer/seller event types; pending/processing/sent/dead states; bounded order-id array; RLS enabled, no policies observed | Absent |
+| `product_form_feature_settings` | feature-key allowlist; RLS enabled; authenticated read and delegated-admin/Super Admin write policy referencing `admin_feature_permission_grants` | Absent |
+| `site_integrations` | provider key, category, JSONB config, enabled flag; RLS enabled; admin write/read plus narrowly enabled public-read policies for verification and Facebook JS SDK | Absent |
+| `site_integration_audit` | provider/action/actor/details audit columns; RLS enabled; admin read/insert policies | Absent |
+
+The `admin_feature_permission_grants` → `product_form_feature_settings` policy dependency is now visible in the live catalog and must be represented in any future dependency graph. The two outbox/idempotency tables having RLS enabled but no policies is not by itself proof of a vulnerability; effective table grants and the intended service-role-only access still need verification.
+
+This catalog comparison is structural evidence only. It does not identify the historical SQL that created the unresolved objects, does not compare every index/trigger/function/grant, and does not authorize rebuilding or replaying them. Never copy configuration values, production data, or secrets into Staging.
+
 ## Required provenance manifest
 
 Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
