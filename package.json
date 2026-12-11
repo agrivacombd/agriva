@@ -123,7 +123,8 @@
     "test:production-table-source-map": "node --test scripts/test-production-table-source-map.mjs",
     "validate:production-table-dependency-map": "node scripts/validate-production-table-dependency-map.mjs",
     "test:production-table-dependency-map": "node --test scripts/test-production-table-dependency-map.mjs",
-    "preflight:migration-replay": "node scripts/report-migration-replay-readiness.mjs"
+    "preflight:migration-replay": "node scripts/report-migration-replay-readiness.mjs",
+    "test:migration-replay-readiness": "node --test scripts/test-migration-replay-readiness.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
