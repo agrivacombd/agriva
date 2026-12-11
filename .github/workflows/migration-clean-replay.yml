@@ -1,0 +1,110 @@
+name: Supabase Disposable Clean Migration Replay
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/migration-clean-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agriva-disposable-migration-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-replay:
+    name: Replay all repository migrations on disposable local Supabase
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Assert no remote database credentials are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL DATABASE_URL POSTGRES_URL POSTGRES_PRISMA_URL; do
+            if [[ -n "${!key:-}" ]]; then
+              echo "Refusing replay because remote-capable variable $key is present."
+              exit 1
+            fi
+          done
+          echo "No remote database credentials are present in this job."
+
+      - name: Initialize isolated local Supabase project
+        env:
+          SUPABASE_EXPERIMENTAL_STACK: "1"
+        run: |
+          supabase --version
+          supabase init --force
+          supabase config validate
+
+      - name: Stage repository migrations with CLI-compatible legacy versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/agriva-original-migrations"
+          staged_dir="$RUNNER_TEMP/agriva-staged-migrations"
+          mv supabase/migrations "$source_dir"
+          mkdir -p "$staged_dir"
+
+          # The 27 historic 001-027 files predate Supabase's 14-digit migration
+          # convention. Give only the disposable replay copies deterministic
+          # 2020 versions, preserving their original numeric order and SQL bytes.
+          while IFS= read -r -d '' file; do
+            base="$(basename "$file")"
+            if [[ "$base" =~ ^([0-9]{3})_(.+)\.sql$ ]]; then
+              ordinal=$((10#${BASH_REMATCH[1]}))
+              printf -v version '202001010000%02d' "$ordinal"
+              name="${BASH_REMATCH[2]}"
+            elif [[ "$base" =~ ^([0-9]{14})_(.+)\.sql$ ]]; then
+              version="${BASH_REMATCH[1]}"
+              name="${BASH_REMATCH[2]}"
+            else
+              echo "Unsupported migration filename: $base"
+              exit 1
+            fi
+            target="$staged_dir/${version}_${name}.sql"
+            if [[ -e "$target" ]]; then
+              echo "Duplicate staged migration version: $target"
+              exit 1
+            fi
+            cp "$file" "$target"
+          done < <(find "$source_dir" -maxdepth 1 -type f -name '*.sql' -print0 | sort -z)
+
+          count="$(find "$staged_dir" -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          test "$count" = "174" || { echo "Expected 174 staged migrations; found $count"; exit 1; }
+          mv "$staged_dir" supabase/migrations
+          printf 'Staged %s migrations for local replay only.\n' "$count"
+          printf 'Legacy numeric versions were mapped to 20200101000001..20200101000027 in the disposable copy.\n'
+
+      - name: Start disposable local Supabase (including Storage)
+        run: supabase start -x studio,realtime,functions,analytics,pooler,mail
+
+      - name: Replay complete migration set against local database only
+        run: |
+          set -euo pipefail
+          supabase db reset --local --yes
+          supabase migration list --local | tee "$RUNNER_TEMP/agriva-migration-history.txt"
+
+      - name: Upload replay history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agriva-disposable-migration-replay-history
+          path: ${{ runner.temp }}/agriva-migration-history.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop disposable local Supabase
+        if: always()
+        run: supabase stop || true
