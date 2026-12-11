@@ -202,6 +202,7 @@ jobs:
           path: |
             ${{ runner.temp }}/agriva-migration-history.txt
             ${{ runner.temp }}/agriva-replay-adaptations.txt
+            ${{ runner.temp }}/agriva-replay-version-map.csv
           if-no-files-found: ignore
           retention-days: 14
 
