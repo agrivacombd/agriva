@@ -114,7 +114,17 @@
     "test:multi-role-path-clarity": "node scripts/smoke-multi-role-path-clarity.mjs",
     "test:farm-loading-empty-error": "node scripts/smoke-farm-loading-empty-error.mjs",
     "test:plant-market-staging-jwt": "node scripts/test-plant-market-staging-jwt.mjs",
-    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs"
+    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs",
+    "test:migration-provenance-manifest": "node --test scripts/test-migration-provenance-manifest.mjs",
+    "validate:migration-provenance-manifest": "node scripts/validate-migration-provenance-manifest.mjs",
+    "validate:migration-history-snapshot": "node scripts/validate-migration-history-snapshot.mjs",
+    "test:migration-history-snapshot": "node --test scripts/test-migration-history-snapshot.mjs",
+    "validate:production-table-source-map": "node scripts/validate-production-table-source-map.mjs",
+    "test:production-table-source-map": "node --test scripts/test-production-table-source-map.mjs",
+    "validate:production-table-dependency-map": "node scripts/validate-production-table-dependency-map.mjs",
+    "test:production-table-dependency-map": "node --test scripts/test-production-table-dependency-map.mjs",
+    "preflight:migration-replay": "node scripts/report-migration-replay-readiness.mjs",
+    "test:migration-replay-readiness": "node --test scripts/test-migration-replay-readiness.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

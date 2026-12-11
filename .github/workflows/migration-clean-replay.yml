@@ -1,0 +1,326 @@
+name: Supabase Disposable Clean Migration Replay
+# Local-only compatibility overlays are diagnostic; they never alter source SQL or remote projects.
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/fixtures/**"
+      - ".github/workflows/migration-clean-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agriva-disposable-migration-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-replay:
+    name: Replay all repository migrations on disposable local Supabase
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Assert no remote database credentials are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL DATABASE_URL POSTGRES_URL POSTGRES_PRISMA_URL; do
+            if [[ -n "${!key:-}" ]]; then
+              echo "Refusing replay because remote-capable variable $key is present."
+              exit 1
+            fi
+          done
+          echo "No remote database credentials are present in this job."
+
+      - name: Initialize isolated local Supabase project
+        env:
+          SUPABASE_EXPERIMENTAL_STACK: "1"
+        run: |
+          supabase --version
+          supabase init --force
+          supabase config validate
+
+      - name: Stage repository migrations with CLI-compatible legacy versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/agriva-original-migrations"
+          staged_dir="$RUNNER_TEMP/agriva-staged-migrations"
+          mv supabase/migrations "$source_dir"
+          mkdir -p "$staged_dir"
+
+          # Stage all source files in deterministic chronological order. The 27 historic
+          # 001-027 files get deterministic 2020 versions. Timestamped files keep their
+          # source version unless a duplicate/collision requires a +1 second local-only
+          # remap. Emit a complete CSV so the staged version can always be traced to source.
+          python - <<'PY'
+          from pathlib import Path
+          import csv, re, os
+
+          source_dir = Path(os.environ["RUNNER_TEMP"]) / "agriva-original-migrations"
+          staged_dir = Path(os.environ["RUNNER_TEMP"]) / "agriva-staged-migrations"
+          files = sorted(source_dir.glob("*.sql"), key=lambda p: (p.name[:14] if p.name[:14].isdigit() else p.name[:3], p.name))
+          used = set()
+          previous = None
+          rows = []
+          for path in files:
+              base = path.name
+              legacy = re.match(r"^(\d{3})_(.+)\.sql$", base)
+              timestamped = re.match(r"^(\d{14,})_(.+)\.sql$", base)
+              if legacy:
+                  ordinal = int(legacy.group(1))
+                  version = f"202001010000{ordinal:02d}"
+                  name = legacy.group(2)
+              elif timestamped:
+                  source_version = timestamped.group(1)
+                  original = source_version[:14]
+                  name = timestamped.group(2)
+                  if len(original) != 14 or not original.isdigit():
+                      raise SystemExit(f"Could not normalize migration timestamp prefix: {base}")
+                  candidate = int(original)
+                  if previous is not None and candidate <= previous:
+                      candidate = previous + 1
+                  while f"{candidate:014d}" in used:
+                      candidate += 1
+                  version = f"{candidate:014d}"
+                  if len(version) != 14:
+                      raise SystemExit(f"Could not assign a 14-digit local replay version: {base}")
+                  previous = candidate
+              else:
+                  raise SystemExit(f"Unsupported migration filename: {base}")
+              if version in used:
+                  raise SystemExit(f"Duplicate staged migration version after remap: {version} ({base})")
+              used.add(version)
+              target = staged_dir / f"{version}_{name}.sql"
+              target.write_bytes(path.read_bytes())
+              rows.append((base, version, "legacy_ordinal_mapping" if legacy else ("source_timestamp_normalized" if len(source_version) > 14 and version == original else ("source_timestamp" if version == original else "duplicate_timestamp_ordered_remap"))))
+          if len(rows) != 174:
+              raise SystemExit(f"Expected 174 staged migrations; found {len(rows)}")
+          map_path = Path(os.environ["RUNNER_TEMP"]) / "agriva-replay-version-map.csv"
+          with map_path.open("w", newline="") as stream:
+              writer = csv.writer(stream)
+              writer.writerow(["source_filename","staged_version","mapping_reason"])
+              writer.writerows(rows)
+          print(f"Staged {len(rows)} migrations in deterministic chronological order; duplicate timestamp remaps are local-only and recorded in the artifact.")
+          PY
+          mv "$staged_dir" supabase/migrations
+
+      - name: Apply documented local-only compatibility overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          policy_path = Path("supabase/migrations/20200101000013_inventory_commission_orders.sql")
+          policy_source = policy_path.read_text()
+          invalid_policy = 'create policy if not exists "commission_owner_read"'
+          if policy_source.count(invalid_policy) != 1:
+              raise SystemExit("Expected exactly one known legacy CREATE POLICY IF NOT EXISTS statement; refusing an ambiguous patch.")
+          policy_path.write_text(policy_source.replace(invalid_policy, 'create policy "commission_owner_read"', 1))
+          print("LOCAL-ONLY OVERRIDE: 013_inventory_commission_orders.sql — removed unsupported CREATE POLICY IF NOT EXISTS clause.")
+
+          finance_path = Path("supabase/migrations/20200101000020_farm_finance.sql")
+          finance_source = finance_path.read_text()
+          invalid_delete = 'drop policy if exists "farm_sales_owner_delete" on public.farm_sales for delete using (auth.uid() = owner_id);'
+          if finance_source.count(invalid_delete) != 1:
+              raise SystemExit("Expected exactly one malformed farm_sales delete policy statement; refusing an ambiguous patch.")
+          finance_path.write_text(finance_source.replace(invalid_delete, 'create policy "farm_sales_owner_delete" on public.farm_sales for delete using (auth.uid() = owner_id);', 1))
+          print("LOCAL-ONLY OVERRIDE: 020_farm_finance.sql — changed malformed DROP POLICY ... FOR DELETE into the intended CREATE POLICY statement.")
+
+          # Production and the existing staging project both contain products.category.
+          # Their recorded history also contains product_seo_fields_compat, which is
+          # absent from the current 174-file source tree. Add only this required column
+          # to the disposable replay copy; do not pretend this reconstructs that migration.
+          taxonomy_path = Path("supabase/migrations/20261024001000_stable_marketplace_taxonomy.sql")
+          taxonomy_source = taxonomy_path.read_text()
+          anchor = "-- Backfill only exact, known legacy category labels; unknown values remain untouched."
+          if taxonomy_source.count(anchor) != 1:
+              raise SystemExit("Expected taxonomy backfill anchor exactly once; refusing an ambiguous local compatibility overlay.")
+          taxonomy_path.write_text(taxonomy_source.replace(anchor, "alter table public.products add column if not exists category text;\n\n" + anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products.category before taxonomy backfill because the current source tree omits the historical product_seo_fields_compat migration recorded by both remote environments.")
+          # This policy migration depends on private.is_admin(), which exists in Production
+          # but is not created by the current source replay before this point. Reproduce the
+          # exact Production function body/ACL only in the disposable local database.
+          green_path = Path("supabase/migrations/20261030183610_green_exchange_reconcile.sql")
+          green_source = green_path.read_text()
+          policy_anchor = 'create policy "Admins can read all exchange listings"'
+          if green_source.count(policy_anchor) != 1:
+              raise SystemExit("Expected first private.is_admin policy anchor exactly once; refusing ambiguous local overlay.")
+          private_bootstrap = """create schema if not exists private;
+          create or replace function private.is_admin()
+          returns boolean
+          language sql
+          stable
+          security definer
+          set search_path to 'pg_catalog', 'public', 'pg_temp'
+          as $function$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin') $function$;
+          grant usage on schema private to authenticated, service_role;
+          grant execute on function private.is_admin() to authenticated, service_role;
+          
+          """
+          green_path.write_text(green_source.replace(policy_anchor, private_bootstrap + policy_anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: created private.is_admin using the exact Production function body and authenticated/service_role grants. Staging currently has a different wrapper definition and no authenticated execute grant; see runbook.")
+          # Production contains products.image_url and the gallery migration backfills image_urls from it,
+          # but the current base migration does not create image_url. Existing Staging also lacks it.
+          # Add only this legacy compatibility column to the disposable replay immediately before use.
+          gallery_path = Path("supabase/migrations/20261105140000_marketplace_product_image_gallery.sql")
+          gallery_source = gallery_path.read_text()
+          gallery_anchor = "-- Support up to four Marketplace product photos and remove the bucket-specific 5 MiB cap."
+          if gallery_source.count(gallery_anchor) != 1:
+              raise SystemExit("Expected marketplace image gallery migration header exactly once; refusing ambiguous local overlay.")
+          gallery_path.write_text(gallery_source.replace(gallery_anchor, gallery_anchor + "\nALTER TABLE public.products ADD COLUMN IF NOT EXISTS image_url text;\n", 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products.image_url before gallery backfill; Production has the column, existing Staging and current source replay do not. Historical source remains unresolved.")
+
+          # The next seller SEO migration assumes four older Marketplace SEO columns.
+          # Production has all four; existing Staging and the current source replay do not.
+          seller_seo_path = Path("supabase/migrations/20261106120000_add_seller_product_seo_fields.sql")
+          seller_seo_source = seller_seo_path.read_text()
+          seo_anchor = "COMMENT ON COLUMN public.products.seo_title"
+          if seller_seo_source.count(seo_anchor) != 1:
+              raise SystemExit("Expected products.seo_title comment exactly once; refusing ambiguous SEO compatibility overlay.")
+          seller_seo_bootstrap = """ALTER TABLE public.products
+            ADD COLUMN IF NOT EXISTS seo_title text,
+            ADD COLUMN IF NOT EXISTS seo_description text,
+            ADD COLUMN IF NOT EXISTS seo_keywords text[] NOT NULL DEFAULT '{}',
+            ADD COLUMN IF NOT EXISTS brand text;
+
+          """
+          seller_seo_path.write_text(seller_seo_source.replace(seo_anchor, seller_seo_bootstrap + seo_anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products SEO title/description/keywords/brand before seller SEO comments; Production has them, existing Staging and current source replay do not. Historical source remains unresolved.")
+
+          # Product ranking SQL filters soft-deleted products; Production has this legacy column,
+          # while existing Staging and the current source replay do not.
+          ranking_path = Path("supabase/migrations/20261113233000_product_behavior_rankings.sql")
+          ranking_source = ranking_path.read_text()
+          ranking_anchor = "create or replace function public.get_ranked_marketplace_products("
+          if ranking_source.count(ranking_anchor) != 1:
+              raise SystemExit("Expected marketplace ranking function exactly once; refusing ambiguous deleted_at compatibility overlay.")
+          deleted_at_bootstrap = "ALTER TABLE public.products ADD COLUMN IF NOT EXISTS deleted_at timestamptz;\n\n"
+          ranking_path.write_text(ranking_source.replace(ranking_anchor, deleted_at_bootstrap + ranking_anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products.deleted_at before ranking RPC; Production has it, existing Staging and current source replay do not. Historical source remains unresolved.")
+          # The Production baseline contains this event-trigger function before the Admin P0
+          # grant-hardening migration. Its original source commit is unresolved, so restore it
+          # ONLY in this disposable replay immediately before the REVOKE migration. This is a
+          # catalog-derived test baseline, not a repository migration or provenance claim.
+          rls_baseline = """CREATE OR REPLACE FUNCTION public.rls_auto_enable()
+          RETURNS event_trigger
+          LANGUAGE plpgsql
+          SECURITY DEFINER
+          SET search_path TO 'pg_catalog'
+          AS $function$
+          DECLARE
+            cmd record;
+            tbl name;
+          BEGIN
+            FOR cmd IN
+              SELECT *
+              FROM pg_event_trigger_ddl_commands()
+              WHERE command_tag IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+                AND object_type IN ('table', 'partitioned table')
+            LOOP
+              IF cmd.schema_name IS NOT NULL
+                 AND cmd.schema_name IN ('public')
+                 AND cmd.schema_name NOT IN ('pg_catalog', 'information_schema')
+                 AND cmd.schema_name NOT LIKE 'pg_toast%'
+                 AND cmd.schema_name NOT LIKE 'pg_temp%' THEN
+                BEGIN
+                  SELECT c.relname INTO tbl
+                  FROM pg_catalog.pg_class c
+                  WHERE c.oid = cmd.objid;
+                  EXECUTE format('alter table if exists %I.%I enable row level security', cmd.schema_name, tbl);
+                  RAISE LOG 'rls_auto_enable: enabled RLS on %', cmd.object_identity;
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    RAISE LOG 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;
+                END;
+              ELSE
+                RAISE LOG 'rls_auto_enable: skip % (either system schema or not in enforced list: %.)', cmd.object_identity, cmd.schema_name;
+              END IF;
+            END LOOP;
+          END;
+          $function$;
+
+          REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+          GRANT EXECUTE ON FUNCTION public.rls_auto_enable() TO service_role;
+
+          CREATE EVENT TRIGGER ensure_rls
+          ON ddl_command_end
+          WHEN TAG IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+          EXECUTE FUNCTION public.rls_auto_enable();
+          """
+          rls_baseline_path = Path("supabase/migrations/20261128155959_local_only_production_rls_baseline.sql")
+          if rls_baseline_path.exists():
+              raise SystemExit("Local-only RLS baseline filename already exists; refusing to overwrite source.")
+          rls_baseline_path.write_text(rls_baseline)
+          print("LOCAL-ONLY BASELINE: restored the catalog-captured Production rls_auto_enable() body and ensure_rls event-trigger metadata immediately before the inherited permission-revoke migration. This is disposable replay scaffolding only; historical source provenance remains unresolved.")
+          # Copy a catalog-captured inherited routine fixture from scripts/fixtures into
+          # the disposable staged migration directory only. Never add it to source migrations.
+          admin_fixture_source = Path("scripts/fixtures/local-only-inherited-admin-routines.sql")
+          admin_fixture_target = Path("supabase/migrations/20261128165959_local_only_inherited_admin_routines.sql")
+          if not admin_fixture_source.is_file():
+              raise SystemExit("Required local-only inherited Admin routine fixture is missing.")
+          if admin_fixture_target.exists():
+              raise SystemExit("Local-only inherited Admin fixture target already exists; refusing overwrite.")
+          admin_fixture_target.write_bytes(admin_fixture_source.read_bytes())
+          print("LOCAL-ONLY BASELINE: copied the catalog-captured inherited Admin routines from scripts/fixtures into the disposable replay migration directory only.")
+
+          # Restore the Production-recorded marketplace idempotency baseline only in this
+          # disposable local replay. The candidate SQL is kept under scripts/fixtures.
+          order_fixture_source = Path("scripts/fixtures/local-only-marketplace-order-integrity.sql")
+          order_fixture_target = Path("supabase/migrations/20261120090537_marketplace_order_integrity_idempotency.sql")
+          if not order_fixture_source.is_file():
+              raise SystemExit("Required local-only marketplace order integrity fixture is missing.")
+          if order_fixture_target.exists():
+              raise SystemExit("Local-only marketplace order integrity target already exists; refusing overwrite.")
+          order_fixture_target.write_bytes(order_fixture_source.read_bytes())
+          print("LOCAL-ONLY BASELINE: copied Production-matched marketplace idempotency migration fixture into the disposable replay directory only.")
+
+          print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
+          PY
+          printf '%s\n' \
+            '013_inventory_commission_orders.sql | local-only syntax compatibility: CREATE POLICY IF NOT EXISTS -> CREATE POLICY | original source file unchanged' \
+            '020_farm_finance.sql | local-only intended DDL correction: malformed DROP POLICY ... FOR DELETE -> CREATE POLICY | original source file unchanged' \
+            '20261024001000_stable_marketplace_taxonomy.sql | local-only bootstrap: add products.category text because source tree omits product_seo_fields_compat recorded by Production and Staging | not a reconstructed historical migration' \
+            '20261105140000_marketplace_product_image_gallery.sql | local-only bootstrap: add products.image_url text because Production has it but current source replay and Staging do not | historical origin unresolved' \
+            '20261106120000_add_seller_product_seo_fields.sql | local-only bootstrap: add products.seo_title, seo_description, seo_keywords, brand because Production has them but current source replay and Staging do not | historical origin unresolved' \
+            '20261113233000_product_behavior_rankings.sql | local-only bootstrap: add products.deleted_at timestamptz because Production has it but current source replay and Staging do not | historical origin unresolved' \
+            '20261128155959_local_only_production_rls_baseline.sql | disposable-only restoration of catalog-captured Production rls_auto_enable() and ensure_rls event trigger before the inherited permission-revoke migration | not a source migration; provenance unresolved' \
+            '20261128165959_local_only_inherited_admin_routines.sql | disposable-only copy of scripts/fixtures/local-only-inherited-admin-routines.sql before inherited Admin ALTER FUNCTION migrations | not a source migration; provenance unresolved' \
+            '20261120090537_marketplace_order_integrity_idempotency.sql | disposable-only copy of Production-history-matched PR #361 candidate migration; original applied blob provenance remains unpinned' \
+            > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+          printf '%s\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+
+      - name: Start disposable local Supabase (including Storage)
+        run: supabase start -x studio,realtime,functions,analytics,pooler,mail
+
+      - name: Replay complete migration set against local database only
+        run: |
+          set -euo pipefail
+          supabase db reset --local --yes
+          supabase migration list --local | tee "$RUNNER_TEMP/agriva-migration-history.txt"
+
+      - name: Upload replay history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agriva-disposable-migration-replay-history
+          path: |
+            ${{ runner.temp }}/agriva-migration-history.txt
+            ${{ runner.temp }}/agriva-replay-adaptations.txt
+            ${{ runner.temp }}/agriva-replay-version-map.csv
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop disposable local Supabase
+        if: always()
+        run: supabase stop || true
