@@ -320,3 +320,12 @@ Read-only catalog inspection found a material live-environment difference:
 - The inspected Production catalog therefore proves that this function is operationally bound to a DDL event trigger in Production; Staging is not equivalent. It does not identify the historical migration/source commit that created either object.
 
 No local compatibility bootstrap has been added for this blocker. Reconstructing the function and trigger from live behavior without verified source provenance could silently change security behavior in the replay. The next step is to identify the authoritative creation source and compare the function body, trigger definition, ownership, and ACLs. Until then, clean replay remains blocked. No remote project was changed.
+
+
+### Correction to ninth blocker: Staging does not contain the function
+
+A second, schema-wide catalog query corrected the initial Staging interpretation. Production has `public.rls_auto_enable()` (zero arguments), owned by `postgres`, `SECURITY DEFINER`, with `search_path = pg_catalog`; it is bound to the enabled `ensure_rls` event trigger for `ddl_command_end`. Production ACL inspection shows `anon` and `authenticated` cannot execute it; `service_role` can. Its body enables RLS on newly created tables in `public` and logs exceptions.
+
+The existing Staging project does **not** contain any function named `rls_auto_enable` in any schema, and has no `ensure_rls` event trigger. This supersedes the earlier preliminary note that Staging had the function but no trigger. The disposable replay failure is therefore consistent with a Production-only inherited database object omitted from the repository's current migration source set. GitHub code/commit search and spot checks of `001_agriva_core.sql`, `database/schema.sql`, and `supabase/README.md` found no authoritative creation source; this is not proof that no historical source ever existed.
+
+The migration `20261128160000_admin_p0_permission_hardening.sql` only revokes API execution on the pre-existing function; it does not create the function or event trigger. No local bootstrap is added: reproducing a Production-only SECURITY DEFINER event-trigger function without its reviewed source would mask provenance drift and could alter RLS enforcement semantics. The source and trigger definition still need an authoritative migration or signed-off baseline restoration plan before replay can proceed.
