@@ -106,15 +106,28 @@ export async function validateManifest({ csv, root = ROOT, migrationDirectory = 
 
   for (const [index, record] of records.entries()) {
     const line = index + 2;
-    if (record.source_commit) commits.add(record.source_commit);
+    if (record.source_commit) {
+      commits.add(record.source_commit);
+      if (!/^[a-f0-9]{40}$/.test(record.source_commit)) {
+        errors.push(`Row ${line}: invalid source commit SHA.`);
+      }
+    }
     if (record.source_path.startsWith("supabase/migrations/")) {
       if (seenPaths.has(record.source_path)) errors.push(`Row ${line}: duplicate source path ${record.source_path}.`);
       seenPaths.add(record.source_path);
-      if (record.review_disposition !== "unreviewed") {
-        errors.push(`Row ${line}: source row must remain unreviewed until evidence is attached.`);
+      const allowedRelationships = new Set(["exact", "renamed", "split", "merged", "duplicate", "db_only", "source_only", "unknown"]);
+      const allowedDispositions = new Set(["unreviewed", "reviewed", "needs_evidence", "blocked"]);
+      if (!allowedRelationships.has(record.identity_relationship)) {
+        errors.push(`Row ${line}: unsupported identity relationship ${record.identity_relationship}.`);
       }
-      if (record.identity_relationship !== "unknown") {
-        errors.push(`Row ${line}: source relationship must remain unknown until reviewed.`);
+      if (!allowedDispositions.has(record.review_disposition)) {
+        errors.push(`Row ${line}: unsupported review disposition ${record.review_disposition}.`);
+      }
+      if (record.identity_relationship !== "unknown" && (!record.reviewer || record.review_disposition !== "reviewed")) {
+        errors.push(`Row ${line}: a mapped relationship requires a reviewer and reviewed disposition.`);
+      }
+      if (record.identity_relationship === "unknown" && record.review_disposition === "reviewed") {
+        errors.push(`Row ${line}: reviewed source row cannot retain unknown relationship.`);
       }
       if (!/^[a-f0-9]{40}$/.test(record.git_blob_sha)) {
         errors.push(`Row ${line}: invalid Git blob SHA for ${record.source_path}.`);
