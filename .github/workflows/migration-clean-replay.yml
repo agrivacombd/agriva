@@ -196,6 +196,17 @@ jobs:
           """
           seller_seo_path.write_text(seller_seo_source.replace(seo_anchor, seller_seo_bootstrap + seo_anchor, 1))
           print("LOCAL-ONLY BOOTSTRAP: added products SEO title/description/keywords/brand before seller SEO comments; Production has them, existing Staging and current source replay do not. Historical source remains unresolved.")
+
+          # Product ranking SQL filters soft-deleted products; Production has this legacy column,
+          # while existing Staging and the current source replay do not.
+          ranking_path = Path("supabase/migrations/20261113233000_product_behavior_rankings.sql")
+          ranking_source = ranking_path.read_text()
+          ranking_anchor = "create or replace function public.get_ranked_marketplace_products("
+          if ranking_source.count(ranking_anchor) != 1:
+              raise SystemExit("Expected marketplace ranking function exactly once; refusing ambiguous deleted_at compatibility overlay.")
+          deleted_at_bootstrap = "ALTER TABLE public.products ADD COLUMN IF NOT EXISTS deleted_at timestamptz;\n\n"
+          ranking_path.write_text(ranking_source.replace(ranking_anchor, deleted_at_bootstrap + ranking_anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products.deleted_at before ranking RPC; Production has it, existing Staging and current source replay do not. Historical source remains unresolved.")
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
@@ -204,6 +215,7 @@ jobs:
             '20261024001000_stable_marketplace_taxonomy.sql | local-only bootstrap: add products.category text because source tree omits product_seo_fields_compat recorded by Production and Staging | not a reconstructed historical migration' \
             '20261105140000_marketplace_product_image_gallery.sql | local-only bootstrap: add products.image_url text because Production has it but current source replay and Staging do not | historical origin unresolved' \
             '20261106120000_add_seller_product_seo_fields.sql | local-only bootstrap: add products.seo_title, seo_description, seo_keywords, brand because Production has them but current source replay and Staging do not | historical origin unresolved' \
+            '20261113233000_product_behavior_rankings.sql | local-only bootstrap: add products.deleted_at timestamptz because Production has it but current source replay and Staging do not | historical origin unresolved' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
           printf '%s\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
