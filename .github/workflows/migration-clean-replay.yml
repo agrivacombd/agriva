@@ -205,7 +205,7 @@ jobs:
             '20261105140000_marketplace_product_image_gallery.sql | local-only bootstrap: add products.image_url text because Production has it but current source replay and Staging do not | historical origin unresolved' \
             '20261106120000_add_seller_product_seo_fields.sql | local-only bootstrap: add products.seo_title, seo_description, seo_keywords, brand because Production has them but current source replay and Staging do not | historical origin unresolved' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
-          printf '%s\\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+          printf '%s\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
       - name: Start disposable local Supabase (including Storage)
         run: supabase start -x studio,realtime,functions,analytics,pooler,mail
