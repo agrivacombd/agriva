@@ -93,6 +93,15 @@ A read-only catalog query compared seven of the Production-only tables against t
 
 The `admin_feature_permission_grants` → `product_form_feature_settings` policy dependency is now visible in the live catalog and must be represented in any future dependency graph. The two outbox/idempotency tables having RLS enabled but no policies is not by itself proof of a vulnerability; effective table grants and the intended service-role-only access still need verification.
 
+The same catalog review found the following dependent functions and execute boundaries:
+- `finalize_marketplace_cod_order_idempotent(...)`: SECURITY DEFINER, fixed `pg_catalog, public, pg_temp` search path; executable by `authenticated` and `service_role`, not `anon`.
+- `claim_order_sms_outbox(integer)`: SECURITY DEFINER, fixed `pg_catalog, public, pg_temp` search path; executable by `service_role` only.
+- `admin_manage_seller_access(...)`: SECURITY DEFINER, fixed `pg_catalog, public, auth, pg_temp` search path; executable by `authenticated` and `service_role`, not `anon`.
+- `private.has_module_access(...)`: SECURITY DEFINER, fixed search path; authenticated/service-role execute, anon denied. A separate public invoker wrapper also exists.
+- `audit_product_form_feature_changes()`: SECURITY DEFINER trigger function; service-role execute only; used by the grant and feature-settings audit triggers.
+
+Indexes observed include the buyer/idempotency-key and order uniqueness indexes, pending SMS outbox partial index, seller access scope unique index, and product-feature grant/audit lookup indexes. These are dependencies to fingerprint in a complete replay comparison; this list is not a substitute for the full catalog export.
+
 This catalog comparison is structural evidence only. It does not identify the historical SQL that created the unresolved objects, does not compare every index/trigger/function/grant, and does not authorize rebuilding or replaying them. Never copy configuration values, production data, or secrets into Staging.
 
 ## Required provenance manifest
