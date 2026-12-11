@@ -286,3 +286,6 @@ This is a source filename/version collision, not a remote database failure. The 
 
 
 The first run of the duplicate-version remapper itself exposed a harness edge case: one timestamped source filename has an extended numeric prefix, so strict 14-digit parsing failed before staging completed. The mapper now normalizes the first 14 digits for its disposable CLI version and records the normalization in the version-map CSV. This was a replay-harness parsing failure, not a migration SQL or remote database failure; the updated workflow still requires a fresh successful CI/replay run before the remapper is considered validated.
+
+
+A second remapper attempt reached the timestamp parser but a source prefix did not form a valid wall-clock hour after normalization. To avoid treating migration versions as real calendar timestamps, the disposable mapper now uses the normalized 14-digit numeric prefix as an ordered identifier and increments numerically to preserve deterministic order and uniqueness. The source filename and SQL remain unchanged; every remap is recorded. This remains a local-only harness mapping, not a change to canonical migration history.
