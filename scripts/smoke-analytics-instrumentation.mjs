@@ -20,6 +20,13 @@ assert.match(analytics, /page_view/, "GA4 must emit page views for client-side n
 assert.match(analytics, /validMeasurementId = Boolean\(measurementId && \/\^G-\[A-Z0-9\]\+\$\//, "Invalid measurement IDs must not load analytics");
 assert.match(helper, /seller_product_submitted/, "Analytics helper must define the seller submission event");
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
+assert.match(helper, /hasProductionAnalyticsHost/, "Custom analytics events must be limited to the canonical production host");
+assert.match(helper, /window\.location\.hostname === "agriva\.com\.bd"/, "Analytics must exclude preview and local hosts");
+assert.match(analytics, /hasProductionAnalyticsHost\(\)/, "GA4 script and page views must be limited to the canonical production host");
+const checkout = readFileSync("components/marketplace/CheckoutButton.tsx", "utf8");
+assert.match(checkout, /trackAnalyticsEvent\("purchase"/, "Successful Marketplace checkout must emit the configured GA4 purchase key event");
+assert.match(checkout, /transaction_id: confirmedId/, "GA4 purchase must include the confirmed order ID for deduplication");
+assert.match(checkout, /items: \[\{[\s\S]*?item_id: productId[\s\S]*?quantity,/, "GA4 purchase must include ecommerce item details");
 assert.match(helper, /Never pass names, phone numbers, addresses, email addresses/, "Analytics helper must document PII exclusion");
 
 
