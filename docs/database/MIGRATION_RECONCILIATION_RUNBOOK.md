@@ -104,6 +104,18 @@ Indexes observed include the buyer/idempotency-key and order uniqueness indexes,
 
 This catalog comparison is structural evidence only. It does not identify the historical SQL that created the unresolved objects, does not compare every index/trigger/function/grant, and does not authorize rebuilding or replaying them. Never copy configuration values, production data, or secrets into Staging.
 
+## Evidence-backed source candidates from historical PRs and main
+
+A separate `migration-source-candidate-crosswalk.csv` records eight Production-history/source candidates. Important distinctions:
+
+- Four Product Form feature-control migrations (versions `20261023142603`, `20261023142950`, `20261023143034`, `20261023143117`) have exact version/name matches in Production history and matching feature-settings, permission-grant, audit-trigger, index, and final RLS policy evidence. Their SQL source is currently found in PR #21, which is still Draft/Open and unmerged. Treat the PR branch as a candidate historical source, not as the approved canonical migration directory.
+- `growth_tracking_center`: Production history `20261107062527`; source `20261107122000_growth_tracking_center.sql` is present on current main and came through merged PR #241. The site-integration tables, baseline RLS policies and indexes match. The filename timestamp and recorded DB version differ, so this is a version-alias candidate pending provenance review.
+- `marketplace_order_integrity_idempotency`: Production history `20261120090537`; source `20261120140000_marketplace_order_integrity_idempotency.sql` is in open, unmerged, non-mergeable PR #361. The live `finalize_marketplace_cod_order_idempotent` function definition matches the candidate source body; the idempotency table structure, unique constraints and service-only ACL also align. DB version and source filename timestamp differ.
+- `order_sms_outbox`: Production history `20261129202537`; source `20261130100000_order_sms_outbox.sql` is in open, unmerged, non-mergeable PR #435. The live `claim_order_sms_outbox` function definition, table structure/index and service-only ACL align. DB version and source filename timestamp differ.
+- `admin_seller_lifecycle_controls`: exact current-main filename/version/name candidate; the table, RLS and admin-read policy exist in Production. Full function-body and dependency review is still required.
+
+These candidates substantially narrow the provenance gaps, but none is silently promoted to a verified source mapping. The crosswalk records the source ref, commit/blob evidence, PR merge state and explicit review disposition. In particular, an open PR's migration file may explain a Production object but is not evidence that the same source commit was historically applied. Resolve that using deployment/audit records or trusted historical commit evidence before changing the source manifest's mapping columns.
+
 ## Required provenance manifest
 
 Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
