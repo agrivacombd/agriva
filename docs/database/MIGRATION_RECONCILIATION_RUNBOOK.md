@@ -366,3 +366,8 @@ The disposable replay triggered after the fixture clarification again reaches `2
 #### Follow-up run status
 
 The replay workflow triggered from the `10a7e4c` runbook update (`48855983266`) also completed with failure at the same `public.rls_auto_enable()` missing-function revoke; no later migration was reached. The prior AGRIVA CI run `48855763736` and Preview Browser Smoke run `48855764187` were cancelled after the subsequent PR update superseded their head. Fresh runs for commit `10a7e4c` are `AGRIVA CI 48855983242` and `Plant Market Preview Browser Smoke 48855983465`; both were still in progress at this check. Do not carry forward any pass claim from the cancelled runs.
+
+
+#### Verified CI and replay outcome for commit `24d9478` (2026-12-11)
+
+For PR head `24d9478c27933fec60a5b3e0eebecde8c4f16ae8`, AGRIVA CI run `48856355870` completed successfully: quality, Local Supabase Auth + PostgREST integration, and authenticated Plant Market seller verification E2E all passed. Preview Browser Smoke run `48856355827` also completed successfully, including the real-browser smoke job. Separately, disposable clean replay `48856355993` failed at the same missing `public.rls_auto_enable()` reference in `20261128160000_admin_p0_permission_hardening.sql`. These results are not contradictory: targeted integration/quality/browser checks passed, but a full clean replay of the migration set did not. The replay remains blocked pending authoritative provenance for the Production event-trigger function; no synthetic trigger/function was introduced. No remote database was modified.
