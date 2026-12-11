@@ -101,7 +101,8 @@ jobs:
               rows.append((base, version, "legacy_ordinal_mapping" if legacy else ("source_timestamp" if version == original else "duplicate_timestamp_ordered_remap")))
           if len(rows) != 174:
               raise SystemExit(f"Expected 174 staged migrations; found {len(rows)}")
-          with Path(os.environ["RUNNER_TEMP"]) / "agriva-replay-version-map.csv".open("w", newline="") as stream:
+          map_path = Path(os.environ["RUNNER_TEMP"]) / "agriva-replay-version-map.csv"
+          with map_path.open("w", newline="") as stream:
               writer = csv.writer(stream)
               writer.writerow(["source_filename","staged_version","mapping_reason"])
               writer.writerows(rows)
