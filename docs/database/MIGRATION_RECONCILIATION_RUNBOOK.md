@@ -222,3 +222,12 @@ Compatibility handling:
 - This synthetic version mapping is only a local test harness convention. It does not assert or alter the historical Production migration versions.
 
 The first workflow run is pending at the time of this edit. A green run will demonstrate that this pinned source tree replays on the selected disposable Supabase CLI/stack version; it will not establish Production/Staging history equivalence, historical provenance, schema parity, or permission to migrate either remote project. A failed run must be diagnosed at the first failing migration; do not skip or silently reorder it.
+
+
+### First clean-replay blocker: legacy migration 013
+
+The first full-chain attempt staged all 174 files successfully, started the disposable Supabase stack, then stopped at `013_inventory_commission_orders.sql` (temporary CLI version `20200101000013`). Its source contains `CREATE POLICY IF NOT EXISTS`, which PostgreSQL rejects with SQLSTATE 42601. The later `018_policy_syntax_repair.sql` does not repair this specific `commission_owner_read` statement.
+
+Read-only catalog checks show that the `commission_owner_read` policy currently exists in both Production and existing Staging with the expected reseller/farmer/admin SELECT predicate. This proves the live schema contains the policy; it does **not** prove which exact historical SQL created it or how the recorded 013 migration was applied. The provenance mapping remains unknown/unreviewed.
+
+For diagnostic continuation only, the replay workflow now applies a narrowly scoped **local-copy-only** compatibility overlay to the staged copy: it removes the unsupported `IF NOT EXISTS` clause from that one policy creation statement. The original repository file, source-pinned manifest, Production, and existing Staging are not changed. The workflow records this exception in an artifact. Any later green run must be described as a replay with this one documented overlay—not an exact byte-for-byte clean replay—and the original source defect remains open for historical provenance resolution.
