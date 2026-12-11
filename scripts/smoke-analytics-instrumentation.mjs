@@ -27,6 +27,10 @@ const checkout = readFileSync("components/marketplace/CheckoutButton.tsx", "utf8
 assert.match(checkout, /trackAnalyticsEvent\("purchase"/, "Successful Marketplace checkout must emit the configured GA4 purchase key event");
 assert.match(checkout, /transaction_id: confirmedId/, "GA4 purchase must include the confirmed order ID for deduplication");
 assert.match(checkout, /items: \[\{[\s\S]*?item_id: productId[\s\S]*?quantity,/, "GA4 purchase must include ecommerce item details");
+const cartCheckout = readFileSync("app/checkout/page.tsx", "utf8");
+assert.match(cartCheckout, /trackAnalyticsEvent\("purchase"/, "Marketplace cart checkout must emit GA4 purchase after server confirmation");
+assert.match(cartCheckout, /transaction_id: confirmedOrderId/, "Cart checkout purchase must use the confirmed order ID");
+assert.match(cartCheckout, /items: items\.map\(item => \(\{[\s\S]*?item_id: item\.product_id[\s\S]*?quantity: item\.quantity/, "Cart checkout purchase must include item details");
 assert.match(helper, /Never pass names, phone numbers, addresses, email addresses/, "Analytics helper must document PII exclusion");
 
 
