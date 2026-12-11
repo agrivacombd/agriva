@@ -289,3 +289,12 @@ The first run of the duplicate-version remapper itself exposed a harness edge ca
 
 
 A second remapper attempt reached the timestamp parser but a source prefix did not form a valid wall-clock hour after normalization. To avoid treating migration versions as real calendar timestamps, the disposable mapper now uses the normalized 14-digit numeric prefix as an ordered identifier and increments numerically to preserve deterministic order and uniqueness. The source filename and SQL remain unchanged; every remap is recorded. This remains a local-only harness mapping, not a change to canonical migration history.
+
+
+### Seventh clean-replay blocker: missing pre-existing Marketplace SEO columns
+
+The compatibility-assisted replay next reached `20261106120000_add_seller_product_seo_fields.sql` and failed because `public.products.seo_title` was absent. The migration's own comments explicitly say those Marketplace SEO columns are reused rather than created by this file.
+
+Read-only `information_schema.columns` inspection confirms Production has `products.seo_title`, `seo_description`, `seo_keywords`, and `brand`; existing Staging has none of these columns. The current 174-file source replay also has no earlier migration creating them. Production and Staging both contain the corresponding later Plant Market SEO fields, but that does not identify the missing Marketplace migration's original source or version.
+
+For diagnostic continuation only, the disposable workflow now adds these four columns to the staged copy immediately before the seller SEO comments. The array column uses the live Production shape (`text[] NOT NULL DEFAULT '{}'`). This is a compatibility bootstrap, not a reconstructed historical migration. No remote schema was changed, and the original source migration remains unchanged. Any successful replay remains compatibility-assisted and cannot establish exact source replay or Production/Staging parity.
