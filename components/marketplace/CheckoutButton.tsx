@@ -258,6 +258,23 @@ export default function CheckoutButton({
         item_id: productId,
         quantity,
       });
+      // GA4 has `purchase` configured as a key event. Keep the domain-specific
+      // order event for funnel analysis and emit the recommended ecommerce event
+      // separately so successful Marketplace COD orders count as purchases.
+      if (confirmedId) {
+        trackAnalyticsEvent("purchase", {
+          transaction_id: confirmedId,
+          currency: "BDT",
+          value: productTotal ?? unitPrice * quantity,
+          shipping: delivery?.fee,
+          items: [{
+            item_id: productId,
+            item_name: productName,
+            price: quantity > 0 ? (productTotal ?? unitPrice * quantity) / quantity : unitPrice,
+            quantity,
+          }],
+        });
+      }
       setMessage("অর্ডার সফল হয়েছে। " + (Number.isFinite(orderTotal) ? "মোট মূল্য ৳" + numberBN(orderTotal) + "।" : "অর্ডার নম্বরটি সংরক্ষণ করুন।"));
     } catch {
       setMessage("সংযোগে সমস্যা হয়েছে। অর্ডারটি তৈরি হয়েছে কি না যাচাই করে আবার চেষ্টা করুন।");
