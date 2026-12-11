@@ -69,8 +69,7 @@ test("manifest validator rejects a modified SQL file", async (t) => {
 test("manifest validator rejects missing migration coverage", async (t) => {
   const { root, dbOnly } = await fixture(t);
   const result = await validateManifest({ csv: csv([dbOnly]), root });
-  assert.ok(result.errors.some((error) => error.includes("no data rows") === false));
-  assert.ok(result.errors.some((error) => error.includes("Migration file missing from manifest")));
+  assert.ok(result.errors.some((error) => error.includes("Migration file missing from manifest: supabase/migrations/001_fixture.sql.")));
 });
 
 test("manifest validator rejects malformed headers", async () => {
