@@ -87,6 +87,23 @@ jobs:
           printf 'Staged %s migrations for local replay only.\n' "$count"
           printf 'Legacy numeric versions were mapped to 20200101000001..20200101000027 in the disposable copy.\n'
 
+      - name: Apply documented local-only compatibility overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("supabase/migrations/20200101000013_inventory_commission_orders.sql")
+          source = path.read_text()
+          invalid = 'create policy if not exists "commission_owner_read"'
+          if source.count(invalid) != 1:
+              raise SystemExit("Expected exactly one known legacy CREATE POLICY IF NOT EXISTS statement; refusing an ambiguous patch.")
+          path.write_text(source.replace(invalid, 'create policy "commission_owner_read"', 1))
+          print("LOCAL-ONLY OVERRIDE: 013_inventory_commission_orders.sql — removed unsupported CREATE POLICY IF NOT EXISTS clause.")
+          print("Original source migration remains unchanged in the separate source snapshot; this override is not historical provenance.")
+          PY
+          printf '%s\n' '013_inventory_commission_orders.sql | local-only syntax compatibility: CREATE POLICY IF NOT EXISTS -> CREATE POLICY | original source file unchanged' > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+
       - name: Start disposable local Supabase (including Storage)
         run: supabase start -x studio,realtime,functions,analytics,pooler,mail
 
@@ -101,7 +118,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: agriva-disposable-migration-replay-history
-          path: ${{ runner.temp }}/agriva-migration-history.txt
+          path: |
+            ${{ runner.temp }}/agriva-migration-history.txt
+            ${{ runner.temp }}/agriva-replay-adaptations.txt
           if-no-files-found: ignore
           retention-days: 14
 
