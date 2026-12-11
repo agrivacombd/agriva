@@ -116,6 +116,21 @@ A separate `migration-source-candidate-crosswalk.csv` records eight Production-h
 
 These candidates substantially narrow the provenance gaps, but none is silently promoted to a verified source mapping. The crosswalk records the source ref, commit/blob evidence, PR merge state and explicit review disposition. In particular, an open PR's migration file may explain a Production object but is not evidence that the same source commit was historically applied. Resolve that using deployment/audit records or trusted historical commit evidence before changing the source manifest's mapping columns.
 
+## Production-only table source map
+
+Added `production-missing-table-source-map.csv` with one row for each of the 30 Production public tables absent from the existing Staging project. It identifies the candidate table-creation migration, pinned source ref/commit/blob, and relevant follow-up migration family.
+
+Coverage includes:
+- Bulk RFQ: initial request/wholesaler/invitation/quote/selection tables, public listings, multi-item offers/awards, and buyer-demand conversion ledger.
+- Seed content: category sections, crop guides and product seed details, plus RLS/content/index follow-ups.
+- Crop feed: feed and stable-slug registry, plus trigger/search-path follow-ups.
+- Plant Market: verified buyer reviews, seller public profiles, review reports and moderation audit.
+- SEO landing pages and editorial metadata; product ranking events and daily metrics.
+- Product-form feature settings, permission grants and audit tables; site integration and audit tables; admin seller access controls.
+- Marketplace order idempotency and order SMS outbox.
+
+This is a **table-origin candidate map**, not a full migration-to-schema crosswalk. A table may be altered by later migrations, functions, triggers, policies, grants, cron, storage and other dependencies. Several source candidates are from open, unmerged PRs (#21, #361, #435); their contents are evidence leads only and must not be copied into main or replayed without historical source-of-record verification. The source map intentionally does not change the source-pinned manifest relationship fields, which remain unknown/unreviewed.
+
 ## Required provenance manifest
 
 Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
