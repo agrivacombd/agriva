@@ -108,11 +108,24 @@ jobs:
               raise SystemExit("Expected exactly one malformed farm_sales delete policy statement; refusing an ambiguous patch.")
           finance_path.write_text(finance_source.replace(invalid_delete, 'create policy "farm_sales_owner_delete" on public.farm_sales for delete using (auth.uid() = owner_id);', 1))
           print("LOCAL-ONLY OVERRIDE: 020_farm_finance.sql — changed malformed DROP POLICY ... FOR DELETE into the intended CREATE POLICY statement.")
-          print("Original source migrations remain unchanged in the separate source snapshot; these overrides are not historical provenance.")
+
+          # Production and the existing staging project both contain products.category.
+          # Their recorded history also contains product_seo_fields_compat, which is
+          # absent from the current 174-file source tree. Add only this required column
+          # to the disposable replay copy; do not pretend this reconstructs that migration.
+          taxonomy_path = Path("supabase/migrations/20261024001000_stable_marketplace_taxonomy.sql")
+          taxonomy_source = taxonomy_path.read_text()
+          anchor = "-- Backfill only exact, known legacy category labels; unknown values remain untouched."
+          if taxonomy_source.count(anchor) != 1:
+              raise SystemExit("Expected taxonomy backfill anchor exactly once; refusing an ambiguous local compatibility overlay.")
+          taxonomy_path.write_text(taxonomy_source.replace(anchor, "alter table public.products add column if not exists category text;\\n\\n" + anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products.category before taxonomy backfill because the current source tree omits the historical product_seo_fields_compat migration recorded by both remote environments.")
+          print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
             '013_inventory_commission_orders.sql | local-only syntax compatibility: CREATE POLICY IF NOT EXISTS -> CREATE POLICY | original source file unchanged' \
             '020_farm_finance.sql | local-only intended DDL correction: malformed DROP POLICY ... FOR DELETE -> CREATE POLICY | original source file unchanged' \
+            '20261024001000_stable_marketplace_taxonomy.sql | local-only bootstrap: add products.category text because source tree omits product_seo_fields_compat recorded by Production and Staging | not a reconstructed historical migration' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
       - name: Start disposable local Supabase (including Storage)
