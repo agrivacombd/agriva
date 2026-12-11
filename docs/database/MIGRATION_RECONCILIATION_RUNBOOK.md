@@ -1,0 +1,112 @@
+# Supabase migration reconciliation runbook
+
+## Status
+
+**Audit only — not an authorization to apply migrations.** This document records the current reconciliation evidence and defines the safe next procedure. Do not run this procedure against Production or the existing Staging project.
+
+## Observed baseline (2026-12-11)
+
+| Evidence | Production | Existing staging |
+|---|---:|---:|
+| Recorded migration entries | 176 | 119 |
+| Public tables | 100 | 70 |
+| Public tables with RLS enabled | — | 70 |
+| Table rows in staging | — | 0 |
+
+The repository `main` branch contains 174 SQL files under `supabase/migrations/`: 27 legacy numbered files (`001`–`027`) and 147 timestamped files.
+
+Production's first 27 history names correspond to the legacy files, but their database versions are assigned timestamps. Production also records `028_admin_bootstrap_product_creation`, which is not present as a migration file in the inspected `main` tree. The current `supabase/README.md` still describes a numeric `001`–`020` path and is stale.
+
+Exact stored-name overlap between the two live histories is 35 entries. Production has 141 names not present in staging; staging has 83 names not present in Production. These are **history identity differences**, not counts of missing or unapplied SQL files. Staging contains split/renamed migrations and many PR199/test/replay entries. Production itself has duplicate stored migration names. Do not use raw counts or name-set differences as a replay plan.
+
+The existing CI local Supabase job is fixture-driven: it starts a local stack with the repository migration directory temporarily moved aside, then applies selected migrations against synthetic fixtures. It does not prove that all repository migrations replay from an empty database.
+
+## Confirmed staging table gap
+
+The current staging project lacks these 30 public tables present in Production:
+
+- `admin_feature_permission_grants`
+- `admin_seller_access_controls`
+- `bulk_invitations`
+- `bulk_item_awards`
+- `bulk_item_offers`
+- `bulk_public_listings`
+- `bulk_quotes`
+- `bulk_request_items`
+- `bulk_requests`
+- `bulk_selections`
+- `bulk_wholesalers`
+- `buyer_demand_rfq_conversions`
+- `crop_health_feed`
+- `crop_health_feed_slug_registry`
+- `marketplace_order_idempotency`
+- `order_sms_outbox`
+- `plant_market_product_review_moderation_audit`
+- `plant_market_product_review_reports`
+- `plant_market_product_reviews`
+- `plant_market_seller_public_profiles`
+- `product_form_feature_audit`
+- `product_form_feature_settings`
+- `product_rank_daily_metrics`
+- `product_rank_events`
+- `product_seed_details`
+- `seed_category_content_sections`
+- `seed_crop_guides`
+- `seo_landing_pages`
+- `site_integration_audit`
+- `site_integrations`
+
+A table-name match in SQL source is only a lead. It does not establish that the complete dependency chain, policies, indexes, triggers, grants, functions, storage objects, or required data has been reconstructed.
+
+## Required provenance manifest
+
+Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
+
+- repository path and immutable Git blob SHA;
+- repository commit SHA;
+- SQL file checksum;
+- Production history version and stored name, if any;
+- Staging history version and stored name, if any;
+- canonical migration identity;
+- relationship: exact / renamed / split / merged / duplicate / DB-only / source-only / unknown;
+- dependency identities and required extensions/roles;
+- objects created or changed (tables, columns, constraints, indexes, policies, triggers, functions, grants, storage, cron);
+- whether the SQL is safe to replay, and the evidence for that decision;
+- reviewer and approval record.
+
+Unknown provenance must remain **unknown**. Do not auto-map based only on similar names, timestamps, or table names. Resolve the Production-only `028_admin_bootstrap_product_creation` history entry from trusted Git history or a documented database change record; do not reconstruct or invent its SQL.
+
+## Safe disposable replay plan
+
+1. Pin the exact source commit and export the complete migration directory with checksums.
+2. Identify the supported bootstrap path, required Supabase extensions, roles, Auth schema assumptions, and storage/cron dependencies. The legacy `001`–`027` files are not assumed to be a fresh clean replay until proven.
+3. Build a manifest in dependency order. Preserve original SQL; any compatibility adaptation must be isolated, reviewed, and traceable.
+4. Start a brand-new disposable local Supabase/Postgres instance with no connection string or credentials for either remote project.
+5. Apply the manifest from an empty database, stopping on the first error. Never skip or reorder a failing migration merely to make the run pass.
+6. Repeat from a second empty instance to prove deterministic replay.
+7. Compare expected schema fingerprints: tables/columns/types, constraints, indexes, RLS enabled state and policies, triggers, functions/signatures/definitions, grants, extensions, storage buckets, and scheduled jobs.
+8. Run existing targeted regression suites plus negative authorization tests and application integration tests.
+9. Produce a reviewed diff against Production's intended schema. Explain every difference; do not copy Production data.
+10. Only after a separate approval, prepare a staging-only migration plan with backup/restore evidence and rollback/forward-fix strategy. Production migration and deployment require separate explicit approval.
+
+## Hard safety rules
+
+- Never run `supabase db reset`, `db push`, SQL Editor DDL, or migration-history edits against Production.
+- Do not replay the full migration directory on the existing staging project.
+- Do not insert fabricated rows into `supabase_migrations.schema_migrations` to make histories look aligned.
+- Do not copy Production data, Auth users, secrets, or service-role keys into staging.
+- Keep online payments disabled pending the separate SSLCommerz security and sandbox gate.
+- No test orders, outbound SMS, paid tests, or customer-facing side effects without explicit approval.
+- A passing disposable replay does not itself authorize a remote schema change.
+
+## Exit criteria
+
+This audit phase can move to an implementation-ready staging plan only when:
+- every Production history entry and source migration has a provenance disposition;
+- all 30 missing tables and their complete dependency/object sets are mapped;
+- the DB-only `028` history entry is resolved;
+- two clean disposable replays pass deterministically;
+- schema/RLS/function/grant fingerprints and security negative tests pass;
+- backup/restore and rollback/forward-fix plans are reviewed.
+
+Until then, status remains **NO-GO for remote migrations**.
