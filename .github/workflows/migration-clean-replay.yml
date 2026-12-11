@@ -64,7 +64,6 @@ jobs:
           # remap. Emit a complete CSV so the staged version can always be traced to source.
           python - <<'PY'
           from pathlib import Path
-          from datetime import datetime, timedelta
           import csv, re, os
 
           source_dir = Path(os.environ["RUNNER_TEMP"]) / "agriva-original-migrations"
@@ -87,15 +86,14 @@ jobs:
                   name = timestamped.group(2)
                   if len(original) != 14 or not original.isdigit():
                       raise SystemExit(f"Could not normalize migration timestamp prefix: {base}")
-                  candidate = datetime(
-                      int(original[0:4]), int(original[4:6]), int(original[6:8]),
-                      int(original[8:10]), int(original[10:12]), int(original[12:14])
-                  )
-                  if previous and candidate <= previous:
-                      candidate = previous + timedelta(seconds=1)
-                  while candidate.strftime("%Y%m%d%H%M%S") in used:
-                      candidate += timedelta(seconds=1)
-                  version = candidate.strftime("%Y%m%d%H%M%S")
+                  candidate = int(original)
+                  if previous is not None and candidate <= previous:
+                      candidate = previous + 1
+                  while f"{candidate:014d}" in used:
+                      candidate += 1
+                  version = f"{candidate:014d}"
+                  if len(version) != 14:
+                      raise SystemExit(f"Could not assign a 14-digit local replay version: {base}")
                   previous = candidate
               else:
                   raise SystemExit(f"Unsupported migration filename: {base}")
