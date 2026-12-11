@@ -276,3 +276,10 @@ After the four documented local-only compatibility overlays, the disposable repl
 Read-only catalog inspection confirms Production currently has both `products.image_url text` and `products.image_urls text[]`, while the existing Staging project has neither. This confirms another Production/Staging/source-replay divergence, but does not identify the historical SQL or commit that introduced `image_url`.
 
 For diagnostic continuation only, the disposable replay workflow adds `products.image_url text` to its local staged copy immediately before the gallery migration. This is a compatibility bootstrap, not a reconstructed historical migration and not evidence of a safe remote schema change. The source migration files and both remote projects remain unchanged. Any subsequent successful replay must be described as a compatibility-assisted replay with all documented overlays; it cannot establish exact source replay or Production schema parity.
+
+
+### Sixth clean-replay blocker: duplicate source migration timestamp
+
+The compatibility-assisted replay passed the previously documented SQL/schema gaps and then stopped while registering `20261105180000_prevent_resuming_sold_out_harvest.sql` and `20261105180000_split_plant_market_public_read_policy.sql`: both source files use the same 14-digit Supabase migration version, so the second insert into `supabase_migrations.schema_migrations` fails with a duplicate primary key.
+
+This is a source filename/version collision, not a remote database failure. The replay workflow now stages timestamped migrations in deterministic chronological order and assigns a unique +1-second local-only version where needed; it emits `agriva-replay-version-map.csv` so every staged version is traceable to its unchanged source filename. Legacy 001-027 files retain their separate deterministic 2020 mappings. Original migration filenames and SQL bytes are not changed. A green run under this mapping would still be a compatibility-assisted diagnostic replay, not an exact production history reconstruction.
