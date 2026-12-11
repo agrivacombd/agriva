@@ -119,7 +119,7 @@ jobs:
           anchor = "-- Backfill only exact, known legacy category labels; unknown values remain untouched."
           if taxonomy_source.count(anchor) != 1:
               raise SystemExit("Expected taxonomy backfill anchor exactly once; refusing an ambiguous local compatibility overlay.")
-          taxonomy_path.write_text(taxonomy_source.replace(anchor, "alter table public.products add column if not exists category text;\\n\\n" + anchor, 1))
+          taxonomy_path.write_text(taxonomy_source.replace(anchor, "alter table public.products add column if not exists category text;\n\n" + anchor, 1))
           print("LOCAL-ONLY BOOTSTRAP: added products.category before taxonomy backfill because the current source tree omits the historical product_seo_fields_compat migration recorded by both remote environments.")
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
