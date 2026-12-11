@@ -203,3 +203,22 @@ This audit phase can move to an implementation-ready staging plan only when:
 - backup/restore and rollback/forward-fix plans are reviewed.
 
 Until then, status remains **NO-GO for remote migrations**.
+
+
+## Disposable full-chain replay workflow (added 2026-12-12)
+
+A dedicated GitHub Actions workflow, `.github/workflows/migration-clean-replay.yml`, now exercises the repository migration chain against a fresh local Supabase stack. It is separate from the existing fixture-driven integration job.
+
+Safety controls:
+- Runs on a GitHub-hosted ephemeral runner; no Supabase project link is created and no remote credentials are injected.
+- A preflight step fails closed if remote-capable variables (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_URL`, `DATABASE_URL`, `POSTGRES_URL`, or `POSTGRES_PRISMA_URL`) are present.
+- Uses the explicit `supabase db reset --local --yes` target after starting the disposable local stack; Storage is included because migrations may reference `storage` objects/buckets.
+- Always attempts to stop the local stack and uploads the local migration-history output as an artifact.
+
+Compatibility handling:
+- Supabase CLI expects timestamped migration filenames, while the source tree contains 27 legacy `001`–`027` files.
+- The workflow creates a disposable copy and maps only those filenames to deterministic `20200101000001`–`20200101000027` versions, preserving numeric order and SQL bytes. The repository source files and provenance manifest are not renamed or modified.
+- The 147 timestamped source migrations retain their original versions. The workflow verifies that exactly 174 staged SQL files exist and rejects unsupported names or duplicate staged versions before replay.
+- This synthetic version mapping is only a local test harness convention. It does not assert or alter the historical Production migration versions.
+
+The first workflow run is pending at the time of this edit. A green run will demonstrate that this pinned source tree replays on the selected disposable Supabase CLI/stack version; it will not establish Production/Staging history equivalence, historical provenance, schema parity, or permission to migrate either remote project. A failed run must be diagnosed at the first failing migration; do not skip or silently reorder it.
