@@ -179,6 +179,23 @@ jobs:
               raise SystemExit("Expected marketplace image gallery migration header exactly once; refusing ambiguous local overlay.")
           gallery_path.write_text(gallery_source.replace(gallery_anchor, gallery_anchor + "\nALTER TABLE public.products ADD COLUMN IF NOT EXISTS image_url text;\n", 1))
           print("LOCAL-ONLY BOOTSTRAP: added products.image_url before gallery backfill; Production has the column, existing Staging and current source replay do not. Historical source remains unresolved.")
+
+          # The next seller SEO migration assumes four older Marketplace SEO columns.
+          # Production has all four; existing Staging and the current source replay do not.
+          seller_seo_path = Path("supabase/migrations/20261106120000_add_seller_product_seo_fields.sql")
+          seller_seo_source = seller_seo_path.read_text()
+          seo_anchor = "COMMENT ON COLUMN public.products.seo_title"
+          if seller_seo_source.count(seo_anchor) != 1:
+              raise SystemExit("Expected products.seo_title comment exactly once; refusing ambiguous SEO compatibility overlay.")
+          seller_seo_bootstrap = """ALTER TABLE public.products
+            ADD COLUMN IF NOT EXISTS seo_title text,
+            ADD COLUMN IF NOT EXISTS seo_description text,
+            ADD COLUMN IF NOT EXISTS seo_keywords text[] NOT NULL DEFAULT '{}',
+            ADD COLUMN IF NOT EXISTS brand text;
+
+          """
+          seller_seo_path.write_text(seller_seo_source.replace(seo_anchor, seller_seo_bootstrap + seo_anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products SEO title/description/keywords/brand before seller SEO comments; Production has them, existing Staging and current source replay do not. Historical source remains unresolved.")
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
@@ -186,7 +203,7 @@ jobs:
             '020_farm_finance.sql | local-only intended DDL correction: malformed DROP POLICY ... FOR DELETE -> CREATE POLICY | original source file unchanged' \
             '20261024001000_stable_marketplace_taxonomy.sql | local-only bootstrap: add products.category text because source tree omits product_seo_fields_compat recorded by Production and Staging | not a reconstructed historical migration' \
             '20261105140000_marketplace_product_image_gallery.sql | local-only bootstrap: add products.image_url text because Production has it but current source replay and Staging do not | historical origin unresolved' \
-            > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+            '20261106120000_add_seller_product_seo_fields.sql | local-only bootstrap: add products.seo_title, seo_description, seo_keywords, brand because Production has them but current source replay and Staging do not | historical origin unresolved' \\\n            > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
           printf '%s\\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
       - name: Start disposable local Supabase (including Storage)
