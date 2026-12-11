@@ -231,3 +231,12 @@ The first full-chain attempt staged all 174 files successfully, started the disp
 Read-only catalog checks show that the `commission_owner_read` policy currently exists in both Production and existing Staging with the expected reseller/farmer/admin SELECT predicate. This proves the live schema contains the policy; it does **not** prove which exact historical SQL created it or how the recorded 013 migration was applied. The provenance mapping remains unknown/unreviewed.
 
 For diagnostic continuation only, the replay workflow now applies a narrowly scoped **local-copy-only** compatibility overlay to the staged copy: it removes the unsupported `IF NOT EXISTS` clause from that one policy creation statement. The original repository file, source-pinned manifest, Production, and existing Staging are not changed. The workflow records this exception in an artifact. Any later green run must be described as a replay with this one documented overlay—not an exact byte-for-byte clean replay—and the original source defect remains open for historical provenance resolution.
+
+
+### Second clean-replay blocker: legacy migration 020
+
+After the first local-only syntax overlay, the disposable replay advanced through migration 019 and stopped in `020_farm_finance.sql`. The final `farm_sales_owner_delete` statement is written as `DROP POLICY IF EXISTS ... ON public.farm_sales FOR DELETE USING (...)`; `FOR DELETE USING` belongs to `CREATE POLICY`, not `DROP POLICY`, so PostgreSQL rejects the statement.
+
+Read-only catalog evidence shows Production has a `farm_sales_owner_delete` DELETE policy with `auth.uid() = owner_id`, while existing Staging does not. This suggests a schema difference, but does not prove how the Production policy was created. The source/history mapping remains unreviewed.
+
+The disposable replay overlay now makes a second narrowly scoped local-copy correction: it converts that malformed statement to the apparent intended `CREATE POLICY` statement. The original migration file and remote projects remain untouched. This is recorded alongside the 013 overlay. Subsequent replay results must continue to be labelled as a replay with documented local overlays, not an exact replay of the source tree.
