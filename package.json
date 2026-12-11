@@ -114,7 +114,9 @@
     "test:multi-role-path-clarity": "node scripts/smoke-multi-role-path-clarity.mjs",
     "test:farm-loading-empty-error": "node scripts/smoke-farm-loading-empty-error.mjs",
     "test:plant-market-staging-jwt": "node scripts/test-plant-market-staging-jwt.mjs",
-    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs"
+    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs",
+    "test:migration-provenance-manifest": "node --test scripts/test-migration-provenance-manifest.mjs",
+    "validate:migration-provenance-manifest": "node scripts/validate-migration-provenance-manifest.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
