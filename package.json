@@ -118,7 +118,9 @@
     "test:migration-provenance-manifest": "node --test scripts/test-migration-provenance-manifest.mjs",
     "validate:migration-provenance-manifest": "node scripts/validate-migration-provenance-manifest.mjs",
     "validate:migration-history-snapshot": "node scripts/validate-migration-history-snapshot.mjs",
-    "test:migration-history-snapshot": "node --test scripts/test-migration-history-snapshot.mjs"
+    "test:migration-history-snapshot": "node --test scripts/test-migration-history-snapshot.mjs",
+    "validate:production-table-source-map": "node scripts/validate-production-table-source-map.mjs",
+    "test:production-table-source-map": "node --test scripts/test-production-table-source-map.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
