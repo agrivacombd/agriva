@@ -1,4 +1,5 @@
 name: Supabase Disposable Clean Migration Replay
+# Local-only compatibility overlays are diagnostic; they never alter source SQL or remote projects.
 
 on:
   pull_request:
