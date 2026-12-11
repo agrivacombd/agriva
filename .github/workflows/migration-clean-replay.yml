@@ -85,7 +85,12 @@ jobs:
                   source_version = timestamped.group(1)
                   original = source_version[:14]
                   name = timestamped.group(2)
-                  candidate = datetime.strptime(original, "%Y%m%d%H%M%S")
+                  if len(original) != 14 or not original.isdigit():
+                      raise SystemExit(f"Could not normalize migration timestamp prefix: {base}")
+                  candidate = datetime(
+                      int(original[0:4]), int(original[4:6]), int(original[6:8]),
+                      int(original[8:10]), int(original[10:12]), int(original[12:14])
+                  )
                   if previous and candidate <= previous:
                       candidate = previous + timedelta(seconds=1)
                   while candidate.strftime("%Y%m%d%H%M%S") in used:
