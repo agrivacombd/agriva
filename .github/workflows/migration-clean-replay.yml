@@ -114,6 +114,7 @@ jobs:
           PY
           mv "$staged_dir" supabase/migrations
 
+      # All compatibility and inherited-object baselines below are runner-local diagnostics, never remote migrations.
       - name: Apply documented local-only compatibility overlay
         shell: bash
         run: |
