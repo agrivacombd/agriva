@@ -274,6 +274,17 @@ jobs:
           admin_fixture_target.write_bytes(admin_fixture_source.read_bytes())
           print("LOCAL-ONLY BASELINE: copied the catalog-captured inherited Admin routines from scripts/fixtures into the disposable replay migration directory only.")
 
+          # Restore the Production-recorded marketplace idempotency baseline only in this
+          # disposable local replay. The candidate SQL is kept under scripts/fixtures.
+          order_fixture_source = Path("scripts/fixtures/local-only-marketplace-order-integrity.sql")
+          order_fixture_target = Path("supabase/migrations/20261120090537_marketplace_order_integrity_idempotency.sql")
+          if not order_fixture_source.is_file():
+              raise SystemExit("Required local-only marketplace order integrity fixture is missing.")
+          if order_fixture_target.exists():
+              raise SystemExit("Local-only marketplace order integrity target already exists; refusing overwrite.")
+          order_fixture_target.write_bytes(order_fixture_source.read_bytes())
+          print("LOCAL-ONLY BASELINE: copied Production-matched marketplace idempotency migration fixture into the disposable replay directory only.")
+
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
@@ -285,6 +296,7 @@ jobs:
             '20261113233000_product_behavior_rankings.sql | local-only bootstrap: add products.deleted_at timestamptz because Production has it but current source replay and Staging do not | historical origin unresolved' \
             '20261128155959_local_only_production_rls_baseline.sql | disposable-only restoration of catalog-captured Production rls_auto_enable() and ensure_rls event trigger before the inherited permission-revoke migration | not a source migration; provenance unresolved' \
             '20261128165959_local_only_inherited_admin_routines.sql | disposable-only copy of scripts/fixtures/local-only-inherited-admin-routines.sql before inherited Admin ALTER FUNCTION migrations | not a source migration; provenance unresolved' \
+            '20261120090537_marketplace_order_integrity_idempotency.sql | disposable-only copy of Production-history-matched PR #361 candidate migration; original applied blob provenance remains unpinned' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
           printf '%s\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
