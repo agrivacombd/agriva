@@ -50,3 +50,51 @@ CREATE OR REPLACE FUNCTION public.get_green_impact_metrics()
 RETURNS TABLE(approved_exchange_listings bigint, active_marketplace_products bigint, completed_exchange_requests bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $fixture$ SELECT 0::bigint, 0::bigint, 0::bigint; $fixture$;
+
+
+-- Minimal internal payment-event RPC stub so the grant regression assertion
+-- can run in a disposable schema even when the payment migration is not part
+-- of this focused fixture. The hardening test below verifies the browser-role
+-- grants are removed while the service-role grant remains.
+CREATE OR REPLACE FUNCTION public.record_payment_event(
+  p_order_id uuid,
+  p_event_type text,
+  p_transaction_id text,
+  p_amount numeric,
+  p_currency text,
+  p_status text,
+  p_payload jsonb
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $payment_fixture$
+BEGIN
+  RETURN;
+END;
+$payment_fixture$;
+
+REVOKE ALL ON FUNCTION public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)
+  TO service_role;
+
+
+-- Minimal internal payment-event RPC stub for the disposable grant fixture.
+CREATE OR REPLACE FUNCTION public.record_payment_event(
+  p_order_id uuid, p_event_type text, p_transaction_id text, p_amount numeric,
+  p_currency text, p_status text, p_payload jsonb
+)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $payment_fixture$
+BEGIN
+  RETURN;
+END;
+$payment_fixture$;
+
+REVOKE ALL ON FUNCTION public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_payment_event(uuid,text,text,numeric,text,text,jsonb)
+  TO service_role;
