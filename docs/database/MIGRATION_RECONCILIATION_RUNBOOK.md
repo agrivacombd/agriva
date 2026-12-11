@@ -74,7 +74,7 @@ Before any remote migration, create a reviewed machine-readable manifest with on
 - whether the SQL is safe to replay, and the evidence for that decision;
 - reviewer and approval record.
 
-Unknown provenance must remain **unknown**. Do not auto-map based only on similar names, timestamps, or table names. Resolve the Production-only `028_admin_bootstrap_product_creation` history entry from trusted Git history or a documented database change record; do not reconstruct or invent its SQL.
+Unknown provenance must remain **unknown**. Do not auto-map based only on similar names, timestamps, or table names. The initial CSV is a source-pinned inventory (174 repository files plus the one currently identified Production-only `028_admin_bootstrap_product_creation` entry); it is not yet a complete row-for-row export of all 176 Production and 119 Staging history records. Expand it with those exact history versions/names as the read-only provenance review proceeds. Resolve the Production-only `028_admin_bootstrap_product_creation` history entry from trusted Git history or a documented database change record; do not reconstruct or invent its SQL.
 
 ## Safe disposable replay plan
 
