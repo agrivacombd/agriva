@@ -120,7 +120,11 @@ Before any remote migration, create a reviewed machine-readable manifest with on
 - whether the SQL is safe to replay, and the evidence for that decision;
 - reviewer and approval record.
 
-Unknown provenance must remain **unknown**. Do not auto-map based only on similar names, timestamps, or table names. The initial CSV is a source-pinned inventory (174 repository files plus the one currently identified Production-only `028_admin_bootstrap_product_creation` entry); it is not yet a complete row-for-row export of all 176 Production and 119 Staging history records. Expand it with those exact history versions/names as the read-only provenance review proceeds. Resolve the Production-only `028_admin_bootstrap_product_creation` history entry from trusted Git history or a documented database change record; do not reconstruct or invent its SQL.
+Unknown provenance must remain **unknown**. Do not auto-map based only on similar names, timestamps, or table names. The source CSV is a source-pinned inventory of all 174 repository files. A companion point-in-time `migration-history-snapshot.csv` now records every exact Production history entry (176 rows) and Staging history entry (119 rows), with source relationships intentionally left unknown/unreviewed except the unresolved Production-only `028_admin_bootstrap_product_creation` row. The two files together are the starting inventory; they do not yet map every source file to its Production/Staging history identity. Resolve the Production-only `028_admin_bootstrap_product_creation` history entry from trusted Git history or a documented database change record; do not reconstruct or invent its SQL.
+
+## History snapshot validation
+
+The history snapshot validator checks exact row counts for the captured 2026-12-11 inventory, 14-digit versions, per-environment version uniqueness, stored names, and the one known unresolved Production-only entry. CI also runs regression tests for duplicate versions, missing history rows, malformed headers, and unsupported source mappings. This is a point-in-time snapshot: re-export and update it after any later remote migration; never use the fixed counts as a live database assertion.
 
 ## Safe disposable replay plan
 
