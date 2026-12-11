@@ -58,35 +58,56 @@ jobs:
           mv supabase/migrations "$source_dir"
           mkdir -p "$staged_dir"
 
-          # The 27 historic 001-027 files predate Supabase's 14-digit migration
-          # convention. Give only the disposable replay copies deterministic
-          # 2020 versions, preserving their original numeric order and SQL bytes.
-          while IFS= read -r -d '' file; do
-            base="$(basename "$file")"
-            if [[ "$base" =~ ^([0-9]{3})_(.+)\.sql$ ]]; then
-              ordinal=$((10#${BASH_REMATCH[1]}))
-              printf -v version '202001010000%02d' "$ordinal"
-              name="${BASH_REMATCH[2]}"
-            elif [[ "$base" =~ ^([0-9]{14})_(.+)\.sql$ ]]; then
-              version="${BASH_REMATCH[1]}"
-              name="${BASH_REMATCH[2]}"
-            else
-              echo "Unsupported migration filename: $base"
-              exit 1
-            fi
-            target="$staged_dir/${version}_${name}.sql"
-            if [[ -e "$target" ]]; then
-              echo "Duplicate staged migration version: $target"
-              exit 1
-            fi
-            cp "$file" "$target"
-          done < <(find "$source_dir" -maxdepth 1 -type f -name '*.sql' -print0 | sort -z)
+          # Stage all source files in deterministic chronological order. The 27 historic
+          # 001-027 files get deterministic 2020 versions. Timestamped files keep their
+          # source version unless a duplicate/collision requires a +1 second local-only
+          # remap. Emit a complete CSV so the staged version can always be traced to source.
+          python - <<'PY'
+          from pathlib import Path
+          from datetime import datetime, timedelta
+          import csv, re
 
-          count="$(find "$staged_dir" -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
-          test "$count" = "174" || { echo "Expected 174 staged migrations; found $count"; exit 1; }
+          source_dir = Path("$RUNNER_TEMP/agriva-original-migrations")
+          staged_dir = Path("$RUNNER_TEMP/agriva-staged-migrations")
+          files = sorted(source_dir.glob("*.sql"), key=lambda p: (p.name[:14] if p.name[:14].isdigit() else p.name[:3], p.name))
+          used = set()
+          previous = None
+          rows = []
+          for path in files:
+              base = path.name
+              legacy = re.match(r"^(\\d{3})_(.+)\\.sql$", base)
+              timestamped = re.match(r"^(\\d{14})_(.+)\\.sql$", base)
+              if legacy:
+                  ordinal = int(legacy.group(1))
+                  version = f"202001010000{ordinal:02d}"
+                  name = legacy.group(2)
+              elif timestamped:
+                  original = timestamped.group(1)
+                  name = timestamped.group(2)
+                  candidate = datetime.strptime(original, "%Y%m%d%H%M%S")
+                  if previous and candidate <= previous:
+                      candidate = previous + timedelta(seconds=1)
+                  while candidate.strftime("%Y%m%d%H%M%S") in used:
+                      candidate += timedelta(seconds=1)
+                  version = candidate.strftime("%Y%m%d%H%M%S")
+                  previous = candidate
+              else:
+                  raise SystemExit(f"Unsupported migration filename: {base}")
+              if version in used:
+                  raise SystemExit(f"Duplicate staged migration version after remap: {version} ({base})")
+              used.add(version)
+              target = staged_dir / f"{version}_{name}.sql"
+              target.write_bytes(path.read_bytes())
+              rows.append((base, version, "legacy_ordinal_mapping" if legacy else ("source_timestamp" if version == original else "duplicate_timestamp_ordered_remap")))
+          if len(rows) != 174:
+              raise SystemExit(f"Expected 174 staged migrations; found {len(rows)}")
+          with Path("$RUNNER_TEMP/agriva-replay-version-map.csv").open("w", newline="") as stream:
+              writer = csv.writer(stream)
+              writer.writerow(["source_filename","staged_version","mapping_reason"])
+              writer.writerows(rows)
+          print(f"Staged {len(rows)} migrations in deterministic chronological order; duplicate timestamp remaps are local-only and recorded in the artifact.")
+          PY
           mv "$staged_dir" supabase/migrations
-          printf 'Staged %s migrations for local replay only.\n' "$count"
-          printf 'Legacy numeric versions were mapped to 20200101000001..20200101000027 in the disposable copy.\n'
 
       - name: Apply documented local-only compatibility overlay
         shell: bash
@@ -161,6 +182,7 @@ jobs:
             '20261024001000_stable_marketplace_taxonomy.sql | local-only bootstrap: add products.category text because source tree omits product_seo_fields_compat recorded by Production and Staging | not a reconstructed historical migration' \
             '20261105140000_marketplace_product_image_gallery.sql | local-only bootstrap: add products.image_url text because Production has it but current source replay and Staging do not | historical origin unresolved' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+          printf '%s\\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
       - name: Start disposable local Supabase (including Storage)
         run: supabase start -x studio,realtime,functions,analytics,pooler,mail
