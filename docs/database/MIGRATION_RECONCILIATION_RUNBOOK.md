@@ -249,3 +249,8 @@ With the two local policy corrections applied, the disposable replay advanced to
 Read-only catalog inspection confirms `products.category` exists in both Production and existing Staging. The Production migration history records `product_seo_fields_compat` before `stable_marketplace_taxonomy`; this recorded history name is not itself proof of the exact original SQL source. This is a source/provenance gap, not a reason to infer that the source migration is safe to reconstruct or replay remotely.
 
 For diagnostic continuation only, the local replay overlay now adds `products.category text` to the disposable schema immediately before the taxonomy migration. It is explicitly labelled a bootstrap approximation, not a reconstructed migration. The original 174 source files and manifest remain unchanged. Any green run with these three overlays will be a compatibility-assisted replay and cannot establish exact source replay or remote schema parity.
+
+
+### Replay harness correction: literal newline in local-only overlay
+
+The next attempt reached the taxonomy migration but failed before SQL execution because the workflow's Python overlay wrote the two-character escape sequence `\\n` literally into the staged SQL file instead of inserting line breaks. This was a harness-escaping defect, not a database migration finding. The workflow script was corrected in commit `64c82a3` to emit actual newline characters. The source migration and all remote projects remain unchanged. The corrected workflow run has not yet been observed; do not treat this attempt as a replay result.
