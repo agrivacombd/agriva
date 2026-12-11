@@ -351,3 +351,8 @@ A read-only query of `supabase_migrations.schema_migrations` in both connected p
 #### PR #410's explicit Production baseline statement
 
 The merged PR #410 description is stronger than a generic historical reference: it records `rls_auto_enable()` among Production's anon-callable SECURITY DEFINER findings, identifies it as the event-trigger function, and explicitly says migration `20261128160000`'s EXECUTE revocation had **not** been applied to Production at the time of that audit. Combined with the live Production catalog showing the function and `ensure_rls` trigger, this establishes that the object existed in Production before that migration's rollout. The PR does not identify the creation migration or source, so the original provenance remains unresolved. Do not treat the PR's synthetic migration fixture as proof that the trigger is part of a clean source replay.
+
+
+#### CI fixture is not the missing historical trigger migration
+
+`scripts/test-admin-p0-migrations-fixture.sql` defines a minimal stub `public.rls_auto_enable()` (`RETURNS event_trigger`, body `BEGIN NULL; END;`) solely so the Admin P0 grant-revocation migration can be exercised in a synthetic fixture. The fixture does not recreate Production's `ensure_rls` event-trigger binding or its real body. It therefore explains why the targeted migration test can pass despite the clean replay failure, but it is not authoritative provenance and must not be promoted into a real database migration. The clean-replay blocker remains unresolved.
