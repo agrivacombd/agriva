@@ -20,6 +20,17 @@ assert.match(analytics, /page_view/, "GA4 must emit page views for client-side n
 assert.match(analytics, /validMeasurementId = Boolean\(measurementId && \/\^G-\[A-Z0-9\]\+\$\//, "Invalid measurement IDs must not load analytics");
 assert.match(helper, /seller_product_submitted/, "Analytics helper must define the seller submission event");
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
+assert.match(helper, /hasProductionAnalyticsHost/, "Custom analytics events must be limited to the canonical production host");
+assert.match(helper, /window\.location\.hostname === "agriva\.com\.bd"/, "Analytics must exclude preview and local hosts");
+assert.match(analytics, /hasProductionAnalyticsHost\(\)/, "GA4 script and page views must be limited to the canonical production host");
+const checkout = readFileSync("components/marketplace/CheckoutButton.tsx", "utf8");
+assert.match(checkout, /trackAnalyticsEvent\("purchase"/, "Successful Marketplace checkout must emit the configured GA4 purchase key event");
+assert.match(checkout, /transaction_id: confirmedId/, "GA4 purchase must include the confirmed order ID for deduplication");
+assert.match(checkout, /items: \[\{[\s\S]*?item_id: productId[\s\S]*?quantity,/, "GA4 purchase must include ecommerce item details");
+const cartCheckout = readFileSync("app/checkout/page.tsx", "utf8");
+assert.match(cartCheckout, /trackAnalyticsEvent\("purchase"/, "Marketplace cart checkout must emit GA4 purchase after server confirmation");
+assert.match(cartCheckout, /transaction_id: confirmedOrderId/, "Cart checkout purchase must use the confirmed order ID");
+assert.match(cartCheckout, /items: items\.map\(item => \(\{[\s\S]*?item_id: item\.product_id[\s\S]*?quantity: item\.quantity/, "Cart checkout purchase must include item details");
 assert.match(helper, /Never pass names, phone numbers, addresses, email addresses/, "Analytics helper must document PII exclusion");
 
 
@@ -32,7 +43,7 @@ assert.match(analytics, /ad_user_data: 'denied'/, "Consent Mode v2 must default 
 assert.match(analytics, /ad_personalization: 'denied'/, "Consent Mode v2 must default ad personalization to denied");
 assert.match(analytics, /consent\?\.marketing, ready/, "Consent update must react to changed marketing permission");
 assert.match(analytics, /hasAnalyticsConsent\(\)/, "Page views must respect the current analytics consent");
-assert.match(helper, /if \(!hasAnalyticsConsent\(\)/, "Custom analytics events must stop after consent is revoked");
+assert.match(helper, /if \(!hasProductionAnalyticsHost\(\) \|\| !hasAnalyticsConsent\(\) \|\| typeof window\.gtag !== "function"\) return/, "Custom analytics events must stop outside production or after consent is revoked");
 assert.match(privacy, /Google Analytics 4/, "Privacy Policy must explain GA4");
 assert.match(privacy, /Meta Pixel/, "Privacy Policy must explain marketing measurement");
 assert.match(privacy, /Plant Market/, "Privacy Policy must reflect the separate Plant Market");

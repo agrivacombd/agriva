@@ -21,6 +21,12 @@ type AnalyticsEventParams = Record<
 
 const CONSENT_KEY = "agriva_privacy_consent_v1";
 
+/** Keep analytics data scoped to the canonical production site, not Vercel previews or local development. */
+export function hasProductionAnalyticsHost(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.location.hostname === "agriva.com.bd" || window.location.hostname === "www.agriva.com.bd";
+}
+
 /** Only emit analytics events when the visitor has explicitly opted in. */
 export function hasAnalyticsConsent(): boolean {
   if (typeof window === "undefined") return false;
@@ -48,7 +54,7 @@ export function trackAnalyticsEvent(
   eventName: AnalyticsEventName,
   params: AnalyticsEventParams = {},
 ) {
-  if (!hasAnalyticsConsent() || typeof window.gtag !== "function") return;
+  if (!hasProductionAnalyticsHost() || !hasAnalyticsConsent() || typeof window.gtag !== "function") return;
 
   const safeParams: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(params)) {

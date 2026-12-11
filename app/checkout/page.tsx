@@ -9,6 +9,7 @@ import { getExistingMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { BANGLADESH_DISTRICTS } from "@/lib/bangladesh-locations";
 import { trackMetaEvent } from "@/lib/meta-pixel";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
 import { getAdjacentPackageQuantity, getMarketplacePackagePrice, isPackagePricedProduct } from "@/lib/marketplace/package-pricing";
 
@@ -235,6 +236,20 @@ export default function Checkout() {
           content_ids: items.map(item => item.product_id),
           num_items: totalUnits,
         }, confirmedOrderId);
+        // The cart checkout path must emit the same GA4 ecommerce purchase event
+        // as direct COD checkout, but only after the server confirms an order ID.
+        trackAnalyticsEvent("purchase", {
+          transaction_id: confirmedOrderId,
+          currency: "BDT",
+          value: subtotal,
+          shipping: delivery?.fee,
+          items: items.map(item => ({
+            item_id: item.product_id,
+            item_name: item.name,
+            price: item.unit_price,
+            quantity: item.quantity,
+          })),
+        });
       }
       setConfirmed(true);
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
