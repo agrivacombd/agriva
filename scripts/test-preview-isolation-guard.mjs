@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const guardPath = new URL("./assert-vercel-preview-isolation.mjs", import.meta.url);
+const guardPath = fileURLToPath(new URL("./assert-vercel-preview-isolation.mjs", import.meta.url));
 const productionRef = "dhqaepsbuwhbynagfxpf";
 const stagingRef = "ijtimlbeqfigqveqvliq";
 
