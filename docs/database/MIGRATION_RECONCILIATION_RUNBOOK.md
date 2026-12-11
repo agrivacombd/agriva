@@ -298,3 +298,12 @@ The compatibility-assisted replay next reached `20261106120000_add_seller_produc
 Read-only `information_schema.columns` inspection confirms Production has `products.seo_title`, `seo_description`, `seo_keywords`, and `brand`; existing Staging has none of these columns. The current 174-file source replay also has no earlier migration creating them. Production and Staging both contain the corresponding later Plant Market SEO fields, but that does not identify the missing Marketplace migration's original source or version.
 
 For diagnostic continuation only, the disposable workflow now adds these four columns to the staged copy immediately before the seller SEO comments. The array column uses the live Production shape (`text[] NOT NULL DEFAULT '{}'`). This is a compatibility bootstrap, not a reconstructed historical migration. No remote schema was changed, and the original source migration remains unchanged. Any successful replay remains compatibility-assisted and cannot establish exact source replay or Production/Staging parity.
+
+
+### Eighth clean-replay blocker: missing products.deleted_at soft-delete column
+
+The replay passed the seller SEO migration after the local-only SEO bootstrap, then failed in `20261113233000_product_behavior_rankings.sql`. Its public marketplace ranking function filters `p.deleted_at IS NULL`, but the fresh source replay did not create that column.
+
+Read-only catalog inspection confirms Production has `public.products.deleted_at timestamptz`; the existing Staging project does not. This is another confirmed Production/Staging/source-replay schema difference. It does not establish which historical migration introduced the column.
+
+For diagnostic continuation only, the disposable workflow adds `products.deleted_at timestamptz` immediately before the ranking migration. The original SQL file remains unchanged. This is not a reconstructed migration and is not permission to alter Staging or Production. Any successful run remains compatibility-assisted, not exact source replay or proof of schema parity.
