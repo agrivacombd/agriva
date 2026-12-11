@@ -420,3 +420,21 @@ Production catalog facts:
 Security/reliability observation: the per-object `WHEN OTHERS` handler logs but swallows any RLS-enable failure. A DDL operation can therefore complete even if this automatic RLS-enable attempt fails. This must be explicitly reviewed; it is not evidence that the resulting table has an RLS policy. Enabling RLS without suitable policies may deny application access.
 
 The event-trigger catalog was inspected through `pg_event_trigger` metadata; the PostgreSQL instance does not expose a `pg_get_event_triggerdef(oid)` function, so no fabricated trigger DDL is recorded here. The exact function body is captured above, while the trigger metadata and binding are recorded separately. No SQL was applied to Production or Staging. This capture is a live-baseline evidence artifact, not proof of the historical source commit and not an instruction to recreate the trigger during replay.
+
+
+#### Disposable replay-only restoration of the inherited RLS event-trigger baseline
+
+After capturing the exact live Production function body and trigger metadata, the disposable replay workflow now stages a clearly labeled local-only baseline file immediately before `20261128160000_admin_p0_permission_hardening.sql`:
+
+`20261128155959_local_only_production_rls_baseline.sql`
+
+This test-only file restores the catalog-captured `public.rls_auto_enable()` body and the observed `ensure_rls` event-trigger tags/binding, with the observed owner context and role ACLs recreated by the disposable local migration runner. The subsequent repository migration then exercises its actual REVOKE statement against that inherited object.
+
+Important boundaries:
+- The file is generated only inside the GitHub Actions runner's disposable local Supabase migration directory; it is not committed under `supabase/migrations/` and is not applied to either remote Supabase project.
+- It is recorded in the replay adaptation artifact as diagnostic baseline scaffolding, not as an authoritative source migration or a claim that historical provenance has been recovered.
+- The original 174 repository migration SQL files remain unchanged.
+- The function's exception-swallowing behavior is faithfully reproduced for replay parity, not endorsed. Its security/reliability review remains open.
+- This should let the replay move past the inherited-function REVOKE and reveal subsequent clean-replay incompatibilities. A successful replay, if achieved, proves only that the repository migrations plus explicitly documented disposable baseline overlays apply in the local test environment; it does not prove Production/Staging parity or authorize a remote migration.
+
+Workflow change commit: `4efc9292c4ef5fe52e46b3ba2e961e4a176c2bf7`. Fresh CI/replay results must be checked before this adjustment is considered validated.
