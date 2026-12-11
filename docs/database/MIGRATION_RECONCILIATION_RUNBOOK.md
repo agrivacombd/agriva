@@ -267,3 +267,12 @@ Read-only catalog inspection found the following live state:
 - Production `public.is_admin()` is itself a wrapper around `private.is_admin()`; Staging `public.is_admin()` contains the direct role-check implementation. Thus the two projects have materially different function layering and grants.
 
 For diagnostic replay only, the workflow now creates `private.is_admin()` with the exact inspected Production function body and authenticated/service_role grants in the disposable local database immediately before the first policy dependency. This is a local bootstrap approximation, not a verified historical migration reconstruction. It deliberately does not alter either remote project or claim that Staging is equivalent to Production. The original migration sources remain unchanged.
+
+
+### Fifth clean-replay blocker: missing legacy product image_url column
+
+After the four documented local-only compatibility overlays, the disposable replay advanced to `20261105140000_marketplace_product_image_gallery.sql` and failed because `public.products.image_url` did not exist. The migration adds `image_urls` and backfills it from the pre-existing `image_url` column; however, the current base migration `001_agriva_core.sql` does not create `image_url`.
+
+Read-only catalog inspection confirms Production currently has both `products.image_url text` and `products.image_urls text[]`, while the existing Staging project has neither. This confirms another Production/Staging/source-replay divergence, but does not identify the historical SQL or commit that introduced `image_url`.
+
+For diagnostic continuation only, the disposable replay workflow adds `products.image_url text` to its local staged copy immediately before the gallery migration. This is a compatibility bootstrap, not a reconstructed historical migration and not evidence of a safe remote schema change. The source migration files and both remote projects remain unchanged. Any subsequent successful replay must be described as a compatibility-assisted replay with all documented overlays; it cannot establish exact source replay or Production schema parity.
