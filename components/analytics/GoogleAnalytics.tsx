@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import Link from "next/link";
-import { hasAnalyticsConsent } from "@/lib/analytics";
+import { hasAnalyticsConsent, hasProductionAnalyticsHost } from "@/lib/analytics";
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const CONSENT_KEY = "agriva_privacy_consent_v1";
@@ -80,7 +80,7 @@ export default function GoogleAnalytics() {
   }, [consent?.analytics, consent?.marketing, ready]);
 
   useEffect(() => {
-    if (!consent?.analytics || !hasAnalyticsConsent() || !ready || !pathname || typeof window.gtag !== "function") return;
+    if (!hasProductionAnalyticsHost() || !consent?.analytics || !hasAnalyticsConsent() || !ready || !pathname || typeof window.gtag !== "function") return;
     window.gtag("event", "page_view", {
       page_path: pathname,
       page_location: window.location.href,
@@ -120,7 +120,7 @@ export default function GoogleAnalytics() {
 
   return (
     <>
-      {consent?.analytics && validMeasurementId && (
+      {consent?.analytics && validMeasurementId && hasProductionAnalyticsHost() && (
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
