@@ -20,6 +20,8 @@ jobs:
           node-version: 20
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
+      - name: Verify Preview cannot use Production Supabase
+        run: npm run test:preview-isolation
       - name: Block vulnerable production dependencies
         run: npm audit --omit=dev --audit-level=moderate
       - name: Record development dependency advisories
