@@ -93,16 +93,27 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
-          path = Path("supabase/migrations/20200101000013_inventory_commission_orders.sql")
-          source = path.read_text()
-          invalid = 'create policy if not exists "commission_owner_read"'
-          if source.count(invalid) != 1:
+          policy_path = Path("supabase/migrations/20200101000013_inventory_commission_orders.sql")
+          policy_source = policy_path.read_text()
+          invalid_policy = 'create policy if not exists "commission_owner_read"'
+          if policy_source.count(invalid_policy) != 1:
               raise SystemExit("Expected exactly one known legacy CREATE POLICY IF NOT EXISTS statement; refusing an ambiguous patch.")
-          path.write_text(source.replace(invalid, 'create policy "commission_owner_read"', 1))
+          policy_path.write_text(policy_source.replace(invalid_policy, 'create policy "commission_owner_read"', 1))
           print("LOCAL-ONLY OVERRIDE: 013_inventory_commission_orders.sql — removed unsupported CREATE POLICY IF NOT EXISTS clause.")
-          print("Original source migration remains unchanged in the separate source snapshot; this override is not historical provenance.")
+
+          finance_path = Path("supabase/migrations/20200101000020_farm_finance.sql")
+          finance_source = finance_path.read_text()
+          invalid_delete = 'drop policy if exists "farm_sales_owner_delete" on public.farm_sales for delete using (auth.uid() = owner_id);'
+          if finance_source.count(invalid_delete) != 1:
+              raise SystemExit("Expected exactly one malformed farm_sales delete policy statement; refusing an ambiguous patch.")
+          finance_path.write_text(finance_source.replace(invalid_delete, 'create policy "farm_sales_owner_delete" on public.farm_sales for delete using (auth.uid() = owner_id);', 1))
+          print("LOCAL-ONLY OVERRIDE: 020_farm_finance.sql — changed malformed DROP POLICY ... FOR DELETE into the intended CREATE POLICY statement.")
+          print("Original source migrations remain unchanged in the separate source snapshot; these overrides are not historical provenance.")
           PY
-          printf '%s\n' '013_inventory_commission_orders.sql | local-only syntax compatibility: CREATE POLICY IF NOT EXISTS -> CREATE POLICY | original source file unchanged' > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
+          printf '%s\n' \
+            '013_inventory_commission_orders.sql | local-only syntax compatibility: CREATE POLICY IF NOT EXISTS -> CREATE POLICY | original source file unchanged' \
+            '020_farm_finance.sql | local-only intended DDL correction: malformed DROP POLICY ... FOR DELETE -> CREATE POLICY | original source file unchanged' \
+            > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
       - name: Start disposable local Supabase (including Storage)
         run: supabase start -x studio,realtime,functions,analytics,pooler,mail
