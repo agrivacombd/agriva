@@ -58,6 +58,25 @@ The current staging project lacks these 30 public tables present in Production:
 
 A table-name match in SQL source is only a lead. It does not establish that the complete dependency chain, policies, indexes, triggers, grants, functions, storage objects, or required data has been reconstructed.
 
+## Read-only provenance evidence added (2026-12-11)
+
+### High-confidence candidate, awaiting independent review
+
+- Repository source: `supabase/migrations/20261130072030_admin_seller_lifecycle_controls.sql`, pinned in the manifest to the inspected `main` commit.
+- Production history: version `20261130072030`, stored name `admin_seller_lifecycle_controls`.
+- Source content explicitly creates `public.admin_seller_access_controls`, enables RLS, installs an admin-read policy, and revokes client write privileges.
+- Production contains `public.admin_seller_access_controls`; the existing Staging project lacks that table and has no corresponding history entry.
+- This is a strong source/history correspondence based on version, stored name, and DDL object evidence. Keep the CSV mapping fields **unreviewed** until an independent reviewer verifies the complete file, dependencies, policies, grants, and related function definitions. This is not an instruction to replay the migration.
+
+### Still unresolved — do not infer a source mapping
+
+- Production history `20261120090537 / marketplace_order_integrity_idempotency` has no clearly matching current source filename in the inspected migration tree. The current cart checkout migration contains a different idempotency design/table (`marketplace_checkouts`); do not conflate it with Production's `marketplace_order_idempotency`.
+- Production history `20261129202537 / order_sms_outbox` has no matching current source migration file identified. `20261129170000_order_confirmation_sms_template.sql` edits the SMS template setting and does not create the outbox table; it is not a substitute.
+- Product-form feature history entries (`product_form_feature_controls`, related policy/index/JWT fixes) have no corresponding current migration source paths identified.
+- `admin_feature_permission_grants` and `site_integrations` / `site_integration_audit` remain unresolved at source/version level.
+
+These gaps require trusted historical Git refs or a documented database change record. Do not recreate SQL from live table shape and do not write fabricated migration-history entries.
+
 ## Required provenance manifest
 
 Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
