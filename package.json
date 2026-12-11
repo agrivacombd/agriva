@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/assert-vercel-preview-isolation.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "test:smart-search": "node scripts/smoke-smart-search.mjs",
@@ -114,7 +114,8 @@
     "test:multi-role-path-clarity": "node scripts/smoke-multi-role-path-clarity.mjs",
     "test:farm-loading-empty-error": "node scripts/smoke-farm-loading-empty-error.mjs",
     "test:plant-market-staging-jwt": "node scripts/test-plant-market-staging-jwt.mjs",
-    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs"
+    "test:meta-capi-unit": "node --test scripts/test-meta-capi-core.mjs",
+    "test:preview-isolation": "node scripts/test-preview-isolation-guard.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
