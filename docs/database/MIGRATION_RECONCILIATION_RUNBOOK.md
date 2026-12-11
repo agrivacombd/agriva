@@ -361,3 +361,8 @@ The merged PR #410 description is stronger than a generic historical reference: 
 #### Replay #36 confirmation (2026-12-11)
 
 The disposable replay triggered after the fixture clarification again reaches `20261128160000_admin_p0_permission_hardening.sql` and fails at statement 8 because `public.rls_auto_enable()` is absent (`SQLSTATE 42883`). This confirms the fixture clarification did not change the underlying replay outcome. Replay run `48855765521`; the uploaded diagnostic artifact contains the local migration history, local-only adaptations and version map. No remote credentials were used and no remote database was contacted. AGRIVA CI run `48855763736` and Preview Browser Smoke run `48855764187` were still running at the time this note was written; no green result is claimed for them.
+
+
+#### Follow-up run status
+
+The replay workflow triggered from the `10a7e4c` runbook update (`48855983266`) also completed with failure at the same `public.rls_auto_enable()` missing-function revoke; no later migration was reached. The prior AGRIVA CI run `48855763736` and Preview Browser Smoke run `48855764187` were cancelled after the subsequent PR update superseded their head. Fresh runs for commit `10a7e4c` are `AGRIVA CI 48855983242` and `Plant Market Preview Browser Smoke 48855983465`; both were still in progress at this check. Do not carry forward any pass claim from the cancelled runs.
