@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 20
       - name: Validate source-pinned migration provenance manifest
-        run: npm run validate:migration-provenance-manifest && npm run test:migration-provenance-manifest
+        run: npm run validate:migration-provenance-manifest && npm run test:migration-provenance-manifest && npm run validate:migration-history-snapshot && npm run test:migration-history-snapshot
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
       - name: Block vulnerable production dependencies
