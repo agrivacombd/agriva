@@ -65,10 +65,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from datetime import datetime, timedelta
-          import csv, re
+          import csv, re, os
 
-          source_dir = Path("$RUNNER_TEMP/agriva-original-migrations")
-          staged_dir = Path("$RUNNER_TEMP/agriva-staged-migrations")
+          source_dir = Path(os.environ["RUNNER_TEMP"]) / "agriva-original-migrations"
+          staged_dir = Path(os.environ["RUNNER_TEMP"]) / "agriva-staged-migrations"
           files = sorted(source_dir.glob("*.sql"), key=lambda p: (p.name[:14] if p.name[:14].isdigit() else p.name[:3], p.name))
           used = set()
           previous = None
@@ -101,7 +101,7 @@ jobs:
               rows.append((base, version, "legacy_ordinal_mapping" if legacy else ("source_timestamp" if version == original else "duplicate_timestamp_ordered_remap")))
           if len(rows) != 174:
               raise SystemExit(f"Expected 174 staged migrations; found {len(rows)}")
-          with Path("$RUNNER_TEMP/agriva-replay-version-map.csv").open("w", newline="") as stream:
+          with Path(os.environ["RUNNER_TEMP"]) / "agriva-replay-version-map.csv".open("w", newline="") as stream:
               writer = csv.writer(stream)
               writer.writerow(["source_filename","staged_version","mapping_reason"])
               writer.writerows(rows)
