@@ -254,3 +254,16 @@ For diagnostic continuation only, the local replay overlay now adds `products.ca
 ### Replay harness correction: literal newline in local-only overlay
 
 The next attempt reached the taxonomy migration but failed before SQL execution because the workflow's Python overlay wrote the two-character escape sequence `\\n` literally into the staged SQL file instead of inserting line breaks. This was a harness-escaping defect, not a database migration finding. The workflow script was corrected in commit `64c82a3` to emit actual newline characters. The source migration and all remote projects remain unchanged. The corrected workflow run has not yet been observed; do not treat this attempt as a replay result.
+
+
+### Fourth clean-replay blocker: missing private.is_admin dependency and live-environment divergence
+
+After the previous local-only overlays, the replay advanced through the migrations up to `20261030183610_green_exchange_reconcile.sql` and failed when its policy referenced `private.is_admin()`: the fresh replay database had no `private` schema at that point.
+
+Read-only catalog inspection found the following live state:
+
+- Production `private.is_admin()`: SECURITY DEFINER SQL function checking `profiles.id = auth.uid()` and `role = 'admin'`; search path is `pg_catalog, public, pg_temp`. Its ACL permits `authenticated` and `service_role`; `anon` is denied.
+- Staging `private.is_admin()`: a different wrapper calling `public.is_admin()`; its ACL is owner-only, and `authenticated` lacks schema USAGE and function EXECUTE.
+- Production `public.is_admin()` is itself a wrapper around `private.is_admin()`; Staging `public.is_admin()` contains the direct role-check implementation. Thus the two projects have materially different function layering and grants.
+
+For diagnostic replay only, the workflow now creates `private.is_admin()` with the exact inspected Production function body and authenticated/service_role grants in the disposable local database immediately before the first policy dependency. This is a local bootstrap approximation, not a verified historical migration reconstruction. It deliberately does not alter either remote project or claim that Staging is equivalent to Production. The original migration sources remain unchanged.

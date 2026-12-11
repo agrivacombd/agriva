@@ -121,6 +121,28 @@ jobs:
               raise SystemExit("Expected taxonomy backfill anchor exactly once; refusing an ambiguous local compatibility overlay.")
           taxonomy_path.write_text(taxonomy_source.replace(anchor, "alter table public.products add column if not exists category text;\n\n" + anchor, 1))
           print("LOCAL-ONLY BOOTSTRAP: added products.category before taxonomy backfill because the current source tree omits the historical product_seo_fields_compat migration recorded by both remote environments.")
+          # This policy migration depends on private.is_admin(), which exists in Production
+          # but is not created by the current source replay before this point. Reproduce the
+          # exact Production function body/ACL only in the disposable local database.
+          green_path = Path("supabase/migrations/20261030183610_green_exchange_reconcile.sql")
+          green_source = green_path.read_text()
+          policy_anchor = 'create policy "Admins can read all exchange listings"'
+          if green_source.count(policy_anchor) != 1:
+              raise SystemExit("Expected first private.is_admin policy anchor exactly once; refusing ambiguous local overlay.")
+          private_bootstrap = """create schema if not exists private;
+          create or replace function private.is_admin()
+          returns boolean
+          language sql
+          stable
+          security definer
+          set search_path to 'pg_catalog', 'public', 'pg_temp'
+          as $function$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin') $function$;
+          grant usage on schema private to authenticated, service_role;
+          grant execute on function private.is_admin() to authenticated, service_role;
+          
+          """
+          green_path.write_text(green_source.replace(policy_anchor, private_bootstrap + policy_anchor, 1))
+          print("LOCAL-ONLY BOOTSTRAP: created private.is_admin using the exact Production function body and authenticated/service_role grants. Staging currently has a different wrapper definition and no authenticated execute grant; see runbook.")
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
