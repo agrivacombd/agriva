@@ -316,7 +316,7 @@ The disposable replay advanced through 20261128160000_admin_p0_permission_harden
 Read-only catalog inspection found a material live-environment difference:
 
 - Production has public.rls_auto_enable() and an enabled ensure_rls event trigger (ddl_command_end) bound to it.
-- Staging has the function, but no event trigger bound to it.
+- The existing Staging project has neither the function nor the event trigger (confirmed by schema-wide function and event-trigger existence checks).
 - The inspected Production catalog therefore proves that this function is operationally bound to a DDL event trigger in Production; Staging is not equivalent. It does not identify the historical migration/source commit that created either object.
 
 No local compatibility bootstrap has been added for this blocker. Reconstructing the function and trigger from live behavior without verified source provenance could silently change security behavior in the replay. The next step is to identify the authoritative creation source and compare the function body, trigger definition, ownership, and ACLs. Until then, clean replay remains blocked. No remote project was changed.
@@ -371,3 +371,52 @@ The replay workflow triggered from the `10a7e4c` runbook update (`48855983266`) 
 #### Verified CI and replay outcome for commit `24d9478` (2026-12-11)
 
 For PR head `24d9478c27933fec60a5b3e0eebecde8c4f16ae8`, AGRIVA CI run `48856355870` completed successfully: quality, Local Supabase Auth + PostgREST integration, and authenticated Plant Market seller verification E2E all passed. Preview Browser Smoke run `48856355827` also completed successfully, including the real-browser smoke job. Separately, disposable clean replay `48856355993` failed at the same missing `public.rls_auto_enable()` reference in `20261128160000_admin_p0_permission_hardening.sql`. These results are not contradictory: targeted integration/quality/browser checks passed, but a full clean replay of the migration set did not. The replay remains blocked pending authoritative provenance for the Production event-trigger function; no synthetic trigger/function was introduced. No remote database was modified.
+
+
+#### Exact Production function definition captured (read-only, 2026-12-12)
+
+A direct read-only `pg_get_functiondef` query on Production project `dhqaepsbuwhbynagfxpf` recovered the complete function definition. The catalog query also verified the owner, SECURITY DEFINER flag, function settings, and role EXECUTE privileges.
+
+```sql
+CREATE OR REPLACE FUNCTION public.rls_auto_enable()
+ RETURNS event_trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog'
+AS $function$
+DECLARE
+  cmd record;
+  tbl name;
+BEGIN
+  FOR cmd IN
+    SELECT *
+    FROM pg_event_trigger_ddl_commands()
+    WHERE command_tag IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+      AND object_type IN ('table','partitioned table')
+  LOOP
+     IF cmd.schema_name IS NOT NULL AND cmd.schema_name IN ('public') AND cmd.schema_name NOT IN ('pg_catalog','information_schema') AND cmd.schema_name NOT LIKE 'pg_toast%' AND cmd.schema_name NOT LIKE 'pg_temp%' THEN
+      BEGIN
+        SELECT c.relname INTO tbl FROM pg_catalog.pg_class c WHERE c.oid = cmd.objid;
+        EXECUTE format('alter table if exists %I.%I enable row level security', cmd.schema_name, tbl);
+        RAISE LOG 'rls_auto_enable: enabled RLS on %', cmd.object_identity;
+      EXCEPTION
+        WHEN OTHERS THEN
+          RAISE LOG 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;
+      END;
+     ELSE
+        RAISE LOG 'rls_auto_enable: skip % (either system schema or not in enforced list: %.)', cmd.object_identity, cmd.schema_name;
+     END IF;
+  END LOOP;
+END;
+$function$;
+```
+
+Production catalog facts:
+- Function owner: `postgres`; `prosecdef = true`; `proconfig = {search_path=pg_catalog}`.
+- EXECUTE: `anon=false`, `authenticated=false`, `service_role=true`.
+- Event trigger `ensure_rls`: enabled (`evtenabled=O`), event `ddl_command_end`, tags `CREATE TABLE`, `CREATE TABLE AS`, `SELECT INTO`, owner `postgres`, bound function `public.rls_auto_enable()`.
+- Staging existence check: `has_function=false`, `has_event_trigger=false`.
+
+Security/reliability observation: the per-object `WHEN OTHERS` handler logs but swallows any RLS-enable failure. A DDL operation can therefore complete even if this automatic RLS-enable attempt fails. This must be explicitly reviewed; it is not evidence that the resulting table has an RLS policy. Enabling RLS without suitable policies may deny application access.
+
+The event-trigger catalog was inspected through `pg_event_trigger` metadata; the PostgreSQL instance does not expose a `pg_get_event_triggerdef(oid)` function, so no fabricated trigger DDL is recorded here. The exact function body is captured above, while the trigger metadata and binding are recorded separately. No SQL was applied to Production or Staging. This capture is a live-baseline evidence artifact, not proof of the historical source commit and not an instruction to recreate the trigger during replay.
