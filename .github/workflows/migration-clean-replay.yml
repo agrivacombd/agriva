@@ -75,8 +75,8 @@ jobs:
           rows = []
           for path in files:
               base = path.name
-              legacy = re.match(r"^(\\d{3})_(.+)\\.sql$", base)
-              timestamped = re.match(r"^(\\d{14})_(.+)\\.sql$", base)
+              legacy = re.match(r"^(\d{3})_(.+)\.sql$", base)
+              timestamped = re.match(r"^(\d{14})_(.+)\.sql$", base)
               if legacy:
                   ordinal = int(legacy.group(1))
                   version = f"202001010000{ordinal:02d}"
