@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - "supabase/migrations/**"
+      - "scripts/fixtures/**"
       - ".github/workflows/migration-clean-replay.yml"
   workflow_dispatch:
 
@@ -262,6 +263,17 @@ jobs:
               raise SystemExit("Local-only RLS baseline filename already exists; refusing to overwrite source.")
           rls_baseline_path.write_text(rls_baseline)
           print("LOCAL-ONLY BASELINE: restored the catalog-captured Production rls_auto_enable() body and ensure_rls event-trigger metadata immediately before the inherited permission-revoke migration. This is disposable replay scaffolding only; historical source provenance remains unresolved.")
+          # Copy a catalog-captured inherited routine fixture from scripts/fixtures into
+          # the disposable staged migration directory only. Never add it to source migrations.
+          admin_fixture_source = Path("scripts/fixtures/local-only-inherited-admin-routines.sql")
+          admin_fixture_target = Path("supabase/migrations/20261128165959_local_only_inherited_admin_routines.sql")
+          if not admin_fixture_source.is_file():
+              raise SystemExit("Required local-only inherited Admin routine fixture is missing.")
+          if admin_fixture_target.exists():
+              raise SystemExit("Local-only inherited Admin fixture target already exists; refusing overwrite.")
+          admin_fixture_target.write_bytes(admin_fixture_source.read_bytes())
+          print("LOCAL-ONLY BASELINE: copied the catalog-captured inherited Admin routines from scripts/fixtures into the disposable replay migration directory only.")
+
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
@@ -272,6 +284,7 @@ jobs:
             '20261106120000_add_seller_product_seo_fields.sql | local-only bootstrap: add products.seo_title, seo_description, seo_keywords, brand because Production has them but current source replay and Staging do not | historical origin unresolved' \
             '20261113233000_product_behavior_rankings.sql | local-only bootstrap: add products.deleted_at timestamptz because Production has it but current source replay and Staging do not | historical origin unresolved' \
             '20261128155959_local_only_production_rls_baseline.sql | disposable-only restoration of catalog-captured Production rls_auto_enable() and ensure_rls event trigger before the inherited permission-revoke migration | not a source migration; provenance unresolved' \
+            '20261128165959_local_only_inherited_admin_routines.sql | disposable-only copy of scripts/fixtures/local-only-inherited-admin-routines.sql before inherited Admin ALTER FUNCTION migrations | not a source migration; provenance unresolved' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
           printf '%s\n' 'Duplicate timestamp handling: staged migration versions are made unique in chronological order; see agriva-replay-version-map.csv. Source filenames and SQL bytes are unchanged.' >> "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
