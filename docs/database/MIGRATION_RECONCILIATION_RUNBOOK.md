@@ -438,3 +438,27 @@ Important boundaries:
 - This should let the replay move past the inherited-function REVOKE and reveal subsequent clean-replay incompatibilities. A successful replay, if achieved, proves only that the repository migrations plus explicitly documented disposable baseline overlays apply in the local test environment; it does not prove Production/Staging parity or authorize a remote migration.
 
 Workflow change commit: `4efc9292c4ef5fe52e46b3ba2e961e4a176c2bf7`. Fresh CI/replay results must be checked before this adjustment is considered validated.
+
+
+#### Additional inherited Admin routines required by the next replay migrations
+
+The first replay after adding the RLS baseline passed `20261128160000_admin_p0_permission_hardening.sql` and then stopped at `20261128180000_admin_bulk_operations_audit.sql`, statement 0: `ALTER FUNCTION public.admin_create_agri_product(jsonb)` failed because the function was absent from the clean replay.
+
+Read-only Production `pg_get_functiondef` and ACL inspection recovered these three inherited routines:
+
+| Function | Return | Owner / security | EXECUTE ACL |
+|---|---|---|---|
+| `public.admin_create_agri_product(jsonb)` | `public.products` | postgres; SECURITY DEFINER; search_path `pg_catalog, public, pg_temp` | anon=false, authenticated=true, service_role=true |
+| `public.bulk_create_multi_request(text,text,text,text,jsonb)` | uuid | postgres; SECURITY DEFINER; search_path `pg_catalog, public, pg_temp` | anon=false, authenticated=true, service_role=true |
+| `public.bulk_is_admin()` | boolean | postgres; STABLE SECURITY DEFINER; search_path `pg_catalog, public, pg_temp` | anon=false, authenticated=true, service_role=true |
+
+Behavioral summary from the captured definitions:
+- `admin_create_agri_product` requires an authenticated admin, validates required product fields/price/stock/commission, creates a pending agricultural product and writes an admin audit event.
+- `bulk_create_multi_request` requires authentication, validates buyer type/visibility/address and 1–20 item payloads, applies per-user rate limits, inserts the request plus line items, and returns the request UUID.
+- `bulk_is_admin` checks whether `auth.uid()` has the admin profile role.
+
+A read-only Staging catalog query returned no matching functions. These objects therefore form another Production-inherited baseline gap, not an existing Staging baseline. The original creation source remains unresolved: default-branch code search and commit search did not locate these function names. This absence of search results is not proof that no deleted branch, older repository state, or manual SQL source exists.
+
+The disposable replay workflow now stages a second explicitly local-only baseline file, `20261128169959_local_only_inherited_admin_routines.sql`, before the two migrations that alter these functions' search paths. It reproduces the catalog-captured function behavior and client EXECUTE ACLs only inside the disposable local Supabase runner. It is not committed as a source migration, is not applied remotely, and is listed in the replay-adaptations artifact. This overlay is diagnostic scaffolding, not recovered provenance.
+
+Workflow commit adding the second baseline: `7e1dbd03be7fde07053670a13ffe1cb99a507d62`. Fresh CI/replay results are pending; do not treat this overlay as validated until the new replay run completes.
