@@ -133,6 +133,20 @@ This is a **table-origin candidate map**, not a full migration-to-schema crosswa
 
 The table-source map is guarded by `validate:production-table-source-map` and five Node regression tests in CI. They enforce the exact 30-table inventory, unique table names, complete source ref/commit/blob fields, and candidate-only dispositions; they do not execute SQL or assert that any candidate was historically applied.
 
+## Read-only dependency map for the 30 Production-only tables
+
+Added `production-missing-table-dependency-map.csv`, built from Production foreign-key metadata, live trigger definitions, targeted routine definitions, migration SQL and a read-only check of the existing Staging project. It records FK/schema prerequisites, live functions/triggers, candidate migration families and current Staging blockers for each of the 30 tables. The companion validator and five Node regression tests require all 30 unique table rows, populated dependency evidence and an explicitly unverified disposition; CI runs both.
+
+Notable dependencies confirmed:
+- Bulk RFQ tables depend on one another in a defined order; buyer-demand conversion additionally depends on existing `buyer_demands`.
+- Crop health feed depends on `crop_disease_detections`, `storage.objects`, two feed trigger functions and the `crop-health-feed` Storage bucket. That bucket is present in Production but absent in Staging.
+- Product seed details depends on both `products` and `seed_crop_guides`; the latter is absent in Staging.
+- Verified reviews depend on existing Plant Market order-item/product tables, while report/audit tables depend on the review family.
+- Ranking daily metrics depend on ranking events; ranking routines also read marketplace order sources and require separate cron/extension review.
+- Existing Staging has zero Auth users, so FK existence does not provide test identities or realistic role/ownership fixtures.
+
+The dependency map is read-only evidence, not a replay script. It does not establish exact historical source provenance, prove all dynamic SQL dependencies, or certify the target Staging project as production-equivalent.
+
 ## Required provenance manifest
 
 Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
