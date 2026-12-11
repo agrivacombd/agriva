@@ -143,12 +143,23 @@ jobs:
           """
           green_path.write_text(green_source.replace(policy_anchor, private_bootstrap + policy_anchor, 1))
           print("LOCAL-ONLY BOOTSTRAP: created private.is_admin using the exact Production function body and authenticated/service_role grants. Staging currently has a different wrapper definition and no authenticated execute grant; see runbook.")
+          # Production contains products.image_url and the gallery migration backfills image_urls from it,
+          # but the current base migration does not create image_url. Existing Staging also lacks it.
+          # Add only this legacy compatibility column to the disposable replay immediately before use.
+          gallery_path = Path("supabase/migrations/20261105140000_marketplace_product_image_gallery.sql")
+          gallery_source = gallery_path.read_text()
+          gallery_anchor = "-- Support up to four Marketplace product photos and remove the bucket-specific 5 MiB cap."
+          if gallery_source.count(gallery_anchor) != 1:
+              raise SystemExit("Expected marketplace image gallery migration header exactly once; refusing ambiguous local overlay.")
+          gallery_path.write_text(gallery_source.replace(gallery_anchor, gallery_anchor + "\\nALTER TABLE public.products ADD COLUMN IF NOT EXISTS image_url text;\\n", 1))
+          print("LOCAL-ONLY BOOTSTRAP: added products.image_url before gallery backfill; Production has the column, existing Staging and current source replay do not. Historical source remains unresolved.")
           print("Original source migrations remain unchanged in the separate source snapshot; overlays are not historical provenance.")
           PY
           printf '%s\n' \
             '013_inventory_commission_orders.sql | local-only syntax compatibility: CREATE POLICY IF NOT EXISTS -> CREATE POLICY | original source file unchanged' \
             '020_farm_finance.sql | local-only intended DDL correction: malformed DROP POLICY ... FOR DELETE -> CREATE POLICY | original source file unchanged' \
             '20261024001000_stable_marketplace_taxonomy.sql | local-only bootstrap: add products.category text because source tree omits product_seo_fields_compat recorded by Production and Staging | not a reconstructed historical migration' \
+            '20261105140000_marketplace_product_image_gallery.sql | local-only bootstrap: add products.image_url text because Production has it but current source replay and Staging do not | historical origin unresolved' \
             > "$RUNNER_TEMP/agriva-replay-adaptations.txt"
 
       - name: Start disposable local Supabase (including Storage)
