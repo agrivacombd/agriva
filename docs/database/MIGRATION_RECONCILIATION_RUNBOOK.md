@@ -462,3 +462,21 @@ A read-only Staging catalog query returned no matching functions. These objects 
 A first attempt to embed this second fixture directly inside the workflow's inline Python heredoc broke the heredoc boundary; that edit was reverted by commit `652751c3fca3da83c71fed5cdc4cb58179886683`. The safer replacement stores the SQL separately at `scripts/fixtures/local-only-inherited-admin-routines.sql` (commit `8a534307e4595deb02c26a53d80cad2da82784a8`) and updates the replay workflow to copy it into the disposable staged migration directory as `20261128165959_local_only_inherited_admin_routines.sql` (workflow commit `49a683c0208e671d2c5b0fa9d6278f447e5bf3e3`). The workflow path filter now includes `scripts/fixtures/**`; the source migration directory remains separately preserved under the runner temp directory.
 
 The fixture is not stored under repository `supabase/migrations/`, and is not applied to either remote project. It is diagnostic baseline scaffolding, not recovered source provenance. A fresh replay is currently running; until it completes, the fixture and subsequent migration compatibility remain unvalidated.
+
+#### Production-recorded marketplace order idempotency migration source match
+
+The disposable replay advanced past the inherited RLS and Admin routines, then failed in `20261201180352_harden_security_definer_api_grants.sql` because `public.marketplace_order_idempotency` was absent from the current 174-file source replay.
+
+Fresh read-only Production catalog/history evidence:
+- `supabase_migrations.schema_migrations` contains version `20261120090537`, name `marketplace_order_integrity_idempotency`.
+- Production has `public.marketplace_order_idempotency`; Staging does not.
+- Production table has the exact columns in PR #361's candidate migration: `id`, `buyer_id`, `idempotency_key`, `product_id`, `quantity`, `shipping_address`, `order_id`, `created_at`.
+- Production constraints/indexes match the candidate: PK on id, unique buyer/key, unique order_id, FKs to profiles/products/marketplace_orders with RESTRICT, and quantity 1–100 check.
+- RLS is enabled; no policies exist; table ACL is postgres + service_role only (no anon/authenticated).
+- Production's `finalize_marketplace_cod_order_idempotent(uuid,integer,jsonb,text,text,text)` and `set_marketplace_order_status(uuid,text)` definitions match the corresponding candidate function bodies in PR #361, including fixed `pg_catalog, public, pg_temp` search_path and authenticated-only API execution (anon denied).
+
+This corrects the earlier assumption that the PR #361 idempotency migration was not applied to Production. The database migration history and live catalog prove the migration name/version was recorded and the candidate behavior/schema is present. The current PR #361 file is a strong source match, but its current filename timestamp `20261120140000` differs from the Production-recorded version `20261120090537`; the exact originally applied Git blob is not yet pinned. Do not claim byte-identical original source provenance until that historical blob is recovered.
+
+A diagnostic fixture now preserves the PR #361 candidate SQL at `scripts/fixtures/local-only-marketplace-order-integrity.sql` (source candidate blob `7b1c402b1ecb58a1df4b7dfc6d708bfe030bb749`). The clean replay workflow copies it into the runner's disposable migration directory as `20261120090537_marketplace_order_integrity_idempotency.sql`; it is never placed under repository `supabase/migrations/` and never applied to Production or Staging. This restores the recorded Production baseline for replay parity, not a new remote migration. The fixture remains subject to fresh CI replay validation.
+
+The candidate PR #361 itself remains open and non-mergeable/stale. Do not merge it as a shortcut: its application changes and test fixture limitations still require separate review, including the Admin transition matrix, idempotency payload identity, and real-finalizer integration coverage.
