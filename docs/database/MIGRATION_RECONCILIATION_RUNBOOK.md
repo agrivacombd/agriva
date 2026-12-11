@@ -240,3 +240,12 @@ After the first local-only syntax overlay, the disposable replay advanced throug
 Read-only catalog evidence shows Production has a `farm_sales_owner_delete` DELETE policy with `auth.uid() = owner_id`, while existing Staging does not. This suggests a schema difference, but does not prove how the Production policy was created. The source/history mapping remains unreviewed.
 
 The disposable replay overlay now makes a second narrowly scoped local-copy correction: it converts that malformed statement to the apparent intended `CREATE POLICY` statement. The original migration file and remote projects remain untouched. This is recorded alongside the 013 overlay. Subsequent replay results must continue to be labelled as a replay with documented local overlays, not an exact replay of the source tree.
+
+
+### Third clean-replay blocker: missing historical product category compatibility migration
+
+With the two local policy corrections applied, the disposable replay advanced to `20261024001000_stable_marketplace_taxonomy.sql` and failed because `public.products.category` did not exist in the fresh schema. The current base migration `001_agriva_core.sql` creates `products` without that column. The current 174-file source tree has no standalone migration corresponding to Production's recorded `product_seo_fields_compat` history entry.
+
+Read-only catalog inspection confirms `products.category` exists in both Production and existing Staging. The Production migration history records `product_seo_fields_compat` before `stable_marketplace_taxonomy`; this recorded history name is not itself proof of the exact original SQL source. This is a source/provenance gap, not a reason to infer that the source migration is safe to reconstruct or replay remotely.
+
+For diagnostic continuation only, the local replay overlay now adds `products.category text` to the disposable schema immediately before the taxonomy migration. It is explicitly labelled a bootstrap approximation, not a reconstructed migration. The original 174 source files and manifest remain unchanged. Any green run with these three overlays will be a compatibility-assisted replay and cannot establish exact source replay or remote schema parity.
