@@ -307,3 +307,16 @@ The replay passed the seller SEO migration after the local-only SEO bootstrap, t
 Read-only catalog inspection confirms Production has `public.products.deleted_at timestamptz`; the existing Staging project does not. This is another confirmed Production/Staging/source-replay schema difference. It does not establish which historical migration introduced the column.
 
 For diagnostic continuation only, the disposable workflow adds `products.deleted_at timestamptz` immediately before the ranking migration. The original SQL file remains unchanged. This is not a reconstructed migration and is not permission to alter Staging or Production. Any successful run remains compatibility-assisted, not exact source replay or proof of schema parity.
+
+
+### Ninth clean-replay blocker: missing public.rls_auto_enable() event-trigger function
+
+The disposable replay advanced through 20261128160000_admin_p0_permission_hardening.sql and failed at its final statement, which revokes browser-role execution on public.rls_auto_enable(). The function is absent from the fresh replay database, so PostgreSQL cannot resolve the function signature.
+
+Read-only catalog inspection found a material live-environment difference:
+
+- Production has public.rls_auto_enable() and an enabled ensure_rls event trigger (ddl_command_end) bound to it.
+- Staging has the function, but no event trigger bound to it.
+- The inspected Production catalog therefore proves that this function is operationally bound to a DDL event trigger in Production; Staging is not equivalent. It does not identify the historical migration/source commit that created either object.
+
+No local compatibility bootstrap has been added for this blocker. Reconstructing the function and trigger from live behavior without verified source provenance could silently change security behavior in the replay. The next step is to identify the authoritative creation source and compare the function body, trigger definition, ownership, and ACLs. Until then, clean replay remains blocked. No remote project was changed.
