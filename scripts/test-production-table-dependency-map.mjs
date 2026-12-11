@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateProductionTableDependencyMap } from "./validate-production-table-dependency-map.mjs";
+const header=["production_table","foreign_key_and_schema_prerequisites","live_functions_or_triggers","candidate_migration_dependency_family","staging_readiness_and_blockers","review_disposition"];
+const row=name=>[name,"profiles/auth prerequisites","trigger or RPC evidence","migration family","staging gap","dependency_map_read_only_candidate_unverified"];
+const csv=rows=>[header,...rows].map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n")+"\n";
+test("accepts complete unverified dependency map",()=>{const r=validateProductionTableDependencyMap({csv:csv([row("a"),row("b")]),expectedTables:["a","b"]});assert.deepEqual(r.errors,[]);assert.equal(r.count,2);});
+test("rejects duplicate tables",()=>{const r=validateProductionTableDependencyMap({csv:csv([row("a"),row("a")]),expectedTables:["a","b"]});assert.ok(r.errors.some(e=>e.includes("duplicate table")));});
+test("rejects missing and unexpected tables",()=>{const r=validateProductionTableDependencyMap({csv:csv([row("a"),row("c")]),expectedTables:["a","b"]});assert.ok(r.errors.some(e=>e.includes("Missing expected")));assert.ok(r.errors.some(e=>e.includes("Unexpected table")));});
+test("rejects missing dependency evidence",()=>{const x=row("a");x[2]="";const r=validateProductionTableDependencyMap({csv:csv([x]),expectedTables:["a"]});assert.ok(r.errors.some(e=>e.includes("live_functions_or_triggers")));});
+test("rejects promoted mapping disposition",()=>{const x=row("a");x[5]="verified";const r=validateProductionTableDependencyMap({csv:csv([x]),expectedTables:["a"]});assert.ok(r.errors.some(e=>e.includes("remain explicitly unverified")));});
