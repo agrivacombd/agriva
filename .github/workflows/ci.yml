@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 20
       - name: Validate source-pinned migration provenance manifest
-        run: npm run validate:migration-provenance-manifest && npm run test:migration-provenance-manifest && npm run validate:migration-history-snapshot && npm run test:migration-history-snapshot && npm run validate:production-table-source-map && npm run test:production-table-source-map && npm run validate:production-table-dependency-map && npm run test:production-table-dependency-map && npm run preflight:migration-replay
+        run: npm run validate:migration-provenance-manifest && npm run test:migration-provenance-manifest && npm run validate:migration-history-snapshot && npm run test:migration-history-snapshot && npm run validate:production-table-source-map && npm run test:production-table-source-map && npm run validate:production-table-dependency-map && npm run test:production-table-dependency-map && npm run preflight:migration-replay && npm run test:migration-replay-readiness
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=120000
       - name: Block vulnerable production dependencies
