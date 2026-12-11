@@ -131,6 +131,8 @@ Coverage includes:
 
 This is a **table-origin candidate map**, not a full migration-to-schema crosswalk. A table may be altered by later migrations, functions, triggers, policies, grants, cron, storage and other dependencies. Several source candidates are from open, unmerged PRs (#21, #361, #435); their contents are evidence leads only and must not be copied into main or replayed without historical source-of-record verification. The source map intentionally does not change the source-pinned manifest relationship fields, which remain unknown/unreviewed.
 
+The table-source map is guarded by `validate:production-table-source-map` and five Node regression tests in CI. They enforce the exact 30-table inventory, unique table names, complete source ref/commit/blob fields, and candidate-only dispositions; they do not execute SQL or assert that any candidate was historically applied.
+
 ## Required provenance manifest
 
 Before any remote migration, create a reviewed machine-readable manifest with one row per Production history entry and one row per repository migration file. Required fields:
