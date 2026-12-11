@@ -68,7 +68,7 @@ export function gitBlobSha(content) {
     .digest("hex");
 }
 
-export async function listSqlMigrations(directory) {
+export async function listSqlMigrations(directory, root = ROOT) {
   const found = [];
   async function walk(current) {
     const entries = await readdir(current, { withFileTypes: true });
@@ -76,7 +76,7 @@ export async function listSqlMigrations(directory) {
       const absolute = path.join(current, entry.name);
       if (entry.isDirectory()) await walk(absolute);
       else if (entry.isFile() && entry.name.endsWith(".sql")) {
-        found.push(path.relative(ROOT, absolute).split(path.sep).join("/"));
+        found.push(path.relative(root, absolute).split(path.sep).join("/"));
       }
     }
   }
@@ -157,7 +157,7 @@ export async function validateManifest({ csv, root = ROOT, migrationDirectory = 
   }
 
   if (commits.size !== 1) errors.push(`Expected exactly one pinned source commit; found ${commits.size}.`);
-  const expectedPaths = await listSqlMigrations(path.resolve(root, migrationDirectory));
+  const expectedPaths = await listSqlMigrations(path.resolve(root, migrationDirectory), root);
   for (const file of expectedPaths) {
     if (!seenPaths.has(file)) errors.push(`Migration file missing from manifest: ${file}.`);
   }
