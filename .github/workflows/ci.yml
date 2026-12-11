@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Validate source-pinned migration provenance manifest
+        run: npm run validate:migration-provenance-manifest && npm run test:migration-provenance-manifest
       - uses: actions/setup-node@v4
         with:
           node-version: 20
