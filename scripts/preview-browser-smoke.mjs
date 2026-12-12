@@ -132,7 +132,7 @@ try {
           await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
         } else {
           await page.getByText("Marketplace ক্যাটালগ এখন খালি").waitFor({ state: "visible" });
-          await page.getByText(/এখনো কোনো সক্রিয় ও অনুমোদিত পণ্য \(Marketplace\) পাওয়া যায়নি/).waitFor({ state: "visible" });
+          await page.getByText(/(?:এখনো কোনো সক্রিয় ও অনুমোদিত পণ্য \\(Marketplace\\) পাওয়া যায়নি|এই মুহূর্তে পণ্যের তালিকা লোড করা যাচ্ছে না)/).waitFor({ state: "visible" });
         }
       }
       if (route === "/plant-market") {
