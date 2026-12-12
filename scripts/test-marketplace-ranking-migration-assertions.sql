@@ -123,7 +123,7 @@ do $$
 begin
   if (select count(*) from public.product_rank_events
       where market = 'marketplace' and occurred_on = current_date) <> 3 then
-    raise exception 'today\'s marketplace events were not recorded';
+    raise exception 'current-day marketplace events were not recorded';
   end if;
   if exists (select 1 from public.product_rank_events where occurred_on < current_date - 34) then
     raise exception 'raw ranking events older than 35 days were not pruned';
