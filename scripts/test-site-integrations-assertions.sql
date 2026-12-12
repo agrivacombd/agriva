@@ -16,8 +16,12 @@ begin
   if has_table_privilege('anon', 'public.site_integrations', 'insert') then
     raise exception 'anon unexpectedly has site_integrations INSERT grant';
   end if;
-  if has_sequence_privilege('anon', 'public.site_integration_audit_id_seq', 'USAGE') then
-    raise exception 'anon unexpectedly has audit sequence USAGE';
+  if has_sequence_privilege('anon', 'public.site_integration_audit_id_seq', 'USAGE')
+     or has_sequence_privilege('anon', 'public.site_integration_audit_id_seq', 'SELECT') then
+    raise exception 'anon unexpectedly has audit sequence privileges';
+  end if;
+  if not has_sequence_privilege('authenticated', 'public.site_integration_audit_id_seq', 'USAGE') then
+    raise exception 'authenticated is missing audit sequence USAGE';
   end if;
 end $$;
 
@@ -55,12 +59,24 @@ begin
   if visible_count <> 4 then
     raise exception 'admin should see all four rows; saw %', visible_count;
   end if;
+  update public.site_integrations set enabled = false where provider_key = 'ga4';
+  if not found then raise exception 'admin could not update integration'; end if;
   insert into public.site_integrations(provider_key, category, enabled)
   values ('admin_fixture', 'analytics', false);
   insert into public.site_integration_audit(provider_key, action, actor_id)
   values ('admin_fixture', 'test', auth.uid()) returning id into audit_id;
   if audit_id is null then raise exception 'admin audit identity was not generated'; end if;
-end $$;
+  if (select count(*) from public.site_integration_audit) <> 1 then
+    raise exception 'admin could not read integration audit';
+  end if;
+  begin
+    insert into public.site_integration_audit(provider_key, action, actor_id)
+    values ('admin_fixture', 'forged_actor', '10000000-0000-4000-8000-000000000002');
+    raise exception 'admin unexpectedly inserted audit row for another actor';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $;
 reset role;
 
 set local role authenticated;
@@ -86,7 +102,12 @@ begin
   exception when insufficient_privilege then
     null;
   end;
-end $$;
+  if (select count(*) from public.site_integration_audit) <> 0 then
+    raise exception 'non-admin unexpectedly read integration audit';
+  end if;
+  update public.site_integrations set enabled = true where provider_key = 'ga4';
+  if found then raise exception 'non-admin unexpectedly updated integration'; end if;
+end $;
 reset role;
 
 rollback;
