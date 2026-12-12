@@ -59,11 +59,11 @@ jobs:
                 check.app?.slug === "vercel" &&
                 check.status === "completed" &&
                 check.conclusion === "success" &&
-                /open-feedback\\//.test(check.output?.summary || "")
+                /open-feedback\//.test(check.output?.summary || "")
               );
 
               const feedbackUrl = vercelCheck?.output?.summary?.match(
-                /https:\\/\\/vercel\\.live\\/open-feedback\\/([^/?\\s]+)/
+                /https:\/\/vercel\.live\/open-feedback\/([^/?\s]+)/
               );
               if (feedbackUrl?.[1]) {
                 const candidate = `https://${feedbackUrl[1]}`;
