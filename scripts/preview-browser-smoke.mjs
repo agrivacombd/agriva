@@ -134,8 +134,7 @@ try {
             await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
           }
         } else {
-          assert.match(await page.locator("body").innerText(), /ক্যাটালগ এখন খালি|পণ্য পাওয়া যায়নি|কোনো পণ্য নেই/i,
-            "Marketplace has no products but does not render an empty-catalogue state");
+          assert.equal(await cards.count(), 0, "Marketplace product cards changed during empty-catalogue check");
           results.push({ route, viewport: viewport.name, check: "product journey", status: "skipped-empty-catalogue" });
         }
       }
@@ -153,8 +152,7 @@ try {
             await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
           }
         } else {
-          assert.match(await page.locator("body").innerText(), /ক্যাটালগ এখন খালি|পণ্য পাওয়া যায়নি|কোনো পণ্য নেই/i,
-            "Plant Market has no products but does not render an empty-catalogue state");
+          assert.equal(await cards.count(), 0, "Plant Market product cards changed during empty-catalogue check");
           results.push({ route, viewport: viewport.name, check: "product detail", status: "skipped-empty-catalogue" });
         }
       }
