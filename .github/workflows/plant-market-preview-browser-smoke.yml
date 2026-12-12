@@ -56,9 +56,12 @@ jobs:
                 .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
               let previewUrl;
               for (const comment of vercelComments) {
-                const match = comment.body?.match(/\\[Preview\\]\\((https:\\/\\/[^)]+)\\)/);
-                if (match) {
-                  const candidate = new URL(match[1]);
+                const marker = "[Preview](";
+                const markerIndex = comment.body?.indexOf(marker) ?? -1;
+                const closingIndex = markerIndex >= 0 ? comment.body.indexOf(")", markerIndex + marker.length) : -1;
+                const previewLink = closingIndex > markerIndex ? comment.body.slice(markerIndex + marker.length, closingIndex) : null;
+                if (previewLink) {
+                  const candidate = new URL(previewLink);
                   if (candidate.hostname.endsWith(".vercel.app") && candidate.hostname.startsWith("agriva-p8g6-")) {
                     previewUrl = candidate.origin;
                     break;
