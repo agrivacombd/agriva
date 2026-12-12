@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { Sprout } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
@@ -30,14 +31,14 @@ function publicClient() {
   return url && key ? createClient(url, key) : null;
 }
 
-async function getCmsArticle(slug: string): Promise<CmsArticle | null> {
+const getCmsArticle = cache(async function getCmsArticle(slug: string): Promise<CmsArticle | null> {
   const supabase = publicClient();
   if (!supabase) return null;
   const { data, error } = await supabase.from("content_drafts")
     .select("title,slug,meta_title,meta_description,primary_keyword,body_markdown,hero_image_url,hero_image_alt,created_at,updated_at")
     .eq("slug", slug).eq("status", "published").eq("content_type", "article").is("deleted_at", null).maybeSingle();
   return error || !data ? null : data as CmsArticle;
-}
+});
 
 type RecommendedArticle = {slug:string;title:string;meta_description:string|null;hero_image_url:string|null;primary_keyword:string|null;created_at:string};
 const STOP_WORDS = new Set(["এবং","কিভাবে","কীভাবে","করে","করার","একটি","জন্য","থেকে","সঙ্গে","সম্পূর্ণ","বাংলাদেশ","বাংলাদেশে","গাইড","guide","bangladesh","the","and","with","for","কৃষি","চাষ","পরিচর্যা","ব্যবস্থাপনা"]);
