@@ -110,6 +110,12 @@ select public.record_product_rank_events(
 reset role;
 
 insert into public.product_rank_events (market, product_id, event_type, viewer_hash, occurred_on)
+values
+  ('marketplace', '00000000-0000-0000-0000-000000000101', 'impression', repeat('d', 64), current_date - 1),
+  ('marketplace', '00000000-0000-0000-0000-000000000101', 'listing_click', repeat('e', 64), current_date - 1),
+  ('marketplace', '00000000-0000-0000-0000-000000000101', 'click', repeat('f', 64), current_date - 1);
+
+insert into public.product_rank_events (market, product_id, event_type, viewer_hash, occurred_on)
 values (
   'marketplace', '00000000-0000-0000-0000-000000000101',
   'impression', repeat('c', 64), current_date - 40
