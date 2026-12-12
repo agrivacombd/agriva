@@ -65,7 +65,7 @@ jobs:
                   status.state === "success" && status.environment_url
                 );
                 if (ready) {
-                  previewUrl = ready.environment_url.replace(/\\/$/, "");
+                  previewUrl = ready.environment_url.replace(/\/$/, "");
                   break;
                 }
               }
