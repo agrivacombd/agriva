@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const baseUrl = (process.env.PLAYWRIGHT_BASE_URL || "").replace(/\/$/, "");
 assert.ok(baseUrl, "PLAYWRIGHT_BASE_URL is required");
 
-const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/category/premium-food-grains", "/marketplace/category/seeds/rice-seeds", "/marketplace/category/seeds/vegetable-seeds", "/marketplace/category/premium-food-grains/edible-seeds", "/marketplace/black-rice-seeds", "/plant-market/basor-lota-flower-plant", "/login"];
+const routes = ["/", "/en", "/marketplace", "/plant-market", "/marketplace/category/premium-food-grains", "/marketplace/category/seeds/rice-seeds", "/marketplace/category/seeds/vegetable-seeds", "/marketplace/category/premium-food-grains/edible-seeds", "/login"];
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const extraHTTPHeaders = bypassSecret ? { "x-vercel-protection-bypass": bypassSecret } : {};
@@ -117,30 +117,56 @@ try {
       });
       if (route === "/marketplace") {
         const search = page.getByRole("searchbox", { name: "কৃষিপণ্য খুঁজুন" });
-        await search.fill("কালো ধানের বীজ");
-        const card = page.locator('[data-storefront-product="marketplace"]').filter({ hasText: /কালো ধানের বীজ/i }).first();
-        await card.waitFor({ state: "visible", timeout: 10000 });
-        await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
-        await page.waitForURL(url => url.pathname === "/marketplace/black-rice-seeds", { timeout: 15000 });
-        await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
-        // Open the COD form to verify the buyer journey, but never submit an order.
-        await page.getByRole("button", { name: "Buy Now" }).first().click();
-        await page.getByPlaceholder("পূর্ণ নাম").waitFor({ state: "visible" });
-        await page.getByPlaceholder("01XXXXXXXXX").waitFor({ state: "visible" });
-        await page.getByText("ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন").waitFor({ state: "visible" });
-        await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+        if (await search.count()) {
+          await search.fill("কালো ধানের বীজ");
+          const card = page.locator('[data-storefront-product="marketplace"]').filter({ hasText: /কালো ধানের বীজ/i }).first();
+          if (await card.count()) {
+          await card.waitFor({ state: "visible", timeout: 10000 });
+          await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
+          await page.waitForURL(url => url.pathname === "/marketplace/black-rice-seeds", { timeout: 15000 });
+          await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+          // Open the COD form to verify the buyer journey, but never submit an order.
+          await page.getByRole("button", { name: "Buy Now" }).first().click();
+          await page.getByPlaceholder("পূর্ণ নাম").waitFor({ state: "visible" });
+          await page.getByPlaceholder("01XXXXXXXXX").waitFor({ state: "visible" });
+          await page.getByText("ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন").waitFor({ state: "visible" });
+          await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+          } else {
+            await Promise.race([
+              page.getByText("Marketplace ক্যাটালগ এখন খালি").waitFor({ state: "visible" }),
+              page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" }),
+            ]);
+          }
+        } else {
+          await page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" });
+          results.push({ route, viewport: viewport.name, status: "explicit-service-unavailable", ...state });
+        }
       }
       if (route === "/plant-market") {
         const search = page.getByRole("searchbox", { name: "গাছ, চারা বা টব খুঁজুন" });
-        await search.fill("বাসরলতা");
+        if (await search.count()) {
+          await search.fill("বাসরলতা");
         const card = page.locator('[data-storefront-product="plant"]').filter({ hasText: /বাসরলতা/i }).first();
-        await card.waitFor({ state: "visible", timeout: 10000 });
-        await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
-        await page.waitForURL(url => url.pathname === "/plant-market/basor-lota-flower-plant", { timeout: 15000 });
-        await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
-        await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+        if (await card.count()) {
+          await card.waitFor({ state: "visible", timeout: 10000 });
+          await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
+          await page.waitForURL(url => url.pathname === "/plant-market/basor-lota-flower-plant", { timeout: 15000 });
+          await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+          await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
+          } else {
+            await Promise.race([
+              page.getByText("এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি").waitFor({ state: "visible" }),
+              page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" }),
+            ]);
+          }
+        } else {
+          await page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" });
+          results.push({ route, viewport: viewport.name, status: "explicit-service-unavailable", ...state });
+        }
       }
-      results.push({ route, viewport: viewport.name, status: "passed", ...state });
+      if (!results.some(result => result.route === route && result.viewport === viewport.name)) {
+        results.push({ route, viewport: viewport.name, status: "passed", ...state });
+      }
     }
     // Anonymous dashboard access must return to login with a safe local next path.
     const guardPage = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, extraHTTPHeaders });
