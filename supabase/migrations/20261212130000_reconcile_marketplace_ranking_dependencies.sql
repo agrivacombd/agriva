@@ -41,7 +41,7 @@ create index if not exists product_rank_daily_metrics_window_idx
   on public.product_rank_daily_metrics (market, metric_date desc, product_id);
 alter table public.product_rank_daily_metrics enable row level security;
 revoke all on public.product_rank_daily_metrics from public, anon, authenticated;
-grant select on public.product_rank_daily_metrics to service_role;
+grant select, insert, update, delete on public.product_rank_daily_metrics to service_role;
 
 -- Preserve the established RPC signature; add listing_click to the allowlist.
 create or replace function public.record_product_rank_events(
