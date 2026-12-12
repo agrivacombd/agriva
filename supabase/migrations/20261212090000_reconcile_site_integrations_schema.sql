@@ -31,8 +31,9 @@ grant select on public.site_integrations to anon, authenticated;
 grant insert, update, select on public.site_integrations to authenticated;
 grant select, insert on public.site_integration_audit to authenticated;
 
--- The audit identity sequence must not be directly consumable by anonymous clients.
-revoke all on sequence public.site_integration_audit_id_seq from anon;
+-- Default sequence ACLs may include UPDATE for authenticated; explicitly remove
+-- inherited privileges before granting only those required for audit inserts.
+revoke all on sequence public.site_integration_audit_id_seq from anon, authenticated;
 grant usage, select on sequence public.site_integration_audit_id_seq to authenticated;
 grant all on sequence public.site_integration_audit_id_seq to service_role;
 
