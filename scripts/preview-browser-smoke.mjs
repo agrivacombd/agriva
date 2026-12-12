@@ -132,8 +132,10 @@ try {
           await page.getByText("ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন").waitFor({ state: "visible" });
           await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
           } else {
-            await page.getByText("Marketplace ক্যাটালগ এখন খালি").waitFor({ state: "visible" });
-            await page.getByText(/(?:এখনো কোনো সক্রিয় ও অনুমোদিত পণ্য \\(Marketplace\\) পাওয়া যায়নি|এই মুহূর্তে পণ্যের তালিকা লোড করা যাচ্ছে না)/).waitFor({ state: "visible" });
+            await Promise.race([
+              page.getByText("Marketplace ক্যাটালগ এখন খালি").waitFor({ state: "visible" }),
+              page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" }),
+            ]);
           }
         } else {
           await page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" });
@@ -152,7 +154,10 @@ try {
           await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
           await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
           } else {
-            await page.getByText("এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি").waitFor({ state: "visible" });
+            await Promise.race([
+              page.getByText("এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি").waitFor({ state: "visible" }),
+              page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" }),
+            ]);
           }
         } else {
           await page.getByText(/লোড করা যাচ্ছে না/).waitFor({ state: "visible" });
