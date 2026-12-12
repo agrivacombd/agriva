@@ -6,8 +6,7 @@ import LastVisitedRouteTracker from "@/components/ux/LastVisitedRouteTracker";
 import ConnectionStatusBanner from "@/components/ux/ConnectionStatusBanner";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import MetaPixel from "@/components/analytics/MetaPixel";
-import FacebookJavaScriptSdk from "@/components/analytics/FacebookJavaScriptSdk";
-import GrowthVerification from "@/components/analytics/GrowthVerification";
+import SiteIntegrations from "@/components/analytics/SiteIntegrations";
 import "./globals.css";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
@@ -132,10 +131,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <GrowthVerification />
+        <SiteIntegrations />
         <GoogleAnalytics />
         <MetaPixel />
-        <FacebookJavaScriptSdk />
         <PwaRegister />
         <SiteChrome />
         <LastVisitedRouteTracker />
