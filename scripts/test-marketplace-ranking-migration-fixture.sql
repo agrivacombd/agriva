@@ -7,7 +7,7 @@ drop function if exists public.record_product_rank_events(text, jsonb, text);
 drop function if exists public.maintain_product_rank_history();
 drop table if exists public.product_rank_events cascade;
 drop table if exists public.product_rank_daily_metrics cascade;
-create table public.products (
+create table if not exists public.products (
   id uuid primary key,
   name text not null,
   slug text,
@@ -22,8 +22,11 @@ create table public.products (
   marketplace_channel text,
   created_at timestamptz not null default now()
 );
+alter table public.products
+  add column if not exists image_url text,
+  add column if not exists deleted_at timestamptz;
 
-create table public.plant_market_products (
+create table if not exists public.plant_market_products (
   id uuid primary key,
   name text not null,
   slug text,
@@ -44,7 +47,7 @@ alter table public.marketplace_orders
   add column if not exists created_at timestamptz not null default now(),
   add column if not exists status text not null default 'pending';
 
-create table public.plant_market_orders (
+create table if not exists public.plant_market_orders (
   id uuid primary key,
   updated_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
@@ -52,7 +55,7 @@ create table public.plant_market_orders (
   payment_status text
 );
 
-create table public.plant_market_order_items (
+create table if not exists public.plant_market_order_items (
   order_id uuid not null,
   product_id uuid not null,
   quantity numeric not null default 1
