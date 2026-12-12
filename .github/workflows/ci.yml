@@ -393,6 +393,14 @@ jobs:
           done
           docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-meta-conversions-migrations-assertions.sql
 
+      - name: Validate marketplace ranking reconciliation migration on isolated Supabase
+        run: |
+          DB_CONTAINER="$(docker ps --filter 'name=supabase-agriva-database-' --format '{{.Names}}' | head -n 1)"
+          test -n "$DB_CONTAINER" || { echo "Local Supabase database container was not found"; exit 1; }
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-marketplace-ranking-migration-fixture.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261212130000_reconcile_marketplace_ranking_dependencies.sql
+          docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/test-marketplace-ranking-migration-assertions.sql
+
       - name: Install Node.js and locked app dependencies
         uses: actions/setup-node@v4
         with:
