@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: plant-market-preview-smoke-${{ github.event.pull_request.number || github.ref }}
@@ -33,9 +34,49 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
 
+      - name: Resolve this PR's Vercel Preview URL
+        id: preview
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue_number = context.issue.number;
+            if (!issue_number) {
+              core.setFailed("This smoke workflow must run for a pull request so its Vercel Preview can be identified.");
+              return;
+            }
+            for (let attempt = 1; attempt <= 60; attempt++) {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                per_page: 100
+              });
+              const vercelComments = comments
+                .filter(comment => comment.user?.login === "vercel[bot]")
+                .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+              let previewUrl;
+              for (const comment of vercelComments) {
+                const match = comment.body?.match(/\\[Preview\\]\\((https:\\/\\/[^)]+)\\)/);
+                if (match) {
+                  const candidate = new URL(match[1]);
+                  if (candidate.hostname.endsWith(".vercel.app") && candidate.hostname.startsWith("agriva-p8g6-")) {
+                    previewUrl = candidate.origin;
+                    break;
+                  }
+                }
+              }
+              if (previewUrl) {
+                core.setOutput("preview_url", previewUrl);
+                core.info(`Resolved PR #${issue_number} Preview: ${previewUrl}`);
+                return;
+              }
+              core.info(`Vercel Preview comment not available yet (attempt ${attempt}/60)`);
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+            core.setFailed("Could not find this PR's Vercel Preview URL in Vercel bot comments.");
       - name: Wait for the PR Preview to respond
         env:
-          PREVIEW_URL: https://agriva-p8g6-git-fix-production-storefront-seo-ae-8b82a2-agriva1.vercel.app
+          PREVIEW_URL: ${{ steps.preview.outputs.preview_url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
