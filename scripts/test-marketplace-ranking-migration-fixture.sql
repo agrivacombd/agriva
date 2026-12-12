@@ -1,5 +1,12 @@
 -- Minimal production-shaped schema for the marketplace ranking migration test.
--- Runs only in the disposable local Supabase CI database.
+-- Runs only in the disposable local Supabase CI database, after the other
+-- migration fixtures have completed. Remove their inert ranking stubs first.
+drop function if exists public.get_ranked_marketplace_products(integer, text, text);
+drop function if exists public.get_ranked_plant_market_products(integer);
+drop function if exists public.record_product_rank_events(text, jsonb, text);
+drop function if exists public.maintain_product_rank_history();
+drop table if exists public.product_rank_events cascade;
+drop table if exists public.product_rank_daily_metrics cascade;
 create table public.products (
   id uuid primary key,
   name text not null,
@@ -31,16 +38,11 @@ create table public.plant_market_products (
   created_at timestamptz not null default now()
 );
 
-create table public.marketplace_orders (
-  id uuid primary key default gen_random_uuid(),
-  product_id uuid not null,
-  quantity numeric not null default 1,
-  delivered_at timestamptz,
-  updated_at timestamptz not null default now(),
-  created_at timestamptz not null default now(),
-  status text not null,
-  payment_status text
-);
+-- The preceding Meta migration fixture already creates marketplace_orders.
+alter table public.marketplace_orders
+  add column if not exists delivered_at timestamptz,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists status text not null default 'pending';
 
 create table public.plant_market_orders (
   id uuid primary key,
