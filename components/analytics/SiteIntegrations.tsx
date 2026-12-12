@@ -32,7 +32,7 @@ export default async function SiteIntegrations() {
 
   const facebookIntegration = rows.find((item) => item.provider_key === "facebook_js_sdk");
   const appId = (facebookIntegration?.config as Record<string, unknown> | null)?.app_id;
-  const validAppId = typeof appId === "string" && /^[0-9]{5,25}$/.test(appId);
+  const sdkAppId = typeof appId === "string" && /^[0-9]{5,25}$/.test(appId) ? appId : null;
 
   return (
     <>
@@ -42,7 +42,7 @@ export default async function SiteIntegrations() {
         if (!definition || typeof token !== "string" || !token || /[<>\u0000-\u001f]/.test(token)) return null;
         return <meta key={item.provider_key} name={definition.name} content={token} />;
       })}
-      {validAppId ? <FacebookJavaScriptSdkClient appId={appId} /> : null}
+      {sdkAppId ? <FacebookJavaScriptSdkClient appId={sdkAppId} /> : null}
     </>
   );
 }
