@@ -44,6 +44,7 @@ create table if not exists public.plant_market_products (
 -- The preceding Meta migration fixture already creates marketplace_orders.
 alter table public.marketplace_orders
   add column if not exists product_id uuid,
+  add column if not exists quantity numeric not null default 1,
   add column if not exists delivered_at timestamptz,
   add column if not exists updated_at timestamptz,
   add column if not exists created_at timestamptz not null default now(),
