@@ -76,7 +76,7 @@ begin
   exception when insufficient_privilege then
     null;
   end;
-end $;
+end $$;
 reset role;
 
 set local role authenticated;
@@ -107,7 +107,7 @@ begin
   end if;
   update public.site_integrations set enabled = true where provider_key = 'ga4';
   if found then raise exception 'non-admin unexpectedly updated integration'; end if;
-end $;
+end $$;
 reset role;
 
 rollback;
