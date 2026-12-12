@@ -43,9 +43,12 @@ create table if not exists public.plant_market_products (
 
 -- The preceding Meta migration fixture already creates marketplace_orders.
 alter table public.marketplace_orders
+  add column if not exists product_id uuid,
   add column if not exists delivered_at timestamptz,
+  add column if not exists updated_at timestamptz,
   add column if not exists created_at timestamptz not null default now(),
-  add column if not exists status text not null default 'pending';
+  add column if not exists status text not null default 'pending',
+  add column if not exists payment_status text;
 
 create table if not exists public.plant_market_orders (
   id uuid primary key,
@@ -54,11 +57,20 @@ create table if not exists public.plant_market_orders (
   status text not null,
   payment_status text
 );
+alter table public.plant_market_orders
+  add column if not exists updated_at timestamptz not null default now(),
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists status text not null default 'pending',
+  add column if not exists payment_status text;
 
 create table if not exists public.plant_market_order_items (
   order_id uuid not null,
   product_id uuid not null,
   quantity numeric not null default 1
 );
+alter table public.plant_market_order_items
+  add column if not exists order_id uuid,
+  add column if not exists product_id uuid,
+  add column if not exists quantity numeric not null default 1;
 
 grant select on public.products, public.plant_market_products to service_role;
