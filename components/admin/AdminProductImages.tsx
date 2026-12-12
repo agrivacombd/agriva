@@ -1,10 +1,12 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const MAX_IMAGES = 4;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function AdminProductImages({ productId, initialUrls }: { productId: string; initialUrls: string[] }) {
@@ -25,14 +27,32 @@ export default function AdminProductImages({ productId, initialUrls }: { product
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) throw new Error("আবার লগইন করুন।");
       const uploaded: string[] = [];
-      for (const file of selected) {
-        const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-        const path = user.id + "/" + crypto.randomUUID() + "." + ext;
-        const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
-        if (error) throw new Error("ছবি আপলোড হয়নি। Storage policy ও project global limit যাচাই করুন।");
-        uploaded.push(supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+      const uploadedPaths: string[] = [];
+      try {
+        for (const original of selected) {
+          const file = await optimizeImageForUpload(original);
+          if (file.size > MAX_UPLOAD_BYTES) {
+            throw new Error("অপ্টিমাইজ করার পর ছবিটি ৫ MB-এর মধ্যে আসেনি। ছোট ছবি নির্বাচন করুন।");
+          }
+          const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+          const path = user.id + "/" + crypto.randomUUID() + "." + ext;
+          const { error } = await supabase.storage.from("product-images").upload(path, file, {
+            contentType: file.type,
+            cacheControl: "31536000",
+            upsert: false,
+          });
+          if (error) throw new Error("ছবি আপলোড হয়নি। Storage policy ও project global limit যাচাই করুন।");
+          uploadedPaths.push(path);
+          uploaded.push(supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+        }
+        setUrls(current => [...current, ...uploaded]);
+      } catch (error) {
+        if (uploadedPaths.length) {
+          const { error: cleanupError } = await supabase.storage.from("product-images").remove(uploadedPaths);
+          if (cleanupError) console.warn("Could not clean up incomplete product image upload", cleanupError.message);
+        }
+        throw error;
       }
-      setUrls(current => [...current, ...uploaded]);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "ছবি আপলোড করা যায়নি।");
     } finally { setBusy(false); }
