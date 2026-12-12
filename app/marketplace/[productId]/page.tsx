@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { Check, Wheat } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -53,7 +54,7 @@ function normalizeSlug(value: string) {
   }
 }
 
-async function getPublicProduct(slugOrId: string): Promise<ProductRecord | null> {
+const getPublicProduct = cache(async function getPublicProduct(slugOrId: string): Promise<ProductRecord | null> {
   const normalized = normalizeSlug(slugOrId);
   const sample = process.env.NODE_ENV !== "production" ? getSampleProduct(normalized) : null;
   if (sample) return { ...sample, id: sample.id, slug: sample.slug, commission_percent: null } as ProductRecord;
@@ -73,7 +74,7 @@ async function getPublicProduct(slugOrId: string): Promise<ProductRecord | null>
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalized)) return null;
   const { data: byId } = await supabase.from("products").select(columns).eq("id", normalized).eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).maybeSingle();
   return (byId as ProductRecord | null) ?? null;
-}
+});
 
 const cleanText = (value: string) => value.replace(/\s+/g, " ").trim();
 
