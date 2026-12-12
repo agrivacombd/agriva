@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 concurrency:
   group: plant-market-preview-smoke-${{ github.event.pull_request.number || github.ref }}
@@ -33,27 +34,68 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
 
-      - name: Wait for the PR Preview to respond
+      - name: Resolve this commit's Vercel Preview deployment
+        uses: actions/github-script@v7
         env:
-          PREVIEW_URL: https://agriva-p8g6-git-fix-production-storefront-seo-ae-8b82a2-agriva1.vercel.app
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: |
-          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
-            echo "::error::Add the VERCEL_AUTOMATION_BYPASS_SECRET repository Actions secret to access the protected Vercel Preview."
-            exit 1
-          fi
-          for attempt in $(seq 1 40); do
-            status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$PREVIEW_URL/plant-market" || true)"
-            if [ "$status" = "200" ]; then
-              echo "Preview is responding with HTTP 200"
-              echo "PLAYWRIGHT_BASE_URL=$PREVIEW_URL" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            echo "Preview not ready yet (HTTP $status), retry $attempt/40"
-            sleep 15
-          done
-          echo "Vercel Preview did not become available"
-          exit 1
+        with:
+          script: |
+            const sha = context.payload.pull_request?.head?.sha || context.sha;
+            if (!process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
+              core.setFailed("Add VERCEL_AUTOMATION_BYPASS_SECRET to repository Actions secrets.");
+              return;
+            }
+
+            let previewUrl = "";
+            for (let attempt = 1; attempt <= 40; attempt++) {
+              const checks = await github.rest.checks.listForRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: sha,
+                per_page: 100
+              });
+
+              const vercelCheck = checks.data.check_runs.find(check =>
+                check.app?.slug === "vercel" &&
+                check.status === "completed" &&
+                check.conclusion === "success" &&
+                /open-feedback\//.test(check.output?.summary || "")
+              );
+
+              const feedbackUrl = vercelCheck?.output?.summary?.match(
+                /https:\/\/vercel\.live\/open-feedback\/([^/?\s]+)/
+              );
+              if (feedbackUrl?.[1]) {
+                const candidate = `https://${feedbackUrl[1]}`;
+                const hostname = new URL(candidate).hostname;
+                if (
+                  hostname.endsWith(".vercel.app") &&
+                  hostname.startsWith("agriva-p8g6-")
+                ) {
+                  previewUrl = candidate;
+                  break;
+                }
+              }
+
+              core.info(`Successful Vercel Preview check for ${sha} not ready yet (${attempt}/40)`);
+              await new Promise(resolve => setTimeout(resolve, 15000));
+            }
+
+            if (!previewUrl) {
+              core.setFailed("No successful Vercel Preview URL found in this commit's Vercel Check Run.");
+              return;
+            }
+
+            const response = await fetch(`${previewUrl}/plant-market`, {
+              headers: { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET },
+              redirect: "follow"
+            });
+            if (response.status !== 200) {
+              core.setFailed(`Preview ${previewUrl}/plant-market returned HTTP ${response.status}`);
+              return;
+            }
+            core.exportVariable("PLAYWRIGHT_BASE_URL", previewUrl);
+            core.info(`Using verified Preview deployment: ${previewUrl}`);
 
       - name: Run real Chromium smoke checks on mobile and desktop
         env:
