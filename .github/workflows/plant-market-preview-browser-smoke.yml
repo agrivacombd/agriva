@@ -45,38 +45,47 @@ jobs:
               core.setFailed("Add VERCEL_AUTOMATION_BYPASS_SECRET to repository Actions secrets.");
               return;
             }
+
             let previewUrl = "";
             for (let attempt = 1; attempt <= 40; attempt++) {
-              const deployments = await github.rest.repos.listDeployments({
+              const checks = await github.rest.checks.listForRef({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                sha,
-                environment: "Preview",
+                ref: sha,
                 per_page: 100
               });
-              for (const deployment of deployments.data) {
-                const statuses = await github.rest.repos.listDeploymentStatuses({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  deployment_id: deployment.id,
-                  per_page: 10
-                });
-                const ready = statuses.data.find(status =>
-                  status.state === "success" && status.environment_url
-                );
-                if (ready) {
-                  previewUrl = ready.environment_url.replace(/\/$/, "");
+
+              const vercelCheck = checks.data.check_runs.find(check =>
+                check.app?.slug === "vercel" &&
+                check.status === "completed" &&
+                check.conclusion === "success" &&
+                /open-feedback\\//.test(check.output?.summary || "")
+              );
+
+              const feedbackUrl = vercelCheck?.output?.summary?.match(
+                /https:\\/\\/vercel\\.live\\/open-feedback\\/([^/?\\s]+)/
+              );
+              if (feedbackUrl?.[1]) {
+                const candidate = `https://${feedbackUrl[1]}`;
+                const hostname = new URL(candidate).hostname;
+                if (
+                  hostname.endsWith(".vercel.app") &&
+                  hostname.startsWith("agriva-p8g6-")
+                ) {
+                  previewUrl = candidate;
                   break;
                 }
               }
-              if (previewUrl) break;
-              core.info(`Preview deployment for ${sha} not ready yet (${attempt}/40)`);
+
+              core.info(`Successful Vercel Preview check for ${sha} not ready yet (${attempt}/40)`);
               await new Promise(resolve => setTimeout(resolve, 15000));
             }
+
             if (!previewUrl) {
-              core.setFailed("No successful Vercel Preview deployment found for this exact commit SHA.");
+              core.setFailed("No successful Vercel Preview URL found in this commit's Vercel Check Run.");
               return;
             }
+
             const response = await fetch(`${previewUrl}/plant-market`, {
               headers: { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET },
               redirect: "follow"
