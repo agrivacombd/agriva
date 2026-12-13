@@ -31,10 +31,10 @@ grant select on public.site_integrations to anon, authenticated;
 grant insert, update, select on public.site_integrations to authenticated;
 grant select, insert on public.site_integration_audit to authenticated;
 
--- Default sequence ACLs may include UPDATE for authenticated; explicitly remove
--- inherited privileges before granting only those required for audit inserts.
+-- USAGE is sufficient for identity generation (nextval/currval); do not grant
+-- SELECT, which would also expose sequence state such as last_value.
 revoke all on sequence public.site_integration_audit_id_seq from anon, authenticated;
-grant usage, select on sequence public.site_integration_audit_id_seq to authenticated;
+grant usage on sequence public.site_integration_audit_id_seq to authenticated;
 grant all on sequence public.site_integration_audit_id_seq to service_role;
 
 drop policy if exists "Public reads enabled verification integrations" on public.site_integrations;
