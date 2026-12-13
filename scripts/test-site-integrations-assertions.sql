@@ -24,11 +24,9 @@ begin
   if not has_sequence_privilege('authenticated', 'public.site_integration_audit_id_seq', 'USAGE') then
     raise exception 'authenticated is missing audit sequence USAGE';
   end if;
-  if not has_sequence_privilege('authenticated', 'public.site_integration_audit_id_seq', 'SELECT') then
-    raise exception 'authenticated is missing audit sequence SELECT';
-  end if;
-  if has_sequence_privilege('authenticated', 'public.site_integration_audit_id_seq', 'UPDATE') then
-    raise exception 'authenticated unexpectedly has audit sequence UPDATE';
+  if has_sequence_privilege('authenticated', 'public.site_integration_audit_id_seq', 'SELECT')
+     or has_sequence_privilege('authenticated', 'public.site_integration_audit_id_seq', 'UPDATE') then
+    raise exception 'authenticated unexpectedly has audit sequence privileges beyond USAGE';
   end if;
 end $$;
 
