@@ -104,6 +104,7 @@ const guides: { icon: string; category: string; title: string; description: stri
     description: "অ্যাপার্টমেন্টের ছোট বারান্দায় আলো, বাতাস, জায়গা ও নিরাপত্তা বুঝে গাছ বাছাই ও পরিচর্যা করুন।",
     points: ["আলো অনুযায়ী গাছ নির্বাচন", "ছোট জায়গার layout ও টব", "পানি, drainage ও নিরাপত্তা checklist"],
     href: "/green-living/balcony-gardening-small-apartments",
+  },
 ];
 
 const faqs = [
