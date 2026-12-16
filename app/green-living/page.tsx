@@ -97,6 +97,13 @@ const guides: { icon: string; category: string; title: string; description: stri
     points: ["প্রতিটি বৃষ্টির পর মাটি ও drainage দেখুন", "ঝড়ের আগে টব ও support নিরাপদ করুন", "পাতার দাগ ও পচন নিয়মিত পরীক্ষা করুন"],
     href: "/green-living/rooftop-gardening-during-monsoon",
   },
+  {
+    icon: "plant",
+    category: "বারান্দার বাগান",
+    title: "ছোট বারান্দায় বাগান: গাছ, টব ও যত্নের গাইড",
+    description: "অ্যাপার্টমেন্টের ছোট বারান্দায় আলো, বাতাস, জায়গা ও নিরাপত্তা বুঝে গাছ বাছাই ও পরিচর্যা করুন।",
+    points: ["আলো অনুযায়ী গাছ নির্বাচন", "ছোট জায়গার layout ও টব", "পানি, drainage ও নিরাপত্তা checklist"],
+    href: "/green-living/balcony-gardening-small-apartments",
 ];
 
 const faqs = [
