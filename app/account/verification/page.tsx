@@ -377,7 +377,7 @@ export default function IdentityVerificationPage() {
       <header className="border-b border-[#e1e9df] bg-white">
         <div className="mx-auto flex w-full max-w-5xl min-w-0 items-center justify-between gap-3 px-4 py-3 sm:py-4">
           <BrandLogo href="/dashboard" imageClassName="h-10 w-40"/>
-          <Link href="/dashboard" className="text-sm font-bold text-[#126b4f]">Dashboard</Link>
+          <Link href="/dashboard" className="text-sm font-bold text-[#126b4f]">ড্যাশবোর্ড</Link>
         </div>
       </header>
 
@@ -505,7 +505,7 @@ export default function IdentityVerificationPage() {
                   </section>
 
                   <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">02 · যোগাযোগ ও ঠিকানা</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">ধাপ ২ · যোগাযোগ ও ঠিকানা</p>
                     <h2 className="mt-1 text-lg font-black">যোগাযোগ ও অবস্থান</h2>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-semibold">যোগাযোগকারীর নাম <span className="text-rose-600">*</span>
@@ -595,7 +595,7 @@ export default function IdentityVerificationPage() {
                     </section>
                   ) : (
                     <section className="rounded-2xl border border-[#e5ece2] p-4 sm:p-5">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">03 · Nursery & growing details</p>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#779080]">ধাপ ৩ · নার্সারি ও উৎপাদনের তথ্য</p>
                       <h2 className="mt-1 text-lg font-black">গাছ, নার্সারি ও উৎপাদনের তথ্য</h2>
                       {plantNurseryFields && (
                         <div className="mt-4 grid gap-4 sm:grid-cols-2">
