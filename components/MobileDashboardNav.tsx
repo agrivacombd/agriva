@@ -24,7 +24,7 @@ export default function MobileDashboardNav({ active }: MobileDashboardNavProps) 
               href={item.href}
               aria-current={selected ? "page" : undefined}
               className={item.id === "marketplace"
-                ? "relative z-10 -mt-5 flex min-h-0 flex-col items-center justify-center gap-1 px-1 text-[10px] font-extrabold text-[#126b4f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#126b4f] focus-visible:ring-offset-2"
+                ? "relative z-10 -mt-5 flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-extrabold text-[#126b4f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#126b4f] focus-visible:ring-offset-2"
                 : `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs transition ${selected ? "bg-[#eaf4eb] font-bold text-[#126b4f]" : "font-semibold text-[#617467] hover:bg-[#f2f7f0] hover:text-[#126b4f]"}`}
             >
               {item.id === "marketplace" ? (
