@@ -36,6 +36,7 @@ const money = (value: number) =>
 export default function Cart() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [busyItem, setBusyItem] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const subtotal = useMemo(() => items.reduce((sum, item) => sum + item.price * item.qty, 0), [items]);
@@ -46,13 +47,17 @@ export default function Cart() {
 
   const load = useCallback(async (silent = false) => {
     const supabase = createSupabaseBrowserClient();
-    if (!silent) setLoading(true);
+    if (!silent) {
+      setLoading(true);
+      setLoadError(false);
+    }
     try {
       const { user } = await getExistingMarketplaceCartUser();
       // Opening an empty cart must not provision an anonymous Auth account.
       if (!user) {
         setItems([]);
         setMessage("");
+        setLoadError(false);
         return;
       }
 
@@ -95,8 +100,10 @@ export default function Cart() {
         };
       }));
       setMessage("");
+      setLoadError(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "কার্ট লোড করা যাচ্ছে না। আবার চেষ্টা করুন।");
+      setLoadError(true);
     } finally {
       if (!silent) setLoading(false);
     }
@@ -179,7 +186,16 @@ export default function Cart() {
           </div>
         )}
 
-        {items.length === 0 ? (
+        {loadError ? (
+          <section className="mt-8 rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm sm:p-12" aria-labelledby="cart-load-error-heading">
+            <ShoppingBasket size={44} className="mx-auto text-amber-700" aria-hidden="true" />
+            <h2 id="cart-load-error-heading" className="mt-4 text-xl font-black sm:text-2xl">কার্ট লোড করা যায়নি</h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">{message || "ইন্টারনেট সংযোগ বা সেবায় সাময়িক সমস্যা হতে পারে।"}</p>
+            <button type="button" onClick={() => void load()} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#17351f] px-6 py-3 font-bold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+              আবার চেষ্টা করুন
+            </button>
+          </section>
+        ) : items.length === 0 ? (
           <section className="mt-8 rounded-3xl border border-emerald-950/10 bg-white p-8 text-center shadow-sm sm:p-12">
             <ShoppingBasket size={44} className="mx-auto text-emerald-800" />
             <h2 className="mt-4 text-xl font-black sm:text-2xl">আপনার কার্ট খালি</h2>
