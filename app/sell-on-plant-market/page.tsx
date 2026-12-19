@@ -171,7 +171,7 @@ export default function SellOnPlantMarketPage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
-                href="#seller-application"
+                href="/account/verification?module=plant_market"
                 className="inline-flex min-h-14 items-center justify-center rounded-xl bg-[#1c633e] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(28,99,62,.22)] transition hover:-translate-y-0.5 hover:bg-[#164f32] focus:outline-none focus:ring-4 focus:ring-[#1c633e]/20"
               >
                 Plant Seller আবেদন করুন <span className="ml-2" aria-hidden="true">→</span>
@@ -347,7 +347,7 @@ export default function SellOnPlantMarketPage() {
               <p className="rounded-xl border border-[#e8dfc8] bg-[#fbf8ef] p-4 text-xs leading-6 text-[#6b5a35]">
                 কোন তথ্য বা নথি প্রয়োজন হবে তা আবেদন ফর্মে দেওয়া নির্দেশনা অনুযায়ী পূরণ করুন। অনুমান করে বা ভুল তথ্য দেবেন না।
               </p>
-              <a href="#seller-application" className="inline-flex w-full items-center justify-center rounded-xl bg-[#1c633e] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#164f32]">
+              <a href="/account/verification?module=plant_market" className="inline-flex w-full items-center justify-center rounded-xl bg-[#1c633e] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#164f32]">
                 আবেদন অংশে যান <span className="ml-2">↓</span>
               </a>
             </div>
@@ -454,7 +454,7 @@ export default function SellOnPlantMarketPage() {
 
       {/* Mobile application shortcut */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#dce8d9] bg-white/95 p-3 shadow-[0_-8px_24px_rgba(20,55,32,.1)] backdrop-blur md:hidden">
-        <a href="#seller-application" className="flex min-h-12 items-center justify-center rounded-xl bg-[#1c633e] px-5 py-3 text-sm font-extrabold text-white">
+        <a href="/account/verification?module=plant_market" className="flex min-h-12 items-center justify-center rounded-xl bg-[#1c633e] px-5 py-3 text-sm font-extrabold text-white">
           Plant Seller আবেদন করুন <span className="ml-2" aria-hidden="true">→</span>
         </a>
       </div>
