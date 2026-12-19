@@ -40,6 +40,14 @@ assert.match(farmerOrdersRoute, /redirect\("\/dashboard"\)/, "non-farmers must n
 assert.match(farmerOrders, /Asia\/Dhaka/, "farmer order timestamps must use Bangladesh time");
 assert.match(farmerOrders, /role=\{loadFailed \? "alert" : "status"\}/, "farmer order loading errors must be announced accessibly");
 assert.match(farmerOrders, /"refunded"/, "farmer order filters must include refunded orders");
+assert.match(farmerOrders, /খামারের পণ্য/, "missing product names must use a Bangla fallback");
+assert.match(farmerOrders, /রিসেলার রেফারেল/, "referral source must be shown in Bangla");
+assert.match(farmerOrders, /সব অর্ডার/, "order filters must use Bangla labels");
+assert.match(farmerOrders, /প্রস্তুত হচ্ছে/, "processing status must use a clear Bangla label");
+assert.match(farmerOrders, /role="group" aria-label="অর্ডারের অবস্থা অনুযায়ী বাছাই"/, "order filters must have an accessible Bangla group label");
+assert.match(farmerOrders, /min-h-11/, "order actions must meet comfortable touch-target height");
+assert.match(farmerOrders, /রেফারেল তথ্য সার্ভারে সংরক্ষিত/, "referral notice must be localized");
+assert.match(farmerOrders, /statusLabels\[order\.status\]/, "order status badges must show localized labels");
 assert.match(farmerOrders, /order\.status === "processing"/, "cancellation must only be offered before dispatch");
 assert.doesNotMatch(farmerOrders, /setNotice\(error\.message\)/, "database errors must not be exposed directly");
 assert.match(personaDashboard, /href: "\/dashboard\/farmer"/, "farmer role dashboard must link to its dedicated workspace");

@@ -4,8 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import FarmerOrders from "@/components/dashboard/FarmerOrders";
 
 export const metadata: Metadata = {
-  title: "Farmer Orders | AGRIVA",
-  description: "Review and manage AGRIVA marketplace orders assigned to your farm.",
+  title: "কৃষকের অর্ডার | AGRIVA",
+  description: "আপনার খামারের জন্য আসা মার্কেটপ্লেস অর্ডার দেখুন ও পরিচালনা করুন।",
   robots: { index: false, follow: false },
 };
 
@@ -24,10 +24,10 @@ export default async function FarmerOrdersPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f7f2] text-[#17351f]">
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <p className="text-sm font-bold uppercase tracking-[.18em] text-[#b58b28]">AGRIVA Farmer</p>
-        <h1 className="mt-3 text-4xl font-black">Order Management</h1>
-        <p className="mt-3 text-[#647468]">Review incoming orders assigned to your farmer account and move them through the fulfillment workflow.</p>
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <p className="text-sm font-bold tracking-wide text-[#b58b28]">AGRIVA · কৃষক ড্যাশবোর্ড</p>
+        <h1 className="mt-3 text-3xl font-black sm:text-4xl">আমার অর্ডার পরিচালনা</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#647468] sm:text-base">আপনার খামারের জন্য আসা অর্ডার দেখুন। পণ্য পাঠানো বা ডেলিভারি সম্পন্ন হলে সংশ্লিষ্ট অবস্থা আপডেট করুন।</p>
         <FarmerOrders />
       </section>
     </main>
