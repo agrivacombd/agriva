@@ -11,5 +11,8 @@ const GUIDE_LINKS_BY_PRODUCT_SLUG: Record<string, CropGuideLink[]> = {
   ],
   "baromashi-cucumber-seeds": [{ title: "শসা গাছে ফুল আসে কিন্তু ফল হচ্ছে না", href: "/blog/cucumber-flowers-no-fruit-causes", description: "ফুল ও ফল গঠনে সমস্যা হলে সম্ভাব্য কারণগুলো পড়ুন।" }],
   "f1-hybrid-arabian-cucumber-seeds": [{ title: "শসা গাছে ফুল আসে কিন্তু ফল হচ্ছে না", href: "/blog/cucumber-flowers-no-fruit-causes", description: "ফুল ও ফল গঠনে সমস্যা হলে সম্ভাব্য কারণগুলো পড়ুন।" }],
+  "american-5g-guatemala-grass-seed": [
+    { title: "American 5G Guatemala Grass: বাংলাদেশে চাষ, ফলন ও বীজ কেনার গাইড", href: "/blog/american-5g-guatemala-grass-bangladesh", description: "চাষ পদ্ধতি, কাটিং, Dry Matter, গরুর খাদ্য, সাইলেজ, ফলন ও কেনার আগে বীজের পরিচয় যাচাইয়ের নির্দেশিকা পড়ুন।" },
+  ],
 };
 export function getCropGuideLinks(productSlug: string): CropGuideLink[] { return GUIDE_LINKS_BY_PRODUCT_SLUG[productSlug] ?? []; }
