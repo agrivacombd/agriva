@@ -42,6 +42,8 @@ export default function CheckoutButton({
   const [customQuantityOpen, setCustomQuantityOpen] = useState(false);
   const [customQuantitySelected, setCustomQuantitySelected] = useState(false);
   const [customQuantityInput, setCustomQuantityInput] = useState("1");
+  const [customOrderOpen, setCustomOrderOpen] = useState(false);
+  const [customOrderQuantity, setCustomOrderQuantity] = useState("1");
   const packageTotal = getMarketplacePackagePrice(productSlug, quantity);
   const productTotal = isPackageProduct ? packageTotal : unitPrice * quantity;
   const delivery = calculateShippingFee([{ shipping_class: shippingClass, shipping_weight_grams: shippingWeightGrams, quantity }]);
@@ -135,6 +137,16 @@ export default function CheckoutButton({
     setCustomQuantityInput(String(quantity));
     setCustomQuantityOpen(open => !open);
     setMessage("");
+  }
+
+  function contactForCustomOrder() {
+    const input = normalizeQuantityDigits(customOrderQuantity);
+    const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;
+    if (!Number.isSafeInteger(requested) || requested < 1 || requested > maxQuantity) {
+      setMessage("১ থেকে " + numberBN(maxQuantity) + " " + unitLabel + " এর মধ্যে সম্পূর্ণ সংখ্যা লিখুন।");
+      return;
+    }
+    window.location.href = "tel:+8801717504028";
   }
 
   function applyCustomQuantity() {
@@ -315,7 +327,13 @@ export default function CheckoutButton({
               {isPackageProduct ? <><span className="text-base font-black">{numberBN(value)} {unitLabel}</span><span className="mt-1 text-xs font-semibold opacity-80">৳{numberBN(getMarketplacePackagePrice(productSlug, value) ?? 0)}</span></> : <>{numberBN(value)}<span className="hidden sm:inline"> {unitLabel}</span></>}
             </button>
           ))}
-          {!isPackageProduct && <button type="button" onClick={toggleCustomQuantity}
+          {isPackageProduct ? <button type="button" onClick={() => { setCustomOrderQuantity("1"); setCustomOrderOpen(open => !open); setMessage(""); }}
+            aria-expanded={customOrderOpen} aria-controls="agriva-custom-package-order"
+            disabled={disabled || maxQuantity < 1 || loading || addingToCart || Boolean(orderId)}
+            className={"min-h-11 rounded-xl border px-3 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 " +
+              (customOrderOpen ? "border-emerald-700 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-700" : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400")}>
+            কাস্টম অর্ডার
+          </button> : <button type="button" onClick={toggleCustomQuantity}
             aria-pressed={customQuantityOpen || customQuantitySelected}
             aria-expanded={customQuantityOpen} aria-controls="agriva-custom-product-quantity"
             disabled={unavailable || loading || addingToCart || Boolean(orderId)}
@@ -324,6 +342,24 @@ export default function CheckoutButton({
             Custom{customQuantitySelected && !customQuantityOpen ? " · " + numberBN(quantity) : ""}
           </button>}
         </div>
+        {isPackageProduct && customOrderOpen && (
+          <div id="agriva-custom-package-order" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+            <label htmlFor="agriva-custom-package-quantity" className="block text-sm font-bold text-emerald-950">আপনার প্রয়োজনীয় পরিমাণ ({unitLabel})</label>
+            <div className="mt-2 flex flex-wrap items-stretch gap-2">
+              <input id="agriva-custom-package-quantity" type="text" inputMode="numeric" autoComplete="off"
+                pattern="[0-9০-৯٠-٩]*" maxLength={3} value={customOrderQuantity}
+                onChange={event => setCustomOrderQuantity(event.target.value)}
+                disabled={disabled || maxQuantity < 1 || loading || Boolean(orderId)}
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-emerald-950 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20" />
+              <button type="button" onClick={contactForCustomOrder}
+                disabled={disabled || maxQuantity < 1 || loading || Boolean(orderId)}
+                className="min-h-11 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-black text-white hover:bg-emerald-900 disabled:opacity-50">
+                <Phone size={16} className="mr-1 inline" aria-hidden="true" /> ফোনে কাস্টম অর্ডার
+              </button>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-slate-600">কাস্টম পরিমাণের মূল্য ও সরবরাহের সময় বিক্রেতার সঙ্গে কথা বলে নিশ্চিত করুন। এই অনুরোধে নির্ধারিত প্যাকেজের মূল্য স্বয়ংক্রিয়ভাবে প্রয়োগ হবে না। সর্বোচ্চ {numberBN(maxQuantity)} {unitLabel} স্টক অনুযায়ী।</p>
+          </div>
+        )}
         {!isPackageProduct && customQuantityOpen && (
           <div id="agriva-custom-product-quantity" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
             <label htmlFor="agriva-custom-quantity-input" className="block text-xs font-bold text-emerald-950">
