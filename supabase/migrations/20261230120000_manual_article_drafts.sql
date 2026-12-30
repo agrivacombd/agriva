@@ -40,11 +40,11 @@ BEGIN
   IF normalized_slug IS NULL OR normalized_slug !~ '^[a-z0-9]+(-[a-z0-9]+)*$' OR length(normalized_slug) > 180 THEN
     RAISE EXCEPTION 'Article slug must be lowercase kebab-case';
   END IF;
-  IF nullif(trim(p_primary_keyword), '') IS NULL OR length(trim(p_primary_keyword)) > 160 THEN
-    RAISE EXCEPTION 'Primary keyword is required';
+  IF length(trim(coalesce(p_primary_keyword, ''))) > 160 THEN
+    RAISE EXCEPTION 'Primary keyword must be 160 characters or fewer';
   END IF;
-  IF nullif(trim(p_body_markdown), '') IS NULL OR length(p_body_markdown) > 50000 THEN
-    RAISE EXCEPTION 'Article body is required and must be 50000 characters or fewer';
+  IF length(coalesce(p_body_markdown, '')) > 50000 THEN
+    RAISE EXCEPTION 'Article body must be 50000 characters or fewer';
   END IF;
   IF EXISTS (SELECT 1 FROM public.content_drafts WHERE content_type = 'article' AND slug = normalized_slug) THEN
     RAISE EXCEPTION 'Article slug already exists' USING ERRCODE = '23505';
@@ -58,10 +58,10 @@ BEGIN
     NULL, 'article', trim(p_title), normalized_slug,
     nullif(trim(coalesce(p_meta_title, '')), ''),
     nullif(trim(coalesce(p_meta_description, '')), ''),
-    trim(p_primary_keyword),
+    coalesce(nullif(trim(p_primary_keyword), ''), ''),
     coalesce(p_secondary_keywords, '{}'::text[]),
     coalesce(nullif(trim(p_search_intent), ''), 'informational'),
-    p_body_markdown, 'draft', auth.uid()
+    coalesce(p_body_markdown, ''), 'draft', auth.uid()
   )
   RETURNING * INTO result;
 
