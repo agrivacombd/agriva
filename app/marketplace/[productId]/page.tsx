@@ -44,6 +44,7 @@ type ProductRecord = {
   highlights?: string[] | null;
   usage_instructions?: string | null;
   image_alt?: string | null;
+  product_attributes?: Record<string, unknown> | null;
 };
 
 function normalizeSlug(value: string) {
@@ -60,7 +61,7 @@ async function getPublicProduct(slugOrId: string): Promise<ProductRecord | null>
   if (sample) return { ...sample, id: sample.id, slug: sample.slug, commission_percent: null } as ProductRecord;
 
   const supabase = await createSupabaseServerClient();
-  const columns = "id,slug,name,category,category_slug,subcategory_slug,price,original_price,stock,unit,shipping_class,shipping_weight_grams,description,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt";
+  const columns = "id,slug,name,category,category_slug,subcategory_slug,price,original_price,stock,unit,shipping_class,shipping_weight_grams,description,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt,product_attributes";
   const { data: bySlug } = await supabase.from("products").select(columns).eq("slug", normalized).eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).maybeSingle();
   if (bySlug) return bySlug as ProductRecord;
   const { data: slugAlias } = await supabase.from("product_slug_history")
@@ -371,6 +372,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             description={description}
             descriptionText={descriptionText}
             highlights={product.highlights}
+            productAttributes={product.product_attributes}
             usageInstructions={product.usage_instructions}
             unitLabel={unitLabel}
             stock={hasStock ? Number(product.stock) : null}
