@@ -79,12 +79,14 @@ export default function OrderTracking() {
         const reviewableOrderIds = (data || [])
           .filter((order: any) => order.status === "delivered" || order.status === "completed")
           .map((order: any) => order.id);
-        if (reviewableOrderIds.length > 0) {
+        for (let offset = 0; offset < reviewableOrderIds.length; offset += 50) {
           const { data: reviewedIds, error: reviewLookupError } = await supabase.rpc(
             "get_my_marketplace_reviewed_orders",
-            { p_order_ids: reviewableOrderIds.slice(0, 50) },
+            { p_order_ids: reviewableOrderIds.slice(offset, offset + 50) },
           );
-          if (!reviewLookupError && active) setReviewedOrderIds(Array.isArray(reviewedIds) ? reviewedIds : []);
+          if (!reviewLookupError && active && Array.isArray(reviewedIds)) {
+            setReviewedOrderIds((current) => [...new Set([...current, ...reviewedIds])]);
+          }
         }
       } catch {
         if (active) setNotice("অর্ডারের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।");
