@@ -182,7 +182,14 @@ export default function CheckoutButton({
         return;
       }
       trackAnalyticsEvent("add_to_cart", {
-        currency: "BDT", item_id: productId, quantity: requestedQuantity, value: requestedTotal,
+        currency: "BDT",
+        value: requestedTotal,
+        items: [{
+          item_id: productId,
+          item_name: productName,
+          price: unitPrice,
+          quantity: requestedQuantity,
+        }],
       });
       trackMetaEvent("AddToCart", { currency: "BDT", value: requestedTotal, content_type: "product", content_ids: [productId], num_items: requestedQuantity });
       setCartAdded(true);
