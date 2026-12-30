@@ -40,7 +40,12 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
     const supabase = await createSupabaseServerClient();
     const ranked = await supabase.rpc("get_ranked_marketplace_products", { p_limit: 500 });
     // Keep the catalogue available while the additive migration is rolled out.
-    const { data, error } = ranked.error
+    // A successful RPC response with zero rows is not proof that the public
+    // catalogue is empty: the ranking function may temporarily lag the base
+    // products table. Fall back to the canonical active-inventory query in
+    // both the RPC-error and empty-result cases.
+    const useDirectCatalogue = Boolean(ranked.error) || !ranked.data?.length;
+    const { data, error } = useDirectCatalogue
       ? await supabase.from("products")
           .select("id,name,slug,category,category_slug,subcategory_slug,description,price,stock,unit,image_url,created_at")
           .eq("status", "active").eq("marketplace_channel", "marketplace")
