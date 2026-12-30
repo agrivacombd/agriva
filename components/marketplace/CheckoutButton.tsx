@@ -5,7 +5,7 @@ import MarketplaceAuthModal from "@/components/marketplace/MarketplaceAuthModal"
 import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 import Link from "next/link";
-import { CheckCircle2, ChevronDown, Minus, Phone, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Minus, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
@@ -139,14 +139,17 @@ export default function CheckoutButton({
     setMessage("");
   }
 
-  function contactForCustomOrder() {
+  function applyCustomOrderQuantity() {
     const input = normalizeQuantityDigits(customOrderQuantity);
     const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;
     if (!Number.isSafeInteger(requested) || requested < 1 || requested > maxQuantity) {
       setMessage("১ থেকে " + numberBN(maxQuantity) + " " + unitLabel + " এর মধ্যে সম্পূর্ণ সংখ্যা লিখুন।");
       return;
     }
-    window.location.href = "tel:+8801717504028";
+    setQuantity(requested);
+    setCustomQuantitySelected(true);
+    setCustomOrderOpen(false);
+    void addToCart(requested);
   }
 
   function applyCustomQuantity() {
@@ -168,7 +171,7 @@ export default function CheckoutButton({
   async function addToCart(requestedQuantity = quantity) {
     if (unavailable || addRequestInFlightRef.current || addingToCart || loading) return;
     const requestedPackageTotal = getMarketplacePackagePrice(productSlug, requestedQuantity);
-    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity || (isPackageProduct && requestedPackageTotal === null)) { setMessage("নির্ধারিত প্যাকেজ ও স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
+    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity || (isPackageProduct && requestedPackageTotal === null)) { setMessage("পরিমাণ ও স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
     const requestedTotal = isPackageProduct ? (requestedPackageTotal ?? 0) : unitPrice * requestedQuantity;
     addRequestInFlightRef.current = true;
     setAddingToCart(true);
@@ -351,13 +354,14 @@ export default function CheckoutButton({
                 onChange={event => setCustomOrderQuantity(event.target.value)}
                 disabled={disabled || maxQuantity < 1 || loading || Boolean(orderId)}
                 className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-emerald-950 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20" />
-              <button type="button" onClick={contactForCustomOrder}
-                disabled={disabled || maxQuantity < 1 || loading || Boolean(orderId)}
+              <button type="button" onClick={applyCustomOrderQuantity}
+                disabled={disabled || maxQuantity < 1 || loading || addingToCart || Boolean(orderId)}
                 className="min-h-11 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-black text-white hover:bg-emerald-900 disabled:opacity-50">
-                <Phone size={16} className="mr-1 inline" aria-hidden="true" /> ফোনে কাস্টম অর্ডার
+                {addingToCart ? "কার্টে যোগ হচ্ছে…" : "কার্টে যোগ করুন"}
               </button>
             </div>
-            <p className="mt-2 text-xs leading-5 text-slate-600">কাস্টম পরিমাণের মূল্য ও সরবরাহের সময় বিক্রেতার সঙ্গে কথা বলে নিশ্চিত করুন। এই অনুরোধে নির্ধারিত প্যাকেজের মূল্য স্বয়ংক্রিয়ভাবে প্রয়োগ হবে না। সর্বোচ্চ {numberBN(maxQuantity)} {unitLabel} স্টক অনুযায়ী।</p>
+            <p className="mt-2 text-sm font-bold text-emerald-950">আনুমানিক পণ্যমূল্য: ৳{numberBN(getMarketplacePackagePrice(productSlug, Number(normalizeQuantityDigits(customOrderQuantity)) || 0) ?? 0)}</p>
+            <p className="mt-1 text-xs leading-5 text-slate-600">১ কেজি ৳৩৫০, ২–৪ কেজি ৳৩২৫/কেজি, ৫–৯ কেজি ৳৩১০/কেজি, ১০ কেজি বা বেশি ৳২৮০/কেজি। সর্বোচ্চ {numberBN(maxQuantity)} {unitLabel} স্টক অনুযায়ী।</p>
           </div>
         )}
         {!isPackageProduct && customQuantityOpen && (

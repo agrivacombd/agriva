@@ -11,8 +11,12 @@ export function isPackagePricedProduct(slug: string | null | undefined): boolean
 }
 
 export function getMarketplacePackagePrice(slug: string | null | undefined, quantity: number): number | null {
-  if (!slug) return null;
-  return MARKETPLACE_PACKAGE_PRICES[slug]?.[quantity] ?? null;
+  if (!slug || !Number.isSafeInteger(quantity) || quantity < 1) return null;
+  if (!MARKETPLACE_PACKAGE_PRICES[slug]) return null;
+  if (quantity === 1) return 350;
+  if (quantity <= 4) return quantity * 325;
+  if (quantity <= 9) return quantity * 310;
+  return quantity * 280;
 }
 
 export function getAdjacentPackageQuantity(
