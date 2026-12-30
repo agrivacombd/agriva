@@ -12,7 +12,7 @@ export function normalizeMarketplaceSearchText(value: string | null | undefined)
     .trim()
     .toLocaleLowerCase()
     .replace(/[-_]+/g, " ")
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 }
 
 export function getMarketplaceSearchTerms(query: string) {
