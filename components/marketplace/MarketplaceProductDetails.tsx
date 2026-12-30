@@ -19,9 +19,9 @@ type Props = {
   shippingWeightGrams?: number | null;
 };
 
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+function Section({ title, subtitle, children, defaultOpen = false }: { title: string; subtitle?: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
-    <details className="group rounded-2xl border border-emerald-100 bg-white open:bg-[#fffefa]">
+    <details open={defaultOpen} className="group rounded-2xl border border-emerald-100 bg-white open:bg-[#fffefa]">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block text-sm font-extrabold text-[#173629]">{title}</span>
@@ -56,7 +56,7 @@ export default function MarketplaceProductDetails({
         <p className="mt-1 text-xs text-slate-500">প্রয়োজনীয় তথ্য দেখতে প্রতিটি অংশ খুলুন।</p>
       </div>
       <div className="space-y-2.5">
-        <Section title="পণ্যের পরিচিতি" subtitle={preview || "পণ্যের বিস্তারিত বিবরণ"}>
+        <Section title="পণ্যের পরিচিতি" subtitle={preview || "পণ্যের বিস্তারিত বিবরণ"} defaultOpen>
           <div id="product-description" className="scroll-mt-28">
             {description ? <ProductDescription html={description} /> : <p className="text-sm leading-7 text-slate-600">পণ্যের বিস্তারিত বিবরণ এখনো যুক্ত হয়নি। অর্ডারের আগে বিক্রেতার কাছ থেকে specification নিশ্চিত করুন।</p>}
           </div>
