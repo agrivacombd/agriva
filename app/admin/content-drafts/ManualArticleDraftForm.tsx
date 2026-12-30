@@ -79,7 +79,7 @@ export default function ManualArticleDraftForm() {
       <div className="rounded-xl border border-emerald-100 bg-[#f8faf7] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-extrabold">Article body</p><p className="text-xs font-semibold text-slate-500">{wordCount.toLocaleString("bn-BD")} শব্দ · {body.length}/50000 অক্ষর</p></div>
         <MarkdownArticleEditor value={body} onChange={setBody} primaryKeyword={keyword} title={title} slug={slug} metaTitle={metaTitle} metaDescription={metaDescription}/>
-        <p className="mt-2 text-xs leading-5 text-emerald-800">Hero Image ও পোস্টের ভেতরের ছবি যোগ করতে প্রথমে Draft Save করুন। এরপর Draft Editor খুললে “Upload Image (Hero + Post)” থেকে ছবি আপলোড করতে পারবেন; ছবিটি Hero এবং Article body—দুই জায়গাতেই যুক্ত হবে।
+        <p className="mt-2 text-xs leading-5 text-emerald-800">Hero Image ও পোস্টের ভেতরের ছবি যোগ করতে প্রথমে Draft Save করুন। এরপর Draft Editor খুললে “Upload Image (Hero + Post)” থেকে ছবি আপলোড করতে পারবেন; ছবিটি Hero এবং Article body—দুই জায়গাতেই যুক্ত হবে।</p>
       </div>
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
       <button type="submit" disabled={busy || !title.trim() || !slug.trim() || !keyword.trim() || !body.trim()} className="min-h-11 rounded-xl bg-[#17351f] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? "Draft সেভ হচ্ছে…" : "Save Article as Draft"}</button>
