@@ -12,6 +12,7 @@ type Props = {
   description: string;
   descriptionText: string;
   highlights?: string[] | null;
+  productAttributes?: Record<string, unknown> | null;
   usageInstructions?: string | null;
   unitLabel?: string | null;
   stock?: number | null;
@@ -36,12 +37,46 @@ function Section({ title, subtitle, children, defaultOpen = false }: { title: st
 
 export default function MarketplaceProductDetails({
   name, category, brand, origin, priceLabel, stockLabel, description, descriptionText,
-  highlights, usageInstructions, unitLabel, stock, shippingClass, shippingWeightGrams,
+  highlights, productAttributes, usageInstructions, unitLabel, stock, shippingClass, shippingWeightGrams,
 }: Props) {
   const preview = descriptionText.length > 180
     ? descriptionText.slice(0, 177).replace(/\s+\S*$/, "") + "…"
     : descriptionText;
   const hasShipping = Boolean(shippingClass || (shippingWeightGrams != null && shippingWeightGrams > 0));
+  const attributeLabels: Record<string, string> = {
+    pack_size: "প্যাকেটের পরিমাণ",
+    seed_type: "বীজের ধরন",
+    variety: "জাত",
+    variety_code: "জাত/কোড",
+    variety_cultivar: "জাত/কাল্টিভার",
+    botanical_name: "বৈজ্ঞানিক নাম",
+    crop_name: "ফসল",
+    origin_country: "উৎপত্তির দেশ",
+    origin_district: "উৎপত্তির জেলা",
+    condition: "পণ্যের অবস্থা",
+    expiry_date: "মেয়াদ",
+    batch_lot: "ব্যাচ/লট",
+    germination_rate: "অঙ্কুরোদ্গম হার",
+    germination_report: "অঙ্কুরোদ্গম পরীক্ষার তথ্য",
+    purity: "বিশুদ্ধতা",
+    physical_purity_report: "ভৌত বিশুদ্ধতা পরীক্ষার তথ্য",
+    sowing_window: "বপনের সময়",
+    sowing_season: "বপনের মৌসুম",
+    sowing_rate: "বপনের হার",
+    first_cutting: "প্রথম কাটার সময়",
+    row_spacing: "সারির দূরত্ব",
+    soil_moisture: "মাটির আর্দ্রতা",
+    crop_suitability: "উপযোগী ফসল",
+    composition: "উপাদান",
+    packaging_details: "প্যাকেজিং",
+    safety_information: "নিরাপত্তা তথ্য",
+    identity_note: "পরিচয় সংক্রান্ত নোট",
+    yield_claim: "ফলন সংক্রান্ত তথ্য",
+    import_claim: "আমদানি/উৎপত্তি সংক্রান্ত তথ্য",
+  };
+  const visibleAttributes = Object.entries(productAttributes || {})
+    .filter(([key, value]) => Object.hasOwn(attributeLabels, key) && (typeof value === "string" || typeof value === "number" || typeof value === "boolean") && String(value).trim().length > 0)
+    .slice(0, 16);
   const shippingLabels: Record<string, string> = {
     standard: "সাধারণ প্যাকেজ",
     fragile: "ভঙ্গুর পণ্য",
@@ -61,6 +96,19 @@ export default function MarketplaceProductDetails({
             {description ? <ProductDescription html={description} /> : <p className="text-sm leading-7 text-slate-600">পণ্যের বিস্তারিত বিবরণ এখনো যুক্ত হয়নি। অর্ডারের আগে বিক্রেতার কাছ থেকে specification নিশ্চিত করুন।</p>}
           </div>
         </Section>
+        {visibleAttributes.length > 0 && (
+          <Section title="পণ্যের অতিরিক্ত স্পেসিফিকেশন" subtitle="লিস্টিংয়ে বিক্রেতার দেওয়া তথ্য">
+            <dl className="grid gap-2 sm:grid-cols-2">
+              {visibleAttributes.map(([key, value]) => (
+                <div key={key} className="min-w-0 rounded-xl bg-[#f5f8f3] px-3 py-3">
+                  <dt className="text-xs font-bold text-[#527451]">{attributeLabels[key]}</dt>
+                  <dd className="mt-1 break-words text-sm leading-6 text-[#34483b]">{typeof value === "boolean" ? (value ? "হ্যাঁ" : "না") : String(value).slice(0, 240)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs leading-5 text-slate-500">এগুলো বিক্রেতার দেওয়া listing তথ্য; পরীক্ষার রিপোর্ট বা স্বাধীন যাচাই হিসেবে গণ্য নয়। প্রয়োজন হলে অর্ডারের আগে ব্যাচ/প্যাকেটের প্রমাণপত্র যাচাই করুন।</p>
+          </Section>
+        )}
         {usageInstructions && (
           <Section title="ব্যবহার ও নির্দেশনা" subtitle="বিক্রেতার দেওয়া ব্যবহারবিধি">
             <div className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3">
