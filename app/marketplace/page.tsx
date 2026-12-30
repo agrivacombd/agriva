@@ -55,7 +55,13 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
       catalogueUnavailable = true;
       console.error("Marketplace catalogue query failed:", error.message);
     } else if (data) {
-      products = data as MarketplaceProduct[];
+      const rows = data as MarketplaceProduct[];
+      const ids = rows.map((product) => product.id);
+      const { data: priceRows } = ids.length
+        ? await supabase.from("products").select("id,original_price").in("id", ids)
+        : { data: [] };
+      const originalPrices = new Map((priceRows ?? []).map((row) => [row.id, row.original_price]));
+      products = rows.map((product) => ({ ...product, original_price: originalPrices.get(product.id) ?? product.original_price ?? null }));
     }
   } catch (error) {
     catalogueUnavailable = true;
