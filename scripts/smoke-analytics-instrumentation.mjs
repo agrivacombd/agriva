@@ -17,6 +17,9 @@ assert.match(analytics, /anonymize_ip:\s*true/, "GA4 configuration must request 
 assert.match(analytics, /send_page_view:\s*false/, "GA4 must disable automatic page views so App Router navigation can be measured once");
 assert.match(analytics, /usePathname/, "GA4 must observe App Router path changes");
 assert.match(analytics, /page_view/, "GA4 must emit page views for client-side navigation");
+assert.match(analytics, /agriva:analytics-ready/, "GA4 must signal readiness after the consent-gated tag is initialized");
+assert.match(analytics, /onReady=\{\(\) => \{ setReady\(true\); window\.dispatchEvent\(new Event\("agriva:analytics-ready"\)\); \}\}/, "GA4 readiness must be signaled only after the inline setup script is ready");
+
 assert.match(analytics, /validMeasurementId = Boolean\(measurementId && \/\^G-\[A-Z0-9\]\+\$\//, "Invalid measurement IDs must not load analytics");
 assert.match(helper, /seller_product_submitted/, "Analytics helper must define the seller submission event");
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
@@ -24,6 +27,7 @@ assert.match(helper, /\| "view_item"/, "Analytics helper must define GA4 product
 assert.match(helper, /\["purchase", "add_to_cart", "view_item"\]/, "Analytics helper must preserve item arrays for GA4 ecommerce events");
 const productTracker = readFileSync("components/marketplace/ProductClickTracker.tsx", "utf8");
 assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Marketplace product detail views must emit GA4 view_item");
+assert.match(productTracker, /addEventListener\("agriva:analytics-ready"/, "Marketplace view_item must wait for the consent-gated GA tag if the product page hydrates first");
 assert.match(productTracker, /items:\s*\[\{[\s\S]*?item_id: productId[\s\S]*?item_name: productName/, "GA4 view_item must include the recommended ecommerce item payload");
 assert.match(readFileSync("components/marketplace/CheckoutButton.tsx", "utf8"), /trackAnalyticsEvent\("add_to_cart",[\s\S]*?items:\s*\[\{[\s\S]*?item_id: productId[\s\S]*?item_name: productName[\s\S]*?quantity: requestedQuantity/, "GA4 add_to_cart must include the recommended ecommerce item payload");
 assert.match(helper, /hasProductionAnalyticsHost/, "Custom analytics events must be limited to the canonical production host");
