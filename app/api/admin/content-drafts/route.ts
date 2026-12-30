@@ -25,8 +25,8 @@ export async function POST(request: NextRequest) {
 
   if (!title || title.length > 160) return NextResponse.json({ error: "শিরোনাম ১–১৬০ অক্ষরের মধ্যে দিন।" }, { status: 400 });
   if (!slugPattern.test(slug) || slug.length > 180) return NextResponse.json({ error: "URL slug ইংরেজি ছোট হাতের অক্ষর ও hyphen দিয়ে লিখুন।" }, { status: 400 });
-  if (!primaryKeyword || primaryKeyword.length > 160) return NextResponse.json({ error: "Primary keyword দিন।" }, { status: 400 });
-  if (!markdown || markdown.length > 50000) return NextResponse.json({ error: "Article body দিন (সর্বোচ্চ ৫০,০০০ অক্ষর)।" }, { status: 400 });
+  if (primaryKeyword.length > 160) return NextResponse.json({ error: "Primary keyword সর্বোচ্চ ১৬০ অক্ষরের মধ্যে দিন।" }, { status: 400 });
+  if (markdown.length > 50000) return NextResponse.json({ error: "Article body সর্বোচ্চ ৫০,০০০ অক্ষরের মধ্যে দিন।" }, { status: 400 });
   if (metaTitle.length > 160 || metaDescription.length > 320) return NextResponse.json({ error: "SEO title বা meta description নির্ধারিত সীমা ছাড়িয়েছে।" }, { status: 400 });
 
   const { data, error } = await access.supabase.rpc("admin_create_manual_article_draft", {
