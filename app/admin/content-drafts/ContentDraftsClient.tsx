@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {createBrowserClient} from "@supabase/ssr";
 import MarkdownArticleEditor from "./MarkdownArticleEditor";
+import ManualArticleDraftForm from "./ManualArticleDraftForm";
 import ContentRemovalActions from "./ContentRemovalActions";
 import EditorialImageUpload from "./EditorialImageUpload";
 import {getEditorialChecks} from "@/lib/content/article-quality";
@@ -24,6 +25,7 @@ export default function ContentDraftsClient(){
   const [error,setError]=useState(""),[notice,setNotice]=useState("");
   const [search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[typeFilter,setTypeFilter]=useState("all");
   const [opportunity,setOpportunity]=useState("");
+  const [imageDraftId,setImageDraftId]=useState<string|null>(null);
   const didReadParams=useRef(false);
   async function load(){
     const s=client();
@@ -136,6 +138,7 @@ export default function ContentDraftsClient(){
     </div>
     {error&&<p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
     {notice&&<div role="status" className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950"><span>{notice}</span><Link href="/admin/articles" className="font-extrabold underline">View Article Queue</Link></div>}
+    <ManualArticleDraftForm />
     <section className="mt-5 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5">
       <h2 className="font-black">Create from Search Opportunity</h2><p className="mt-1 text-xs text-slate-600">Opportunity ID <Link href="/admin/opportunities" className="font-semibold text-emerald-800 underline">Opportunities page</Link> থেকে নিতে পারবেন।</p>
       <form onSubmit={e=>{e.preventDefault();void createDraft();}} className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -152,12 +155,20 @@ export default function ContentDraftsClient(){
       <p className="mt-3 text-xs text-slate-500">{shown.length}টি latest record দেখা যাচ্ছে (সর্বোচ্চ ৩০০টি লোড করা হয়েছে)।</p>
     </section>
     {loading?<p className="mt-6 text-sm text-slate-600">Drafts loading…</p>:<section className="mt-5 grid gap-3 md:grid-cols-2">
-      {shown.map(d=><button type="button" key={d.id} onClick={()=>{setError("");setSelected(d);}} className="min-w-0 rounded-2xl border border-emerald-100 bg-white p-4 text-left shadow-sm hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 sm:p-5">
-        <div className="flex flex-wrap justify-between gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-emerald-800">{d.content_type}</span><span className="text-xs font-extrabold capitalize text-slate-700">{d.deleted_at?"Trash":d.status}</span></div>
-        <h2 className="mt-3 break-words text-lg font-black leading-snug">{d.title}</h2>
-        <p className="mt-2 text-xs leading-5 text-slate-600">Keyword: {d.primary_keyword} · Intent: {d.search_intent}</p>
-        <p className="mt-1 break-all text-[11px] text-slate-500">/{d.slug}</p>
-      </button>)}
+      {shown.map(d=><article key={d.id} className="min-w-0 rounded-2xl border border-emerald-100 bg-white p-4 text-left shadow-sm sm:p-5">
+        <button type="button" onClick={()=>{setError("");setSelected(d);}} className="block w-full text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+          <div className="flex flex-wrap justify-between gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-emerald-800">{d.content_type}</span><span className="text-xs font-extrabold capitalize text-slate-700">{d.deleted_at?"Trash":d.status}</span></div>
+          <h2 className="mt-3 break-words text-lg font-black leading-snug">{d.title}</h2>
+          <p className="mt-2 text-xs leading-5 text-slate-600">Keyword: {d.primary_keyword} · Intent: {d.search_intent}</p>
+          <p className="mt-1 break-all text-[11px] text-slate-500">/{d.slug}</p>
+          {d.content_type==="article"&&<p className="mt-2 text-xs font-semibold text-slate-600">{d.hero_image_url?"Hero image added":"No hero image yet"}</p>}
+        </button>
+        {d.content_type==="article"&&!d.deleted_at&&d.status!=="published"&&<div className="mt-3 border-t border-slate-100 pt-3">
+          <button type="button" aria-expanded={imageDraftId===d.id} onClick={()=>setImageDraftId(imageDraftId===d.id?null:d.id)} className="min-h-10 rounded-xl border border-emerald-200 px-3 text-xs font-bold text-emerald-900">{d.hero_image_url?"Change Hero + Post Image":"＋ Add Hero Image"}</button>
+          {imageDraftId===d.id&&<EditorialImageUpload key={"list-"+d.id} articleId={d.id} status={d.status} initialUrl={d.hero_image_url||null} initialAlt={d.hero_image_alt||null}
+            onUploaded={(url,alt,status,body)=>{setDrafts(prev=>prev.map(item=>item.id===d.id?{...item,hero_image_url:url,hero_image_alt:alt,status,body_markdown:body}:item));setImageDraftId(null);setNotice("Hero image ও Article-এর Post image যোগ হয়েছে।");void load();}}/>}
+        </div>}
+      </article>)}
       {!shown.length&&<div className="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-sm text-slate-600">এই filter-এ কোনো Draft পাওয়া যায়নি।</div>}
     </section>}
     {selected&&<div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/50 px-2 py-4 sm:px-6 sm:py-6" role="dialog" aria-modal="true" aria-label="SEO draft editor">
