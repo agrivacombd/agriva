@@ -83,8 +83,8 @@ export default function MarkdownArticleEditor({articleId,value,onChange,primaryK
     const el=event.currentTarget;
     const start=el.selectionStart,end=el.selectionEnd;
     const prefix=value.slice(0,start),suffix=value.slice(end);
-    const needsLeading=prefix.length>0&&!prefix.endsWith("\\n")?"\\n\\n":"";
-    const needsTrailing=suffix.length>0&&!suffix.startsWith("\\n")?"\\n\\n":"";
+    const needsLeading=prefix.length>0&&!prefix.endsWith("\n")?"\n\n":"";
+    const needsTrailing=suffix.length>0&&!suffix.startsWith("\n")?"\n\n":"";
     const insertion=needsLeading+converted+needsTrailing;
     const next=(prefix+insertion+suffix).slice(0,50000);
     onChange(next);
