@@ -216,6 +216,12 @@ export default function CheckoutButton({
       setMessage("সঠিক মোবাইল নম্বর দিন। উদাহরণ: 01XXXXXXXXX");
       return;
     }
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: productTotal ?? unitPrice * quantity,
+      shipping: delivery?.fee,
+      items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
+    });
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: (productTotal ?? 0) + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
     directCheckoutInFlightRef.current = true;
     setLoading(true);
