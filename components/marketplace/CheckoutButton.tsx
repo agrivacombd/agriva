@@ -24,7 +24,7 @@ type Props = {
   disabled?: boolean;
 };
 
-const CHOICES = [1, 2, 3, 4, 5, 10];
+const CHOICES = [1, 2, 5, 10];
 const numberBN = (value: number) => new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(value);
 // Numeric keyboards in Bangladesh can output Bengali digits; normalize before
 // validating, while keeping the server's integer-only cart contract unchanged.
