@@ -19,4 +19,8 @@ assert.match(component, /select\("id,rating,review,created_at", \{ count: "exact
 assert.doesNotMatch(component, /buyer_id|order_id/);
 assert.match(page, /<MarketplaceProductReviews productId=\{product\.id\} \/>/);
 
+assert.match(orderTracking, /get_my_marketplace_reviewed_orders/);
+assert.match(orderTracking, /submit_marketplace_product_review/);
+assert.match(orderTracking, /selected.status === "delivered" \|\| selected.status === "completed"/);
+assert.match(orderTracking, /p_order_id: selected.id/);
 console.log("Marketplace verified product review smoke checks passed.");
