@@ -14,7 +14,7 @@ for (const term of [
   assert.ok(search.includes(term), "Search synonym missing: " + term);
 }
 assert.match(search, /normalize\("NFKC"\)/, "Search should normalize Unicode forms");
-assert.match(search, /replace\(/\[-_\]\+\/g, " "\)/, "Search should treat slug separators as spaces");
+assert.ok(search.includes('.replace(/[-_]+/g, " ")'), "Search should treat slug separators as spaces");
 assert.match(search, /export function matchesMarketplaceSearch/);
 assert.match(marketplace, /matchesMarketplaceSearch\(query,/);
 assert.match(marketplace, /product\.scientific_name/, "Scientific product names should be searchable");
