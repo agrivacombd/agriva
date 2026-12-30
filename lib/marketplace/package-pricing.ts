@@ -1,9 +1,10 @@
 export const MARKETPLACE_PACKAGE_PRICES: Record<string, Record<number, number>> = {
-  "black-rice-seeds": { 1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200 },
-  "pakistani-basmati-seed": { 1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200 },
+  "agriva-black-rice-kalo-chala-1-keji": { 1: 350, 2: 650, 5: 1550, 10: 2800 },
+  "black-rice-seeds": { 1: 350, 2: 650, 5: 1550, 10: 2800 },
+  "pakistani-basmati-seed": { 1: 350, 2: 650, 5: 1550, 10: 2800 },
 };
 
-export const MARKETPLACE_PACKAGE_CHOICES = [1, 2, 3, 4, 5, 10] as const;
+export const MARKETPLACE_PACKAGE_CHOICES = [1, 2, 5, 10] as const;
 
 export function isPackagePricedProduct(slug: string | null | undefined): boolean {
   return Boolean(slug && MARKETPLACE_PACKAGE_PRICES[slug]);

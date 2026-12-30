@@ -238,7 +238,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     {
       question: product.name + " এর দাম কত?",
       answer: product.price !== null && product.price !== undefined
-        ? (packagePriced ? "প্যাকেজ মূল্য: ১ কেজি ৳৫০০, ২ কেজি ৳৮০০, ৩ কেজি ৳১,২০০, ৪ কেজি ৳১,৫০০, ৫ কেজি ৳১,৮০০ এবং ১০ কেজি ৳৩,২০০। কুরিয়ার চার্জ আলাদা।" : "এই listing-এ দেখানো বর্তমান মূল্য " + formattedPrice + "। অর্ডারের আগে checkout-এ চূড়ান্ত মূল্য ও প্রযোজ্য চার্জ যাচাই করুন।")
+        ? (packagePriced ? "প্যাকেজ মূল্য: ১ কেজি ৳৩৫০, ২ কেজি ৳৬৫০, ৫ কেজি ৳১,৫৫০ এবং ১০ কেজি ৳২,৮০০। কুরিয়ার চার্জ আলাদা।" : "এই listing-এ দেখানো বর্তমান মূল্য " + formattedPrice + "। অর্ডারের আগে checkout-এ চূড়ান্ত মূল্য ও প্রযোজ্য চার্জ যাচাই করুন।")
         : "এই listing-এ মূল্য উল্লেখ নেই। মূল্য জানতে বিক্রেতার সঙ্গে যোগাযোগ করুন বা পণ্যের অর্ডার-সংক্রান্ত নির্দেশনা দেখুন।",
     },
     {
@@ -331,7 +331,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {isSample ? (
                 <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold leading-6 text-amber-900">এটি শুধু UI প্রিভিউ। নমুনা পণ্যে অর্ডার করা যাবে না।</p>
               ) : (
-                <CheckoutButton productId={product.id} productSlug={product.slug} productName={product.name} unitPrice={Number(product.price)} stock={Number(product.stock ?? 0)} unitLabel={unitLabel || (product.slug === "black-rice-seeds" ? "কেজি" : "টি")} shippingClass={product.shipping_class ?? null} shippingWeightGrams={product.shipping_weight_grams ?? null} disabled={!hasRealPrice || !hasStock || Number(product.stock) < 1} />
+                <CheckoutButton productId={product.id} productSlug={product.slug} productName={product.name} unitPrice={Number(product.price)} stock={Number(product.stock ?? 0)} unitLabel={unitLabel || (isPackagePricedProduct(product.slug) ? "কেজি" : "টি")} shippingClass={product.shipping_class ?? null} shippingWeightGrams={product.shipping_weight_grams ?? null} disabled={!hasRealPrice || !hasStock || Number(product.stock) < 1} />
               )}
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-500">অর্ডার নিশ্চিত করার আগে পণ্যের পরিমাণ, স্টক ও ডেলিভারিসহ মোট মূল্য যাচাই করুন।</p>

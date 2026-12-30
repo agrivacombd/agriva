@@ -15,7 +15,7 @@ assert.match(page, /\.eq\("slug", normalized\)\.eq\("status", "active"\)/,
   "Slug lookup must only return active products");
 assert.match(page, /\.eq\("id", normalized\)\.eq\("status", "active"\)/,
   "UUID lookup must only return active products");
-assert.match(page, /subcategory_slug,price,stock,unit,(?:shipping_class,shipping_weight_grams,)?description,image_url/,
+assert.match(page, /subcategory_slug,price,(?:original_price,)?stock,unit,(?:shipping_class,shipping_weight_grams,)?description,image_url/,
   "Product lookup must select uploaded image URLs");
 assert.ok(page.includes('title: { absolute: title }'), "Product title must bypass the root layout suffix to avoid duplicate AGRIVA branding");
 assert.ok(page.includes('const titleSuffix = " | AGRIVA"') &&
