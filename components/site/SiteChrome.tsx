@@ -70,7 +70,6 @@ const enToBn: Record<string, string> = {
   "/en/crop-calendar": "/crop-calendar",
   "/en/soil-fertilizer": "/soil-fertilizer",
   "/en/crop-choice": "/crop-choice",
-  "/en/crop-calendar": "/crop-calendar",
   "/en/blog": "/blog",
 };
 
