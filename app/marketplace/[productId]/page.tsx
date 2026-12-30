@@ -194,6 +194,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
       ? "৳" + Number(product.price).toLocaleString("en-BD") + " থেকে · প্যাকেজভিত্তিক"
       : "৳" + Number(product.price).toLocaleString("en-BD") + (unitLabel ? " / " + unitLabel : "")
     : "মূল্য উল্লেখ নেই";
+  // Show savings only for genuine regular-price discounts. Package-tier seed
+  // pricing is calculated separately and must never inherit this badge.
+  const discountAmount = !isSample && !packagePriced && product.price != null && product.original_price != null
+    && Number.isFinite(Number(product.price)) && Number.isFinite(Number(product.original_price))
+    && Number(product.original_price) > Number(product.price) && Number(product.price) >= 0
+    ? Number(product.original_price) - Number(product.price)
+    : 0;
+  const discountPercent = discountAmount > 0
+    ? Math.round((discountAmount / Number(product.original_price)) * 100)
+    : 0;
   const stockLabel = isSample
     ? "নমুনা তথ্য · বাস্তব স্টক নয়"
     : hasStock
@@ -307,9 +317,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.origin && <p className="mt-1.5 text-xs text-slate-500 sm:text-sm">উৎপত্তিস্থল: {product.origin}</p>}
 
             <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5">
-              <p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p>
-              {product.original_price != null && Number(product.original_price) > Number(product.price) && <p className="mt-1 text-sm font-semibold text-slate-500 line-through">৳{Number(product.original_price).toLocaleString("en-BD")}{unitLabel ? " / " + unitLabel : ""}</p>}
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p>
+                {discountPercent > 0 && <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-extrabold text-rose-800">{discountPercent}% ছাড়</span>}
+              </div>
+              {discountAmount > 0 && <p className="mt-1 text-sm font-semibold text-slate-500 line-through">৳{Number(product.original_price).toLocaleString("en-BD")}{unitLabel ? " / " + unitLabel : ""}</p>}
               <p className="mt-1 break-words text-[2rem] font-black tracking-tight text-[#123d2b] sm:text-[2.5rem]">{isSample && product.price !== null ? "নমুনা · " : ""}{formattedPrice}</p>
+              {discountAmount > 0 && <p className="mt-1 text-xs font-bold text-emerald-800">আপনি সাশ্রয় করছেন ৳{discountAmount.toLocaleString("en-BD")}{unitLabel ? " / " + unitLabel : ""}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
                 <span className={Number(product.stock) > 0 && !isSample ? "font-bold text-emerald-800" : "font-bold text-rose-700"}>{stockLabel}</span>
                 {hasStock && !isSample && <span className="text-slate-600">মজুত: {Number(product.stock).toLocaleString("en-BD")}{unitLabel ? " " + unitLabel : ""}</span>}

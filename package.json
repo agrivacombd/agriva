@@ -20,6 +20,7 @@
     "test:sslcommerz-payment": "node scripts/smoke-sslcommerz-payment.mjs",
     "test:marketplace-live-inventory": "node scripts/smoke-marketplace-live-inventory.mjs",
     "test:marketplace-bilingual-search": "node scripts/smoke-marketplace-bilingual-search.mjs",
+    "test:marketplace-product-discount-savings": "node scripts/smoke-marketplace-product-discount-savings.mjs",
     "test:marketplace-seo": "node scripts/smoke-marketplace-seo.mjs",
     "test:google-merchant-feed": "node scripts/smoke-google-merchant-feed.mjs",
     "test:seo-phase1": "node scripts/smoke-seo-phase1.mjs",
