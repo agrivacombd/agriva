@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const migration = readFileSync("supabase/migrations/20261231050000_marketplace_verified_product_reviews.sql", "utf8");
+const component = readFileSync("components/marketplace/MarketplaceProductReviews.tsx", "utf8");
+const page = readFileSync("app/marketplace/[productId]/page.tsx", "utf8");
+
+assert.match(migration, /order_id uuid not null unique references public\.marketplace_orders/);
+assert.match(migration, /v_order_buyer is distinct from v_buyer/);
+assert.match(migration, /v_status not in \('delivered','completed'\)/);
+assert.match(migration, /grant select\(id,product_id,rating,review,created_at\)/);
+assert.match(migration, /revoke all on public\.marketplace_product_reviews[^;]+from anon,authenticated/);
+assert.match(migration, /revoke all on function public\.submit_marketplace_product_review[^;]+from public,anon/);
+assert.match(migration, /admin_moderate_marketplace_product_review/);
+assert.match(migration, /marketplace_product_review_moderation_audit/);
+assert.match(component, /যাচাইকৃত ক্রয়/);
+assert.match(component, /select\("id,rating,review,created_at", \{ count: "exact" \}\)/);
+assert.doesNotMatch(component, /buyer_id|order_id/);
+assert.match(page, /<MarketplaceProductReviews productId=\{product\.id\} \/>/);
+
+console.log("Marketplace verified product review smoke checks passed.");
