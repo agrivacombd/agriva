@@ -327,7 +327,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <p className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5"><Check size={16} aria-hidden="true" className="text-emerald-700" /> ক্যাশ অন ডেলিভারিতে অর্ডার</p>
               <p className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><span className="text-base" aria-hidden="true">৳</span> চূড়ান্ত চার্জ অর্ডারের আগে দেখুন</p>
             </div>
-            <div className="mt-4 border-t border-slate-100 pt-4">
+            <div id="purchase-options" className="mt-4 scroll-mt-28 border-t border-slate-100 pt-4">
               {isSample ? (
                 <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold leading-6 text-amber-900">এটি শুধু UI প্রিভিউ। নমুনা পণ্যে অর্ডার করা যাবে না।</p>
               ) : (
@@ -412,6 +412,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
           পণ্যের তথ্য বিক্রেতার দেওয়া listing-এর ভিত্তিতে দেখানো হয়। কেনার আগে specification, প্রাপ্যতা, মূল্য ও সরবরাহের শর্ত নিশ্চিত করুন।
         </footer>
       </div>
+      {!isSample && hasRealPrice && hasStock && Number(product.stock) > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-emerald-900/10 bg-white/95 px-3 py-3 shadow-[0_-8px_28px_rgba(15,55,32,.12)] backdrop-blur sm:hidden" data-mobile-product-purchase-bar>
+          <div className="mx-auto flex max-w-7xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-semibold text-slate-500">বর্তমান মূল্য</p>
+              <p className="truncate text-base font-black text-emerald-950">{formattedPrice}</p>
+              <p className="text-[10px] font-semibold text-emerald-700">{stockLabel}</p>
+            </div>
+            <a href="#purchase-options" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
+              অর্ডার অপশন দেখুন
+            </a>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
