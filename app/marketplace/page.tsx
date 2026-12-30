@@ -47,7 +47,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
     const useDirectCatalogue = Boolean(ranked.error) || !ranked.data?.length;
     const { data, error } = useDirectCatalogue
       ? await supabase.from("products")
-          .select("id,name,slug,category,category_slug,subcategory_slug,description,price,stock,unit,image_url,created_at")
+          .select("id,name,slug,category,category_slug,subcategory_slug,description,price,original_price,stock,unit,image_url,created_at")
           .eq("status", "active").eq("marketplace_channel", "marketplace")
           .is("deleted_at", null).order("created_at", { ascending: false }).limit(500)
       : ranked;
