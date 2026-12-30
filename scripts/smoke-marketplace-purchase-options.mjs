@@ -110,6 +110,9 @@ for (const fragment of ["WHEN 1 THEN RETURN 350", "WHEN 2 THEN RETURN 650", "WHE
   assert.ok(updatedPackageMigration.includes(fragment), "Database package pricing migration must enforce: " + fragment);
 }
 assert.ok(purchase.includes("isPackageProduct ? packageTotal : unitPrice * quantity"), "Only the selected seed products use package-total pricing; other products retain unit-price multiplication");
+assert.ok(purchase.includes('"grid grid-cols-2 gap-2 sm:gap-3"'), "Package options must use a responsive two-column selector");
+assert.ok(purchase.includes('getMarketplacePackagePrice(productSlug, value) ?? 0'), "Each package option must show its actual server-matched package total");
+assert.ok(purchase.includes('flex min-h-[76px] w-full flex-col items-center justify-center'), "Package options must have large, easy-to-tap mobile cards");
 assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Custom quantities must not bypass the fixed package prices");
 assert.ok(catalogue.includes("isPackagePricedProduct(product.slug)") && catalogue.includes("প্যাকেজভিত্তিক"), "Marketplace listings must show package pricing instead of a misleading per-kg price");
 assert.ok(relatedUpsell.includes("isPackagePricedProduct(product.slug)") && relatedUpsell.includes("getMarketplacePackagePrice(product.slug, requestedQuantity)"), "Related product upsells must also preserve conditional package pricing");
