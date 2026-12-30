@@ -17,7 +17,7 @@ assert.match(migration, /revoke all on function public\.submit_marketplace_produ
 assert.match(migration, /admin_moderate_marketplace_product_review/);
 assert.match(migration, /marketplace_product_review_moderation_audit/);
 assert.match(lookupMigration, /where r.buyer_id=v_buyer and r.order_id=any/);
-assert.match(adminMigration, /grant select on public\\.marketplace_product_review_reports/);
+assert.match(adminMigration, /grant select on public\.marketplace_product_review_reports/);
 assert.match(adminMigration, /p_action is null/);
 assert.match(component, /যাচাইকৃত ক্রয়/);
 assert.match(component, /select\("id,rating,review,created_at", \{ count: "exact" \}\)/);
