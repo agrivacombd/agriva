@@ -377,7 +377,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   const visible = useMemo(() => {
     const search = normalize(query);
     const filtered = products.filter((product) => {
-      const matchesSearch = !search || [product.name, product.category, product.description, product.unit]
+      const matchesSearch = !search || [product.name, product.category, product.description, product.unit, product.slug, product.category_slug, product.subcategory_slug]
         .some((value) => normalize(value).includes(search));
       return matchesSearch && (isPlantMarket ? (category === "all" || product.category?.trim() === category) : productMatchesCategory(product, category))
         && (!inStockOnly || Number(product.stock || 0) > 0)
@@ -441,12 +441,10 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               <input type="search" inputMode="search" aria-label={isPlantMarket ? "গাছ, চারা বা টব খুঁজুন" : "কৃষিপণ্য খুঁজুন"} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isPlantMarket ? "গাছ, চারা বা টবের নাম লিখুন..." : "পণ্যের নাম লিখুন — যেমন ধানের বীজ, জৈব সার..."} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 sm:text-base" />
               {query && <button type="button" onClick={() => setQuery("")} className="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-200" aria-label="সার্চ মুছুন">মুছুন</button>}
             </label>
-            {isPlantMarket && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold text-slate-500">দ্রুত খুঁজুন:</span>
-                {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : []).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="plant-market-search-chip rounded-full bg-[#e8f0e7] px-3 py-1.5 text-[11px] font-semibold text-[#315d43] transition hover:bg-[#dce9dc]">{term}</button>)}
-              </div>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold text-slate-500">দ্রুত খুঁজুন:</span>
+              {(isPlantMarket ? ["ইনডোর গাছ", "ফলের চারা", "ফুলের চারা"] : ["ধানের বীজ", "জৈব সার", "সবজির বীজ", "কৃষিযন্ত্র"]).map((term) => <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-900 transition hover:border-emerald-300 hover:bg-emerald-100">{term}</button>)}
+            </div>
           </div>
         </div>
       </section>
@@ -476,10 +474,18 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           </label>
         </div>
       ) : (
-        <div className="mt-3 flex justify-end">
-          <label className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 sm:w-56">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-100 bg-white p-2.5 sm:p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" aria-pressed={inStockOnly} onClick={() => setInStockOnly(value => !value)} className={"inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition " + (inStockOnly ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-emerald-50")}>
+              <CheckCircle2 size={15} aria-hidden="true" />শুধু স্টকে আছে
+            </button>
+            <button type="button" aria-pressed={wishlistOnly} onClick={toggleWishlistFilter} className={"inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition " + (wishlistOnly ? "border-rose-300 bg-rose-50 text-rose-700" : "border-slate-200 bg-white text-slate-700 hover:bg-rose-50")}>
+              <Heart size={15} aria-hidden="true" />সংরক্ষিত ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
+            </button>
+          </div>
+          <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 sm:w-56">
             <span className="shrink-0">সাজান</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
+            <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} aria-label="পণ্য সাজান" className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
               <option value="recommended">প্রাসঙ্গিক পণ্য</option>
               <option value="newest">নতুন পণ্য</option>
               <option value="price-low">দাম: কম থেকে বেশি</option>
