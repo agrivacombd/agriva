@@ -26,7 +26,7 @@ assert.ok(storefront.includes('id="catalogue"'), "Mobile product shortcut must t
 assert.ok(catalogue.includes('id="marketplace-product-list"'), "The product list must retain its internal landmark");
 
 for (const fragment of [
-  "const CHOICES = [1, 2, 3, 4, 5, 10]",
+  "const CHOICES = [1, 2, 5, 10]",
   "Math.min(100, Math.max(0, Math.floor(Number(stock) || 0)))",
   "setQuantity(Math.min(maxQuantity, Math.max(1, value)))",
   "unitPrice * quantity",
@@ -98,7 +98,7 @@ assert.ok(!checkout.includes('৳১০০') && !checkout.includes('৳100') && 
 const packagePricing = read("../lib/marketplace/package-pricing.ts");
 const packageMigration = read("../supabase/migrations/20261210143000_marketplace_package_pricing.sql");
 for (const [slug, price] of [
-  ["black-rice-seeds", "1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200"],
+  ["black-rice-seeds", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["pakistani-basmati-seed", "1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200"],
 ]) {
   assert.ok(packagePricing.includes('"'+slug+'"') && packagePricing.includes(price), "Package price map must contain all agreed prices for "+slug);
