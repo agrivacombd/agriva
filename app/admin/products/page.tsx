@@ -27,7 +27,10 @@ async function saveProduct(formData: FormData) {
   if (description.length > MAX_PRODUCT_DESCRIPTION_HTML_LENGTH) {
     redirect("/admin/products?notice=description-too-long");
   }
-  const price = Number(formData.get("price"));
+  const regularPrice = Number(formData.get("price"));
+  const discountAmountText = String(formData.get("discount_amount") ?? "").trim();
+  const discountAmount = discountAmountText ? Number(discountAmountText) : 0;
+  const price = regularPrice - discountAmount;
   const stock = Number(formData.get("stock"));
   const commission = Number(formData.get("commission"));
   const status = String(formData.get("status") ?? "");
@@ -38,7 +41,7 @@ async function saveProduct(formData: FormData) {
   const subcategorySlug = String(formData.get("subcategory_slug") ?? "").trim();
   const categoryEntry = categorySlug ? getCategory(categorySlug) : undefined;
   const subcategoryEntry = categorySlug && subcategorySlug ? getSubcategory(categorySlug, subcategorySlug) : undefined;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId) || !name || slug.length < 3 || slug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price < 0 ||
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId) || !name || slug.length < 3 || slug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(regularPrice) || regularPrice <= 0 || !Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount >= regularPrice || !Number.isFinite(price) || price <= 0 ||
       !Number.isInteger(stock) || stock < 0 || !Number.isFinite(commission) || commission < 0 || commission > 100 ||
       !["draft", "active", "paused", "sold_out"].includes(status) ||
       !["packet","paddy"].includes(shippingClass) || (shippingClass === "paddy" && (!Number.isSafeInteger(shippingWeight) || Number(shippingWeight) < 1)) || (shippingClass === "packet" && shippingWeight !== null) ||
@@ -51,6 +54,9 @@ async function saveProduct(formData: FormData) {
     p_product_id: productId, p_name: name, p_slug: slug, p_description: description || null,
     p_price: price, p_stock: stock, p_commission_percent: commission, p_status: status,
   });
+  const { error: originalPriceError } = productError ? { error: productError } : await supabase.from("products").update({
+    original_price: discountAmount > 0 ? regularPrice : null,
+  }).eq("id", productId);
   const { error: categoryError } = productError ? { error: productError } : await supabase.rpc("admin_set_product_taxonomy", {
     p_product_id: productId, p_category_slug: categorySlug || null, p_subcategory_slug: subcategorySlug || null,
   });
@@ -59,7 +65,7 @@ async function saveProduct(formData: FormData) {
   revalidatePath("/marketplace");
   revalidatePath("/sitemap.xml");
   const { error: shippingError } = productError || categoryError ? { error: productError || categoryError } : await supabase.rpc("admin_set_product_shipping", { p_product_id: productId, p_shipping_class: shippingClass, p_shipping_weight_grams: shippingWeight });
-  redirect(productError || categoryError || shippingError ? "/admin/products?notice=error" : "/admin/products?notice=saved");
+  redirect(productError || originalPriceError || categoryError || shippingError ? "/admin/products?notice=error" : "/admin/products?notice=saved");
 }
 
 async function activateDraftProduct(formData: FormData) {
@@ -177,7 +183,8 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         <div className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
           <label className="text-sm font-bold">পণ্যের নাম<input name="name" required maxLength={160} defaultValue={p.name} className="mt-1.5 min-h-11 w-full min-w-0 rounded-xl border border-[#d9e3d5] px-3 py-2.5 font-normal"/></label>
           <label className="text-sm font-bold">Product URL Slug<input name="slug" required maxLength={90} minLength={3} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" defaultValue={p.slug ?? ""} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal"/></label>
-          <label className="text-sm font-bold">মূল্য (৳)<input name="price" type="number" min="0" step="0.01" required defaultValue={p.price} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal"/></label>
+          <label className="text-sm font-bold">মূল বিক্রয়মূল্য (৳)<input name="price" type="number" min="0.01" step="0.01" required defaultValue={p.original_price && Number(p.original_price) > Number(p.price) ? p.original_price : p.price} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal"/></label>
+          <label className="text-sm font-bold">ফিক্সড ডিসকাউন্ট (৳)<input name="discount_amount" type="number" min="0" step="0.01" defaultValue={p.original_price && Number(p.original_price) > Number(p.price) ? Number(p.original_price) - Number(p.price) : ""} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal" placeholder="ছাড় না থাকলে ০ রাখুন"/></label>
           <label className="text-sm font-bold">স্টক<input name="stock" type="number" min="0" step="1" required defaultValue={p.stock} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal"/></label>
           <label className="text-sm font-bold">রিসেলার কমিশন (%)<input name="commission" type="number" min="0" max="100" step="0.01" required defaultValue={p.reseller_commission_percent} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal"/></label>
           <label className="text-sm font-bold">ডেলিভারি শ্রেণি<select name="shipping_class" defaultValue={p.shipping_class ?? "packet"} className="mt-1.5 w-full rounded-xl border bg-white px-3 py-2.5 font-normal"><option value="packet">প্যাকেট (এক অর্ডারে ৳৭০; ধানের সাথে অতিরিক্ত চার্জ নেই)</option><option value="paddy">ধান (ওজনভিত্তিক)</option></select></label>
