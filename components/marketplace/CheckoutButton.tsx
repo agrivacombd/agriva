@@ -124,6 +124,15 @@ export default function CheckoutButton({
 
   function openDirectOrder() {
     if (unavailable || loading || Boolean(orderId)) return;
+    if (isPackageProduct && customOrderOpen) {
+      if (!customPreviewValid) {
+        setMessage("১ থেকে " + numberBN(maxQuantity) + " " + unitLabel + " এর মধ্যে সম্পূর্ণ সংখ্যা লিখুন।");
+        return;
+      }
+      setQuantity(customPreviewQuantity);
+      setCustomOrderSelected(true);
+      setCustomOrderOpen(false);
+    }
     setFormOpen(true);
     setMessage("");
     window.requestAnimationFrame(() => {
@@ -157,20 +166,6 @@ export default function CheckoutButton({
     setMessage("");
   }
 
-  function applyCustomOrderQuantity() {
-    const input = normalizeQuantityDigits(customOrderQuantity);
-    const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;
-    if (!Number.isSafeInteger(requested) || requested < 1 || requested > maxQuantity) {
-      setMessage("১ থেকে " + numberBN(maxQuantity) + " " + unitLabel + " এর মধ্যে সম্পূর্ণ সংখ্যা লিখুন।");
-      return;
-    }
-    setQuantity(requested);
-    setCustomQuantitySelected(false);
-    setCustomOrderSelected(true);
-    setCustomOrderOpen(false);
-    setMessage(numberBN(requested) + " " + unitLabel + " কাস্টম পরিমাণ নির্বাচন হয়েছে। এখন Add to Cart অথবা Buy Now চাপুন।");
-  }
-
   function applyCustomQuantity() {
     const input = normalizeQuantityDigits(customQuantityInput);
     const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;
@@ -188,7 +183,7 @@ export default function CheckoutButton({
   }
 
   async function addToCart(requestedQuantity = quantity) {
-    if (unavailable || (isPackageProduct && customOrderOpen) || addRequestInFlightRef.current || addingToCart || loading) return;
+    if (unavailable || addRequestInFlightRef.current || addingToCart || loading) return;
     const requestedPackageTotal = getMarketplacePackagePrice(productSlug, requestedQuantity);
     if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > maxQuantity || (isPackageProduct && requestedPackageTotal === null)) { setMessage("পরিমাণ ও স্টক যাচাই করে আবার চেষ্টা করুন।"); return; }
     const requestedTotal = isPackageProduct ? (requestedPackageTotal ?? 0) : unitPrice * requestedQuantity;
@@ -240,7 +235,7 @@ export default function CheckoutButton({
 
   async function checkout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (unavailable || (isPackageProduct && customOrderOpen) || directCheckoutInFlightRef.current || loading || orderId) return;
+    if (unavailable || directCheckoutInFlightRef.current || loading || orderId) return;
     if (!fullName.trim() || !phone.trim() || !district.trim() || !upazila.trim()) {
       setMessage("নাম, মোবাইল নম্বর, জেলা ও উপজেলা/থানা পূরণ করুন।");
       return;
@@ -370,14 +365,20 @@ export default function CheckoutButton({
             <div className="mt-2 flex flex-wrap items-stretch gap-2">
               <input id="agriva-custom-package-quantity" type="text" inputMode="numeric" autoComplete="off"
                 pattern="[0-9০-৯٠-٩]*" maxLength={3} value={customOrderQuantity}
-                onChange={event => setCustomOrderQuantity(event.target.value)}
+                onChange={event => {
+                  const nextValue = event.target.value;
+                  setCustomOrderQuantity(nextValue);
+                  const normalized = normalizeQuantityDigits(nextValue);
+                  const nextQuantity = /^[0-9]{1,3}$/.test(normalized) ? Number(normalized) : 0;
+                  if (Number.isSafeInteger(nextQuantity) && nextQuantity >= 1 && nextQuantity <= maxQuantity) {
+                    setQuantity(nextQuantity);
+                    setCustomOrderSelected(true);
+                    setCustomQuantitySelected(false);
+                  }
+                  setMessage("");
+                }}
                 disabled={disabled || maxQuantity < 1 || loading || Boolean(orderId)}
                 className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-emerald-950 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20" />
-              <button type="button" onClick={applyCustomOrderQuantity}
-                disabled={disabled || maxQuantity < 1 || loading || addingToCart || Boolean(orderId)}
-                className="min-h-11 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-black text-white hover:bg-emerald-900 disabled:opacity-50">
-                পরিমাণ নিশ্চিত করুন
-              </button>
             </div>
             <p aria-live="polite" className="mt-2 text-sm font-bold text-emerald-950">{customPreviewValid ? "আনুমানিক পণ্যমূল্য: ৳" + numberBN(getMarketplacePackagePrice(productSlug, customPreviewQuantity) ?? 0) : "১ থেকে " + numberBN(maxQuantity) + " " + unitLabel + " এর মধ্যে স্টকে থাকা পরিমাণ লিখুন।"}</p>
             <p className="mt-1 text-xs leading-5 text-slate-600">১ কেজি ৳৩৫০, ২–৪ কেজি ৳৩২৫/কেজি, ৫–৯ কেজি ৳৩১০/কেজি, ১০ কেজি বা বেশি ৳২৮০/কেজি। সর্বোচ্চ {numberBN(maxQuantity)} {unitLabel} স্টক অনুযায়ী।</p>
@@ -425,11 +426,11 @@ export default function CheckoutButton({
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <button ref={primaryOrderRef} type="button" disabled={unavailable || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid))) || loading || Boolean(orderId)} onClick={openDirectOrder}
+        <button ref={primaryOrderRef} type="button" disabled={unavailable || (isPackageProduct && customOrderOpen && !customPreviewValid) || loading || Boolean(orderId)} onClick={openDirectOrder}
           className="flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-3 py-3 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-base">
           <ShoppingBag size={18} className="shrink-0" aria-hidden="true" /> {unavailable ? "অর্ডার বন্ধ" : "Buy Now"}
         </button>
-        <button type="button" disabled={unavailable || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid))) || loading || addingToCart || Boolean(orderId)} onClick={() => void addToCart()}
+        <button type="button" disabled={unavailable || (isPackageProduct && customOrderOpen && !customPreviewValid) || loading || addingToCart || Boolean(orderId)} onClick={() => void addToCart(isPackageProduct && customOrderOpen ? customPreviewQuantity : quantity)}
           className="flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 border-emerald-800 bg-white px-2 py-3 text-xs font-black text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-base">
           <ShoppingCart size={18} className="shrink-0" aria-hidden="true" /> {addingToCart ? "Adding…" : "Add to Cart"}
         </button>
@@ -498,12 +499,12 @@ export default function CheckoutButton({
               <p aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(productTotal ?? 0)}</p>
               <p className="text-[10px] text-slate-500">ডেলিভারি ছাড়া</p>
             </div>
-            <button type="button" disabled={loading || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid)))} onClick={openDirectOrder}
+            <button type="button" disabled={loading || (isPackageProduct && customOrderOpen && !customPreviewValid)} onClick={openDirectOrder}
               className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-emerald-700 px-1.5 text-xs font-black text-white disabled:opacity-50">
               <ShoppingBag size={16} aria-hidden="true" /> Buy Now
             </button>
-            <button type="button" disabled={loading || addingToCart || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid)))}
-              onClick={() => void addToCart()} aria-label={productName + " কার্টে যোগ করুন"}
+            <button type="button" disabled={loading || addingToCart || (isPackageProduct && customOrderOpen && !customPreviewValid)}
+              onClick={() => void addToCart(isPackageProduct && customOrderOpen ? customPreviewQuantity : quantity)} aria-label={productName + " কার্টে যোগ করুন"}
               className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-emerald-800 bg-white px-1.5 text-[11px] font-extrabold text-emerald-900 disabled:opacity-50">
               <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
               {addingToCart ? "Adding…" : "Add to Cart"}
