@@ -27,7 +27,8 @@ assert.match(helper, /\| "begin_checkout"/, "Analytics helper must define the GA
 assert.match(helper, /isExcludedAnalyticsPath\(window\.location\.pathname\)/, "Custom analytics events must exclude private admin routes");
 assert.match(analytics, /isExcludedAnalyticsPath\(pathname\)/, "GA4 page views must exclude private admin routes");
 assert.match(helper, /\| "view_item"/, "Analytics helper must define GA4 product view events");
-assert.match(helper, /\["purchase", "add_to_cart", "view_item"\]/, "Analytics helper must preserve item arrays for GA4 ecommerce events");
+assert.match(helper, /\["purchase", "add_to_cart", "view_item", "begin_checkout"\]/, "Analytics helper must preserve item arrays for all GA4 ecommerce events");
+const cartCheckout = readFileSync("app/checkout/page.tsx", "utf8");
 const productTracker = readFileSync("components/marketplace/ProductClickTracker.tsx", "utf8");
 assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Marketplace product detail views must emit GA4 view_item");
 assert.match(productTracker, /productName\?: string/, "Shared product tracker must remain compatible with Plant Market product pages");
@@ -43,7 +44,6 @@ assert.match(cartCheckout, /trackAnalyticsEvent\("begin_checkout"/, "Marketplace
 assert.match(checkout, /trackAnalyticsEvent\("purchase"/, "Successful Marketplace checkout must emit the configured GA4 purchase key event");
 assert.match(checkout, /transaction_id: confirmedId/, "GA4 purchase must include the confirmed order ID for deduplication");
 assert.match(checkout, /items: \[\{[\s\S]*?item_id: productId[\s\S]*?quantity,/, "GA4 purchase must include ecommerce item details");
-const cartCheckout = readFileSync("app/checkout/page.tsx", "utf8");
 assert.match(cartCheckout, /trackAnalyticsEvent\("purchase"/, "Marketplace cart checkout must emit GA4 purchase after server confirmation");
 assert.match(cartCheckout, /transaction_id: confirmedOrderId/, "Cart checkout purchase must use the confirmed order ID");
 assert.match(cartCheckout, /items: items\.map\(item => \(\{[\s\S]*?item_id: item\.product_id[\s\S]*?quantity: item\.quantity/, "Cart checkout purchase must include item details");
