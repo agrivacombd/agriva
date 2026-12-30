@@ -16,6 +16,7 @@ import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 import { MARKETPLACE_CATEGORIES, getProductTaxonomy } from "@/lib/marketplace/taxonomy";
 import { isPackagePricedProduct } from "@/lib/marketplace/package-pricing";
+import { matchesMarketplaceSearch } from "@/lib/marketplace/search";
 
 export type MarketplaceProduct = {
   id: string;
@@ -377,8 +378,10 @@ export default function MarketplaceCore({ products, showCategories = true, avail
   const visible = useMemo(() => {
     const search = normalize(query);
     const filtered = products.filter((product) => {
-      const matchesSearch = !search || [product.name, product.category, product.description, product.unit, product.slug, product.category_slug, product.subcategory_slug]
-        .some((value) => normalize(value).includes(search));
+      const matchesSearch = !search || matchesMarketplaceSearch(query, [
+        product.name, product.scientific_name, product.category, product.description, product.unit,
+        product.slug, product.category_slug, product.subcategory_slug,
+      ]);
       return matchesSearch && (isPlantMarket ? (category === "all" || product.category?.trim() === category) : productMatchesCategory(product, category))
         && (!inStockOnly || Number(product.stock || 0) > 0)
         && (finderBudget === "any" || (product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price)) && Number(product.price) >= 0 && Number(product.price) <= Number(finderBudget)))
