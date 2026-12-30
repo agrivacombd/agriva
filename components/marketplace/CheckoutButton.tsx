@@ -47,7 +47,13 @@ export default function CheckoutButton({
   const [customOrderQuantity, setCustomOrderQuantity] = useState("1");
   const packageTotal = getMarketplacePackagePrice(productSlug, quantity);
   const productTotal = isPackageProduct ? packageTotal : unitPrice * quantity;
+  const customPreviewInput = normalizeQuantityDigits(customOrderQuantity);
+  const customPreviewQuantity = /^[0-9]{1,3}$/.test(customPreviewInput) ? Number(customPreviewInput) : 0;
+  const customPreviewValid = Number.isSafeInteger(customPreviewQuantity) && customPreviewQuantity >= 1 && customPreviewQuantity <= maxQuantity;
+  const displayQuantity = isPackageProduct && customOrderOpen && customPreviewValid ? customPreviewQuantity : quantity;
+  const displayProductTotal = isPackageProduct ? getMarketplacePackagePrice(productSlug, displayQuantity) : productTotal;
   const delivery = calculateShippingFee([{ shipping_class: shippingClass, shipping_weight_grams: shippingWeightGrams, quantity }]);
+  const displayDelivery = calculateShippingFee([{ shipping_class: shippingClass, shipping_weight_grams: shippingWeightGrams, quantity: displayQuantity }]);
   const unavailable = disabled || maxQuantity === 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !delivery || (isPackageProduct && packageTotal === null);
   const primaryOrderRef = useRef<HTMLButtonElement>(null);
   const [primaryOrderVisible, setPrimaryOrderVisible] = useState(true);
@@ -370,10 +376,10 @@ export default function CheckoutButton({
               <button type="button" onClick={applyCustomOrderQuantity}
                 disabled={disabled || maxQuantity < 1 || loading || addingToCart || Boolean(orderId)}
                 className="min-h-11 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-black text-white hover:bg-emerald-900 disabled:opacity-50">
-                {addingToCart ? "কার্টে যোগ হচ্ছে…" : "কার্টে যোগ করুন"}
+                পরিমাণ নিশ্চিত করুন
               </button>
             </div>
-            <p className="mt-2 text-sm font-bold text-emerald-950">আনুমানিক পণ্যমূল্য: ৳{numberBN(getMarketplacePackagePrice(productSlug, Number(normalizeQuantityDigits(customOrderQuantity)) || 0) ?? 0)}</p>
+            <p aria-live="polite" className="mt-2 text-sm font-bold text-emerald-950">{customPreviewValid ? "আনুমানিক পণ্যমূল্য: ৳" + numberBN(getMarketplacePackagePrice(productSlug, customPreviewQuantity) ?? 0) : "১ থেকে " + numberBN(maxQuantity) + " " + unitLabel + " এর মধ্যে স্টকে থাকা পরিমাণ লিখুন।"}</p>
             <p className="mt-1 text-xs leading-5 text-slate-600">১ কেজি ৳৩৫০, ২–৪ কেজি ৳৩২৫/কেজি, ৫–৯ কেজি ৳৩১০/কেজি, ১০ কেজি বা বেশি ৳২৮০/কেজি। সর্বোচ্চ {numberBN(maxQuantity)} {unitLabel} স্টক অনুযায়ী।</p>
           </div>
         )}
@@ -411,19 +417,19 @@ export default function CheckoutButton({
               onClick={() => selectQuantity(quantity + 1)} className="grid h-11 w-11 place-items-center hover:bg-emerald-50 disabled:opacity-40"><Plus size={18} /></button>
           </div>}
           <div className="text-right">
-            <p className="text-xs text-slate-500">{isPackageProduct ? "নির্বাচিত প্যাকেজের মূল্য" : "পণ্যের মোট মূল্য (ডেলিভারি ছাড়া)"}</p>
-            <p aria-live="polite" className="text-2xl font-black text-emerald-700">৳{numberBN(productTotal ?? 0)}</p>
-            <p className="text-xs text-slate-500">{isPackageProduct ? numberBN(quantity) + " " + unitLabel + " প্যাকেজ" : "৳" + numberBN(unitPrice) + " × " + numberBN(quantity) + " " + unitLabel} · ডেলিভারি {delivery ? "৳" + numberBN(delivery.fee) : "যাচাই প্রয়োজন"}</p>
+            <p className="text-xs text-slate-500">{isPackageProduct ? (customOrderOpen ? "কাস্টম অর্ডারের আনুমানিক মূল্য" : "নির্বাচিত প্যাকেজের মূল্য") : "পণ্যের মোট মূল্য (ডেলিভারি ছাড়া)"}</p>
+            <p aria-live="polite" className="text-2xl font-black text-emerald-700">৳{numberBN(displayProductTotal ?? 0)}</p>
+            <p className="text-xs text-slate-500">{isPackageProduct ? numberBN(displayQuantity) + " " + unitLabel + " প্যাকেজ" : "৳" + numberBN(unitPrice) + " × " + numberBN(quantity) + " " + unitLabel} · ডেলিভারি {displayDelivery ? "৳" + numberBN(displayDelivery.fee) : "যাচাই প্রয়োজন"}</p>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <button ref={primaryOrderRef} type="button" disabled={unavailable || (isPackageProduct && customOrderOpen) || loading || Boolean(orderId)} onClick={openDirectOrder}
+        <button ref={primaryOrderRef} type="button" disabled={unavailable || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid))) || loading || Boolean(orderId)} onClick={openDirectOrder}
           className="flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-3 py-3 text-xs font-black text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-base">
           <ShoppingBag size={18} className="shrink-0" aria-hidden="true" /> {unavailable ? "অর্ডার বন্ধ" : "Buy Now"}
         </button>
-        <button type="button" disabled={unavailable || (isPackageProduct && customOrderOpen) || loading || addingToCart || Boolean(orderId)} onClick={() => void addToCart()}
+        <button type="button" disabled={unavailable || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid))) || loading || addingToCart || Boolean(orderId)} onClick={() => void addToCart()}
           className="flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 border-emerald-800 bg-white px-2 py-3 text-xs font-black text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-base">
           <ShoppingCart size={18} className="shrink-0" aria-hidden="true" /> {addingToCart ? "Adding…" : "Add to Cart"}
         </button>
@@ -492,11 +498,11 @@ export default function CheckoutButton({
               <p aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(productTotal ?? 0)}</p>
               <p className="text-[10px] text-slate-500">ডেলিভারি ছাড়া</p>
             </div>
-            <button type="button" disabled={loading || (isPackageProduct && customOrderOpen)} onClick={openDirectOrder}
+            <button type="button" disabled={loading || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid)))} onClick={openDirectOrder}
               className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl bg-emerald-700 px-1.5 text-xs font-black text-white disabled:opacity-50">
               <ShoppingBag size={16} aria-hidden="true" /> Buy Now
             </button>
-            <button type="button" disabled={loading || addingToCart || (isPackageProduct && customOrderOpen)}
+            <button type="button" disabled={loading || addingToCart || (isPackageProduct && (customOrderOpen || (customOrderSelected && !customPreviewValid)))}
               onClick={() => void addToCart()} aria-label={productName + " কার্টে যোগ করুন"}
               className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-emerald-800 bg-white px-1.5 text-[11px] font-extrabold text-emerald-900 disabled:opacity-50">
               <ShoppingCart size={15} className="shrink-0" aria-hidden="true" />
