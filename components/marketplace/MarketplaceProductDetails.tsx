@@ -113,6 +113,12 @@ export default function MarketplaceProductDetails({
         {(visibleAttributes.length > 0 || coreAttributes.length > 0) && (
           <Section title="পণ্যের অতিরিক্ত স্পেসিফিকেশন" subtitle="লিস্টিংয়ে বিক্রেতার দেওয়া তথ্য">
             <dl className="grid gap-2 sm:grid-cols-2">
+              {coreAttributes.map(([label, value]) => (
+                <div key={label} className="min-w-0 rounded-xl bg-[#f5f8f3] px-3 py-3">
+                  <dt className="text-xs font-bold text-[#527451]">{label}</dt>
+                  <dd className="mt-1 break-words text-sm leading-6 text-[#34483b]">{value.slice(0, 240)}</dd>
+                </div>
+              ))}
               {visibleAttributes.map(([key, value]) => (
                 <div key={key} className="min-w-0 rounded-xl bg-[#f5f8f3] px-3 py-3">
                   <dt className="text-xs font-bold text-[#527451]">{attributeLabels[key]}</dt>
