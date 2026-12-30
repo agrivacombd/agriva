@@ -305,14 +305,14 @@ export default function CheckoutButton({
           <span className="text-xs text-slate-500">সর্বোচ্চ {numberBN(maxQuantity)} {unitLabel} (প্রতি অর্ডার)</span>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="পরিমাণ নির্বাচন">
+        <div className={"mt-3 " + (isPackageProduct ? "grid grid-cols-2 gap-2 sm:gap-3" : "flex flex-wrap gap-2")} role="group" aria-label="পরিমাণ নির্বাচন">
           {CHOICES.filter(value => value <= maxQuantity && (!isPackageProduct || MARKETPLACE_PACKAGE_CHOICES.includes(value as (typeof MARKETPLACE_PACKAGE_CHOICES)[number]))).map(value => (
             <button key={value} type="button" aria-pressed={quantity === value && !customQuantitySelected && !customQuantityOpen}
               disabled={unavailable || loading || addingToCart || Boolean(orderId)}
               onClick={() => selectQuantity(value)} aria-label={numberBN(value) + " " + unitLabel + " নির্বাচন করুন"}
-              className={"min-h-11 min-w-11 rounded-xl border px-2.5 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 sm:px-3 " +
+              className={"rounded-xl border text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 " + (isPackageProduct ? "flex min-h-[76px] w-full flex-col items-center justify-center px-3 py-3 text-center" : "min-h-11 min-w-11 px-2.5 py-2 sm:px-3 ") +
                 (quantity === value && !customQuantitySelected && !customQuantityOpen ? "border-emerald-700 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-700" : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400")}>
-              {numberBN(value)}<span className="hidden sm:inline"> {unitLabel}</span>
+              {isPackageProduct ? <><span className="text-base font-black">{numberBN(value)} {unitLabel}</span><span className="mt-1 text-xs font-semibold opacity-80">৳{numberBN(getMarketplacePackagePrice(productSlug, value) ?? 0)}</span></> : <>{numberBN(value)}<span className="hidden sm:inline"> {unitLabel}</span></>}
             </button>
           ))}
           {!isPackageProduct && <button type="button" onClick={toggleCustomQuantity}
