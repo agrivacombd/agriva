@@ -12,8 +12,10 @@ export default function ProductClickTracker({ market, productId, productName, pr
 }) {
   useEffect(() => {
     trackProductRankEvents(market, "click", [productId]);
-    if (market === "marketplace") {
-      recordInterest({ id: productId, category_slug: categorySlug, subcategory_slug: subcategorySlug }, "view");
+    if (market !== "marketplace") return;
+    recordInterest({ id: productId, category_slug: categorySlug, subcategory_slug: subcategorySlug }, "view");
+
+    const sendViewItem = () => {
       trackAnalyticsEvent("view_item", {
         currency: "BDT",
         ...(typeof price === "number" && Number.isFinite(price) ? { value: price } : {}),
@@ -25,7 +27,16 @@ export default function ProductClickTracker({ market, productId, productName, pr
           ...(categoryName ? { item_category: categoryName } : {}),
         }],
       });
+    };
+
+    // The product page can hydrate before the consent-gated GA script is ready.
+    // Wait for its ready signal so a valid first view is not silently dropped.
+    if (typeof window.gtag === "function") {
+      sendViewItem();
+      return;
     }
+    window.addEventListener("agriva:analytics-ready", sendViewItem, { once: true });
+    return () => window.removeEventListener("agriva:analytics-ready", sendViewItem);
   }, [market, productId, productName, price, categoryName, categorySlug, subcategorySlug]);
   return null;
 }
