@@ -13,6 +13,12 @@ type Props = {
   descriptionText: string;
   highlights?: string[] | null;
   productAttributes?: Record<string, unknown> | null;
+  productType?: string | null;
+  cropSuitability?: string[] | null;
+  composition?: string | null;
+  safetyInformation?: string | null;
+  originDistrict?: string | null;
+  packagingDetails?: string | null;
   usageInstructions?: string | null;
   unitLabel?: string | null;
   stock?: number | null;
@@ -37,7 +43,7 @@ function Section({ title, subtitle, children, defaultOpen = false }: { title: st
 
 export default function MarketplaceProductDetails({
   name, category, brand, origin, priceLabel, stockLabel, description, descriptionText,
-  highlights, productAttributes, usageInstructions, unitLabel, stock, shippingClass, shippingWeightGrams,
+  highlights, productAttributes, productType, cropSuitability, composition, safetyInformation, originDistrict, packagingDetails, usageInstructions, unitLabel, stock, shippingClass, shippingWeightGrams,
 }: Props) {
   const preview = descriptionText.length > 180
     ? descriptionText.slice(0, 177).replace(/\s+\S*$/, "") + "…"
@@ -74,6 +80,14 @@ export default function MarketplaceProductDetails({
     yield_claim: "ফলন সংক্রান্ত তথ্য",
     import_claim: "আমদানি/উৎপত্তি সংক্রান্ত তথ্য",
   };
+  const coreAttributes: Array<[string, string]> = [
+    ["পণ্যের ধরন", productType || ""],
+    ["উপযোগী ফসল", Array.isArray(cropSuitability) ? cropSuitability.filter(Boolean).join(", ") : ""],
+    ["উপাদান", composition || ""],
+    ["নিরাপত্তা তথ্য", safetyInformation || ""],
+    ["উৎপত্তির জেলা", originDistrict || ""],
+    ["প্যাকেজিং", packagingDetails || ""],
+  ].filter(([, value]) => value.trim().length > 0);
   const visibleAttributes = Object.entries(productAttributes || {})
     .filter(([key, value]) => Object.hasOwn(attributeLabels, key) && (typeof value === "string" || typeof value === "number" || typeof value === "boolean") && String(value).trim().length > 0)
     .slice(0, 16);
@@ -96,9 +110,15 @@ export default function MarketplaceProductDetails({
             {description ? <ProductDescription html={description} /> : <p className="text-sm leading-7 text-slate-600">পণ্যের বিস্তারিত বিবরণ এখনো যুক্ত হয়নি। অর্ডারের আগে বিক্রেতার কাছ থেকে specification নিশ্চিত করুন।</p>}
           </div>
         </Section>
-        {visibleAttributes.length > 0 && (
+        {(visibleAttributes.length > 0 || coreAttributes.length > 0) && (
           <Section title="পণ্যের অতিরিক্ত স্পেসিফিকেশন" subtitle="লিস্টিংয়ে বিক্রেতার দেওয়া তথ্য">
             <dl className="grid gap-2 sm:grid-cols-2">
+              {coreAttributes.map(([label, value]) => (
+                <div key={label} className="min-w-0 rounded-xl bg-[#f5f8f3] px-3 py-3">
+                  <dt className="text-xs font-bold text-[#527451]">{label}</dt>
+                  <dd className="mt-1 break-words text-sm leading-6 text-[#34483b]">{value.slice(0, 240)}</dd>
+                </div>
+              ))}
               {visibleAttributes.map(([key, value]) => (
                 <div key={key} className="min-w-0 rounded-xl bg-[#f5f8f3] px-3 py-3">
                   <dt className="text-xs font-bold text-[#527451]">{attributeLabels[key]}</dt>

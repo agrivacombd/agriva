@@ -23,6 +23,7 @@
     "test:marketplace-product-discount-savings": "node scripts/smoke-marketplace-product-discount-savings.mjs",
     "test:marketplace-product-details-open": "node scripts/smoke-marketplace-product-details-open.mjs",
     "test:marketplace-product-specifications": "node scripts/smoke-marketplace-product-specifications.mjs",
+    "test:marketplace-core-product-specifications": "node scripts/smoke-marketplace-core-product-specifications.mjs",
     "test:marketplace-seo": "node scripts/smoke-marketplace-seo.mjs",
     "test:google-merchant-feed": "node scripts/smoke-google-merchant-feed.mjs",
     "test:seo-phase1": "node scripts/smoke-seo-phase1.mjs",
