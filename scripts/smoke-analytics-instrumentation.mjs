@@ -20,6 +20,12 @@ assert.match(analytics, /page_view/, "GA4 must emit page views for client-side n
 assert.match(analytics, /validMeasurementId = Boolean\(measurementId && \/\^G-\[A-Z0-9\]\+\$\//, "Invalid measurement IDs must not load analytics");
 assert.match(helper, /seller_product_submitted/, "Analytics helper must define the seller submission event");
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
+assert.match(helper, /\| "view_item"/, "Analytics helper must define GA4 product view events");
+assert.match(helper, /\["purchase", "add_to_cart", "view_item"\]/, "Analytics helper must preserve item arrays for GA4 ecommerce events");
+const productTracker = readFileSync("components/marketplace/ProductClickTracker.tsx", "utf8");
+assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Marketplace product detail views must emit GA4 view_item");
+assert.match(productTracker, /items:\s*\[\{[\s\S]*?item_id: productId[\s\S]*?item_name: productName/, "GA4 view_item must include the recommended ecommerce item payload");
+assert.match(checkout, /trackAnalyticsEvent\("add_to_cart",[\s\S]*?items:\s*\[\{[\s\S]*?item_id: productId[\s\S]*?item_name: productName[\s\S]*?quantity: requestedQuantity/, "GA4 add_to_cart must include the recommended ecommerce item payload");
 assert.match(helper, /hasProductionAnalyticsHost/, "Custom analytics events must be limited to the canonical production host");
 assert.match(helper, /window\.location\.hostname === "agriva\.com\.bd"/, "Analytics must exclude preview and local hosts");
 assert.match(analytics, /hasProductionAnalyticsHost\(\)/, "GA4 script and page views must be limited to the canonical production host");
