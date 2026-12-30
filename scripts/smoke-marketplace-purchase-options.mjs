@@ -98,8 +98,9 @@ assert.ok(!checkout.includes('৳১০০') && !checkout.includes('৳100') && 
 const packagePricing = read("../lib/marketplace/package-pricing.ts");
 const packageMigration = read("../supabase/migrations/20261210143000_marketplace_package_pricing.sql");
 for (const [slug, price] of [
+  ["agriva-black-rice-kalo-chala-1-keji", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["black-rice-seeds", "1: 350, 2: 650, 5: 1550, 10: 2800"],
-  ["pakistani-basmati-seed", "1: 500, 2: 800, 3: 1200, 4: 1500, 5: 1800, 10: 3200"],
+  ["pakistani-basmati-seed", "1: 350, 2: 650, 5: 1550, 10: 2800"],
 ]) {
   assert.ok(packagePricing.includes('"'+slug+'"') && packagePricing.includes(price), "Package price map must contain all agreed prices for "+slug);
 }
