@@ -43,6 +43,7 @@ const enPrimaryLinks = [
   { href: "/en/tools", label: "Tools" },
   { href: "/en/agriculture-calculators", label: "Calculators" },
   { href: "/en/crop-calendar", label: "Crop calendar" },
+  { href: "/en/blog", label: "Blog" },
 ];
 
 const bnToEn: Record<string, string> = {
@@ -54,6 +55,7 @@ const bnToEn: Record<string, string> = {
   "/seed-rate-calculator": "/en/seed-rate-calculator",
   "/farming-cost-profit-calculator": "/en/farming-cost-profit-calculator",
   "/crop-calendar": "/en/crop-calendar",
+  "/blog": "/en/blog",
   "/soil-fertilizer": "/en/soil-fertilizer",
   "/crop-choice": "/en/crop-choice",
 };
@@ -68,6 +70,7 @@ const enToBn: Record<string, string> = {
   "/en/crop-calendar": "/crop-calendar",
   "/en/soil-fertilizer": "/soil-fertilizer",
   "/en/crop-choice": "/crop-choice",
+  "/en/blog": "/blog",
 };
 
 function isEnglishPath(path: string) {
