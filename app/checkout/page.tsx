@@ -206,6 +206,18 @@ export default function Checkout() {
       setMessage("বাংলাদেশের সঠিক মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX।");
       return;
     }
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: subtotal,
+      shipping: delivery?.fee,
+      items: items.map(item => ({
+        item_id: item.product_id,
+        item_name: item.name,
+        price: item.unit_price,
+        quantity: item.quantity,
+        item_category: "marketplace",
+      })),
+    });
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: subtotal, content_type: "product", content_ids: items.map(item => item.product_id), num_items: totalUnits });
     setBusy(true);
     setMessage("");

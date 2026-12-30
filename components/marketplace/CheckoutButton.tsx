@@ -182,7 +182,14 @@ export default function CheckoutButton({
         return;
       }
       trackAnalyticsEvent("add_to_cart", {
-        currency: "BDT", item_id: productId, quantity: requestedQuantity, value: requestedTotal,
+        currency: "BDT",
+        value: requestedTotal,
+        items: [{
+          item_id: productId,
+          item_name: productName,
+          price: unitPrice,
+          quantity: requestedQuantity,
+        }],
       });
       trackMetaEvent("AddToCart", { currency: "BDT", value: requestedTotal, content_type: "product", content_ids: [productId], num_items: requestedQuantity });
       setCartAdded(true);
@@ -209,6 +216,12 @@ export default function CheckoutButton({
       setMessage("সঠিক মোবাইল নম্বর দিন। উদাহরণ: 01XXXXXXXXX");
       return;
     }
+    trackAnalyticsEvent("begin_checkout", {
+      currency: "BDT",
+      value: productTotal ?? unitPrice * quantity,
+      shipping: delivery?.fee,
+      items: [{ item_id: productId, item_name: productName, price: unitPrice, quantity, item_category: "marketplace" }],
+    });
     trackMetaEvent("InitiateCheckout", { currency: "BDT", value: (productTotal ?? 0) + (delivery?.fee ?? 0), content_type: "product", content_ids: [productId], num_items: quantity });
     directCheckoutInFlightRef.current = true;
     setLoading(true);
