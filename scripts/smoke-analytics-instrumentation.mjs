@@ -23,6 +23,9 @@ assert.match(analytics, /onReady=\{\(\) => \{ setReady\(true\); window\.dispatch
 assert.match(analytics, /validMeasurementId = Boolean\(measurementId && \/\^G-\[A-Z0-9\]\+\$\//, "Invalid measurement IDs must not load analytics");
 assert.match(helper, /seller_product_submitted/, "Analytics helper must define the seller submission event");
 assert.match(helper, /marketplace_order_placed/, "Analytics helper must define the order placement event");
+assert.match(helper, /\| "begin_checkout"/, "Analytics helper must define the GA4 begin_checkout event");
+assert.match(helper, /isExcludedAnalyticsPath\(window\.location\.pathname\)/, "Custom analytics events must exclude private admin routes");
+assert.match(analytics, /isExcludedAnalyticsPath\(pathname\)/, "GA4 page views must exclude private admin routes");
 assert.match(helper, /\| "view_item"/, "Analytics helper must define GA4 product view events");
 assert.match(helper, /\["purchase", "add_to_cart", "view_item"\]/, "Analytics helper must preserve item arrays for GA4 ecommerce events");
 const productTracker = readFileSync("components/marketplace/ProductClickTracker.tsx", "utf8");
@@ -34,6 +37,8 @@ assert.match(helper, /hasProductionAnalyticsHost/, "Custom analytics events must
 assert.match(helper, /window\.location\.hostname === "agriva\.com\.bd"/, "Analytics must exclude preview and local hosts");
 assert.match(analytics, /hasProductionAnalyticsHost\(\)/, "GA4 script and page views must be limited to the canonical production host");
 const checkout = readFileSync("components/marketplace/CheckoutButton.tsx", "utf8");
+assert.match(checkout, /trackAnalyticsEvent\("begin_checkout"/, "Direct Marketplace checkout must emit GA4 begin_checkout");
+assert.match(cartCheckout, /trackAnalyticsEvent\("begin_checkout"/, "Marketplace cart checkout must emit GA4 begin_checkout");
 assert.match(checkout, /trackAnalyticsEvent\("purchase"/, "Successful Marketplace checkout must emit the configured GA4 purchase key event");
 assert.match(checkout, /transaction_id: confirmedId/, "GA4 purchase must include the confirmed order ID for deduplication");
 assert.match(checkout, /items: \[\{[\s\S]*?item_id: productId[\s\S]*?quantity,/, "GA4 purchase must include ecommerce item details");
