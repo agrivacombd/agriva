@@ -11,6 +11,7 @@ import MetaProductView from "@/components/analytics/MetaProductView";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import ProductShareCard from "@/components/marketplace/ProductShareCard";
 import MarketplaceProductDetails from "@/components/marketplace/MarketplaceProductDetails";
+import MarketplaceProductReviews from "@/components/marketplace/MarketplaceProductReviews";
 import SeedProductInformation from "@/components/marketplace/SeedProductInformation";
 import { getProductTaxonomy } from "@/lib/marketplace/taxonomy";
 import { getCropGuideLinks } from "@/lib/marketplace/crop-guide-links";
@@ -391,6 +392,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             shippingClass={product.shipping_class}
             shippingWeightGrams={product.shipping_weight_grams}
           />
+
+          {!isSample && <MarketplaceProductReviews productId={product.id} />}
 
           {seedInformation && <SeedProductInformation sections={seedInformation.sections} details={seedInformation.details} />}
 
