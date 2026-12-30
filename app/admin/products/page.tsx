@@ -36,7 +36,7 @@ async function saveProduct(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   const shippingClass = String(formData.get("shipping_class") ?? "");
   const shippingWeightText = String(formData.get("shipping_weight_grams") ?? "").trim();
-  const shippingWeight = shippingWeightText ? Number(shippingWeightText) : null;
+  const shippingWeight = shippingClass === "paddy" && shippingWeightText ? Number(shippingWeightText) : null;
   const categorySlug = String(formData.get("category_slug") ?? "").trim();
   const subcategorySlug = String(formData.get("subcategory_slug") ?? "").trim();
   const categoryEntry = categorySlug ? getCategory(categorySlug) : undefined;
