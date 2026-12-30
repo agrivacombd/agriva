@@ -62,7 +62,7 @@ export default function ManualArticleDraftForm() {
           <input maxLength={160} value={metaTitle} onChange={event => setMetaTitle(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border px-3 py-2 font-normal" placeholder="SEO title"/>
         </label>
         <label className="text-sm font-bold">Primary keyword
-          <input required maxLength={160} value={keyword} onChange={event => setKeyword(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border px-3 py-2 font-normal" placeholder="মূল SEO keyword"/>
+          <input maxLength={160} value={keyword} onChange={event => setKeyword(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border px-3 py-2 font-normal" placeholder="মূল SEO keyword"/>
         </label>
         <label className="text-sm font-bold md:col-span-2">Meta description
           <textarea maxLength={320} rows={2} value={metaDescription} onChange={event => setMetaDescription(event.target.value)} className="mt-1.5 w-full rounded-xl border p-3 font-normal" placeholder="Search result-এর জন্য সংক্ষিপ্ত বিবরণ"/>
@@ -82,8 +82,8 @@ export default function ManualArticleDraftForm() {
         <p className="mt-2 text-xs leading-5 text-emerald-800">Hero Image ও পোস্টের ভেতরের ছবি যোগ করতে প্রথমে Draft Save করুন। এরপর Draft Editor খুললে “Upload Image (Hero + Post)” থেকে ছবি আপলোড করতে পারবেন; ছবিটি Hero এবং Article body—দুই জায়গাতেই যুক্ত হবে।</p>
       </div>
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
-      <button type="submit" disabled={busy || !title.trim() || !slug.trim() || !keyword.trim() || !body.trim()} className="min-h-11 rounded-xl bg-[#17351f] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? "Draft সেভ হচ্ছে…" : "Save Article as Draft"}</button>
-      <p className="text-xs leading-5 text-slate-500">এটি শুধু Draft তৈরি করবে। Review, Approve ও Publish-এর কোনো ধাপ স্বয়ংক্রিয়ভাবে সম্পন্ন হবে না।</p>
+      <button type="submit" disabled={busy || !title.trim() || !slug.trim()} className="min-h-11 rounded-xl bg-[#17351f] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? "Draft সেভ হচ্ছে…" : "Save Article as Draft"}</button>
+      <p className="text-xs leading-5 text-slate-500">Draft Save করতে শুধু Article title ও valid URL slug প্রয়োজন। SEO Content Checklist, Primary Keyword বা Article body অসম্পূর্ণ থাকলেও Draft সেভ হবে; Send to Review / Approve / Publish-এর আগে Checklist সম্পূর্ণ করতে হবে।</p>
     </form>
   </details>;
 }
