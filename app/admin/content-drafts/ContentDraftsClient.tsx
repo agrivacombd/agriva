@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {createBrowserClient} from "@supabase/ssr";
 import MarkdownArticleEditor from "./MarkdownArticleEditor";
+import ManualArticleDraftForm from "./ManualArticleDraftForm";
 import ContentRemovalActions from "./ContentRemovalActions";
 import EditorialImageUpload from "./EditorialImageUpload";
 import {getEditorialChecks} from "@/lib/content/article-quality";
@@ -136,6 +137,7 @@ export default function ContentDraftsClient(){
     </div>
     {error&&<p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
     {notice&&<div role="status" className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950"><span>{notice}</span><Link href="/admin/articles" className="font-extrabold underline">View Article Queue</Link></div>}
+    <ManualArticleDraftForm />
     <section className="mt-5 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5">
       <h2 className="font-black">Create from Search Opportunity</h2><p className="mt-1 text-xs text-slate-600">Opportunity ID <Link href="/admin/opportunities" className="font-semibold text-emerald-800 underline">Opportunities page</Link> থেকে নিতে পারবেন।</p>
       <form onSubmit={e=>{e.preventDefault();void createDraft();}} className="mt-3 flex flex-col gap-2 sm:flex-row">
