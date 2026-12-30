@@ -97,12 +97,17 @@ assert.ok(!checkout.includes('৳১০০') && !checkout.includes('৳100') && 
 
 const packagePricing = read("../lib/marketplace/package-pricing.ts");
 const packageMigration = read("../supabase/migrations/20261210143000_marketplace_package_pricing.sql");
+const updatedPackageMigration = read("../supabase/migrations/20261231130000_update_marketplace_package_prices.sql");
 for (const [slug, price] of [
   ["agriva-black-rice-kalo-chala-1-keji", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["black-rice-seeds", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["pakistani-basmati-seed", "1: 350, 2: 650, 5: 1550, 10: 2800"],
 ]) {
   assert.ok(packagePricing.includes('"'+slug+'"') && packagePricing.includes(price), "Package price map must contain all agreed prices for "+slug);
+}
+assert.ok(packagePricing.includes("MARKETPLACE_PACKAGE_CHOICES = [1, 2, 5, 10]"), "Only the four user-approved package quantities should be selectable");
+for (const fragment of ["WHEN 1 THEN RETURN 350", "WHEN 2 THEN RETURN 650", "WHEN 5 THEN RETURN 1550", "WHEN 10 THEN RETURN 2800", "agriva-black-rice-kalo-chala-1-keji", "black-rice-seeds", "pakistani-basmati-seed"]) {
+  assert.ok(updatedPackageMigration.includes(fragment), "Database package pricing migration must enforce: " + fragment);
 }
 assert.ok(purchase.includes("isPackageProduct ? packageTotal : unitPrice * quantity"), "Only the selected seed products use package-total pricing; other products retain unit-price multiplication");
 assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Custom quantities must not bypass the fixed package prices");
