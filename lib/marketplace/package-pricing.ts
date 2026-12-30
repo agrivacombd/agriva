@@ -1,5 +1,4 @@
 export const MARKETPLACE_PACKAGE_PRICES: Record<string, Record<number, number>> = {
-  "agriva-black-rice-kalo-chala-1-keji": { 1: 350, 2: 650, 5: 1550, 10: 2800 },
   "black-rice-seeds": { 1: 350, 2: 650, 5: 1550, 10: 2800 },
   "pakistani-basmati-seed": { 1: 350, 2: 650, 5: 1550, 10: 2800 },
 };
