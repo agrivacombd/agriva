@@ -7,6 +7,7 @@ import ContextHelp from "@/components/ux/ContextHelp";
 
 type Order = {
   id: string;
+  productId: string;
   items: string;
   total: number;
   status: string;
@@ -30,6 +31,11 @@ const statusLabels: Record<string, string> = {
 export default function OrderTracking() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [selected, setSelected] = useState<Order | null>(null);
+  const [reviewedOrderIds, setReviewedOrderIds] = useState<string[]>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewText, setReviewText] = useState("");
+  const [reviewNotice, setReviewNotice] = useState("");
+  const [reviewSaving, setReviewSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [paymentNotice, setPaymentNotice] = useState("");
   const [loading, setLoading] = useState(true);
@@ -54,13 +60,14 @@ export default function OrderTracking() {
         const { supabase, user } = await resolveMarketplaceCartUser();
         const { data, error } = await supabase
           .from("marketplace_orders")
-          .select("id,total_amount,status,payment_method,payment_status,created_at,attribution_code,products(name),quantity")
+          .select("id,product_id,total_amount,status,payment_method,payment_status,created_at,attribution_code,products(name),quantity")
           .eq("buyer_id", user.id)
           .order("created_at", { ascending: false });
         if (error) throw error;
         if (!active) return;
         setOrders((data || []).map((order: any) => ({
           id: order.id,
+          productId: order.product_id,
           items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
           total: Number(order.total_amount),
           status: order.status,
@@ -69,6 +76,16 @@ export default function OrderTracking() {
           payment: order.payment_method === "cod" ? "পণ্য পেয়ে টাকা দিন" : "অনলাইন পেমেন্ট",
           paymentStatus: ({ pending: "অপেক্ষমাণ", paid: "পরিশোধিত", failed: "ব্যর্থ", refunded: "ফেরত", cancelled: "বাতিল" } as Record<string, string>)[String(order.payment_status || "pending").toLowerCase()] ?? String(order.payment_status || "অপেক্ষমাণ"),
         })));
+        const reviewableOrderIds = (data || [])
+          .filter((order: any) => order.status === "delivered" || order.status === "completed")
+          .map((order: any) => order.id);
+        if (reviewableOrderIds.length > 0) {
+          const { data: reviewedIds, error: reviewLookupError } = await supabase.rpc(
+            "get_my_marketplace_reviewed_orders",
+            { p_order_ids: reviewableOrderIds.slice(0, 50) },
+          );
+          if (!reviewLookupError && active) setReviewedOrderIds(Array.isArray(reviewedIds) ? reviewedIds : []);
+        }
       } catch {
         if (active) setNotice("অর্ডারের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।");
       } finally {
@@ -171,6 +188,57 @@ export default function OrderTracking() {
               <p className="rounded-xl bg-[#f5f7f2] p-4"><b>রেফারেল:</b> {selected.reseller}</p>
               <p className="rounded-xl bg-[#f5f7f2] p-4"><b>অর্ডার অবস্থা:</b> {statusLabels[selected.status] ?? selected.status}</p>
             </div>
+            {(selected.status === "delivered" || selected.status === "completed") && (
+              <section className="mt-5 border-t border-slate-100 pt-5" aria-labelledby="marketplace-review-form-title">
+                <h3 id="marketplace-review-form-title" className="text-lg font-extrabold">পণ্যের রিভিউ দিন</h3>
+                {reviewedOrderIds.includes(selected.id) ? (
+                  <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">এই অর্ডারের পণ্যে আপনার রিভিউ জমা হয়েছে। ধন্যবাদ!</p>
+                ) : (
+                  <form className="mt-3 space-y-3" onSubmit={async (event) => {
+                    event.preventDefault();
+                    setReviewNotice("");
+                    setReviewSaving(true);
+                    try {
+                      const { supabase, user } = await resolveMarketplaceCartUser();
+                      if (!user?.id) throw new Error("Authentication required");
+                      const { error } = await supabase.rpc("submit_marketplace_product_review", {
+                        p_order_id: selected.id,
+                        p_rating: reviewRating,
+                        p_review: reviewText.trim(),
+                      });
+                      if (error) throw error;
+                      setReviewedOrderIds((current) => [...current, selected.id]);
+                      setReviewText("");
+                      setReviewNotice("আপনার যাচাইকৃত ক্রয়-রিভিউ জমা হয়েছে।");
+                    } catch {
+                      setReviewNotice("রিভিউ জমা দেওয়া যায়নি। অর্ডারটি ডেলিভারি সম্পন্ন কি না এবং আপনি সঠিক অ্যাকাউন্টে আছেন কি না যাচাই করুন।");
+                    } finally {
+                      setReviewSaving(false);
+                    }
+                  }}>
+                    <label className="grid gap-1 text-sm font-bold text-slate-700">
+                      রেটিং
+                      <select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3">
+                        <option value={5}>৫ — অসাধারণ</option>
+                        <option value={4}>৪ — ভালো</option>
+                        <option value={3}>৩ — মোটামুটি</option>
+                        <option value={2}>২ — ভালো নয়</option>
+                        <option value={1}>১ — খারাপ</option>
+                      </select>
+                    </label>
+                    <label className="grid gap-1 text-sm font-bold text-slate-700">
+                      আপনার অভিজ্ঞতা (কমপক্ষে ১০ অক্ষর)
+                      <textarea value={reviewText} onChange={(event) => setReviewText(event.target.value)} minLength={10} maxLength={1500} required rows={4} className="rounded-xl border border-slate-200 p-3 font-normal leading-6" placeholder="পণ্যের মান, প্যাকেজিং বা ব্যবহার সম্পর্কে আপনার অভিজ্ঞতা লিখুন…" />
+                    </label>
+                    <button type="submit" disabled={reviewSaving || reviewText.trim().length < 10} className="min-h-11 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                      {reviewSaving ? "জমা হচ্ছে…" : "রিভিউ জমা দিন"}
+                    </button>
+                    {reviewNotice && <p role="status" className="text-sm text-slate-600">{reviewNotice}</p>}
+                    <p className="text-xs leading-5 text-slate-500">শুধু এই অ্যাকাউন্টের ডেলিভারি সম্পন্ন অর্ডার থেকেই রিভিউ গ্রহণ করা হবে। আপনার নাম ও অর্ডার নম্বর প্রকাশ করা হবে না।</p>
+                  </form>
+                )}
+              </section>
+            )}
           </div>
         </div>
       )}
