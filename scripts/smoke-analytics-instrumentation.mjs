@@ -30,6 +30,7 @@ assert.match(helper, /\| "view_item"/, "Analytics helper must define GA4 product
 assert.match(helper, /\["purchase", "add_to_cart", "view_item"\]/, "Analytics helper must preserve item arrays for GA4 ecommerce events");
 const productTracker = readFileSync("components/marketplace/ProductClickTracker.tsx", "utf8");
 assert.match(productTracker, /trackAnalyticsEvent\("view_item"/, "Marketplace product detail views must emit GA4 view_item");
+assert.match(productTracker, /productName\?: string/, "Shared product tracker must remain compatible with Plant Market product pages");
 assert.match(productTracker, /addEventListener\("agriva:analytics-ready"/, "Marketplace view_item must wait for the consent-gated GA tag if the product page hydrates first");
 assert.match(productTracker, /items:\s*\[\{[\s\S]*?item_id: productId[\s\S]*?item_name: productName/, "GA4 view_item must include the recommended ecommerce item payload");
 assert.match(readFileSync("components/marketplace/CheckoutButton.tsx", "utf8"), /trackAnalyticsEvent\("add_to_cart",[\s\S]*?items:\s*\[\{[\s\S]*?item_id: productId[\s\S]*?item_name: productName[\s\S]*?quantity: requestedQuantity/, "GA4 add_to_cart must include the recommended ecommerce item payload");
