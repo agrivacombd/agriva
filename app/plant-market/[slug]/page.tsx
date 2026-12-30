@@ -30,7 +30,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function PlantMarketProductPage({params}:Props){
   const {slug}=await params;const lookupSlug=resolvePlantProductSlug(slug);const supabase=await createSupabaseServerClient();
-  let {data:product}=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
+  let {data:product}=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,original_price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
   if(!product){
     const {data:alias}=await supabase.from("product_slug_history").select("product_id").eq("market","plant_market").eq("old_slug",lookupSlug).maybeSingle();
     if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
@@ -157,7 +157,8 @@ export default async function PlantMarketProductPage({params}:Props){
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold">{product.category && <span className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-emerald-800">{product.category}</span>}{product.brand && <span className="min-w-0 break-words text-slate-500">{product.brand}</span>}</div>
               <h1 className="mt-3 break-words text-[1.5rem] font-black leading-[1.35] tracking-tight text-slate-950 sm:text-[1.85rem] lg:text-[2.1rem]">{product.name}</h1>
               {product.scientific_name&&<p className="mt-2 text-sm italic text-slate-500">{product.scientific_name}</p>}
-              <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5"><p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p><div className="mt-1 flex flex-wrap items-baseline gap-2">
+              <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5"><p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p>{product.original_price != null && Number(product.original_price) > Number(product.price) && <p className="text-sm font-semibold text-slate-500 line-through">৳{Number(product.original_price).toLocaleString("bn-BD")}</p>}
+              <div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <p className="text-4xl font-semibold tracking-tight text-[#0b6b4f]">৳{Number(product.price).toLocaleString("bn-BD")}</p>
                 <span className="text-sm font-semibold text-slate-500">/ {displayUnit}</span>
               </div>
