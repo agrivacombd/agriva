@@ -27,6 +27,7 @@ export type MarketplaceProduct = {
   subcategory_slug?: string | null;
   description: string | null;
   price: number | string | null;
+  original_price?: number | string | null;
   stock: number | null;
   unit?: string | null;
   image_url?: string | null;
@@ -108,9 +109,12 @@ function ProductCard({
         <div className="mt-auto border-t border-slate-100 pt-3">
           <p className="text-[10px] font-semibold text-slate-500">মূল্য</p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-            <p className={"text-lg tracking-tight sm:text-xl " + (isPlantMarket ? "font-bold text-[#0b6b4f]" : "font-black text-emerald-900")}>
-              {hasPrice && Number(product.price) >= 0 ? (isPackagePricedProduct(product.slug) && !isPlantMarket ? <>৳{money(product.price as number | string)} <span className="text-[10px] font-semibold text-slate-500">থেকে · প্যাকেজভিত্তিক</span></> : <>৳{money(product.price as number | string)}{unit && <span className="ml-1 text-[10px] font-semibold text-slate-500">/ {unit}</span>}</>) : <span className="text-xs">দাম জানতে যোগাযোগ করুন</span>}
-            </p>
+            <div className="flex flex-col items-end gap-0.5">
+              {product.original_price != null && Number(product.original_price) > Number(product.price) && <p className="text-xs font-semibold text-slate-500 line-through">৳{money(product.original_price)}{unit ? " / " + unit : ""}</p>}
+              <p className={"text-lg tracking-tight sm:text-xl " + (isPlantMarket ? "font-bold text-[#0b6b4f]" : "font-black text-emerald-900")}>
+                {hasPrice && Number(product.price) >= 0 ? (isPackagePricedProduct(product.slug) && !isPlantMarket ? <>৳{money(product.price as number | string)} <span className="text-[10px] font-semibold text-slate-500">থেকে · প্যাকেজভিত্তিক</span></> : <>৳{money(product.price as number | string)}{unit && <span className="ml-1 text-[10px] font-semibold text-slate-500">/ {unit}</span>}</>) : <span className="text-xs">দাম জানতে যোগাযোগ করুন</span>}
+              </p>
+            </div>
           </div>
           {productHrefPrefix === "/marketplace" ? (
             <div className="mt-3 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
