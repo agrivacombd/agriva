@@ -390,7 +390,6 @@ export default function CheckoutButton({
               <input id="agriva-custom-quantity-input" type="text" inputMode="numeric"
                 autoComplete="off" pattern="[0-9০-৯٠-٩]*" maxLength={3} value={customQuantityInput}
                 onChange={event => setCustomQuantityInput(event.target.value)}
-                onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); applyCustomQuantity(); } }}
                 disabled={unavailable || loading || addingToCart || Boolean(orderId)}
                 aria-describedby="agriva-custom-quantity-hint"
                 className="min-h-11 w-28 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base font-bold text-emerald-950 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 sm:max-w-36" />
