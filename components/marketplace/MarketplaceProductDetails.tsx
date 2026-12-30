@@ -87,7 +87,7 @@ export default function MarketplaceProductDetails({
     ["নিরাপত্তা তথ্য", safetyInformation || ""],
     ["উৎপত্তির জেলা", originDistrict || ""],
     ["প্যাকেজিং", packagingDetails || ""],
-  ].filter(([, value]) => value.trim().length > 0);
+  ].filter(([, value]) => value.trim().length > 0) as [string, string][];
   const visibleAttributes = Object.entries(productAttributes || {})
     .filter(([key, value]) => Object.hasOwn(attributeLabels, key) && (typeof value === "string" || typeof value === "number" || typeof value === "boolean") && String(value).trim().length > 0)
     .slice(0, 16);
