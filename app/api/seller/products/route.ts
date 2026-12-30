@@ -78,6 +78,7 @@ export async function POST(request: NextRequest) {
     category_slug: category.slug,
     subcategory_slug: subcategory.slug,
     price,
+    original_price: discountAmount > 0 ? regularPrice : null,
     stock,
     unit,
     description,

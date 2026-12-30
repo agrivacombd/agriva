@@ -30,10 +30,10 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function PlantMarketProductPage({params}:Props){
   const {slug}=await params;const lookupSlug=resolvePlantProductSlug(slug);const supabase=await createSupabaseServerClient();
-  let {data:product}=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
+  let {data:product}=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,original_price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("slug",lookupSlug).eq("status","active").maybeSingle();
   if(!product){
     const {data:alias}=await supabase.from("product_slug_history").select("product_id").eq("market","plant_market").eq("old_slug",lookupSlug).maybeSingle();
-    if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
+    if(alias?.product_id){const result=await supabase.from("plant_market_products").select("id,seller_id,name,slug,scientific_name,category,category_slug,plant_size,pot_size,plant_age,sunlight,watering,flowering_season,delivery_area,description,price,original_price,stock,unit,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt").eq("id",alias.product_id).eq("status","active").maybeSingle();product=result.data;}
   }
   if(!product)notFound();
   const { data: sellerVerification } = product.seller_id
@@ -79,7 +79,7 @@ export default async function PlantMarketProductPage({params}:Props){
   // Fetch a bounded candidate pool, then rank by product relevance instead of
   // requiring an exact category_slug match (which often hides useful matches).
   const { data: recommendationCandidates } = await supabase.from("plant_market_products")
-    .select("id,name,slug,price,stock,unit,image_url,category,category_slug,scientific_name,seo_keywords,focus_keyword,brand,origin,sunlight,watering,plant_size,pot_size,highlights")
+    .select("id,name,slug,price,original_price,stock,unit,image_url,category,category_slug,scientific_name,seo_keywords,focus_keyword,brand,origin,sunlight,watering,plant_size,pot_size,highlights")
     .eq("status","active").neq("id",product.id)
     .order("created_at",{ascending:false}).limit(120);
 
@@ -157,7 +157,8 @@ export default async function PlantMarketProductPage({params}:Props){
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold">{product.category && <span className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-emerald-800">{product.category}</span>}{product.brand && <span className="min-w-0 break-words text-slate-500">{product.brand}</span>}</div>
               <h1 className="mt-3 break-words text-[1.5rem] font-black leading-[1.35] tracking-tight text-slate-950 sm:text-[1.85rem] lg:text-[2.1rem]">{product.name}</h1>
               {product.scientific_name&&<p className="mt-2 text-sm italic text-slate-500">{product.scientific_name}</p>}
-              <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5"><p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p><div className="mt-1 flex flex-wrap items-baseline gap-2">
+              <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5"><p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p>{product.original_price != null && Number(product.original_price) > Number(product.price) && <p className="text-sm font-semibold text-slate-500 line-through">৳{Number(product.original_price).toLocaleString("bn-BD")}</p>}
+              <div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <p className="text-4xl font-semibold tracking-tight text-[#0b6b4f]">৳{Number(product.price).toLocaleString("bn-BD")}</p>
                 <span className="text-sm font-semibold text-slate-500">/ {displayUnit}</span>
               </div>
@@ -259,7 +260,7 @@ export default async function PlantMarketProductPage({params}:Props){
 
         {relatedProducts && relatedProducts.length>0 && <section aria-label="একই ধরনের আরও গাছ" className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-emerald-700">আপনার জন্য আরও গাছ</p><h2 className="mt-1 text-2xl font-semibold text-[#173629]">একই ধরনের আরও গাছ ও চারা</h2></div><Link href="/plant-market" className="text-sm font-bold text-emerald-800 underline underline-offset-4">সব গাছ দেখুন →</Link></div>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{relatedProducts.map(item=><Link key={item.id} href={"/plant-market/"+encodeURIComponent(canonicalPlantProductSlug(item.slug))} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex aspect-square items-center justify-center bg-emerald-50">{item.image_url?<OptimizedImage src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain"/>:<Sprout size={48} strokeWidth={1.5} aria-hidden="true" className="text-emerald-600" />}</div><div className="p-3"><h3 className="line-clamp-2 text-sm font-extrabold">{item.name}</h3><p className="mt-2 font-black text-emerald-900">৳{Number(item.price).toLocaleString("bn-BD")} <span className="text-xs font-semibold text-slate-500">/ {unitLabels[String(item.unit||"piece").toLowerCase()]||item.unit||"পিস"}</span></p><p className="mt-1 text-xs text-slate-500">{Number(item.stock)>0?"স্টকে আছে":"স্টক শেষ"}</p></div></Link>)}</div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{relatedProducts.map(item=><Link key={item.id} href={"/plant-market/"+encodeURIComponent(canonicalPlantProductSlug(item.slug))} className="overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex aspect-square items-center justify-center bg-emerald-50">{item.image_url?<OptimizedImage src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain"/>:<Sprout size={48} strokeWidth={1.5} aria-hidden="true" className="text-emerald-600" />}</div><div className="p-3"><h3 className="line-clamp-2 text-sm font-extrabold">{item.name}</h3>{item.original_price!=null&&Number(item.original_price)>Number(item.price)&&<p className="mt-2 text-xs font-semibold text-slate-500 line-through">৳{Number(item.original_price).toLocaleString("bn-BD")}</p>}<p className="mt-2 font-black text-emerald-900">৳{Number(item.price).toLocaleString("bn-BD")} <span className="text-xs font-semibold text-slate-500">/ {unitLabels[String(item.unit||"piece").toLowerCase()]||item.unit||"পিস"}</span></p><p className="mt-1 text-xs text-slate-500">{Number(item.stock)>0?"স্টকে আছে":"স্টক শেষ"}</p></div></Link>)}</div>
         </section>}
       </div>
       <PlantMarketMobileNav />

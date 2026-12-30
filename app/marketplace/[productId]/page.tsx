@@ -26,6 +26,7 @@ type ProductRecord = {
   category_slug?: string | null;
   subcategory_slug?: string | null;
   price: number | string | null;
+  original_price?: number | string | null;
   stock: number | null;
   unit?: string | null;
   shipping_class?: string | null;
@@ -59,7 +60,7 @@ async function getPublicProduct(slugOrId: string): Promise<ProductRecord | null>
   if (sample) return { ...sample, id: sample.id, slug: sample.slug, commission_percent: null } as ProductRecord;
 
   const supabase = await createSupabaseServerClient();
-  const columns = "id,slug,name,category,category_slug,subcategory_slug,price,stock,unit,shipping_class,shipping_weight_grams,description,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt";
+  const columns = "id,slug,name,category,category_slug,subcategory_slug,price,original_price,stock,unit,shipping_class,shipping_weight_grams,description,image_url,image_urls,seo_title,seo_description,focus_keyword,seo_keywords,brand,origin,highlights,usage_instructions,image_alt";
   const { data: bySlug } = await supabase.from("products").select(columns).eq("slug", normalized).eq("status", "active").eq("marketplace_channel", "marketplace").is("deleted_at", null).maybeSingle();
   if (bySlug) return bySlug as ProductRecord;
   const { data: slugAlias } = await supabase.from("product_slug_history")
@@ -307,6 +308,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <div className="mt-5 rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#eff9f1] to-[#f9fcf8] px-4 py-4 sm:px-5 sm:py-5">
               <p className="text-xs font-semibold text-emerald-800">বর্তমান মূল্য</p>
+              {product.original_price != null && Number(product.original_price) > Number(product.price) && <p className="mt-1 text-sm font-semibold text-slate-500 line-through">৳{Number(product.original_price).toLocaleString("en-BD")}{unitLabel ? " / " + unitLabel : ""}</p>}
               <p className="mt-1 break-words text-[2rem] font-black tracking-tight text-[#123d2b] sm:text-[2.5rem]">{isSample && product.price !== null ? "নমুনা · " : ""}{formattedPrice}</p>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
                 <span className={Number(product.stock) > 0 && !isSample ? "font-bold text-emerald-800" : "font-bold text-rose-700"}>{stockLabel}</span>
