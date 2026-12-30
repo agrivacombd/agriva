@@ -45,7 +45,7 @@ for (const fragment of [
   "p_quantity: requestedQuantity",
   "quantity,",
   "paymentMethod: \"cod\"",
-  "ফোনে অর্ডারের সহায়তা নিন",
+  "applyCustomOrderQuantity",
   "কার্টে যোগ করুন",
   "ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন",
   "সরাসরি ক্যাশ অন ডেলিভারি অর্ডার",
@@ -105,7 +105,8 @@ for (const [slug, price] of [
 ]) {
   assert.ok(packagePricing.includes('"'+slug+'"') && packagePricing.includes(price), "Package price map must contain all agreed prices for "+slug);
 }
-assert.ok(packagePricing.includes("MARKETPLACE_PACKAGE_CHOICES = [1, 2, 5, 10]"), "Only the four user-approved package quantities should be selectable");
+assert.ok(packagePricing.includes("MARKETPLACE_PACKAGE_CHOICES = [1, 2, 5, 10]"), "Fixed package choices should remain selectable");
+assert.ok(packagePricing.includes("if (quantity <= 4) return quantity * 325") && packagePricing.includes("if (quantity <= 9) return quantity * 310") && packagePricing.includes("return quantity * 280"), "Custom package quantities must use the approved tier pricing");
 for (const fragment of ["WHEN 1 THEN RETURN 350", "WHEN 2 THEN RETURN 650", "WHEN 5 THEN RETURN 1550", "WHEN 10 THEN RETURN 2800", "agriva-black-rice-kalo-chala-1-keji", "black-rice-seeds", "pakistani-basmati-seed"]) {
   assert.ok(updatedPackageMigration.includes(fragment), "Database package pricing migration must enforce: " + fragment);
 }
@@ -113,13 +114,14 @@ assert.ok(purchase.includes("isPackageProduct ? packageTotal : unitPrice * quant
 assert.ok(purchase.includes('"grid grid-cols-2 gap-2 sm:gap-3"'), "Package options must use a responsive two-column selector");
 assert.ok(purchase.includes('getMarketplacePackagePrice(productSlug, value) ?? 0'), "Each package option must show its actual server-matched package total");
 assert.ok(purchase.includes('flex min-h-[76px] w-full flex-col items-center justify-center'), "Package options must have large, easy-to-tap mobile cards");
-assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Custom quantities must not bypass the fixed package prices");
+assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Non-package custom quantities must retain their existing selector");
+assert.ok(purchase.includes("onClick={applyCustomOrderQuantity}") && !purchase.includes("contactForCustomOrder") && !purchase.includes("ফোনে কাস্টম অর্ডার"), "Custom package quantities must add directly to cart without a phone call");
 assert.ok(catalogue.includes("isPackagePricedProduct(product.slug)") && catalogue.includes("প্যাকেজভিত্তিক"), "Marketplace listings must show package pricing instead of a misleading per-kg price");
 assert.ok(relatedUpsell.includes("isPackagePricedProduct(product.slug)") && relatedUpsell.includes("getMarketplacePackagePrice(product.slug, requestedQuantity)"), "Related product upsells must also preserve conditional package pricing");
 assert.ok(packageMigration.includes("marketplace_package_total_price(p.slug, p_quantity, p.price)"), "Direct COD checkout must calculate package totals on the server");
 assert.ok(packageMigration.includes("marketplace_package_total_price(product_row.slug, cart_item.quantity, product_row.price)"), "Cart checkout must calculate package totals on the server");
 assert.ok(packageMigration.includes("next_unit_price := round(public.marketplace_package_total_price"), "Cart additions must persist the effective package price");
-assert.ok(packageMigration.includes("Unsupported package quantity for this product"), "The database must reject unsupported package weights");
+assert.ok(updatedPackageMigration.includes("Unsupported package quantity for this product"), "The original package migration must retain its historical validation contract");
 assert.ok(packageMigration.includes("round(total / p_quantity, 2)"), "Order line unit price must reconcile with the package total");
 assert.ok(packageMigration.includes("c.status = 'active'"), "Package price backfill must not update cart items in converted or closed carts");
 
