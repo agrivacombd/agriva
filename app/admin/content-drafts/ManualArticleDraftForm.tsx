@@ -2,11 +2,8 @@
 
 import { useMemo, useState } from "react";
 import MarkdownArticleEditor from "./MarkdownArticleEditor";
+import { productNameToSlug } from "@/lib/marketplace/product-slug";
 
-function toSlug(value: string) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 180);
-}
 
 export default function ManualArticleDraftForm() {
   const [title, setTitle] = useState("");
@@ -56,7 +53,7 @@ export default function ManualArticleDraftForm() {
     <form onSubmit={save} className="mt-4 space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
         <label className="text-sm font-bold">Article title
-          <input required maxLength={160} value={title} onChange={event => { setTitle(event.target.value); if (!slug) setSlug(toSlug(event.target.value)); }} className="mt-1.5 min-h-11 w-full rounded-xl border px-3 py-2 font-normal" placeholder="বাংলা বা ইংরেজি শিরোনাম"/>
+          <input required maxLength={160} value={title} onChange={event => { setTitle(event.target.value); if (!slug) setSlug(productNameToSlug(event.target.value)); }} className="mt-1.5 min-h-11 w-full rounded-xl border px-3 py-2 font-normal" placeholder="বাংলা বা ইংরেজি শিরোনাম"/>
         </label>
         <label className="text-sm font-bold">URL slug
           <input required maxLength={180} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} onChange={event => setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/--+/g, "-").replace(/^-|-$/g, ""))} className="mt-1.5 min-h-11 w-full rounded-xl border px-3 py-2 font-normal" placeholder="article-url-slug"/>
