@@ -6,6 +6,7 @@ const product = readFileSync("app/marketplace/[productId]/page.tsx", "utf8");
 const marketplace = readFileSync("app/marketplace/page.tsx", "utf8");
 const category = readFileSync("app/marketplace/category/[categorySlug]/page.tsx", "utf8");
 const subcategory = readFileSync("app/marketplace/category/[categorySlug]/[subcategorySlug]/page.tsx", "utf8");
+const taxonomy = readFileSync("lib/marketplace/taxonomy.ts", "utf8");
 const sitemap = readFileSync("app/sitemap.ts", "utf8");
 const indexability = readFileSync("lib/marketplace/indexability.ts", "utf8");
 const robots = readFileSync("app/robots.ts", "utf8");
@@ -133,4 +134,9 @@ assert.ok(subcategory.includes("relatedSubcategories = category.subcategories.fi
 assert.ok(subcategory.includes("aria-label=\"সম্পর্কিত সাব-ক্যাটাগরি\""), "Sibling navigation must have an accessible label");
 assert.ok(subcategory.includes("item.slug"), "Sibling links must use canonical taxonomy paths");
 assert.ok(subcategory.includes("robots: { index: false, follow: true }"), "Empty subcategories must stay noindex but crawlable");
+assert.ok(taxonomy.includes('"premium-food-grains/premium-rice"'), "Premium rice subcategory must have its own editorial guide to avoid thin content");
+assert.ok(taxonomy.includes("খাওয়ার জন্য প্রিমিয়াম চাল কেনার আগে যা যাচাই করবেন"), "Premium rice guide must have a clear buyer-focused heading");
+assert.ok(taxonomy.includes('href: "/marketplace/agriva-black-rice-kalo-chala-1-keji"'), "Premium rice guide must link to the edible black rice listing");
+assert.ok(taxonomy.includes('href: "/marketplace/black-rice-seeds"'), "Premium rice guide must distinguish and link the separate black rice seed listing");
+assert.ok(taxonomy.includes("খাওয়ার কালো চাল ও কালো ধানের বীজ এক পণ্য নয়"), "Premium rice guide must clearly distinguish food rice from planting seed");
 console.log("Marketplace SEO and locale language regression checks passed.");
