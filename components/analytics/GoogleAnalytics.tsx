@@ -126,7 +126,7 @@ export default function GoogleAnalytics() {
             src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
             strategy="afterInteractive"
           />
-          <Script id="agriva-google-analytics" strategy="afterInteractive" onReady={() => setReady(true)}>
+          <Script id="agriva-google-analytics" strategy="afterInteractive" onReady={() => { setReady(true); window.dispatchEvent(new Event("agriva:analytics-ready")); }}>
             {`
               window.dataLayer = window.dataLayer || [];
               window.gtag = function(){window.dataLayer.push(arguments);};
