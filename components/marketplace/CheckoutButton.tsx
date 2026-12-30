@@ -5,7 +5,7 @@ import MarketplaceAuthModal from "@/components/marketplace/MarketplaceAuthModal"
 import { CART_UPDATED_EVENT } from "@/components/site/HeaderCartLink";
 import { resolveMarketplaceCartUser } from "@/lib/marketplace/cart-auth";
 import Link from "next/link";
-import { CheckCircle2, ChevronDown, Minus, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Minus, Phone, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { trackMetaEvent } from "@/lib/meta-pixel";
 import { calculateShippingFee } from "@/lib/marketplace/shipping-fee";
