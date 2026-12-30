@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const migration = readFileSync("supabase/migrations/20261231050000_marketplace_verified_product_reviews.sql", "utf8");
 const component = readFileSync("components/marketplace/MarketplaceProductReviews.tsx", "utf8");
 const page = readFileSync("app/marketplace/[productId]/page.tsx", "utf8");
+const orderTracking = readFileSync("components/orders/OrderTracking.tsx", "utf8");
 
 assert.match(migration, /order_id uuid not null unique references public\.marketplace_orders/);
 assert.match(migration, /v_order_buyer is distinct from v_buyer/);
