@@ -48,9 +48,9 @@ SET unit_price = round(
   public.marketplace_package_total_price(p.slug, ci.quantity, p.price) / ci.quantity,
   2
 ), updated_at = now()
-FROM public.products AS p
-JOIN public.carts AS c ON c.id = ci.cart_id
+FROM public.products AS p, public.carts AS c
 WHERE p.id = ci.product_id
+  AND c.id = ci.cart_id
   AND p.slug IN (
     'agriva-black-rice-kalo-chala-1-keji',
     'black-rice-seeds',
