@@ -18,7 +18,9 @@ export async function POST(request: NextRequest) {
   if (description.length > MAX_PRODUCT_DESCRIPTION_HTML_LENGTH) {
     return NextResponse.json({ error: "পণ্যের বিবরণ অনেক বড় হয়েছে। সর্বোচ্চ ২,৫০,০০০ অক্ষরের মধ্যে ভাগ করে লিখুন; কোনো লেখা কেটে সংরক্ষণ করা হবে না।" }, { status: 413 });
   }
-  const price = Number(body.price);
+  const regularPrice = Number(body.price);
+  const discountAmount = body.discount_amount === undefined || body.discount_amount === "" ? 0 : Number(body.discount_amount);
+  const price = regularPrice - discountAmount;
   const stock = Number(body.stock);
   const commission = Number(body.commission);
   const categorySlug = String(body.category_slug || "").trim();
@@ -31,7 +33,7 @@ export async function POST(request: NextRequest) {
   if (imageUrls.length > 4 || imageUrls.length !== submittedImages.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি সঠিক product image URL জমা দিন।" }, { status: 400 });
   }
-  if (!name || name.length > 160 || (requestedSlug && (requestedSlug.length < 3 || requestedSlug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug))) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
+  if (!name || name.length > 160 || (requestedSlug && (requestedSlug.length < 3 || requestedSlug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug))) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(regularPrice) || regularPrice <= 0 || !Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount >= regularPrice || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
       !Number.isFinite(commission) || commission < 0 || commission > 100 || !category || !subcategory) {
     return NextResponse.json({ error: "পণ্যের নাম, ক্যাটাগরি, মূল্য, স্টক ও কমিশনের তথ্য যাচাই করুন।" }, { status: 400 });
   }
@@ -89,6 +91,14 @@ export async function POST(request: NextRequest) {
           ? "ক্যাটাগরি, সাব-ক্যাটাগরি বা পণ্যের কোনো তথ্য database validation-এ আটকে গেছে।"
           : `পণ্য সংরক্ষণ করা যায়নি (কোড: ${error?.code || "unknown"}). আবার চেষ্টা করুন।`;
     return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  if (discountAmount > 0) {
+    const { error: originalPriceError } = await supabase.from("products").update({ original_price: regularPrice }).eq("id", data.id);
+    if (originalPriceError) {
+      console.error("Admin product original price save failed", { code: originalPriceError.code || "unknown" });
+      return NextResponse.json({ product: data, warning: "পণ্য তৈরি হয়েছে, তবে মূল দাম সংরক্ষণ করা যায়নি। পণ্যটি Edit করে আবার চেষ্টা করুন।" }, { status: 201 });
+    }
   }
 
   if (imageUrls.length) {

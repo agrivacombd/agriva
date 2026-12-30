@@ -7,7 +7,7 @@ import AdminProductImageField from "@/components/admin/AdminProductImageField";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 import CategoryProductDetails from "@/components/marketplace/CategoryProductDetails";
 
-const initial = { name: "", slug: "", category_slug: "premium-food-grains", subcategory_slug: "edible-seeds", price: "", stock: "", commission: "", description: "", status: "draft" };
+const initial = { name: "", slug: "", category_slug: "premium-food-grains", subcategory_slug: "edible-seeds", price: "", discount_amount: "", stock: "", commission: "", description: "", status: "draft" };
 
 export default function AdminCreateProductForm() {
   const [form, setForm] = useState(initial);
@@ -51,10 +51,11 @@ export default function AdminCreateProductForm() {
       <label className="text-sm font-bold">সাব-ক্যাটাগরি<select required value={form.subcategory_slug} onChange={e => set("subcategory_slug", e.target.value)} className="mt-1.5 w-full rounded-xl border bg-white px-3 py-2.5 font-normal">{(category?.subcategories ?? []).map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
     </div>
     <div className="grid gap-4 md:grid-cols-3">
-      <label className="text-sm font-bold">বিক্রয়মূল্য (৳)<input required type="number" min="0.01" step="0.01" value={form.price} onChange={e => set("price", e.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal" placeholder="প্রকৃত বিক্রয়মূল্য"/></label>
+      <label className="text-sm font-bold">মূল বিক্রয়মূল্য (৳)<input required type="number" min="0.01" step="0.01" value={form.price} onChange={e => set("price", e.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal" placeholder="প্রকৃত বিক্রয়মূল্য"/></label>
       <label className="text-sm font-bold">স্টক / প্যাক সংখ্যা<input required type="number" min="0" step="1" value={form.stock} onChange={e => set("stock", e.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal" placeholder="প্রকৃত স্টক"/></label>
       <label className="text-sm font-bold">রিসেলার কমিশন (%)<input required type="number" min="0" max="100" step="0.01" value={form.commission} onChange={e => set("commission", e.target.value)} className="mt-1.5 w-full rounded-xl border px-3 py-2.5 font-normal"/></label>
     </div>
+    <details className="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><summary className="cursor-pointer text-sm font-bold text-emerald-900">ফিক্সড ডিসকাউন্ট যোগ করুন (ঐচ্ছিক)</summary><label className="mt-3 block text-sm font-bold text-emerald-950">ছাড়ের পরিমাণ (৳)<input type="number" min="0" step="0.01" max={form.price || undefined} value={form.discount_amount} onChange={e => set("discount_amount", e.target.value)} className="mt-1.5 w-full rounded-xl border bg-white px-3 py-2.5 font-normal" placeholder="যেমন: ১০০"/></label><p className="mt-2 text-sm text-emerald-900">বিক্রয়মূল্য: <strong>৳{Math.max(0, Number(form.price || 0) - Number(form.discount_amount || 0)).toLocaleString("en-BD")}</strong>{Number(form.discount_amount) > 0 && <> <span className="ml-2 text-xs line-through">৳{Number(form.price || 0).toLocaleString("en-BD")}</span></>}</p><p className="mt-1 text-xs text-emerald-800">এখানে নির্দিষ্ট টাকা ছাড় দিন; শতকরা ছাড় নয়।</p></details>
     <AdminProductImageField />
     <CategoryProductDetails categorySlug={form.category_slug} onChange={setDetailsHtml} />
     <AdminProductDescriptionEditor value={form.description} onChange={value => set("description", value)} productName={form.name} />
