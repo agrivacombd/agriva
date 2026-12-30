@@ -65,7 +65,7 @@ const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const INITIAL = {
   name: "", scientific_name: "", category_slug: CATEGORIES[0][0] as string,
   plant_size: "", pot_size: "", plant_age: "", sunlight: "", watering: "",
-  flowering_season: "", delivery_area: "", description: "", price: "", stock: "",
+  flowering_season: "", delivery_area: "", description: "", price: "", discount_amount: "", stock: "",
   unit: "piece", seo_slug: "", seo_title: "", seo_description: "", focus_keyword: "",
   related_keywords: "", brand: "", origin: "", highlights: "",
   usage_instructions: "", image_alt: "",
@@ -415,6 +415,7 @@ export default function PlantSellerProductForm() {
               <input maxLength={160} value={form.delivery_area} onChange={(event) => set("delivery_area", event.target.value)} className={inputClass} placeholder="যেমন: ঢাকা ও আশপাশের এলাকা" />
             </label>
           </div>
+          <details className="group mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><summary className="cursor-pointer text-sm font-black text-emerald-950">ডিসকাউন্ট যোগ করুন (ঐচ্ছিক)</summary><label className="mt-3 block text-sm font-bold text-emerald-950">ডিসকাউন্টের পরিমাণ (৳)<input type="number" inputMode="decimal" min="0" max={form.price || undefined} step="0.01" value={form.discount_amount} onChange={(event) => set("discount_amount", event.target.value)} className={inputClass} placeholder="যেমন: ১০০" /></label><p className="mt-2 text-xs text-emerald-900">ছাড়ের পর মূল্য: ৳{bnNumber(Math.max(0, Number(form.price || 0) - Number(form.discount_amount || 0)))}</p></details>
           <details className="group mt-6 rounded-2xl border border-emerald-100 bg-[#f8fbf7] p-4 open:pb-5">
             <summary className="cursor-pointer list-item text-sm font-extrabold text-emerald-900">গাছের আকার ও যত্নের অতিরিক্ত তথ্য (ঐচ্ছিক)</summary>
             <p className="mt-2 text-xs leading-5 text-slate-500">টব, মাটি বা সরঞ্জাম হলে যে তথ্য প্রযোজ্য নয় তা খালি রাখুন।</p>
@@ -538,7 +539,7 @@ export default function PlantSellerProductForm() {
             <div className="min-w-0">
               <p className="text-xs font-semibold text-emerald-700">{categoryLabel}</p>
               <p className="mt-1 line-clamp-2 text-sm font-black">{form.name.trim() || "আপনার পণ্যের নাম"}</p>
-              <p className="mt-1 text-base font-black text-emerald-900">{form.price && Number(form.price) > 0 ? "৳" + bnNumber(Number(form.price)) : "মূল্য যোগ করুন"}</p>
+              <p className="mt-1 text-base font-black text-emerald-900">{form.price && Number(form.price) > 0 ? "৳" + bnNumber(Math.max(0, Number(form.price) - Number(form.discount_amount || 0))) : "মূল্য যোগ করুন"}</p>
               <p className="mt-0.5 text-[11px] text-slate-500">মজুত: {form.stock !== "" ? bnNumber(Number(form.stock)) : "—"}</p>
             </div>
           </div>

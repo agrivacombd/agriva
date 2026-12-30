@@ -21,7 +21,9 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const name = String(body.name || "").trim();
   const slug = String(body.slug || "").trim().toLowerCase();
-  const price = Number(body.price);
+  const regularPrice = Number(body.price);
+  const discountAmount = body.discount_amount === undefined || body.discount_amount === "" ? 0 : Number(body.discount_amount);
+  const price = regularPrice - discountAmount;
   const stock = Number(body.stock);
   const unit = String(body.unit || "").trim();
   const description = String(body.description || "").trim();
@@ -45,7 +47,7 @@ export async function POST(request: NextRequest) {
   }
   const imageUrl = imageUrls[0] ?? null;
 
-  if (!name || name.length > 160 || slug.length < 3 || slug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
+  if (!name || name.length > 160 || slug.length < 3 || slug.length > 90 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(regularPrice) || regularPrice <= 0 || !Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount >= regularPrice || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0 ||
       !(ALLOWED_UNITS as readonly string[]).includes(unit) || !category || !subcategory || description.length > 5000 || seoTitle.length > 70 || seoDescription.length > 200 || focusKeyword.length > 100 || relatedKeywords.some((value: string) => value.length > 80) || brand.length > 120 || origin.length > 120 || highlights.some((value: string) => value.length > 200) || usageInstructions.length > 2000 || imageAlt.length > 180) {
     return NextResponse.json({ error: "পণ্যের নাম, বৈধ URL slug (ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন), ক্যাটাগরি, বিক্রয় একক, মূল্য ও স্টক যাচাই করুন।" }, { status: 400 });
   }
