@@ -7,7 +7,6 @@ import ContextHelp from "@/components/ux/ContextHelp";
 
 type Order = {
   id: string;
-  productId: string;
   items: string;
   total: number;
   status: string;
@@ -42,6 +41,7 @@ export default function OrderTracking() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const filteredOrders = useMemo(() => orders.filter((order) => (statusFilter === "all" || order.status === statusFilter) && `${order.id} ${order.items}`.toLowerCase().includes(search.toLowerCase().trim())), [orders, statusFilter, search]);
+  const selectedOrderId = selected?.id ?? null;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -60,14 +60,13 @@ export default function OrderTracking() {
         const { supabase, user } = await resolveMarketplaceCartUser();
         const { data, error } = await supabase
           .from("marketplace_orders")
-          .select("id,product_id,total_amount,status,payment_method,payment_status,created_at,attribution_code,products(name),quantity")
+          .select("id,total_amount,status,payment_method,payment_status,created_at,attribution_code,products(name),quantity")
           .eq("buyer_id", user.id)
           .order("created_at", { ascending: false });
         if (error) throw error;
         if (!active) return;
         setOrders((data || []).map((order: any) => ({
           id: order.id,
-          productId: order.product_id,
           items: `${order.products?.name || "Farm product"} × ${order.quantity}`,
           total: Number(order.total_amount),
           status: order.status,
@@ -202,14 +201,14 @@ export default function OrderTracking() {
                     setReviewSaving(true);
                     try {
                       const { supabase, user } = await resolveMarketplaceCartUser();
-                      if (!user?.id) throw new Error("Authentication required");
+                      if (!user?.id || !selectedOrderId) throw new Error("Authentication required");
                       const { error } = await supabase.rpc("submit_marketplace_product_review", {
-                        p_order_id: selected.id,
+                        p_order_id: selectedOrderId,
                         p_rating: reviewRating,
                         p_review: reviewText.trim(),
                       });
                       if (error) throw error;
-                      setReviewedOrderIds((current) => [...current, selected.id]);
+                      setReviewedOrderIds((current) => [...new Set([...current, selectedOrderId])]);
                       setReviewText("");
                       setReviewNotice("আপনার যাচাইকৃত ক্রয়-রিভিউ জমা হয়েছে।");
                     } catch {
