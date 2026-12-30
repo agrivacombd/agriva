@@ -75,7 +75,7 @@ export default function MarketplaceProductDetails({
     import_claim: "আমদানি/উৎপত্তি সংক্রান্ত তথ্য",
   };
   const visibleAttributes = Object.entries(productAttributes || {})
-    .filter(([key, value]) => key in attributeLabels && (typeof value === "string" || typeof value === "number" || typeof value === "boolean") && String(value).trim().length > 0)
+    .filter(([key, value]) => Object.hasOwn(attributeLabels, key) && (typeof value === "string" || typeof value === "number" || typeof value === "boolean") && String(value).trim().length > 0)
     .slice(0, 16);
   const shippingLabels: Record<string, string> = {
     standard: "সাধারণ প্যাকেজ",
