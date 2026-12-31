@@ -156,6 +156,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const packagePriced = isPackagePricedProduct(product.slug);
   const hasRealPrice = !isSample && !packagePriced && product.price !== null && Number.isFinite(Number(product.price)) && Number(product.price) >= 0;
   const hasStock = product.stock !== null && product.stock !== undefined;
+  // Package-priced products have no single base Offer price, but remain purchasable
+  // through their quantity tiers. Do not disable their checkout on hasRealPrice.
+  const checkoutDisabled = (!packagePriced && !hasRealPrice) || !hasStock || Number(product.stock) < 1;
   const galleryImages = [...new Set([...(Array.isArray(product.image_urls) ? product.image_urls : []), product.image_url].filter((value): value is string => typeof value === "string" && value.trim().length > 0))].slice(0, 4);
   const image = galleryImages[0];
   const description = sanitizeProductDescription(product.description || "");
@@ -378,7 +381,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {isSample ? (
                 <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold leading-6 text-amber-900">এটি শুধু UI প্রিভিউ। নমুনা পণ্যে অর্ডার করা যাবে না।</p>
               ) : (
-                <CheckoutButton productId={product.id} productSlug={product.slug} productName={product.name} unitPrice={Number(product.price)} stock={Number(product.stock ?? 0)} unitLabel={unitLabel || (isPackagePricedProduct(product.slug) ? "কেজি" : "টি")} shippingClass={product.shipping_class ?? null} shippingWeightGrams={product.shipping_weight_grams ?? null} disabled={!hasRealPrice || !hasStock || Number(product.stock) < 1} />
+                <CheckoutButton productId={product.id} productSlug={product.slug} productName={product.name} unitPrice={Number(product.price)} stock={Number(product.stock ?? 0)} unitLabel={unitLabel || (isPackagePricedProduct(product.slug) ? "কেজি" : "টি")} shippingClass={product.shipping_class ?? null} shippingWeightGrams={product.shipping_weight_grams ?? null} disabled={checkoutDisabled} />
               )}
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-500">অর্ডার নিশ্চিত করার আগে পণ্যের পরিমাণ, স্টক ও ডেলিভারিসহ মোট মূল্য যাচাই করুন।</p>
