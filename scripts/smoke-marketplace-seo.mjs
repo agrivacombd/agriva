@@ -23,11 +23,12 @@ assert.match(product, /"@type": "Product"/, "Product detail needs Product struct
 assert.match(product, /priceCurrency: "BDT"/, "Offer schema must use BDT");
 assert.match(product, /product\.image_url/, "Product image should be exposed in the page and metadata");
 assert.match(product, /\.eq\("status", "active"\)/, "Product detail must only return active products");
-assert.doesNotMatch(product, /moderation_status/, "Products use status='active' as the public publishing gate");
+// The products table has a legacy moderation_status column, but it is not the public publication gate.
+assert.doesNotMatch(product, /moderation_status/, "Product detail visibility must follow status='active', not legacy moderation metadata");
 
 for (const [label, source] of [["marketplace", marketplace], ["category", category], ["subcategory", subcategory]]) {
   assert.match(source, /\.eq\("status", "active"\)/, `${label} must only list active products`);
-  assert.doesNotMatch(source, /moderation_status/, `${label} must use the deployed products schema`);
+  assert.doesNotMatch(source, /moderation_status/, `${label} must use status='active' as the public publication gate, not legacy moderation metadata`);
 }
 assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,image_url,image_urls,category,category_slug,subcategory_slug"\)\.eq\("status", "active"\)/, "Product sitemap must use the deployed products schema, include image URLs and exclude non-active products");
 assert.match(sitemap, /images: \[\.\.\.new Set\(/, "Product image URLs should be included in the image sitemap");
@@ -43,7 +44,7 @@ assert.doesNotMatch(category, /hasProducts !== true/, "Category pages must remai
 assert.match(subcategory, /hasProducts === false/, "Subcategory pages should noindex only when inventory is confirmed empty");
 assert.doesNotMatch(subcategory, /hasProducts !== true/, "Subcategory pages must remain indexable when inventory lookup temporarily fails");
 assert.doesNotMatch(indexability, /\.limit\(5000\)/, "Category indexability must not silently ignore inventory after 5,000 rows");
-assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
+assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use status='active' as the public publication gate, not legacy moderation metadata");
 
 assert.doesNotMatch(sitemap, /lastModified:\s*now/, "Static sitemap entries must not pretend to have changed on every request");
 
