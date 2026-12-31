@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 
 const migration = readFileSync(
-  "supabase/migrations/20261231214200_fix_public_private_rpc_permissions.sql",
+  "supabase/migrations/20261231214445_fix_public_private_rpc_permissions.sql",
   "utf8",
 );
 
