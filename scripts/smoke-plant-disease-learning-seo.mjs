@@ -18,6 +18,8 @@ assert.ok(layout.includes("u003c"), "Escaped JSON-LD payload must contain the sa
 assert.match(page, /গবেষণা ও নির্ভরযোগ্য সূত্র/);
 for (const url of [
   "https://www.bamis.gov.bd/",
+  "https://www.cimmyt.org/",
+  "https://gd.eppo.int/",
   "https://brri.gov.bd/",
   "https://www.cabi.org/",
   "https://www.fao.org/",
