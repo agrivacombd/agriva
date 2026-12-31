@@ -27,6 +27,12 @@ for (const url of [
   "https://ais.gov.bd/",
 ]) assert.ok(page.includes(url), "Visible reference domain missing: " + url);
 assert.match(page, /শুধু লক্ষণ দেখে নিশ্চিত রোগ নির্ণয়/);
+assert.ok(page.includes("Pyricularia oryzae Triticum lineage"), "Wheat blast should use current EPPO lineage name");
+assert.ok(page.includes("Magnaporthe oryzae pathotype Triticum"), "Wheat blast should preserve the legacy synonym for discoverability");
+assert.ok(page.includes("https://www.eppo.int/ACTIVITIES/plant_quarantine/alert_list_fungi/p_oryzae_triticum"), "Current wheat blast taxonomy source must be visible");
+assert.ok(page.includes("https://gd.eppo.int/taxon/XANTTO/datasheet"), "Rice bacterial leaf streak differential source must be visible");
+assert.ok(page.includes("Xanthomonas oryzae pv. oryzicola"), "Rice bacterial leaf blight differential must name bacterial leaf streak");
+
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
 const result = ts.transpileModule(layout, {
