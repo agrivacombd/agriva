@@ -33,6 +33,8 @@ assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,image_url,im
 assert.match(sitemap, /images: \[\.\.\.new Set\(/, "Product image URLs should be included in the image sitemap");
 assert.match(sitemap, /from\("green_exchange_listings"\)\.select\("slug,updated_at"\)\.eq\("status", "active"\)\.eq\("moderation_status", "approved"\)/, "Green Exchange sitemap must only expose approved active listings");
 assert.match(indexability, /\.eq\("status", "active"\)/, "Category indexability must use public active inventory");
+assert.match(indexability, /\.eq\("marketplace_channel", "marketplace"\)/, "Category indexability must exclude products outside the Marketplace channel");
+assert.match(indexability, /\.is\("deleted_at", null\)/, "Category indexability must exclude soft-deleted products");
 assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
 
 assert.doesNotMatch(sitemap, /lastModified:\s*now/, "Static sitemap entries must not pretend to have changed on every request");
