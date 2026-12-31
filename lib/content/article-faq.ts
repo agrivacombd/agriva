@@ -38,3 +38,22 @@ function cleanText(value: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/**
+ * Return only HTTPS links inside the visible article's dedicated references section.
+ * These URLs are rendered in the Markdown body and may safely back Article.citation.
+ */
+export function extractVisibleSourcesFromMarkdown(markdown: string): string[] {
+  const source = String(markdown || "").replace(/\r\n?/g, "\n");
+  const headings = [...source.matchAll(/^##\s+(.+)\s*$/gm)];
+  const sourceHeading = headings.find((heading) =>
+    /^(?:তথ্যসূত্র|উৎস|রেফারেন্স|references|sources)(?:\s|$)/i.test(heading[1].trim()),
+  );
+  if (!sourceHeading || sourceHeading.index === undefined) return [];
+  const sectionStart = sourceHeading.index + sourceHeading[0].length;
+  const nextHeading = headings.find((heading) => (heading.index ?? -1) > sourceHeading.index!);
+  const section = source.slice(sectionStart, nextHeading?.index ?? source.length);
+  const urls = [...section.matchAll(/\[[^\]]+\]\((https:\/\/[^)\s]+)\)/gi)]
+    .map((match) => match[1].replace(/[.,;]+$/, ""));
+  return [...new Set(urls)];
+}
