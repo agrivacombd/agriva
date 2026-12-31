@@ -486,6 +486,18 @@ export default function MarketplaceCore({ products, showCategories = true, avail
               <Heart size={15} aria-hidden="true" />সংরক্ষিত ({new Intl.NumberFormat("bn-BD").format(wishlist.length)})
             </button>
           </div>
+          <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600">
+            <span className="shrink-0">সর্বোচ্চ দাম</span>
+            <select value={finderBudget} onChange={(event) => setFinderBudget(event.target.value)} aria-label="সর্বোচ্চ পণ্যমূল্য" className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
+              <option value="any">যেকোনো</option>
+              <option value="300">৳৩০০</option>
+              <option value="500">৳৫০০</option>
+              <option value="1000">৳১,০০০</option>
+              <option value="2000">৳২,০০০</option>
+              <option value="5000">৳৫,০০০</option>
+              <option value="10000">৳১০,০০০</option>
+            </select>
+          </label>
           <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 sm:w-56">
             <span className="shrink-0">সাজান</span>
             <select value={sort} onChange={(event) => setSort(event.target.value as SortOption)} aria-label="পণ্য সাজান" className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none">
@@ -583,7 +595,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
           {hasActiveFilters && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50/70 px-3 py-2.5">
             <span className="text-[11px] font-bold text-emerald-950">চালু ফিল্টার:</span>
             {query.trim() && <button type="button" onClick={() => setQuery("")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">খোঁজ: {query} <span aria-hidden="true">×</span></button>}
-            {finderBudget !== "any" && <button type="button" onClick={() => setFinderBudget("any")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">Budget: ৳{Number(finderBudget).toLocaleString("en-BD")} ×</button>}
+            {finderBudget !== "any" && <button type="button" onClick={() => setFinderBudget("any")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">সর্বোচ্চ দাম: ৳{Number(finderBudget).toLocaleString("en-BD")} ×</button>}
             {category !== "all" && <button type="button" onClick={() => setCategory("all")} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">{selectedCategory?.name || "ক্যাটাগরি"} <span aria-hidden="true">×</span></button>}
             {inStockOnly && <button type="button" onClick={() => setInStockOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">শুধু স্টকে আছে <span aria-hidden="true">×</span></button>}
             {wishlistOnly && <button type="button" onClick={() => setWishlistOnly(false)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-semibold text-emerald-900">সংরক্ষিত পণ্য <span aria-hidden="true">×</span></button>}
