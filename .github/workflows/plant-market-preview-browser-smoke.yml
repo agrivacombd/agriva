@@ -39,10 +39,21 @@ jobs:
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
         run: |
           status_api="https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status"
           deployments_api="https://api.github.com/repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&per_page=100"
           for attempt in $(seq 1 40); do
+            if [ -n "$PR_NUMBER" ]; then
+              netlify_pr_url="https://deploy-preview-$PR_NUMBER--agrivaai.netlify.app"
+              status="$(curl -L -sS -o /dev/null -w '%{http_code}' "$netlify_pr_url/plant-market" || true)"
+              if [ "$status" = "200" ]; then
+                echo "Resolved this PR's Netlify preview URL: $netlify_pr_url"
+                echo "PLAYWRIGHT_BASE_URL=$netlify_pr_url" >> "$GITHUB_ENV"
+                exit 0
+              fi
+              echo "PR Netlify preview not ready yet (HTTP $status), retry $attempt/40"
+            fi
             commit_status="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$status_api" || echo '{}')"
             netlify_url="$(echo "$commit_status" | jq -r '[.statuses[]? | select(.context == "netlify/agrivaai/deploy-preview") | .target_url // empty | select(test("^https://deploy-preview-[0-9]+--agrivaai\\.netlify\\.app/?$"))][0] // empty')"
             if [ -n "$netlify_url" ]; then
