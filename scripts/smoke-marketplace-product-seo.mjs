@@ -48,6 +48,10 @@ assert.match(page, /priceCurrency:\s*"BDT"/,
   "Product offer structured data must use BDT");
 assert.match(page, /const hasRealPrice = !isSample && !packagePriced &&/,
   "Package-priced products must not publish a misleading single-price Offer when checkout uses quantity-based tiers");
+assert.match(page, /const checkoutDisabled = \(!packagePriced && !hasRealPrice\) \|\| !hasStock \|\| Number\(product\.stock\) < 1/,
+  "Package-priced products with stock must remain purchasable even though they have no single-price Offer");
+assert.match(page, /disabled=\{checkoutDisabled\}/,
+  "CheckoutButton must use the package-aware purchase availability gate");
 assert.match(page, /const image = product\.image_url \|\| \(Array\.isArray\(product\.image_urls\)/,
   "Social preview image should fall back to the product gallery if the main thumbnail is missing");
 assert.ok(page.includes('href="#product-description"') && page.includes("<MarketplaceProductDetails") && productDetails.includes('<ProductDescription html={description} />'),
