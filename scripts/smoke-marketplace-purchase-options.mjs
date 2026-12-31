@@ -18,7 +18,7 @@ const divisionHelper = read("../lib/bangladesh-division.ts");
 for (const required of ["productSlug={product.slug}", "unitPrice={Number(product.price)}", "stock={Number(product.stock ?? 0)}", "shippingClass={product.shipping_class ?? null}"]) {
   assert.ok(page.includes(required), "Product page must pass its actual " + required);
 }
-assert.ok(page.includes("!hasRealPrice || !hasStock"), "Unavailable products should not be purchasable");
+assert.ok(page.includes("const checkoutDisabled = (!packagePriced && !hasRealPrice) || !hasStock || Number(product.stock) < 1") && page.includes("disabled={checkoutDisabled}"), "Unavailable products must remain disabled while in-stock package-priced products stay purchasable");
 for (const selector of ["min-[375px]:py-5", "sm:py-10", "lg:py-14", "text-[clamp(1.35rem,5.5vw,1.75rem)]", "sm:hidden", "hidden sm:inline", 'href="#catalogue"', "scroll-mt-24"]) {
   assert.ok(storefront.includes(selector), "Marketplace banner responsive/mobile fast-navigation contract: " + selector);
 }
