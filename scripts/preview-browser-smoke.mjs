@@ -94,8 +94,17 @@ try {
           `${route} is missing its visible buyer guide and FAQ content`);
       }
       if ((route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) || route.startsWith("/plant-market/")) {
-        for (const type of ["Product", "Offer", "BreadcrumbList"]) {
+        for (const type of ["Product", "BreadcrumbList"]) {
           assert.ok(state.structuredDataTypes.includes(type), `${route} is missing ${type} structured data: ${JSON.stringify(state.structuredDataTypes)}`);
+        }
+        // Package-priced products have quantity-dependent tiers, so the base
+        // database price must not be published as a misleading single Offer.
+        if (route === "/marketplace/black-rice-seeds") {
+          assert.ok(!state.structuredDataTypes.includes("Offer"),
+            `${route} must not expose a single-price Offer for package-tier pricing`);
+        } else {
+          assert.ok(state.structuredDataTypes.includes("Offer"),
+            `${route} is missing Offer structured data: ${JSON.stringify(state.structuredDataTypes)}`);
         }
       }
       if (route.startsWith("/marketplace/") && !route.startsWith("/marketplace/category/")) {
