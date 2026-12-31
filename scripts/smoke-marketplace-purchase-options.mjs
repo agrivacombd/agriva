@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const page = read("../app/marketplace/[productId]/page.tsx");
 const purchase = read("../components/marketplace/CheckoutButton.tsx");
+const productDetails = read("../components/marketplace/MarketplaceProductDetails.tsx");
 const relatedUpsell = read("../components/marketplace/RelatedProductUpsell.tsx");
 const route = read("../app/api/checkout/route.ts");
 const cartRoute = read("../app/api/checkout/cart/route.ts");
@@ -19,6 +20,13 @@ for (const required of ["productSlug={product.slug}", "unitPrice={Number(product
   assert.ok(page.includes(required), "Product page must pass its actual " + required);
 }
 assert.ok(page.includes("const checkoutDisabled = (!packagePriced && !hasRealPrice) || !hasStock || Number(product.stock) < 1") && page.includes("disabled={checkoutDisabled}"), "Unavailable products must remain disabled while in-stock package-priced products stay purchasable");
+assert.ok(page.includes("categorySlug={product.category_slug}"), "Shared product details must receive the canonical product category slug");
+for (const section of ['title="পণ্যের পরিচিতি"', 'title="ক্যাটাগরি অনুযায়ী স্পেসিফিকেশন"', 'title="ব্যবহার ও নির্দেশনা"', 'title="পণ্যের বৈশিষ্ট্য"', 'title="ওজন ও ডেলিভারি তথ্য"']) {
+  assert.ok(productDetails.includes(section), "Every product page must retain the shared details section: " + section);
+}
+for (const category of ['seeds:', 'fertilizer:', '"crop-protection":', '"tools-equipment":', 'produce:', '"animal-feed":', '"premium-food-grains":']) {
+  assert.ok(productDetails.includes(category), "Category-specific specification labels must cover " + category);
+}
 assert.ok(purchase.includes("(!isPackageProduct && (!Number.isFinite(unitPrice) || unitPrice < 0))"), "Package-priced checkout must not require a base unit price");
 for (const selector of ["min-[375px]:py-5", "sm:py-10", "lg:py-14", "text-[clamp(1.35rem,5.5vw,1.75rem)]", "sm:hidden", "hidden sm:inline", 'href="#catalogue"', "scroll-mt-24"]) {
   assert.ok(storefront.includes(selector), "Marketplace banner responsive/mobile fast-navigation contract: " + selector);
@@ -228,4 +236,6 @@ assert.ok(route.includes("p_quantity: quantity"), "API must forward the chosen q
 assert.ok(migration.includes("next_quantity > least(product_row.stock, 100)"), "Cart RPC must enforce live stock and max quantity");
 assert.ok(guestGuardMigration.includes("before insert on public.marketplace_orders"), "Direct COD order inserts must run the anonymous buyer-only guard");
 assert.ok(guestGuardMigration.includes("execute function public.require_guest_checkout_buyer_identity()"), "Direct COD orders must reuse the database-enforced guest buyer identity guard");
+assert.ok(purchase.includes('aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(displayProductTotal ?? 0)}'), "Mobile sticky price must reflect the live custom quantity preview");
+assert.ok(!purchase.includes('aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(productTotal ?? 0)}'), "Mobile sticky price must not show the committed quantity while a custom quantity is being previewed");
 console.log("Marketplace product purchase-options contracts passed.");

@@ -5,6 +5,7 @@ import ProductDescription from "@/components/marketplace/ProductDescription";
 type Props = {
   name: string;
   category: string | null;
+  categorySlug?: string | null;
   brand?: string | null;
   origin?: string | null;
   priceLabel: string;
@@ -42,14 +43,14 @@ function Section({ title, subtitle, children, defaultOpen = false }: { title: st
 }
 
 export default function MarketplaceProductDetails({
-  name, category, brand, origin, priceLabel, stockLabel, description, descriptionText,
+  name, category, categorySlug, brand, origin, priceLabel, stockLabel, description, descriptionText,
   highlights, productAttributes, productType, cropSuitability, composition, safetyInformation, originDistrict, packagingDetails, usageInstructions, unitLabel, stock, shippingClass, shippingWeightGrams,
 }: Props) {
   const preview = descriptionText.length > 180
     ? descriptionText.slice(0, 177).replace(/\s+\S*$/, "") + "…"
     : descriptionText;
   const hasShipping = Boolean(shippingClass || (shippingWeightGrams != null && shippingWeightGrams > 0));
-  const attributeLabels: Record<string, string> = {
+  const sharedAttributeLabels: Record<string, string> = {
     pack_size: "প্যাকেটের পরিমাণ",
     seed_type: "বীজের ধরন",
     variety: "জাত",
@@ -80,6 +81,16 @@ export default function MarketplaceProductDetails({
     yield_claim: "ফলন সংক্রান্ত তথ্য",
     import_claim: "আমদানি/উৎপত্তি সংক্রান্ত তথ্য",
   };
+  const categoryAttributeLabels: Record<string, Record<string, string>> = {
+    seeds: { variety: "জাত", germination_rate: "অঙ্কুরোদ্গম হার", purity: "বিশুদ্ধতা", sowing_season: "বপনের মৌসুম", sowing_rate: "বপনের হার", batch_lot: "ব্যাচ/লট", expiry_date: "মেয়াদ" },
+    fertilizer: { npk_ratio: "NPK অনুপাত", nutrient_content: "পুষ্টি উপাদান", organic_matter: "জৈব পদার্থ", application_rate: "প্রয়োগের মাত্রা", application_method: "প্রয়োগ পদ্ধতি", suitable_crops: "উপযোগী ফসল", soil_type: "উপযোগী মাটি" },
+    "crop-protection": { active_ingredient: "কার্যকর উপাদান", concentration: "ঘনত্ব", target_pest: "লক্ষ্য পোকা/রোগ", dosage: "প্রয়োগের মাত্রা", application_method: "প্রয়োগ পদ্ধতি", safety_interval: "নিরাপদ বিরতি", registration_number: "নিবন্ধন নম্বর" },
+    "tools-equipment": { material: "উপাদান/ম্যাটেরিয়াল", dimensions: "আকার", power_source: "শক্তির উৎস", capacity: "ধারণক্ষমতা", warranty: "ওয়ারেন্টি", model: "মডেল", compatible_with: "ব্যবহার উপযোগিতা" },
+    produce: { net_weight: "নেট ওজন", harvest_date: "সংগ্রহের তারিখ", freshness_grade: "সতেজতার মান", storage: "সংরক্ষণবিধি", origin_country: "উৎপত্তির দেশ", packaging_details: "প্যাকেজিং" },
+    "animal-feed": { feed_type: "খাদ্যের ধরন", target_animal: "যে প্রাণীর জন্য", protein: "প্রোটিন", fiber: "ফাইবার", moisture: "আর্দ্রতা", ingredients: "উপাদান", feeding_rate: "খাওয়ানোর মাত্রা" },
+    "premium-food-grains": { ingredients: "উপাদান", net_weight: "নেট ওজন", nutrition: "পুষ্টি তথ্য", processing: "প্রক্রিয়াজাতকরণ", storage: "সংরক্ষণবিধি", expiry_date: "মেয়াদ", batch_lot: "ব্যাচ/লট" },
+  };
+  const attributeLabels = { ...sharedAttributeLabels, ...(categorySlug ? categoryAttributeLabels[categorySlug] || {} : {}) };
   const coreAttributes: Array<[string, string]> = [
     ["পণ্যের ধরন", productType || ""],
     ["উপযোগী ফসল", Array.isArray(cropSuitability) ? cropSuitability.filter(Boolean).join(", ") : ""],
@@ -110,8 +121,8 @@ export default function MarketplaceProductDetails({
             {description ? <ProductDescription html={description} /> : <p className="text-sm leading-7 text-slate-600">পণ্যের বিস্তারিত বিবরণ এখনো যুক্ত হয়নি। অর্ডারের আগে বিক্রেতার কাছ থেকে specification নিশ্চিত করুন।</p>}
           </div>
         </Section>
-        {(visibleAttributes.length > 0 || coreAttributes.length > 0) && (
-          <Section title="পণ্যের অতিরিক্ত স্পেসিফিকেশন" subtitle="লিস্টিংয়ে বিক্রেতার দেওয়া তথ্য">
+        <Section title="ক্যাটাগরি অনুযায়ী স্পেসিফিকেশন" subtitle={(category || "পণ্য") + " — বিক্রেতার দেওয়া প্রাসঙ্গিক তথ্য"}>
+          {(visibleAttributes.length > 0 || coreAttributes.length > 0) ? <>
             <dl className="grid gap-2 sm:grid-cols-2">
               {coreAttributes.map(([label, value]) => (
                 <div key={label} className="min-w-0 rounded-xl bg-[#f5f8f3] px-3 py-3">
@@ -127,16 +138,14 @@ export default function MarketplaceProductDetails({
               ))}
             </dl>
             <p className="mt-3 text-xs leading-5 text-slate-500">এগুলো বিক্রেতার দেওয়া listing তথ্য; পরীক্ষার রিপোর্ট বা স্বাধীন যাচাই হিসেবে গণ্য নয়। প্রয়োজন হলে অর্ডারের আগে ব্যাচ/প্যাকেটের প্রমাণপত্র যাচাই করুন।</p>
-          </Section>
-        )}
-        {usageInstructions && (
-          <Section title="ব্যবহার ও নির্দেশনা" subtitle="বিক্রেতার দেওয়া ব্যবহারবিধি">
-            <div className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3">
-              <BookOpen size={18} className="mt-0.5 shrink-0 text-emerald-800" aria-hidden="true" />
-              <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{usageInstructions}</p>
-            </div>
-          </Section>
-        )}
+          </> : <p className="text-sm leading-7 text-slate-600">এই পণ্যের ক্যাটাগরি-নির্দিষ্ট স্পেসিফিকেশন বিক্রেতা এখনো যোগ করেননি। তথ্য পাওয়া গেলে এখানে দেখানো হবে।</p>}
+        </Section>
+        <Section title="ব্যবহার ও নির্দেশনা" subtitle="বিক্রেতার দেওয়া ব্যবহারবিধি">
+          {usageInstructions ? <div className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3">
+            <BookOpen size={18} className="mt-0.5 shrink-0 text-emerald-800" aria-hidden="true" />
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{usageInstructions}</p>
+          </div> : <p className="text-sm leading-7 text-slate-600">ব্যবহারবিধি বা নির্দেশনা এই listing-এ দেওয়া হয়নি। পণ্যের ধরন অনুযায়ী ব্যবহার করার আগে প্যাকেটের লেবেল বা বিক্রেতার নির্দেশনা অনুসরণ করুন।</p>}
+        </Section>
         <Section title="পণ্যের বৈশিষ্ট্য" subtitle="ব্র্যান্ড, পরিমাণ, ওজন ও প্রাপ্যতার তথ্য">
           <dl className="grid gap-2 sm:grid-cols-2">
             <div className="rounded-xl bg-[#f5f8f3] px-3 py-3"><dt className="text-xs font-bold text-[#527451]">পণ্যের নাম</dt><dd className="mt-1 break-words text-sm text-[#34483b]">{name}</dd></div>
@@ -157,15 +166,14 @@ export default function MarketplaceProductDetails({
             </div>
           )}
         </Section>
-        {hasShipping && (
-          <Section title="ওজন ও শিপিং তথ্য" subtitle="পণ্যের সংরক্ষিত পরিবহন তথ্য">
+        <Section title="ওজন ও ডেলিভারি তথ্য" subtitle="পণ্যের সংরক্ষিত পরিবহন তথ্য">
             <div className="grid gap-2 sm:grid-cols-2">
               {shippingWeightGrams != null && shippingWeightGrams > 0 && <div className="flex items-start gap-3 rounded-xl bg-[#f5f8f3] px-3 py-3"><Scale size={18} className="mt-0.5 shrink-0 text-[#527451]" aria-hidden="true" /><div><p className="text-xs font-bold text-[#527451]">শিপিং ওজন</p><p className="mt-1 text-sm text-[#34483b]">{shippingWeightGrams >= 1000 ? (shippingWeightGrams / 1000).toLocaleString("en-BD", { maximumFractionDigits: 2 }) + " কেজি" : shippingWeightGrams.toLocaleString("en-BD") + " গ্রাম"}</p></div></div>}
               {shippingClass && <div className="flex items-start gap-3 rounded-xl bg-[#f5f8f3] px-3 py-3"><Truck size={18} className="mt-0.5 shrink-0 text-[#527451]" aria-hidden="true" /><div><p className="text-xs font-bold text-[#527451]">শিপিং শ্রেণি</p><p className="mt-1 text-sm text-[#34483b]">{shippingLabels[shippingClass] || shippingClass}</p></div></div>}
             </div>
+            {!hasShipping && <p className="text-sm leading-7 text-slate-600">এই পণ্যের আলাদা শিপিং ওজন বা শ্রেণি উল্লেখ নেই। ডেলিভারি চার্জ ও চূড়ান্ত সরবরাহের শর্ত checkout-এ যাচাই করুন।</p>}
             <p className="mt-3 text-xs leading-5 text-slate-500">ডেলিভারি চার্জ ও চূড়ান্ত সরবরাহের শর্ত অর্ডারের আগে checkout-এ যাচাই করুন।</p>
           </Section>
-        )}
       </div>
     </section>
   );

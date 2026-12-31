@@ -487,7 +487,7 @@ export default function CheckoutButton({
           style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}>
           <div className="mx-auto flex max-w-lg items-center gap-2">
             <div className="min-w-0 shrink-0">
-              <p aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(productTotal ?? 0)}</p>
+              <p aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(displayProductTotal ?? 0)}</p>
               <p className="text-[10px] text-slate-500">ডেলিভারি ছাড়া</p>
             </div>
             <button type="button" disabled={loading || (isPackageProduct && customOrderOpen && !customPreviewValid) || (!isPackageProduct && customQuantityOpen && !customQuantityValid)} onClick={openDirectOrder}

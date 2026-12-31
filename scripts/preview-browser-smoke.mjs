@@ -132,6 +132,11 @@ try {
         await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
         await page.waitForURL(url => url.pathname === "/marketplace/black-rice-seeds", { timeout: 15000 });
         await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
+        const sharedProductSections = ["পণ্যের পরিচিতি", "ক্যাটাগরি অনুযায়ী স্পেসিফিকেশন", "ব্যবহার ও নির্দেশনা", "পণ্যের বৈশিষ্ট্য", "ওজন ও ডেলিভারি তথ্য"];
+        for (const title of sharedProductSections) {
+          await page.locator("#product-details summary").filter({ hasText: title }).waitFor({ state: "visible" });
+        }
+        await page.screenshot({ path: `test-results/preview-smoke/marketplace-product-details-${viewport.name}.png`, fullPage: true, animations: "disabled" });
         // Verify the purchase area without submitting an order. Public sample
         // products are intentionally non-purchasable; live listings expose Buy Now.
         const purchaseOptions = page.locator("#purchase-options");
