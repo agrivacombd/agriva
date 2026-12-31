@@ -177,8 +177,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     let query = supabase.from("products")
       .select("id,slug,name,price,stock,unit,image_url,subcategory_slug,brand")
       .eq("status", "active")
-      .eq("marketplace_channel", "marketplace")
-      .is("deleted_at", null)
+      .eq("marketplace_channel", "marketplace")      .is("deleted_at", null)
       .neq("id", product.id)
       .gt("stock", 0)
       .not("price", "is", null);
@@ -221,6 +220,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
         : "স্টকে নেই"
       : "মজুতের তথ্য নেই";
 
+  // Prefer the dedicated brand column; fall back only to a seller-supplied
+  // product attribute. Keep SKU distinct from GTIN/global identifiers.
+  const attributeBrand = typeof product.product_attributes?.brand === "string"
+    ? cleanText(product.product_attributes.brand)
+    : "";
+  const productBrand = cleanText(product.brand || attributeBrand);
+  const productSku = typeof product.product_attributes?.sku === "string"
+    ? cleanText(product.product_attributes.sku)
+    : "";
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -229,7 +238,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
     ...(galleryImages.length ? { image: galleryImages } : {}),
     ...(descriptionText ? { description: descriptionText } : {}),
     category: product.category || undefined,
-    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    ...(productBrand ? { brand: { "@type": "Brand", name: productBrand } } : {}),
+    ...(productSku ? { sku: productSku } : {}),
     ...(product.origin ? { countryOfOrigin: product.origin } : {}),
     ...((product.focus_keyword || product.seo_keywords?.length) ? { keywords: [product.focus_keyword, ...(product.seo_keywords || [])].filter(Boolean).join(", ") } : {}),
     ...(product.highlights?.length ? { additionalProperty: product.highlights.slice(0,5).map((value) => ({ "@type": "PropertyValue", name: "Product highlight", value })) } : {}),
@@ -357,8 +367,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[10px] leading-4 text-slate-500">বৈশিষ্ট্যগুলো বিক্রেতার দেওয়া পণ্যের তথ্য।</p>
-              </section>
+                <p className="mt-2 text-[10px] leading-4 text-slate-500">বৈশিষ্ট্যগুলো বিক্রেতার দেওয়া পণ্যের তথ্য।</p>              </section>
             )}
 
             <div className="mt-4 grid gap-2 text-xs font-semibold text-emerald-950 sm:grid-cols-2">
