@@ -46,7 +46,7 @@ jobs:
           for attempt in $(seq 1 40); do
             if [ -n "$PR_NUMBER" ]; then
               netlify_pr_url="https://deploy-preview-$PR_NUMBER--agrivaai.netlify.app"
-              status="$(curl -L -sS -o /dev/null -w '%{http_code}' "$netlify_pr_url/plant-market" || true)"
+              status="$(curl --connect-timeout 5 --max-time 12 -L -sS -o /dev/null -w '%{http_code}' "$netlify_pr_url/" || true)"
               if [ "$status" = "200" ]; then
                 echo "Resolved this PR's Netlify preview URL: $netlify_pr_url"
                 echo "PLAYWRIGHT_BASE_URL=$netlify_pr_url" >> "$GITHUB_ENV"
@@ -54,11 +54,11 @@ jobs:
               fi
               echo "PR Netlify preview not ready yet (HTTP $status), retry $attempt/40"
             fi
-            commit_status="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$status_api" || echo '{}')"
+            commit_status="$(curl --connect-timeout 5 --max-time 12 -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$status_api" || echo '{}')"
             netlify_url="$(echo "$commit_status" | jq -r '[.statuses[]? | select(.context == "netlify/agrivaai/deploy-preview") | .target_url // empty | select(test("^https://deploy-preview-[0-9]+--agrivaai\\.netlify\\.app/?$"))][0] // empty')"
             if [ -n "$netlify_url" ]; then
               echo "Resolved exact Netlify PR preview URL from this commit's status: $netlify_url"
-              status="$(curl -L -sS -o /dev/null -w '%{http_code}' "$netlify_url/plant-market" || true)"
+              status="$(curl --connect-timeout 5 --max-time 12 -L -sS -o /dev/null -w '%{http_code}' "$netlify_url/" || true)"
               if [ "$status" = "200" ]; then
                 echo "Preview is responding with HTTP 200"
                 echo "PLAYWRIGHT_BASE_URL=$netlify_url" >> "$GITHUB_ENV"
@@ -68,14 +68,14 @@ jobs:
             fi
 
             if [ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
-              deployments="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$deployments_api" || echo '[]')"
+              deployments="$(curl --connect-timeout 5 --max-time 12 -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$deployments_api" || echo '[]')"
               while IFS= read -r deployment_id; do
                 [ -z "$deployment_id" ] && continue
-                statuses="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses?per_page=20" || echo '[]')"
+                statuses="$(curl --connect-timeout 5 --max-time 12 -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses?per_page=20" || echo '[]')"
                 candidate="$(echo "$statuses" | jq -r '[.[] | (.environment_url // .target_url // empty) | select(test("^https://[^/]+\\.vercel\\.app/?$"))][0] // empty')"
                 if [ -n "$candidate" ]; then
                   echo "Resolved exact Vercel Preview URL from this commit's GitHub deployment: $candidate"
-                  status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$candidate/plant-market" || true)"
+                  status="$(curl --connect-timeout 5 --max-time 12 -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$candidate/" || true)"
                   if [ "$status" = "200" ]; then
                     echo "Preview is responding with HTTP 200"
                     echo "PLAYWRIGHT_BASE_URL=$candidate" >> "$GITHUB_ENV"
