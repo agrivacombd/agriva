@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 concurrency:
   group: plant-market-preview-smoke-${{ github.event.pull_request.number || github.ref }}
@@ -33,29 +34,57 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
 
-      - name: Wait for the PR Preview to respond
+      - name: Resolve the correct deployment and wait for it
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # A manual run against main validates the live production site. Main
+          # has no PR Preview deployment, so never search for one by merge SHA.
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            BASE_URL="https://agriva.com.bd"
+            echo "Using production URL for main-branch smoke test: $BASE_URL"
+            status="$(curl -L -sS -o /dev/null -w '%{http_code}' "$BASE_URL/plant-market" || true)"
+            if [ "$status" = "200" ]; then
+              echo "PLAYWRIGHT_BASE_URL=$BASE_URL" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "::error::Production /plant-market returned HTTP $status"
+            exit 1
+          fi
+
           if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
             echo "::error::Add the VERCEL_AUTOMATION_BYPASS_SECRET repository Actions secret to access the protected Vercel Preview."
             exit 1
           fi
-          branch_name="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-          branch_slug="${branch_name//\//-}"
-          PREVIEW_URL="https://agriva-p8g6-git-${branch_slug}-agriva1.vercel.app"
-          echo "Checking branch Preview: $PREVIEW_URL"
+
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&per_page=100"
           for attempt in $(seq 1 40); do
-            status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$PREVIEW_URL/plant-market" || true)"
-            if [ "$status" = "200" ]; then
-              echo "Preview is responding with HTTP 200"
-              echo "PLAYWRIGHT_BASE_URL=$PREVIEW_URL" >> "$GITHUB_ENV"
-              exit 0
+            deployments="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api" || echo '[]')"
+            preview_url=""
+            while IFS= read -r deployment_id; do
+              [ -z "$deployment_id" ] && continue
+              statuses="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses?per_page=20" || echo '[]')"
+              candidate="$(echo "$statuses" | jq -r '[.[] | (.environment_url // .target_url // empty) | select(test("^https://[^/]+\\.vercel\\.app/?$"))][0] // empty')"
+              if [ -n "$candidate" ]; then
+                preview_url="$candidate"
+                break
+              fi
+            done < <(echo "$deployments" | jq -r '.[].id')
+            if [ -n "$preview_url" ]; then
+              echo "Resolved exact Vercel Preview URL: $preview_url"
+              status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$preview_url/plant-market" || true)"
+              if [ "$status" = "200" ]; then
+                echo "PLAYWRIGHT_BASE_URL=$preview_url" >> "$GITHUB_ENV"
+                exit 0
+              fi
+              echo "Preview not ready yet (HTTP $status), retry $attempt/40"
+            else
+              echo "No Vercel Preview deployment published for this commit yet, retry $attempt/40"
             fi
-            echo "Preview not ready yet (HTTP $status), retry $attempt/40"
             sleep 15
           done
-          echo "Vercel Preview did not become available"
+          echo "::error::Could not resolve a ready Vercel Preview deployment for commit $GITHUB_SHA"
           exit 1
 
       - name: Run real Chromium smoke checks on mobile and desktop
