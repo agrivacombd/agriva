@@ -58,7 +58,12 @@ jobs:
             exit 1
           fi
 
-          api="https://api.github.com/repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&per_page=100"
+          # pull_request workflows run on a synthetic merge SHA; Vercel creates
+          # the Preview for the PR head commit instead.
+          TARGET_SHA="$(jq -r '.pull_request.head.sha // .workflow_run.head_sha // .after // empty' "$GITHUB_EVENT_PATH")"
+          TARGET_SHA="${TARGET_SHA:-$GITHUB_SHA}"
+          echo "Resolving Vercel Preview for source commit: $TARGET_SHA"
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY/deployments?sha=$TARGET_SHA&per_page=100"
           for attempt in $(seq 1 40); do
             deployments="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api" || echo '[]')"
             preview_url=""
@@ -84,7 +89,7 @@ jobs:
             fi
             sleep 15
           done
-          echo "::error::Could not resolve a ready Vercel Preview deployment for commit $GITHUB_SHA"
+          echo "::error::Could not resolve a ready Vercel Preview deployment for source commit $TARGET_SHA"
           exit 1
 
       - name: Run real Chromium smoke checks on mobile and desktop
