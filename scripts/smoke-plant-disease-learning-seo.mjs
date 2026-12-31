@@ -36,6 +36,10 @@ assert.ok(page.includes("বাংলাদেশের বেগুনে R. ps
 assert.ok(page.includes("https://gd.eppo.int/taxon/RALSPS/distribution/BD"), "Bangladesh eggplant bacterial wilt evidence must be visibly sourced");
 assert.ok(page.includes("Potyvirus papayanuli"), "Papaya ringspot virus should include the EPPO species name");
 assert.ok(page.includes("https://gd.eppo.int/taxon/PRSV00"), "Papaya ringspot virus taxonomy must be visibly sourced");
+assert.ok(page.includes("Pyricularia oryzae (সমার্থক নাম Magnaporthe oryzae)"), "Rice blast should use the EPPO preferred name and preserve the synonym");
+assert.ok(page.includes("https://gd.eppo.int/taxon/PYRIOR"), "Rice blast taxonomy source must be visible");
+assert.ok(page.includes("https://gd.eppo.int/taxon/PHYTIN"), "Late blight pathogen source must be visible");
+assert.ok(page.includes("https://gd.eppo.int/taxon/ALTESO"), "Early blight pathogen source must be visible");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
