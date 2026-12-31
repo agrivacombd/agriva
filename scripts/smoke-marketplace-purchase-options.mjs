@@ -30,7 +30,7 @@ for (const fragment of [
   "Math.min(100, Math.max(0, Math.floor(Number(stock) || 0)))",
   "setQuantity(Math.min(maxQuantity, Math.max(1, value)))",
   "unitPrice * quantity",
-  "aria-pressed={quantity === value && !customQuantitySelected && !customQuantityOpen}",
+  "aria-pressed={quantity === value && !customQuantitySelected && !customOrderSelected && !customQuantityOpen}",
   "const [customQuantityOpen, setCustomQuantityOpen] = useState(false)",
   "const [customQuantityInput, setCustomQuantityInput] = useState(\"1\")",
   "normalizeQuantityDigits(customQuantityInput)",
