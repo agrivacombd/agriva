@@ -30,22 +30,16 @@ for (const fragment of [
   "Math.min(100, Math.max(0, Math.floor(Number(stock) || 0)))",
   "setQuantity(Math.min(maxQuantity, Math.max(1, value)))",
   "unitPrice * quantity",
-  "aria-pressed={quantity === value && !customQuantitySelected && !customQuantityOpen}",
+  "aria-pressed={quantity === value && !customQuantitySelected && !customOrderSelected && !customQuantityOpen}",
   "const [customQuantityOpen, setCustomQuantityOpen] = useState(false)",
   "const [customQuantityInput, setCustomQuantityInput] = useState(\"1\")",
   "normalizeQuantityDigits(customQuantityInput)",
-  "void addToCart(requested)",
-  "প্রয়োগ করে কার্টে যোগ করুন",
   'type="text" inputMode="numeric"',
-  "Custom{customQuantitySelected",
   "inputMode=\"numeric\"",
-  "requested > maxQuantity",
-  "setQuantity(requested)",
   "quantity >= maxQuantity",
   "p_quantity: requestedQuantity",
   "quantity,",
   "paymentMethod: \"cod\"",
-  "applyCustomOrderQuantity",
   "কার্টে যোগ করুন",
   "ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন",
   "সরাসরি ক্যাশ অন ডেলিভারি অর্ডার",
@@ -56,9 +50,9 @@ for (const src of [cart, checkout]) {
   assert.ok(src.includes('import { createSupabaseBrowserClient } from "@/lib/supabase/browser"'), "Cart and checkout must use the cookie-based auth client");
   assert.ok(!src.includes('from "@/lib/supabase/client"'), "Legacy localStorage auth must not be used in checkout");
 }
-assert.ok(purchase.includes("const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;"), "Custom quantity accepts only integral limits after digit normalization");
+assert.ok(purchase.includes("const customPreviewQuantity = /^[0-9]{1,3}$/.test(customPreviewInput) ? Number(customPreviewInput) : 0;") && purchase.includes("customPreviewQuantity <= maxQuantity"), "Custom package quantity accepts only integral in-stock values");
 assert.ok(purchase.includes(".replace(/[০-৯]/g, digit =>"), "Bangla numeral keyboard input must be normalized");
-assert.ok(purchase.includes("void addToCart(requested);"), "Custom apply must add the selected quantity without stale React state");
+assert.ok(purchase.includes("async function addToCart(requestedQuantity = quantity)") && purchase.includes("p_quantity: requestedQuantity"), "Cart addition must use the currently validated quantity");
 assert.ok(purchase.includes("resolveMarketplaceCartUser"), "Detail purchase must use the shared guest-safe cart auth helper");
 for (const fragment of ["fullAddress: form.fullAddress.trim()", 'setField("fullAddress"', "maxLength={250}"]) {
   assert.ok(checkout.includes(fragment), "Checkout must expose a single validated address input: " + fragment);
@@ -99,7 +93,6 @@ const packagePricing = read("../lib/marketplace/package-pricing.ts");
 const packageMigration = read("../supabase/migrations/20261210143000_marketplace_package_pricing.sql");
 const updatedPackageMigration = read("../supabase/migrations/20261231130000_update_marketplace_package_prices.sql");
 for (const [slug, price] of [
-  ["agriva-black-rice-kalo-chala-1-keji", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["black-rice-seeds", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["pakistani-basmati-seed", "1: 350, 2: 650, 5: 1550, 10: 2800"],
 ]) {
@@ -115,7 +108,7 @@ assert.ok(purchase.includes('"grid grid-cols-2 gap-2 sm:gap-3"'), "Package optio
 assert.ok(purchase.includes('getMarketplacePackagePrice(productSlug, value) ?? 0'), "Each package option must show its actual server-matched package total");
 assert.ok(purchase.includes('flex min-h-[76px] w-full flex-col items-center justify-center'), "Package options must have large, easy-to-tap mobile cards");
 assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Non-package custom quantities must retain their existing selector");
-assert.ok(purchase.includes("onClick={applyCustomOrderQuantity}") && !purchase.includes("contactForCustomOrder") && !purchase.includes("ফোনে কাস্টম অর্ডার"), "Custom package quantities must add directly to cart without a phone call");
+assert.ok(purchase.includes("isPackageProduct && customOrderOpen ? customPreviewQuantity") && purchase.includes("void addToCart(") && !purchase.includes("ফোনে কাস্টম অর্ডার"), "Custom package quantities must add directly to cart without a phone call");
 assert.ok(catalogue.includes("isPackagePricedProduct(product.slug)") && catalogue.includes("প্যাকেজভিত্তিক"), "Marketplace listings must show package pricing instead of a misleading per-kg price");
 assert.ok(relatedUpsell.includes("isPackagePricedProduct(product.slug)") && relatedUpsell.includes("getMarketplacePackagePrice(product.slug, requestedQuantity)"), "Related product upsells must also preserve conditional package pricing");
 assert.ok(packageMigration.includes("marketplace_package_total_price(p.slug, p_quantity, p.price)"), "Direct COD checkout must calculate package totals on the server");

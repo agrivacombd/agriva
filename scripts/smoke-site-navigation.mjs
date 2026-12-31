@@ -5,13 +5,15 @@ import path from "node:path";
 const root = process.cwd();
 const navSource = fs.readFileSync(path.join(root, "components/site/SiteChrome.tsx"), "utf8");
 const primary = [
-  ["/marketplace", "কেনাকাটা"],
+  ["/marketplace", "কৃষিপণ্য"],
   ["/sell-harvest", "ফসল বিক্রি"],
   ["/buyer-demands", "ক্রেতার চাহিদা"],
   ["/tools", "কৃষি সহায়তা"],
   ["/dashboard", "আমার কাজ"],
 ];
 const secondary = [
+  ["/services", "সব সেবা"],
+  ["/my-activity", "আমার কাজ ও রেকর্ড"],
   ["/farms", "আমার খামার"],
   ["/plant-market", "গাছ ও বাগান"],
   ["/jobs", "কৃষি কাজ ও চাকরি"],
@@ -27,7 +29,7 @@ for (const [href, label] of [...primary, ...secondary]) {
   assert.ok(fs.existsSync(path.join(root, route)), `Navigation destination does not exist: ${href} (${route})`);
 }
 assert.equal(primary.length, 5, "Keep five primary Bangla navigation items");
-assert.equal(secondary.length, 5, "Keep all secondary Bangla services accessible");
+assert.equal(secondary.length, 7, "Keep all seven secondary Bangla services accessible");
 const desktopScrollNavStart = navSource.indexOf('className="agriva-nav-scroll');
 const desktopScrollNavEnd = navSource.indexOf("</nav>", desktopScrollNavStart);
 const desktopSecondaryMenuStart = navSource.indexOf("ref={secondaryMenuRef}", desktopScrollNavStart);

@@ -72,8 +72,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: article.title,
     description: article.intro,
-    alternates: { canonical: `/blog/${article.slug}` },
-    openGraph: { siteName: "AGRIVA", title: article.title, description: article.intro, url: `/blog/${article.slug}`, type: "article", locale: "bn_BD" },
+    alternates: { canonical: `/articles/${article.slug}` },
+    openGraph: { siteName: "AGRIVA", title: article.title, description: article.intro, url: `/articles/${article.slug}`, type: "article", locale: "bn_BD" },
     twitter: { card: "summary_large_image", title: article.title, description: article.intro },
   };
 }
@@ -83,7 +83,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   const article: Article | undefined = articles.find((item) => item.slug === slug);
   if (!article) notFound();
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
-  const articleUrl = `${siteUrl}/blog/${article.slug}`;
+  const articleUrl = `${siteUrl}/articles/${article.slug}`;
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -91,8 +91,8 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     description: article.intro,
     url: articleUrl,
     mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
-    author: { "@type": "Organization", name: "AGRIVA", url: siteUrl },
-    publisher: { "@type": "Organization", name: "AGRIVA", url: siteUrl },
+    author: { "@id": `${siteUrl}/#organization` },
+    publisher: { "@id": `${siteUrl}/#organization` },
     articleSection: article.category,
     inLanguage: "bn-BD",
     isAccessibleForFree: true,
@@ -102,7 +102,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "হোম", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "AGRIVA Blog", item: `${siteUrl}/blog` },
+      { "@type": "ListItem", position: 2, name: "AGRIVA Blog", item: `${siteUrl}/articles` },
       { "@type": "ListItem", position: 3, name: article.title, item: articleUrl },
     ],
   };

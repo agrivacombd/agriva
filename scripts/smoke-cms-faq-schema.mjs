@@ -14,5 +14,11 @@ assert.match(page, /"@type": "FAQPage"/);
 assert.match(page, /acceptedAnswer: \{ "@type": "Answer", text: answer \}/);
 assert.match(page, /faqJsonLd && <script/);
 assert.ok(!page.includes('from("content_drafts").select("faq"'), "FAQ schema must come from visible Markdown, not hidden metadata");
+assert.match(helper, /extractVisibleSourcesFromMarkdown/);
+assert.match(helper, /তথ্যসূত্র|উৎস|রেফারেন্স|references|sources/);
+assert.match(page, /extractVisibleSourcesFromMarkdown\(body\)/);
+assert.match(page, /visibleSources\.length/);
+assert.match(page, /citation: visibleSources/);
+assert.match(page, /wordCount: words/);
 
 console.log("CMS visible FAQ schema smoke checks passed.");

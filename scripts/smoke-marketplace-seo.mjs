@@ -33,12 +33,24 @@ assert.match(sitemap, /from\("products"\)\.select\("slug,updated_at,image_url,im
 assert.match(sitemap, /images: \[\.\.\.new Set\(/, "Product image URLs should be included in the image sitemap");
 assert.match(sitemap, /from\("green_exchange_listings"\)\.select\("slug,updated_at"\)\.eq\("status", "active"\)\.eq\("moderation_status", "approved"\)/, "Green Exchange sitemap must only expose approved active listings");
 assert.match(indexability, /\.eq\("status", "active"\)/, "Category indexability must use public active inventory");
+assert.match(indexability, /\.eq\("marketplace_channel", "marketplace"\)/, "Category indexability must exclude products outside the Marketplace channel");
+assert.match(indexability, /\.is\("deleted_at", null\)/, "Category indexability must exclude soft-deleted products");
+assert.match(indexability, /const INDEXABILITY_PAGE_SIZE = 1000/, "Category indexability must use bounded database pages");
+assert.ok(indexability.includes('.order("id", { ascending: true })') && indexability.includes(".range(offset, offset + INDEXABILITY_PAGE_SIZE - 1)"), "Category indexability must paginate deterministically without a hard result cap");
+assert.match(indexability, /if \(data\.length < INDEXABILITY_PAGE_SIZE\) return products/, "Category indexability must fetch every page before deciding whether a category is empty");
+assert.match(category, /hasProducts === false/, "Category pages should noindex only when inventory is confirmed empty");
+assert.doesNotMatch(category, /hasProducts !== true/, "Category pages must remain indexable when inventory lookup temporarily fails");
+assert.match(subcategory, /hasProducts === false/, "Subcategory pages should noindex only when inventory is confirmed empty");
+assert.doesNotMatch(subcategory, /hasProducts !== true/, "Subcategory pages must remain indexable when inventory lookup temporarily fails");
+assert.doesNotMatch(indexability, /\.limit\(5000\)/, "Category indexability must not silently ignore inventory after 5,000 rows");
 assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
 
 assert.doesNotMatch(sitemap, /lastModified:\s*now/, "Static sitemap entries must not pretend to have changed on every request");
 
 assert.match(sitemap, /const SITEMAP_PAGE_SIZE = 1000/, "Sitemap database reads must use bounded pages");
 assert.match(sitemap, /async function fetchAllSitemapRows/, "Sitemap queries must fetch every page instead of silently truncating results");
+assert.match(sitemap, /from\("crop_health_feed"\)[\s\S]*?\.not\("published_at", "is", null\)[\s\S]*?\.range\(from, to\)/, "Published crop health feed sitemap URLs must be paginated and exclude unpublished rows");
+assert.doesNotMatch(sitemap, /crop_health_feed[\s\S]*?\.limit\(1000\)/, "Crop health feed sitemap must not silently cap URLs at 1,000");
 assert.match(sitemap, /export const dynamic = "force-dynamic"/, "Sitemap route must run at request time rather than fetching Supabase during static build");
 assert.match(sitemap, /offset \+= SITEMAP_PAGE_SIZE/, "Sitemap pagination must advance until the final partial page");
 assert.match(sitemap, /if \(error\) throw new Error\(`Sitemap query failed:/, "Sitemap query failures must not silently publish incomplete URL sets");
@@ -51,6 +63,9 @@ assert.match(sitemap, /\.\.\.\(job\.updated_at \? \{ lastModified: new Date\(job
 assert.match(searchLayout, /index:\s*false/, "Internal search results must be noindex");
 assert.match(searchLayout, /follow:\s*true/, "Internal search links should remain crawlable");
 assert.doesNotMatch(robots, /"\/search"/, "Robots must allow crawlers to read the search page noindex directive");
+assert.ok(robots.includes('userAgent: "OAI-SearchBot"') && robots.includes('userAgent: "*"'), "Robots must define dedicated AI and general crawler rules");
+assert.ok(robots.includes('userAgent: "OAI-SearchBot",\n        allow: ["/"],\n        disallow:'), "OAI-SearchBot must retain a dedicated private-route exclusion list");
+assert.ok(robots.includes('"/dashboard/"') && robots.includes('"/garden"'), "AI crawler exclusions must retain the private dashboard and garden routes");
 
 assert.match(rootLayout, /const requestHeaders = await headers\(\)/, "Root layout must read locale from request headers");
 assert.match(rootLayout, /<html lang=\{locale\}[^>]*>/, "Document language must be server-rendered for each locale");
@@ -95,6 +110,11 @@ assert.match(cmsBlogArticle, /dateModified:\s*([A-Za-z_$][\w$]*)\.updated_at\s*\
 assert.match(cmsBlogArticle, /(?:JSON\.stringify|encodeJson)\(breadcrumbJsonLd\)/, "CMS breadcrumb data must be emitted as JSON-LD");
 assert.match(staticBlogArticle, /"@type": "Article"/, "Static blog detail must retain Article structured data");
 assert.match(staticBlogArticle, /"@type": "BreadcrumbList"/, "Static blog detail must retain BreadcrumbList structured data");
+assert.match(staticBlogArticle, /canonical: `\/articles\/\$\{article\.slug\}`/, "Static article metadata canonical must match its actual /articles route");
+assert.match(staticBlogArticle, /const articleUrl = `\$\{siteUrl\}\/articles\/\$\{article\.slug\}`/, "Static Article JSON-LD URL must match the actual /articles route");
+assert.match(staticBlogArticle, /author: \{ "@id": `\$\{siteUrl\}\/\#organization` \}/, "Static article author must reference the site-wide Organization entity");
+assert.match(staticBlogArticle, /publisher: \{ "@id": `\$\{siteUrl\}\/\#organization` \}/, "Static article publisher must reference the site-wide Organization entity");
+assert.match(staticBlogArticle, /item: `\$\{siteUrl\}\/articles`/, "Static article breadcrumb must link to its actual article index route");
 assert.match(jobSeo, /"@type": "JobPosting"/, "Job detail schema helper must retain JobPosting structured data");
 assert.match(product, /"@type": "Product"/, "Product detail must retain Product structured data");
 assert.match(product, /offers:\s*\{/, "Product offers must remain conditionally generated from real listing data");

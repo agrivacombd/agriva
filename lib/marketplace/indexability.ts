@@ -3,17 +3,27 @@ import { getCategory, getSubcategory, matchesProductCategory, matchesSubcategory
 
 type ProductCategoryRecord = { category: string | null; category_slug?: string | null; subcategory_slug?: string | null };
 
+const INDEXABILITY_PAGE_SIZE = 1000;
+
 /** null means the catalogue could not be checked; transient errors must not deindex valid pages. */
 async function getActiveProductCategories(): Promise<ProductCategoryRecord[] | null> {
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.from("products")
-      .select("category,category_slug,subcategory_slug")
-      .eq("status", "active")
-      
-      .limit(5000);
-    if (error || !data) return null;
-    return data as ProductCategoryRecord[];
+    const products: ProductCategoryRecord[] = [];
+
+    for (let offset = 0; ; offset += INDEXABILITY_PAGE_SIZE) {
+      const { data, error } = await supabase.from("products")
+        .select("id,category,category_slug,subcategory_slug")
+        .eq("status", "active")
+        .eq("marketplace_channel", "marketplace")
+        .is("deleted_at", null)
+        .order("id", { ascending: true })
+        .range(offset, offset + INDEXABILITY_PAGE_SIZE - 1);
+
+      if (error || !data) return null;
+      products.push(...(data as ProductCategoryRecord[]));
+      if (data.length < INDEXABILITY_PAGE_SIZE) return products;
+    }
   } catch {
     return null;
   }
