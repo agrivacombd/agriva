@@ -21,7 +21,7 @@ import VisualSearchButton from "@/components/search/VisualSearchButton";
 import HeaderCartLink from "@/components/site/HeaderCartLink";
 
 const bnPrimaryLinks = [
-  { href: "/marketplace", label: "কেনাকাটা" },
+  { href: "/marketplace", label: "কৃষিপণ্য" },
   { href: "/sell-harvest", label: "ফসল বিক্রি" },
   { href: "/buyer-demands", label: "ক্রেতার চাহিদা" },
   { href: "/tools", label: "কৃষি সহায়তা" },
