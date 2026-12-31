@@ -53,6 +53,7 @@ assert.match(sitemap, /\.\.\.\(job\.updated_at \? \{ lastModified: new Date\(job
 assert.match(searchLayout, /index:\s*false/, "Internal search results must be noindex");
 assert.match(searchLayout, /follow:\s*true/, "Internal search links should remain crawlable");
 assert.doesNotMatch(robots, /"\/search"/, "Robots must allow crawlers to read the search page noindex directive");
+assert.match(robots, /userAgent: "\*"[,\s\S]*?disallow: \[[\s\S]*?"\/dashboard\/"[\s\S]*?"\/garden"/, "Generic crawlers must be blocked from private dashboard and garden routes");
 
 assert.match(rootLayout, /const requestHeaders = await headers\(\)/, "Root layout must read locale from request headers");
 assert.match(rootLayout, /<html lang=\{locale\}[^>]*>/, "Document language must be server-rendered for each locale");
