@@ -4,7 +4,7 @@ import { Sprout } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleMarkdown, parseArticleMarkdown } from "@/lib/content/article-markdown";
-import { extractVisibleFaqFromMarkdown } from "@/lib/content/article-faq";
+import { extractVisibleFaqFromMarkdown, extractVisibleSourcesFromMarkdown } from "@/lib/content/article-faq";
 import { LEGACY_BLOG_LEARN_REDIRECTS } from "@/lib/learn/blog-feed";
 import { ReadingProgress, ShareArticle } from "../../articles/article-reading-tools";
 import { ReadingPreferences } from "./reading-preferences";
@@ -126,9 +126,13 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     datePublished: article.created_at, dateModified: article.updated_at || article.created_at,
     ...(article.hero_image_url ? { image: article.hero_image_url } : {}),
     inLanguage: "bn-BD", isAccessibleForFree: true,
+    wordCount: words,
+    ...(article.primary_keyword ? { articleSection: article.primary_keyword, keywords: [article.primary_keyword] } : {}),
+    ...(visibleSources.length ? { citation: visibleSources } : {}),
     isPartOf: { "@id": `${siteUrl}/#website` },
   };
   const visibleFaq = extractVisibleFaqFromMarkdown(body);
+  const visibleSources = extractVisibleSourcesFromMarkdown(body);
   const faqJsonLd = visibleFaq.length >= 2 ? {
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: visibleFaq.map(({ question, answer }) => ({
