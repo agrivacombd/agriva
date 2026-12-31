@@ -144,7 +144,8 @@ export default function MarketplaceProductDetails({
           {usageInstructions ? <div className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3">
             <BookOpen size={18} className="mt-0.5 shrink-0 text-emerald-800" aria-hidden="true" />
             <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{usageInstructions}</p>
-          </div> : <p className="text-sm leading-7 text-slate-600">ব্যবহারবিধি বা নির্দেশনা এই listing-এ দেওয়া হয়নি। পণ্যের ধরন অনুযায়ী ব্যবহার করার আগে প্যাকেটের লেবেল বা বিক্রেতার নির্দেশনা অনুসরণ করুন।</p> }
+          </div> : <p className="text-sm leading-7 text-slate-600">ব্যবহারবিধি বা নির্দেশনা এই listing-এ দেওয়া হয়নি। পণ্যের ধরন অনুযায়ী ব্যবহার করার আগে প্যাকেটের লেবেল বা বিক্রেতার নির্দেশনা অনুসরণ করুন।</p>}
+        </Section>
         <Section title="পণ্যের বৈশিষ্ট্য" subtitle="ব্র্যান্ড, পরিমাণ, ওজন ও প্রাপ্যতার তথ্য">
           <dl className="grid gap-2 sm:grid-cols-2">
             <div className="rounded-xl bg-[#f5f8f3] px-3 py-3"><dt className="text-xs font-bold text-[#527451]">পণ্যের নাম</dt><dd className="mt-1 break-words text-sm text-[#34483b]">{name}</dd></div>
