@@ -138,7 +138,7 @@ BEGIN
     RETURN;
   END IF;
 
-  cleaned := regexp_replace(trim(p_query), '\\s+', ' ', 'g');
+  cleaned := regexp_replace(trim(p_query), '\s+', ' ', 'g');
   IF length(cleaned) < 2 OR length(cleaned) > 200 THEN
     RETURN;
   END IF;
