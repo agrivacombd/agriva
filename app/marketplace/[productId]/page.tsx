@@ -400,6 +400,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <MarketplaceProductDetails
             name={product.name}
             category={category?.name || product.category}
+            categorySlug={product.category_slug}
             brand={product.brand}
             origin={product.origin}
             priceLabel={formattedPrice}
