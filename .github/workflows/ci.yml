@@ -189,6 +189,8 @@ jobs:
         run: npm run test:attribution-rpc-output
       - name: Attribution resolution permissions regression test
         run: npm run test:attribution-resolution-permissions
+      - name: Public RPC private-schema permission regression test
+        run: npm run test:public-private-rpc-permissions
       - name: Public RPC input validation regression test
         run: npm run test:public-rpc-input-hardening
       - name: Role-based signup and dashboard regression test
