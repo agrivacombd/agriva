@@ -32,6 +32,8 @@ assert.ok(page.includes("Magnaporthe oryzae pathotype Triticum"), "Wheat blast s
 assert.ok(page.includes("https://www.eppo.int/ACTIVITIES/plant_quarantine/alert_list_fungi/p_oryzae_triticum"), "Current wheat blast taxonomy source must be visible");
 assert.ok(page.includes("https://gd.eppo.int/taxon/XANTTO/datasheet"), "Rice bacterial leaf streak differential source must be visible");
 assert.ok(page.includes("Xanthomonas oryzae pv. oryzicola"), "Rice bacterial leaf blight differential must name bacterial leaf streak");
+assert.ok(page.includes("বাংলাদেশের বেগুনে R. pseudosolanacearum"), "Brinjal bacterial wilt should include the Bangladesh-specific pathogen record");
+assert.ok(page.includes("https://gd.eppo.int/taxon/RALSPS/distribution/BD"), "Bangladesh eggplant bacterial wilt evidence must be visibly sourced");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
