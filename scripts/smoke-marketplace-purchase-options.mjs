@@ -50,7 +50,7 @@ for (const src of [cart, checkout]) {
   assert.ok(src.includes('import { createSupabaseBrowserClient } from "@/lib/supabase/browser"'), "Cart and checkout must use the cookie-based auth client");
   assert.ok(!src.includes('from "@/lib/supabase/client"'), "Legacy localStorage auth must not be used in checkout");
 }
-assert.ok(purchase.includes("const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;"), "Custom quantity accepts only integral limits after digit normalization");
+assert.ok(purchase.includes("const customPreviewQuantity = /^[0-9]{1,3}$/.test(customPreviewInput) ? Number(customPreviewInput) : 0;") && purchase.includes("customPreviewQuantity <= maxQuantity"), "Custom package quantity accepts only integral in-stock values");
 assert.ok(purchase.includes(".replace(/[০-৯]/g, digit =>"), "Bangla numeral keyboard input must be normalized");
 assert.ok(purchase.includes("async function addToCart(requestedQuantity = quantity)") && purchase.includes("p_quantity: requestedQuantity"), "Cart addition must use the currently validated quantity");
 assert.ok(purchase.includes("resolveMarketplaceCartUser"), "Detail purchase must use the shared guest-safe cart auth helper");
