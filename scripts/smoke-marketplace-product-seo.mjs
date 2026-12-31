@@ -71,5 +71,5 @@ assert.match(sitemap, /from\("products"\)[\s\S]*?\.eq\("status", "active"\)/,
   "Sitemap must include active products only");
 assert.doesNotMatch(sitemap.match(/from\("products"\)[\s\S]*?\.limit\(5000\)/)?.[0] ?? "",
   /moderation_status/,
-  "Sitemap must not query a moderation_status column absent from products");
+  "Product sitemap visibility must follow status='active', not the legacy moderation_status field");
 console.log("Marketplace product landing SEO regression checks passed.");
