@@ -45,6 +45,8 @@ assert.doesNotMatch(sitemap, /lastModified:\s*now/, "Static sitemap entries must
 
 assert.match(sitemap, /const SITEMAP_PAGE_SIZE = 1000/, "Sitemap database reads must use bounded pages");
 assert.match(sitemap, /async function fetchAllSitemapRows/, "Sitemap queries must fetch every page instead of silently truncating results");
+assert.match(sitemap, /from\("crop_health_feed"\)[\s\S]*?\.not\("published_at", "is", null\)[\s\S]*?\.range\(from, to\)/, "Published crop health feed sitemap URLs must be paginated and exclude unpublished rows");
+assert.doesNotMatch(sitemap, /crop_health_feed[\s\S]*?\.limit\(1000\)/, "Crop health feed sitemap must not silently cap URLs at 1,000");
 assert.match(sitemap, /export const dynamic = "force-dynamic"/, "Sitemap route must run at request time rather than fetching Supabase during static build");
 assert.match(sitemap, /offset \+= SITEMAP_PAGE_SIZE/, "Sitemap pagination must advance until the final partial page");
 assert.match(sitemap, /if \(error\) throw new Error\(`Sitemap query failed:/, "Sitemap query failures must not silently publish incomplete URL sets");
