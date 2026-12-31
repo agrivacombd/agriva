@@ -108,7 +108,7 @@ assert.ok(purchase.includes('"grid grid-cols-2 gap-2 sm:gap-3"'), "Package optio
 assert.ok(purchase.includes('getMarketplacePackagePrice(productSlug, value) ?? 0'), "Each package option must show its actual server-matched package total");
 assert.ok(purchase.includes('flex min-h-[76px] w-full flex-col items-center justify-center'), "Package options must have large, easy-to-tap mobile cards");
 assert.ok(purchase.includes("!isPackageProduct && customQuantityOpen"), "Non-package custom quantities must retain their existing selector");
-assert.ok(purchase.includes("onClick={applyCustomOrderQuantity}") && !purchase.includes("contactForCustomOrder") && !purchase.includes("ফোনে কাস্টম অর্ডার"), "Custom package quantities must add directly to cart without a phone call");
+assert.ok(purchase.includes("isPackageProduct && customOrderOpen ? customPreviewQuantity") && purchase.includes("void addToCart(") && !purchase.includes("ফোনে কাস্টম অর্ডার"), "Custom package quantities must add directly to cart without a phone call");
 assert.ok(catalogue.includes("isPackagePricedProduct(product.slug)") && catalogue.includes("প্যাকেজভিত্তিক"), "Marketplace listings must show package pricing instead of a misleading per-kg price");
 assert.ok(relatedUpsell.includes("isPackagePricedProduct(product.slug)") && relatedUpsell.includes("getMarketplacePackagePrice(product.slug, requestedQuantity)"), "Related product upsells must also preserve conditional package pricing");
 assert.ok(packageMigration.includes("marketplace_package_total_price(p.slug, p_quantity, p.price)"), "Direct COD checkout must calculate package totals on the server");
