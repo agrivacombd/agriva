@@ -50,6 +50,14 @@ assert.ok(page.includes("Xanthomonas citri pv. citri (পুরোনো সা�
 assert.ok(page.includes("https://gd.eppo.int/taxon/XANTCI/datasheet"), "Citrus canker pathogen must cite EPPO");
 assert.ok(page.includes("EPPO preferred name: Potyvirus papayanuli"), "Papaya ringspot virus must expose the EPPO preferred species name");
 assert.ok(page.includes("https://gd.eppo.int/taxon/PRSV00"), "Papaya ringspot virus taxonomy must cite EPPO");
+assert.ok(page.includes("TR4-এর নিরাময়মূলক কার্যকর চিকিৎসা নেই"), "Banana Fusarium wilt guidance must not imply a curative treatment");
+assert.ok(page.includes("জুতা, যন্ত্র ও যানবাহনে লেগে থাকা মাটি পরিষ্কার করুন"), "Banana Fusarium wilt guidance must cover soil-borne biosecurity");
+assert.ok(page.includes("এফিড কয়েক সেকেন্ডের মধ্যেই ভাইরাস গ্রহণ ও ছড়াতে পারে"), "Papaya ringspot guidance must explain rapid non-persistent aphid transmission");
+assert.ok(page.includes("এফিডনাশক স্প্রেকে একমাত্র প্রতিরোধ ভাববেন না"), "Papaya ringspot guidance must not overstate insecticide vector control");
+assert.ok(page.includes("পাতা ভেজা অবস্থায় বাগানে কাজ ও ছাঁটাই এড়িয়ে চলুন"), "Citrus canker guidance must reduce wet-foliage handling and spread");
+assert.ok(page.includes("বাংলাদেশ কৃষি সম্প্রসারণ অধিদপ্তর — Plant Quarantine ও Citrus canker ব্যবস্থাপনা নির্দেশনা"), "Citrus canker guidance must cite Bangladesh DAE");
+assert.ok(page.includes("https://www.fao.org/world-banana-forum/fusariumtr4/tr4-global-network/actions/en/"), "Banana biosecurity guidance must cite FAO");
+assert.ok(page.includes("https://www.apsnet.org/edcenter/pdlessons/Pages/PapayaRingspotvirus.aspx"), "Papaya virus transmission guidance must cite APS");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
