@@ -345,6 +345,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
             )}
 
+            {(product.highlights || []).filter((item) => item.trim()).slice(0, 3).length > 0 && (
+              <section aria-label="পণ্যের মূল বৈশিষ্ট্য" className="mt-4 rounded-xl border border-emerald-100 bg-[#f6faf5] p-3.5">
+                <h2 className="text-xs font-extrabold text-emerald-950">এক নজরে মূল বৈশিষ্ট্য</h2>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {(product.highlights || []).filter((item) => item.trim()).slice(0, 3).map((item, index) => (
+                    <li key={index} className="flex min-w-0 items-start gap-2 text-sm leading-6 text-slate-700">
+                      <Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-emerald-700" />
+                      <span className="break-words">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[10px] leading-4 text-slate-500">বৈশিষ্ট্যগুলো বিক্রেতার দেওয়া পণ্যের তথ্য।</p>
+              </section>
+            )}
+
             <div className="mt-4 grid gap-2 text-xs font-semibold text-emerald-950 sm:grid-cols-2">
               <p className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5"><Check size={16} aria-hidden="true" className="text-emerald-700" /> ক্যাশ অন ডেলিভারিতে অর্ডার</p>
               <p className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><span className="text-base" aria-hidden="true">৳</span> চূড়ান্ত চার্জ অর্ডারের আগে দেখুন</p>
