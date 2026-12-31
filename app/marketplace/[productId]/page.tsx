@@ -152,7 +152,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://agriva.com.bd").replace(/\/$/, "");
   const productUrl = base + canonicalPath;
   const isSample = product.id.startsWith("sample-");
-  const hasRealPrice = !isSample && product.price !== null && Number.isFinite(Number(product.price)) && Number(product.price) >= 0;
+  // Package-priced products expose quantity-dependent tiers in the UI; the database base price is not a single purchasable offer.
+  const hasRealPrice = !isSample && !packagePriced && product.price !== null && Number.isFinite(Number(product.price)) && Number(product.price) >= 0;
   const hasStock = product.stock !== null && product.stock !== undefined;
   const galleryImages = [...new Set([...(Array.isArray(product.image_urls) ? product.image_urls : []), product.image_url].filter((value): value is string => typeof value === "string" && value.trim().length > 0))].slice(0, 4);
   const image = galleryImages[0];
