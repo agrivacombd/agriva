@@ -40,6 +40,10 @@ assert.ok(page.includes("Pyricularia oryzae (সমার্থক নাম Mag
 assert.ok(page.includes("https://gd.eppo.int/taxon/PYRIOR"), "Rice blast taxonomy source must be visible");
 assert.ok(page.includes("https://gd.eppo.int/taxon/PHYTIN"), "Late blight pathogen source must be visible");
 assert.ok(page.includes("https://gd.eppo.int/taxon/ALTESO"), "Early blight pathogen source must be visible");
+assert.ok(page.includes("Colletotrichum gloeosporioides species complex (প্রজাতি নিশ্চিত করতে পরীক্ষাগারভিত্তিক শনাক্তকরণ প্রয়োজন)"), "Mango anthracnose should avoid overclaiming a single species identification");
+assert.ok(page.includes("https://www.banglajol.info/index.php/JARD/article/view/4430/3646"), "Bangladesh mango anthracnose integrated management research must be cited");
+assert.ok(page.includes("https://doi.org/10.1111/ppa.12850"), "Chilli anthracnose multi-species research must be cited");
+assert.ok(page.includes("https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.13682"), "Mango anthracnose species-identification research must be cited");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
