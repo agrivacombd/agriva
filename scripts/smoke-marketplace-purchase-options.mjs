@@ -93,7 +93,6 @@ const packagePricing = read("../lib/marketplace/package-pricing.ts");
 const packageMigration = read("../supabase/migrations/20261210143000_marketplace_package_pricing.sql");
 const updatedPackageMigration = read("../supabase/migrations/20261231130000_update_marketplace_package_prices.sql");
 for (const [slug, price] of [
-  ["agriva-black-rice-kalo-chala-1-keji", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["black-rice-seeds", "1: 350, 2: 650, 5: 1550, 10: 2800"],
   ["pakistani-basmati-seed", "1: 350, 2: 650, 5: 1550, 10: 2800"],
 ]) {
