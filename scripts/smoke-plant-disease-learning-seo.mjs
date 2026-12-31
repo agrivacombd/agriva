@@ -44,6 +44,12 @@ assert.ok(page.includes("Colletotrichum gloeosporioides species complex (প্�
 assert.ok(page.includes("https://www.banglajol.info/index.php/JARD/article/view/4430/3646"), "Bangladesh mango anthracnose integrated management research must be cited");
 assert.ok(page.includes("https://doi.org/10.1111/ppa.12850"), "Chilli anthracnose multi-species research must be cited");
 assert.ok(page.includes("https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.13682"), "Mango anthracnose species-identification research must be cited");
+assert.ok(page.includes("Fusarium oxysporum f. sp. cubense (Foc; TR4 হলো একটি নির্দিষ্ট lineage/race; F. odoratissimum নামটি প্রস্তাবিত হলেও শ্রেণিবিন্যাসে মতভেদ আছে)"), "Banana Panama disease must explain the debated Foc TR4 taxonomy");
+assert.ok(page.includes("https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2022.7092"), "Foc TR4 taxonomy debate must cite EFSA");
+assert.ok(page.includes("Xanthomonas citri pv. citri (পুরোনো সাহিত্যে X. citri subsp. citri / X. axonopodis pv. citri নামও ব্যবহৃত)"), "Citrus canker must use current EPPO preferred pathogen name and historical synonyms");
+assert.ok(page.includes("https://gd.eppo.int/taxon/XANTCI/datasheet"), "Citrus canker pathogen must cite EPPO");
+assert.ok(page.includes("EPPO preferred name: Potyvirus papayanuli"), "Papaya ringspot virus must expose the EPPO preferred species name");
+assert.ok(page.includes("https://gd.eppo.int/taxon/PRSV00"), "Papaya ringspot virus taxonomy must cite EPPO");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
