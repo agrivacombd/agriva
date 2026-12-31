@@ -13,7 +13,8 @@ assert.match(layout, /"@id":pageUrl\+"#webpage"/);
 assert.match(layout, /"@id":siteUrl\+"\/#website"/);
 assert.match(layout, /"@id":pageUrl\+"#breadcrumb"/);
 assert.match(layout, /"inLanguage":"bn-BD"/);
-assert.match(layout, /\.replace\(\/</g, "\\\\u003c"\)/);
+assert.ok(layout.includes(".replace(/</g"), "JSON-LD must escape less-than characters");
+assert.ok(layout.includes("u003c"), "Escaped JSON-LD payload must contain the safe less-than escape");
 assert.match(page, /গবেষণা ও নির্ভরযোগ্য সূত্র/);
 for (const url of [
   "https://www.bamis.gov.bd/",
