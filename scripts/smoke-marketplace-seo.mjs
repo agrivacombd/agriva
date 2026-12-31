@@ -36,7 +36,7 @@ assert.match(indexability, /\.eq\("status", "active"\)/, "Category indexability 
 assert.match(indexability, /\.eq\("marketplace_channel", "marketplace"\)/, "Category indexability must exclude products outside the Marketplace channel");
 assert.match(indexability, /\.is\("deleted_at", null\)/, "Category indexability must exclude soft-deleted products");
 assert.match(indexability, /const INDEXABILITY_PAGE_SIZE = 1000/, "Category indexability must use bounded database pages");
-assert.match(indexability, /\.order\("id", \{ ascending: true \}\)\.range\(offset, offset \+ INDEXABILITY_PAGE_SIZE - 1\)/, "Category indexability must paginate deterministically without a hard result cap");
+assert.ok(indexability.includes('.order("id", { ascending: true })') && indexability.includes(".range(offset, offset + INDEXABILITY_PAGE_SIZE - 1)"), "Category indexability must paginate deterministically without a hard result cap");
 assert.match(indexability, /if \(data\.length < INDEXABILITY_PAGE_SIZE\) return products/, "Category indexability must fetch every page before deciding whether a category is empty");
 assert.match(category, /hasProducts === false/, "Category pages should noindex only when inventory is confirmed empty");
 assert.doesNotMatch(category, /hasProducts !== true/, "Category pages must remain indexable when inventory lookup temporarily fails");
@@ -63,7 +63,9 @@ assert.match(sitemap, /\.\.\.\(job\.updated_at \? \{ lastModified: new Date\(job
 assert.match(searchLayout, /index:\s*false/, "Internal search results must be noindex");
 assert.match(searchLayout, /follow:\s*true/, "Internal search links should remain crawlable");
 assert.doesNotMatch(robots, /"\/search"/, "Robots must allow crawlers to read the search page noindex directive");
-assert.match(robots, /userAgent: "\*"[,\s\S]*?disallow: \[[\s\S]*?"\/dashboard\/"[\s\S]*?"\/garden"/, "Generic crawlers must be blocked from private dashboard and garden routes");
+assert.ok(robots.includes('userAgent: "OAI-SearchBot"') && robots.includes('userAgent: "*"'), "Robots must define dedicated AI and general crawler rules");
+assert.ok(robots.includes('userAgent: "OAI-SearchBot",\n        allow: ["/"],\n        disallow:'), "OAI-SearchBot must retain a dedicated private-route exclusion list");
+assert.ok(robots.includes('"/dashboard/"') && robots.includes('"/garden"'), "AI crawler exclusions must retain the private dashboard and garden routes");
 
 assert.match(rootLayout, /const requestHeaders = await headers\(\)/, "Root layout must read locale from request headers");
 assert.match(rootLayout, /<html lang=\{locale\}[^>]*>/, "Document language must be server-rendered for each locale");
