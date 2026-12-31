@@ -12,6 +12,9 @@ for(const path of ["/learn/plant-disease","/learn/plant-science","/blog","/crop-
 assert.match(hub,/robots:\{index:true,follow:true/);
 assert.match(hub,/alternates:\{canonical\}/);
 assert.match(hub,/questions\.map\(item=>/);
+assert.match(hub,/mainEntity:questions\.map\(item=>/);
+assert.match(hub,/acceptedAnswer:\{"@type":"Answer",text:item\.a\}/);
+assert.match(hub,/hasPart:\{"@id":canonical+"#guides"\}/);
 assert.match(hub,/numberOfItems:allGuides\.length/);
 assert.match(hub,/safeJson=JSON\.stringify\(structured\)\.replace/);
 assert.match(hub,/rel="noopener noreferrer"|<Link href=|<a href=/);
