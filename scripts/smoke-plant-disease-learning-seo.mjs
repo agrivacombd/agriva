@@ -66,6 +66,11 @@ assert.ok(page.includes("TR4 নিশ্চিত করতে পরীক্�
 assert.ok(page.includes("c.cropBn===crop"), "Symptom shortlist must respect the selected crop filter");
 assert.ok(page.includes("চোখের মতো সূচালো ধূসর দাগ")&&page.includes("গোল/ডিম্বাকার বাদামি দাগ ও হলুদ বলয়"), "Symptom picker must separate rice blast and brown spot descriptions");
 assert.ok(page.includes("https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/blast-leaf-collar"), "Rice blast differential must cite IRRI Rice Knowledge Bank");
+assert.ok(page.includes("সাধারণ প্রশ্ন: ফসলের রোগ চেনা ও নিরাপদ পরামর্শ"), "Plant disease learning page must expose a visible safety FAQ");
+assert.ok(page.includes("শুধু পাতার ছবি দেখে কি রোগ নিশ্চিত করা যায়?"), "Visible FAQ must explain image-only diagnosis limits");
+assert.ok(page.includes("রোগ না জেনে বালাইনাশক স্প্রে করা কি ঠিক?"), "Visible FAQ must discourage pesticide use without diagnosis");
+assert.ok(page.includes("কখন দ্রুত কৃষি কর্মকর্তার সাহায্য নেব?"), "Visible FAQ must explain escalation to agriculture officers");
+assert.doesNotMatch(page, /"@type"\s*:\s*"FAQPage"/, "Do not add FAQ schema to chase retired Google FAQ rich results");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
