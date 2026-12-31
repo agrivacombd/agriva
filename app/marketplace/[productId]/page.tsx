@@ -153,6 +153,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const productUrl = base + canonicalPath;
   const isSample = product.id.startsWith("sample-");
   // Package-priced products expose quantity-dependent tiers in the UI; the database base price is not a single purchasable offer.
+  const packagePriced = isPackagePricedProduct(product.slug);
   const hasRealPrice = !isSample && !packagePriced && product.price !== null && Number.isFinite(Number(product.price)) && Number(product.price) >= 0;
   const hasStock = product.stock !== null && product.stock !== undefined;
   const galleryImages = [...new Set([...(Array.isArray(product.image_urls) ? product.image_urls : []), product.image_url].filter((value): value is string => typeof value === "string" && value.trim().length > 0))].slice(0, 4);
@@ -197,7 +198,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const descriptionSummary = descriptionText.length > 210 ? descriptionText.slice(0, 207).replace(/\s+\S*$/, "") + "…" : descriptionText;
   const unitLabels: Record<string, string> = { kg: "কেজি", g: "গ্রাম", piece: "পিস", pack: "প্যাকেট", liter: "লিটার", bag: "বস্তা" };
   const unitLabel = product.unit ? unitLabels[product.unit] || null : null;
-  const packagePriced = isPackagePricedProduct(product.slug);
   const formattedPrice = product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price))
     ? packagePriced
       ? "৳" + Number(product.price).toLocaleString("en-BD") + " থেকে · প্যাকেজভিত্তিক"
