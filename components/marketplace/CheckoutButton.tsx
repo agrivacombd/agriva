@@ -59,7 +59,7 @@ export default function CheckoutButton({
   const displayProductTotal = isPackageProduct ? getMarketplacePackagePrice(productSlug, displayQuantity) : unitPrice * displayQuantity;
   const delivery = calculateShippingFee([{ shipping_class: shippingClass, shipping_weight_grams: shippingWeightGrams, quantity }]);
   const displayDelivery = calculateShippingFee([{ shipping_class: shippingClass, shipping_weight_grams: shippingWeightGrams, quantity: displayQuantity }]);
-  const unavailable = disabled || maxQuantity === 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !delivery || (isPackageProduct && packageTotal === null);
+  const unavailable = disabled || maxQuantity === 0 || (!isPackageProduct && (!Number.isFinite(unitPrice) || unitPrice < 0)) || !delivery || (isPackageProduct && packageTotal === null);
   const primaryOrderRef = useRef<HTMLButtonElement>(null);
   const [primaryOrderVisible, setPrimaryOrderVisible] = useState(true);
   const [addingToCart, setAddingToCart] = useState(false);
