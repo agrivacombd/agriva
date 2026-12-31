@@ -32,6 +32,14 @@ assert.match(page, /twitter:\s*\{[\s\S]*?card:\s*image\s*\?\s*"summary_large_ima
   "Twitter metadata must use an image card when a product image exists");
 assert.match(page, /"@type":\s*"Product"/,
   "Product JSON-LD must be present");
+assert.match(page, /const attributeBrand = typeof product\.product_attributes\?\.brand === "string"/,
+  "Product JSON-LD should fall back to the seller-supplied brand attribute when the dedicated brand column is empty");
+assert.match(page, /brand: \{ "@type": "Brand", name: productBrand \}/,
+  "Product JSON-LD brand must use the normalized dedicated-column/attribute fallback");
+assert.match(page, /\.\.\.\(productSku \? \{ sku: productSku \} : \{\}\)/,
+  "Product JSON-LD may expose an actual SKU without mislabeling it as a GTIN");
+assert.doesNotMatch(page, /gtin(?:8|12|13|14)?\s*:/i,
+  "Do not invent global trade identifiers from a seller SKU");
 assert.match(page, /url:\s*productUrl/,
   "Product JSON-LD must include the canonical product URL");
 assert.match(page, /\.\.\.\(galleryImages\.length\s*\?\s*\{\s*image:\s*galleryImages/,
