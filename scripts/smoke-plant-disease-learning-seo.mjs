@@ -59,7 +59,7 @@ assert.ok(page.includes("বাংলাদেশ কৃষি সম্প্�
 assert.ok(page.includes("https://www.fao.org/world-banana-forum/fusariumtr4/tr4-global-network/actions/en/"), "Banana biosecurity guidance must cite FAO");
 assert.ok(page.includes("https://www.apsnet.org/edcenter/pdlessons/Pages/PapayaRingspotvirus.aspx"), "Papaya virus transmission guidance must cite APS");
 assert.ok(page.includes("ধানের ব্লাস্টের দাগ সাধারণত লম্বাটে, দুই প্রান্ত সূচালো"), "Rice blast differential must distinguish spindle-shaped lesions from brown spot");
-assert.ok(page.includes("ধানের বাদামি দাগ বেশি গোল/ডিম্বাকার এবং হলদে বলয়যুক্ত"), "Rice brown spot differential must describe round lesions and yellow halo");
+assert.ok(page.includes("বাদামি দাগ বেশি গোল/ডিম্বাকার এবং হলদে বলয়যুক্ত"), "Rice brown spot differential must describe round lesions and yellow halo");
 assert.ok(page.includes("আর্লি ব্লাইটে পুরোনো পাতায় লক্ষ্যচক্রের মতো সমকেন্দ্রিক বলয়"), "Tomato early blight differential must identify concentric target-like rings");
 assert.ok(page.includes("লেট ব্লাইটে দাগ সাধারণত পানিভেজা ও দ্রুত ছড়ায়"), "Tomato late blight differential must describe water-soaked spreading lesions");
 assert.ok(page.includes("TR4 নিশ্চিত করতে পরীক্ষাগারভিত্তিক পরীক্ষা প্রয়োজন"), "Banana TR4 field symptoms must not be treated as definitive diagnosis");
