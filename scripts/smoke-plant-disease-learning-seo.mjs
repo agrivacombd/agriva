@@ -70,6 +70,14 @@ assert.ok(page.includes("সাধারণ প্রশ্ন: ফসলের 
 assert.ok(page.includes("শুধু পাতার ছবি দেখে কি রোগ নিশ্চিত করা যায়?"), "Visible FAQ must explain image-only diagnosis limits");
 assert.ok(page.includes("রোগ না জেনে বালাইনাশক স্প্রে করা কি ঠিক?"), "Visible FAQ must discourage pesticide use without diagnosis");
 assert.ok(page.includes("কখন দ্রুত কৃষি কর্মকর্তার সাহায্য নেব?"), "Visible FAQ must explain escalation to agriculture officers");
+assert.match(page, /role="group" aria-labelledby="plant-disease-quiz-question"/, "Quiz choices must be announced as a labelled group");
+assert.match(page, /aria-pressed=\{quizAnswer===i\}/, "Quiz answer selection must expose its pressed state");
+assert.match(page, /role="status" aria-live="polite" aria-atomic="true"/, "Quiz feedback and final score must be announced to assistive technology");
+assert.match(page, /focus-visible:ring-2 focus-visible:ring-sky-700/, "Quiz controls must have a visible keyboard focus indicator");
+assert.match(page, /min-h-11 rounded-xl border p-3 text-left/, "Quiz answer targets must be comfortably tappable on mobile");
+assert.match(page, /setQuizIndex\(0\);setQuizAnswer\(null\);setQuizScore\(0\);setQuizDone\(false\)/, "Quiz restart must reset index, answer, score and completion state");
+assert.match(page, /setQuizScore\(s=>s\+1\)/, "Quiz must increment score only on a correct answer");
+assert.match(page, /disabled=\{quizAnswer!==null\}/, "Quiz must prevent multiple answers to one question");
 assert.doesNotMatch(page, /"@type"\s*:\s*"FAQPage"/, "Do not add FAQ schema to chase retired Google FAQ rich results");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
