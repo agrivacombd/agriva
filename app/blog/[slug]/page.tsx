@@ -117,6 +117,8 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     ? new Date(article.updated_at).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : null;
   const editorialReviewDate = article.reviewed_at && Number.isFinite(new Date(article.reviewed_at).getTime())
     ? new Date(article.reviewed_at).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : null;
+  const visibleFaq = extractVisibleFaqFromMarkdown(body);
+  const visibleSources = extractVisibleSourcesFromMarkdown(body);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Article", headline: article.title,
     description: article.meta_description || undefined, url,
@@ -131,8 +133,6 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     ...(visibleSources.length ? { citation: visibleSources } : {}),
     isPartOf: { "@id": `${siteUrl}/#website` },
   };
-  const visibleFaq = extractVisibleFaqFromMarkdown(body);
-  const visibleSources = extractVisibleSourcesFromMarkdown(body);
   const faqJsonLd = visibleFaq.length >= 2 ? {
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: visibleFaq.map(({ question, answer }) => ({
