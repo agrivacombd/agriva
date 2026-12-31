@@ -30,11 +30,13 @@ for (const route of ["/blog", "/marketplace", "/plant-market", "/learn", "/crop-
   assert.ok(robots.includes(route), "robots must explicitly allow public route " + route);
 }
 assert.ok(robots.includes('userAgent: "OAI-SearchBot"'));
-const wildcardDisallow = robots.match(/userAgent: "\*"[^]*?disallow: \[([^\]]*)\]/)?.[1] ?? "";
+const wildcardRule = robots.slice(robots.indexOf('userAgent: "*"'));
+const wildcardDisallow = wildcardRule.slice(wildcardRule.indexOf("disallow:"), wildcardRule.indexOf("],", wildcardRule.indexOf("disallow:")));
 for (const route of ["/dashboard/", "/garden"]) {
   assert.ok(!wildcardDisallow.includes(`"${route}"`), "general crawlers must be able to read the noindex directive: " + route);
 }
-const oaiDisallow = robots.match(/userAgent: "OAI-SearchBot"[^]*?disallow: \[([^\]]*)\]/)?.[1] ?? "";
+const oaiRule = robots.slice(robots.indexOf('userAgent: "OAI-SearchBot"'), robots.indexOf('userAgent: "*"'));
+const oaiDisallow = oaiRule.slice(oaiRule.indexOf("disallow:"), oaiRule.indexOf("],", oaiRule.indexOf("disallow:")));
 for (const route of ["/dashboard/", "/garden"]) {
   assert.ok(oaiDisallow.includes(`"${route}"`), "OAI-SearchBot must not crawl private account route: " + route);
 }
