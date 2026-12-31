@@ -123,11 +123,21 @@ try {
         await card.locator('a[aria-label$="পণ্যের বিস্তারিত দেখুন"]').first().click();
         await page.waitForURL(url => url.pathname === "/marketplace/black-rice-seeds", { timeout: 15000 });
         await page.getByRole("heading", { level: 1 }).waitFor({ state: "visible" });
-        // Open the COD form to verify the buyer journey, but never submit an order.
-        await page.getByRole("button", { name: "Buy Now" }).first().click();
-        await page.getByPlaceholder("পূর্ণ নাম").waitFor({ state: "visible" });
-        await page.getByPlaceholder("01XXXXXXXXX").waitFor({ state: "visible" });
-        await page.getByText("ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন").waitFor({ state: "visible" });
+        // Verify the purchase area without submitting an order. Public sample
+        // products are intentionally non-purchasable; live listings expose Buy Now.
+        const purchaseOptions = page.locator("#purchase-options");
+        await purchaseOptions.waitFor({ state: "visible" });
+        const sampleNotice = purchaseOptions.getByText("এটি শুধু UI প্রিভিউ। নমুনা পণ্যে অর্ডার করা যাবে না।");
+        if (await sampleNotice.isVisible().catch(() => false)) {
+          assert.ok(await purchaseOptions.isVisible(), "Sample product must clearly disclose that ordering is disabled");
+          assert.equal(await purchaseOptions.getByRole("button", { name: "Buy Now" }).count(), 0,
+            "Non-purchasable sample product must not expose a Buy Now action");
+        } else {
+          await purchaseOptions.getByRole("button", { name: "Buy Now" }).click();
+          await page.getByPlaceholder("পূর্ণ নাম").waitFor({ state: "visible" });
+          await page.getByPlaceholder("01XXXXXXXXX").waitFor({ state: "visible" });
+          await page.getByText("ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন").waitFor({ state: "visible" });
+        }
         await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 60000 });
       }
       if (route === "/plant-market") {
