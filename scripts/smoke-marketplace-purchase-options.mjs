@@ -228,4 +228,6 @@ assert.ok(route.includes("p_quantity: quantity"), "API must forward the chosen q
 assert.ok(migration.includes("next_quantity > least(product_row.stock, 100)"), "Cart RPC must enforce live stock and max quantity");
 assert.ok(guestGuardMigration.includes("before insert on public.marketplace_orders"), "Direct COD order inserts must run the anonymous buyer-only guard");
 assert.ok(guestGuardMigration.includes("execute function public.require_guest_checkout_buyer_identity()"), "Direct COD orders must reuse the database-enforced guest buyer identity guard");
+assert.ok(purchase.includes('aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(displayProductTotal ?? 0)}'), "Mobile sticky price must reflect the live custom quantity preview");
+assert.ok(!purchase.includes('aria-live="polite" className="text-sm font-black tabular-nums text-emerald-950">৳{numberBN(productTotal ?? 0)}'), "Mobile sticky price must not show the committed quantity while a custom quantity is being previewed");
 console.log("Marketplace product purchase-options contracts passed.");
