@@ -7,7 +7,7 @@ const article=read("app/learn/[slug]/page.tsx");
 const docs=read("lib/learn/lessons.ts");
 const sitemap=read("app/sitemap.ts");
 const ci=read(".github/workflows/ci.yml");
-for(const type of ["CollectionPage","BreadcrumbList","ItemList"]) assert.match(hub,new RegExp('"' + type + '"'),type);
+for(const type of ["CollectionPage","FAQPage","BreadcrumbList","ItemList"]) assert.match(hub,new RegExp('"' + type + '"'),type);
 for(const path of ["/learn/plant-disease","/learn/plant-science","/blog","/crop-calendar","/agriculture-calculators"])assert.ok(hub.includes(path),"Missing internal link: "+path);
 assert.match(hub,/robots:\{index:true,follow:true/);
 assert.match(hub,/alternates:\{canonical\}/);
