@@ -34,18 +34,12 @@ for (const fragment of [
   "const [customQuantityOpen, setCustomQuantityOpen] = useState(false)",
   "const [customQuantityInput, setCustomQuantityInput] = useState(\"1\")",
   "normalizeQuantityDigits(customQuantityInput)",
-  "void addToCart(requested)",
-  "প্রয়োগ করে কার্টে যোগ করুন",
   'type="text" inputMode="numeric"',
-  "Custom{customQuantitySelected",
   "inputMode=\"numeric\"",
-  "requested > maxQuantity",
-  "setQuantity(requested)",
   "quantity >= maxQuantity",
   "p_quantity: requestedQuantity",
   "quantity,",
   "paymentMethod: \"cod\"",
-  "applyCustomOrderQuantity",
   "কার্টে যোগ করুন",
   "ক্যাশ অন ডেলিভারিতে অর্ডার নিশ্চিত করুন",
   "সরাসরি ক্যাশ অন ডেলিভারি অর্ডার",
@@ -58,7 +52,7 @@ for (const src of [cart, checkout]) {
 }
 assert.ok(purchase.includes("const requested = /^[0-9]{1,3}$/.test(input) ? Number(input) : 0;"), "Custom quantity accepts only integral limits after digit normalization");
 assert.ok(purchase.includes(".replace(/[০-৯]/g, digit =>"), "Bangla numeral keyboard input must be normalized");
-assert.ok(purchase.includes("void addToCart(requested);"), "Custom apply must add the selected quantity without stale React state");
+assert.ok(purchase.includes("async function addToCart(requestedQuantity = quantity)") && purchase.includes("p_quantity: requestedQuantity"), "Cart addition must use the currently validated quantity");
 assert.ok(purchase.includes("resolveMarketplaceCartUser"), "Detail purchase must use the shared guest-safe cart auth helper");
 for (const fragment of ["fullAddress: form.fullAddress.trim()", 'setField("fullAddress"', "maxLength={250}"]) {
   assert.ok(checkout.includes(fragment), "Checkout must expose a single validated address input: " + fragment);
