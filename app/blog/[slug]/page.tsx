@@ -22,6 +22,7 @@ type CmsArticle = {
   hero_image_alt: string | null;
   created_at: string;
   updated_at: string | null;
+  reviewed_at: string | null;
 };
 
 function publicClient() {
@@ -34,7 +35,7 @@ async function getCmsArticle(slug: string): Promise<CmsArticle | null> {
   const supabase = publicClient();
   if (!supabase) return null;
   const { data, error } = await supabase.from("content_drafts")
-    .select("title,slug,meta_title,meta_description,primary_keyword,body_markdown,hero_image_url,hero_image_alt,created_at,updated_at")
+    .select("title,slug,meta_title,meta_description,primary_keyword,body_markdown,hero_image_url,hero_image_alt,created_at,updated_at,reviewed_at")
     .eq("slug", slug).eq("status", "published").eq("content_type", "article").is("deleted_at", null).maybeSingle();
   return error || !data ? null : data as CmsArticle;
 }
@@ -114,6 +115,8 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   const publishedDate = new Date(article.created_at).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
   const modifiedDate = article.updated_at && article.updated_at !== article.created_at
     ? new Date(article.updated_at).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : null;
+  const editorialReviewDate = article.reviewed_at && Number.isFinite(new Date(article.reviewed_at).getTime())
+    ? new Date(article.reviewed_at).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : null;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Article", headline: article.title,
     description: article.meta_description || undefined, url,
@@ -171,6 +174,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
               <span aria-hidden="true">·</span><time dateTime={article.created_at}>{publishedDate}</time>
               <span aria-hidden="true">·</span><span>প্রায় {readingMinutes.toLocaleString("bn-BD")} মিনিট পড়া</span>
               {modifiedDate && <><span aria-hidden="true">·</span><span>হালনাগাদ: {modifiedDate}</span></>}
+              {editorialReviewDate && <><span aria-hidden="true">·</span><span>সম্পাদকীয় যাচাই: <time dateTime={article.reviewed_at!}>{editorialReviewDate}</time></span></>}
             </div>
           </header>
 
