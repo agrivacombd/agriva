@@ -47,8 +47,11 @@ const structured={
   "@graph":[
     {"@type":"CollectionPage","@id":canonical+"#webpage",url:canonical,name:title,description,inLanguage:"bn-BD",
       isAccessibleForFree:true,isPartOf:{"@id":site+"/#website"},publisher:{"@id":site+"/#organization"},
-      breadcrumb:{"@id":canonical+"#breadcrumb"},mainEntity:{"@id":canonical+"#guides"},
+      breadcrumb:{"@id":canonical+"#breadcrumb"},mainEntity:{"@id":canonical+"#faq"},hasPart:{"@id":canonical+"#guides"},
       about:[{"@type":"Thing",name:"কৃষি শিক্ষা"},{"@type":"Thing",name:"ধান ও সবজি চাষ"},{"@type":"Thing",name:"ফসলের রোগবালাই"}]},
+    {"@type":"FAQPage","@id":canonical+"#faq",url:canonical,inLanguage:"bn-BD",mainEntity:questions.map(item=>({
+      "@type":"Question",name:item.q,acceptedAnswer:{"@type":"Answer",text:item.a},
+    }))},
     {"@type":"BreadcrumbList","@id":canonical+"#breadcrumb",itemListElement:[
       {"@type":"ListItem",position:1,name:"AGRIVA",item:site+"/"},
       {"@type":"ListItem",position:2,name:"কৃষি শেখার কেন্দ্র",item:canonical}]},
