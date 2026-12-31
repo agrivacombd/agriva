@@ -34,6 +34,8 @@ assert.ok(page.includes("https://gd.eppo.int/taxon/XANTTO/datasheet"), "Rice bac
 assert.ok(page.includes("Xanthomonas oryzae pv. oryzicola"), "Rice bacterial leaf blight differential must name bacterial leaf streak");
 assert.ok(page.includes("বাংলাদেশের বেগুনে R. pseudosolanacearum"), "Brinjal bacterial wilt should include the Bangladesh-specific pathogen record");
 assert.ok(page.includes("https://gd.eppo.int/taxon/RALSPS/distribution/BD"), "Bangladesh eggplant bacterial wilt evidence must be visibly sourced");
+assert.ok(page.includes("Potyvirus papayanuli"), "Papaya ringspot virus should include the EPPO species name");
+assert.ok(page.includes("https://gd.eppo.int/taxon/PRSV00"), "Papaya ringspot virus taxonomy must be visibly sourced");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
