@@ -108,6 +108,11 @@ assert.match(cmsBlogArticle, /dateModified:\s*([A-Za-z_$][\w$]*)\.updated_at\s*\
 assert.match(cmsBlogArticle, /(?:JSON\.stringify|encodeJson)\(breadcrumbJsonLd\)/, "CMS breadcrumb data must be emitted as JSON-LD");
 assert.match(staticBlogArticle, /"@type": "Article"/, "Static blog detail must retain Article structured data");
 assert.match(staticBlogArticle, /"@type": "BreadcrumbList"/, "Static blog detail must retain BreadcrumbList structured data");
+assert.match(staticBlogArticle, /canonical: `\/articles\/\$\{article\.slug\}`/, "Static article metadata canonical must match its actual /articles route");
+assert.match(staticBlogArticle, /const articleUrl = `\$\{siteUrl\}\/articles\/\$\{article\.slug\}`/, "Static Article JSON-LD URL must match the actual /articles route");
+assert.match(staticBlogArticle, /author: \{ "@id": `\$\{siteUrl\}\/\#organization` \}/, "Static article author must reference the site-wide Organization entity");
+assert.match(staticBlogArticle, /publisher: \{ "@id": `\$\{siteUrl\}\/\#organization` \}/, "Static article publisher must reference the site-wide Organization entity");
+assert.match(staticBlogArticle, /item: `\$\{siteUrl\}\/articles`/, "Static article breadcrumb must link to its actual article index route");
 assert.match(jobSeo, /"@type": "JobPosting"/, "Job detail schema helper must retain JobPosting structured data");
 assert.match(product, /"@type": "Product"/, "Product detail must retain Product structured data");
 assert.match(product, /offers:\s*\{/, "Product offers must remain conditionally generated from real listing data");
