@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const layout = read("app/learn/plant-disease/layout.tsx");
+const page = read("app/learn/plant-disease/page.tsx");
+
+assert.match(layout, /alternates:\{canonical:"\/learn\/plant-disease"\}/);
+assert.match(layout, /"@type":"WebPage"/);
+assert.match(layout, /"@type":"BreadcrumbList"/);
+assert.match(layout, /"@id":pageUrl\+"#webpage"/);
+assert.match(layout, /"@id":siteUrl\+"\/#website"/);
+assert.match(layout, /"@id":pageUrl\+"#breadcrumb"/);
+assert.match(layout, /"inLanguage":"bn-BD"/);
+assert.match(layout, /\.replace\(\/</g, "\\\\u003c"\)/);
+assert.match(page, /গবেষণা ও নির্ভরযোগ্য সূত্র/);
+for (const url of [
+  "https://www.bamis.gov.bd/",
+  "https://brri.gov.bd/",
+  "https://www.cabi.org/",
+  "https://www.fao.org/",
+  "https://plantwiseplustoolkit.org/",
+  "https://ais.gov.bd/",
+]) assert.ok(page.includes(url), "Visible reference domain missing: " + url);
+assert.match(page, /শুধু লক্ষণ দেখে নিশ্চিত রোগ নির্ণয়/);
+assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
+
+const result = ts.transpileModule(layout, {
+  fileName: "layout.tsx",
+  compilerOptions: { jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  reportDiagnostics: true,
+});
+assert.equal(result.diagnostics?.length || 0, 0, "Plant disease layout must parse in TypeScript");
+console.log("Plant disease learning WebPage, breadcrumb, source visibility and safety checks passed.");
