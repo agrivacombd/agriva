@@ -38,6 +38,10 @@ assert.match(indexability, /\.is\("deleted_at", null\)/, "Category indexability 
 assert.match(indexability, /const INDEXABILITY_PAGE_SIZE = 1000/, "Category indexability must use bounded database pages");
 assert.match(indexability, /\.order\("id", \{ ascending: true \}\)\.range\(offset, offset \+ INDEXABILITY_PAGE_SIZE - 1\)/, "Category indexability must paginate deterministically without a hard result cap");
 assert.match(indexability, /if \(data\.length < INDEXABILITY_PAGE_SIZE\) return products/, "Category indexability must fetch every page before deciding whether a category is empty");
+assert.match(category, /hasProducts === false/, "Category pages should noindex only when inventory is confirmed empty");
+assert.doesNotMatch(category, /hasProducts !== true/, "Category pages must remain indexable when inventory lookup temporarily fails");
+assert.match(subcategory, /hasProducts === false/, "Subcategory pages should noindex only when inventory is confirmed empty");
+assert.doesNotMatch(subcategory, /hasProducts !== true/, "Subcategory pages must remain indexable when inventory lookup temporarily fails");
 assert.doesNotMatch(indexability, /\.limit\(5000\)/, "Category indexability must not silently ignore inventory after 5,000 rows");
 assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
 
