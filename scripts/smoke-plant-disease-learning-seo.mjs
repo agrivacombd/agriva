@@ -58,6 +58,14 @@ assert.ok(page.includes("পাতা ভেজা অবস্থায় বা�
 assert.ok(page.includes("বাংলাদেশ কৃষি সম্প্রসারণ অধিদপ্তর — Plant Quarantine ও Citrus canker ব্যবস্থাপনা নির্দেশনা"), "Citrus canker guidance must cite Bangladesh DAE");
 assert.ok(page.includes("https://www.fao.org/world-banana-forum/fusariumtr4/tr4-global-network/actions/en/"), "Banana biosecurity guidance must cite FAO");
 assert.ok(page.includes("https://www.apsnet.org/edcenter/pdlessons/Pages/PapayaRingspotvirus.aspx"), "Papaya virus transmission guidance must cite APS");
+assert.ok(page.includes("ধানের ব্লাস্টের দাগ সাধারণত লম্বাটে, দুই প্রান্ত সূচালো"), "Rice blast differential must distinguish spindle-shaped lesions from brown spot");
+assert.ok(page.includes("ধানের বাদামি দাগ বেশি গোল/ডিম্বাকার এবং হলদে বলয়যুক্ত"), "Rice brown spot differential must describe round lesions and yellow halo");
+assert.ok(page.includes("আর্লি ব্লাইটে পুরোনো পাতায় লক্ষ্যচক্রের মতো সমকেন্দ্রিক বলয়"), "Tomato early blight differential must identify concentric target-like rings");
+assert.ok(page.includes("লেট ব্লাইটে দাগ সাধারণত পানিভেজা ও দ্রুত ছড়ায়"), "Tomato late blight differential must describe water-soaked spreading lesions");
+assert.ok(page.includes("TR4 নিশ্চিত করতে পরীক্ষাগারভিত্তিক পরীক্ষা প্রয়োজন"), "Banana TR4 field symptoms must not be treated as definitive diagnosis");
+assert.ok(page.includes("c.cropBn===crop"), "Symptom shortlist must respect the selected crop filter");
+assert.ok(page.includes("চোখের মতো সূচালো ধূসর দাগ")&&page.includes("গোল/ডিম্বাকার বাদামি দাগ ও হলুদ বলয়"), "Symptom picker must separate rice blast and brown spot descriptions");
+assert.ok(page.includes("https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/blast-leaf-collar"), "Rice blast differential must cite IRRI Rice Knowledge Bank");
 
 assert.doesNotMatch(layout, /"@type":"FAQPage"/, "Do not add FAQ schema without visible FAQ content");
 
