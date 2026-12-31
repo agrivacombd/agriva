@@ -70,6 +70,8 @@ export default function robots(): MetadataRoute.Robots {
           "/auth/",
           "/orders",
           "/farms",
+          "/dashboard/",
+          "/garden",
         ],
       },
     ],
