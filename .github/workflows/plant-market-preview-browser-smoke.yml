@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   preview-browser-smoke:
-    name: Real-browser smoke test on Vercel Preview
+    name: Real-browser smoke test on preview deployment
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -34,43 +34,49 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
 
-      - name: Resolve the exact Vercel Preview deployment and wait for it
+      - name: Resolve the exact preview deployment for this commit
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
-            echo "::error::Add the VERCEL_AUTOMATION_BYPASS_SECRET repository Actions secret to access the protected Vercel Preview."
-            exit 1
-          fi
-          api="https://api.github.com/repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&per_page=100"
+          status_api="https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status"
+          deployments_api="https://api.github.com/repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&per_page=100"
           for attempt in $(seq 1 40); do
-            deployments="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api" || echo '[]')"
-            preview_url=""
-            while IFS= read -r deployment_id; do
-              [ -z "$deployment_id" ] && continue
-              statuses="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses?per_page=20" || echo '[]')"
-              candidate="$(echo "$statuses" | jq -r '[.[] | (.environment_url // .target_url // empty) | select(test("^https://[^/]+\\.vercel\\.app/?$"))][0] // empty')"
-              if [ -n "$candidate" ]; then
-                preview_url="$candidate"
-                break
-              fi
-            done < <(echo "$deployments" | jq -r '.[].id')
-            if [ -n "$preview_url" ]; then
-              echo "Resolved exact Vercel Preview URL from this commit's GitHub deployment: $preview_url"
-              status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$preview_url/plant-market" || true)"
+            commit_status="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$status_api" || echo '{}')"
+            netlify_url="$(echo "$commit_status" | jq -r '[.statuses[]? | select(.context == "netlify/agrivaai/deploy-preview") | .target_url // empty | select(test("^https://deploy-preview-[0-9]+--agrivaai\\.netlify\\.app/?$"))][0] // empty')"
+            if [ -n "$netlify_url" ]; then
+              echo "Resolved exact Netlify PR preview URL from this commit's status: $netlify_url"
+              status="$(curl -L -sS -o /dev/null -w '%{http_code}' "$netlify_url/plant-market" || true)"
               if [ "$status" = "200" ]; then
                 echo "Preview is responding with HTTP 200"
-                echo "PLAYWRIGHT_BASE_URL=$preview_url" >> "$GITHUB_ENV"
+                echo "PLAYWRIGHT_BASE_URL=$netlify_url" >> "$GITHUB_ENV"
                 exit 0
               fi
-              echo "Resolved Preview not ready yet (HTTP $status), retry $attempt/40"
-            else
-              echo "No Vercel Preview deployment URL published for this commit yet, retry $attempt/40"
+              echo "Netlify preview not ready yet (HTTP $status), retry $attempt/40"
             fi
+
+            if [ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+              deployments="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$deployments_api" || echo '[]')"
+              while IFS= read -r deployment_id; do
+                [ -z "$deployment_id" ] && continue
+                statuses="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses?per_page=20" || echo '[]')"
+                candidate="$(echo "$statuses" | jq -r '[.[] | (.environment_url // .target_url // empty) | select(test("^https://[^/]+\\.vercel\\.app/?$"))][0] // empty')"
+                if [ -n "$candidate" ]; then
+                  echo "Resolved exact Vercel Preview URL from this commit's GitHub deployment: $candidate"
+                  status="$(curl -L -sS -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" -o /dev/null -w '%{http_code}' "$candidate/plant-market" || true)"
+                  if [ "$status" = "200" ]; then
+                    echo "Preview is responding with HTTP 200"
+                    echo "PLAYWRIGHT_BASE_URL=$candidate" >> "$GITHUB_ENV"
+                    exit 0
+                  fi
+                  echo "Vercel preview not ready yet (HTTP $status), retry $attempt/40"
+                fi
+              done < <(echo "$deployments" | jq -r '.[].id')
+            fi
+            echo "No accessible preview URL for this commit yet, retry $attempt/40"
             sleep 15
           done
-          echo "::error::Could not resolve a ready Vercel Preview deployment for commit $GITHUB_SHA"
+          echo "::error::Could not resolve a ready preview deployment for commit $GITHUB_SHA"
           exit 1
 
       - name: Run real Chromium smoke checks on mobile and desktop
