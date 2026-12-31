@@ -35,6 +35,10 @@ assert.match(sitemap, /from\("green_exchange_listings"\)\.select\("slug,updated_
 assert.match(indexability, /\.eq\("status", "active"\)/, "Category indexability must use public active inventory");
 assert.match(indexability, /\.eq\("marketplace_channel", "marketplace"\)/, "Category indexability must exclude products outside the Marketplace channel");
 assert.match(indexability, /\.is\("deleted_at", null\)/, "Category indexability must exclude soft-deleted products");
+assert.match(indexability, /const INDEXABILITY_PAGE_SIZE = 1000/, "Category indexability must use bounded database pages");
+assert.match(indexability, /\.order\("id", \{ ascending: true \}\)\.range\(offset, offset \+ INDEXABILITY_PAGE_SIZE - 1\)/, "Category indexability must paginate deterministically without a hard result cap");
+assert.match(indexability, /if \(data\.length < INDEXABILITY_PAGE_SIZE\) return products/, "Category indexability must fetch every page before deciding whether a category is empty");
+assert.doesNotMatch(indexability, /\.limit\(5000\)/, "Category indexability must not silently ignore inventory after 5,000 rows");
 assert.doesNotMatch(indexability, /moderation_status/, "Category indexability must use the deployed products schema");
 
 assert.doesNotMatch(sitemap, /lastModified:\s*now/, "Static sitemap entries must not pretend to have changed on every request");
