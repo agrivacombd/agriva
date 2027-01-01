@@ -2,7 +2,7 @@
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
 import { useEffect, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { uploadMarketplaceImageToR2 } from "@/lib/media/r2-upload";
 
 const MAX_IMAGES = 4;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -20,17 +20,11 @@ export default function AdminProductImages({ productId, initialUrls }: { product
     if (invalid) { setMessage("শুধু JPG, PNG অথবা WebP ছবি আপলোড করুন।"); return; }
     if (!selected.length) return;
     setBusy(true); setMessage("");
-    const supabase = createSupabaseBrowserClient();
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) throw new Error("আবার লগইন করুন।");
       const uploaded: string[] = [];
       for (const file of selected) {
-        const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-        const path = user.id + "/" + crypto.randomUUID() + "." + ext;
-        const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
-        if (error) throw new Error("ছবি আপলোড হয়নি। Storage policy ও project global limit যাচাই করুন।");
-        uploaded.push(supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+        const result = await uploadMarketplaceImageToR2(file, "admin");
+        uploaded.push(result.publicUrl);
       }
       setUrls(current => [...current, ...uploaded]);
     } catch (error) {
@@ -63,7 +57,7 @@ export default function AdminProductImages({ productId, initialUrls }: { product
       <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy || urls.length >= MAX_IMAGES} onChange={e => { void addFiles(e.target.files); e.currentTarget.value = ""; }} className="max-w-full text-sm"/>
       <button type="button" disabled={busy} onClick={save} className="rounded-lg bg-[#17452c] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? "অপেক্ষা করুন..." : "ছবি Save করুন"}</button>
     </div>
-    <p className="mt-2 text-xs text-[#748074]">প্রতিটি ছবির আলাদা MB limit নেই; Supabase project-এর global upload limit প্রযোজ্য।</p>
+    <p className="mt-2 text-xs text-[#748074]">প্রতিটি ছবি ৫ MB-এর মধ্যে optimize করে Cloudflare R2-তে রাখা হয়।</p>
     {message && <p role="status" className="mt-2 text-sm font-semibold">{message}</p>}
   </section>;
 }
