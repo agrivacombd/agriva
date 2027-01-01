@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "migrate:product-images:r2": "node --env-file=.env.local scripts/migrate-product-images-to-r2.mjs",
     "lint": "eslint .",
     "test:smart-search": "node scripts/smoke-smart-search.mjs",
     "test:product-rankings": "node scripts/smoke-product-rankings.mjs",
