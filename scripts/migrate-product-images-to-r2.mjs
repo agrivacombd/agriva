@@ -11,7 +11,7 @@
  * Run: node --env-file=.env.local scripts/migrate-product-images-to-r2.mjs
  * Apply: node --env-file=.env.local scripts/migrate-product-images-to-r2.mjs --apply
  */
-import { createHash, createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 
 const APPLY = process.argv.includes("--apply");
@@ -226,35 +226,43 @@ for (const [oldUrl, newUrl] of mapping) {
   console.log(`Verified ${uploadedDigests.size}/${mapping.size}: ${details.key}`);
 }
 
+function originalRowValues(table, row) {
+  if (table === "products") {
+    return {
+      image_url: row.image_url,
+      image_urls: row.image_urls || [],
+      image_variants: row.image_variants || [],
+    };
+  }
+  return {
+    image_url: row.image_url,
+    images: row.images || [],
+    image_urls: row.image_urls || [],
+  };
+}
+
+const plans = records.map(({ table, row }) => ({
+  table,
+  id: row.id,
+  before: originalRowValues(table, row),
+  after: mapRow(table, row),
+})).filter(plan => JSON.stringify(plan.before) !== JSON.stringify(plan.after));
+
 const backupName = `r2-product-image-migration-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-for (const { table, row } of records) {
-  BACKUP.push({ table, id: row.id, before: mapRow(table, row), after: mapRow(table, row) });
-  BACKUP[BACKUP.length - 1].after = mapRow(table, row);
-}
-for (const entry of BACKUP) {
-  const record = records.find(item => item.table === entry.table && item.row.id === entry.id);
-  entry.after = mapRow(entry.table, record.row);
-}
-await writeFile(backupName, JSON.stringify(BACKUP, null, 2), { flag: "wx" });
+await writeFile(backupName, JSON.stringify(plans, null, 2), { flag: "wx" });
 
 const updated = [];
 try {
-  for (const { table, row } of records) {
-    const after = mapRow(table, row);
-    const before = mapRow(table, { ...row, image_url: row.image_url, image_urls: row.image_urls, images: row.images, image_variants: row.image_variants });
-    if (JSON.stringify(after) === JSON.stringify(before)) continue;
-    const oldValues = table === "products"
-      ? { image_url: row.image_url, image_urls: row.image_urls || [], image_variants: row.image_variants || [] }
-      : { image_url: row.image_url, images: row.images || [], image_urls: row.image_urls || [] };
-    await updateRow(table, row.id, after);
-    updated.push({ table, id: row.id, before: oldValues });
-    console.log(`Updated ${table} ${row.id}`);
+  for (const plan of plans) {
+    await updateRow(plan.table, plan.id, plan.after);
+    updated.push(plan);
+    console.log(`Updated ${plan.table} ${plan.id}`);
   }
 } catch (error) {
   console.error("Database update failed; attempting automatic rollback.");
-  for (const entry of updated.reverse()) {
-    try { await updateRow(entry.table, entry.id, entry.before); }
-    catch (rollbackError) { console.error("ROLLBACK FAILED", entry.table, entry.id, rollbackError); }
+  for (const plan of updated.reverse()) {
+    try { await updateRow(plan.table, plan.id, plan.before); }
+    catch (rollbackError) { console.error("ROLLBACK FAILED", plan.table, plan.id, rollbackError); }
   }
   throw error;
 }
