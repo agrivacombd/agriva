@@ -13,6 +13,7 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
+      ...(process.env.R2_PUBLIC_BASE_URL ? [{ protocol: "https", hostname: new URL(process.env.R2_PUBLIC_BASE_URL).hostname, pathname: "/**" }] : []),
       { protocol: "https", hostname: "**.supabase.co", pathname: "/storage/v1/object/**" },
       { protocol: "https", hostname: "agriva.com.bd", pathname: "/**" },
     ],
