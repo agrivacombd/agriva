@@ -72,22 +72,24 @@ export async function PATCH(request: NextRequest) {
   if (!UUID.test(productId) || imageUrls.length > 4 || imageUrls.length !== submitted.length || new Set(imageUrls).size !== imageUrls.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি বৈধ পণ্যের ছবি দিন।" }, { status: 400 });
   }
-  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const storageUrl = process.env.R2_PUBLIC_URL;
   if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
   try {
     const origin = new URL(storageUrl).origin;
+    const legacyOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
     const valid = imageUrls.every(value => {
       const url = new URL(value);
       const parts = url.pathname.split("/");
-      const objectName = parts.pop() || "";
-      const folder = parts.pop() || "";
-      return url.origin === origin && url.protocol === "https:" &&
-        folder === productId &&
-        /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(?:jpg|png|webp)$/i.test(objectName) &&
-        url.pathname.startsWith("/storage/v1/object/public/product-images/") &&
-        !url.search && !url.hash;
+      const validR2 = url.origin === origin && parts.length === 4 && parts[1] === "admin" &&
+        parts[2] === access.user.id &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(parts[3]);
+      const prefix = "/storage/v1/object/public/product-images/";
+      const filename = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
+      const validLegacy = !!legacyOrigin && url.origin === legacyOrigin && filename.startsWith(productId + "/") &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(filename.slice(productId.length + 1));
+      return url.protocol === "https:" && (validR2 || validLegacy) && !url.search && !url.hash;
     });
-    if (!valid) return NextResponse.json({ error: "শুধু এই পণ্যের AGRIVA Storage ছবিই ব্যবহার করা যাবে।" }, { status: 400 });
+    if (!valid) return NextResponse.json({ error: "শুধু এই Admin account-এর R2 বা পূর্বের পণ্যের Storage ছবি ব্যবহার করা যাবে।" }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
   }
