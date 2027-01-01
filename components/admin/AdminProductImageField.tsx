@@ -47,7 +47,7 @@ export default function AdminProductImageField({ initialImages = [] }: { initial
       onChange={event => { void chooseImages(event.target.files); event.currentTarget.value = ""; }}
       className="block w-full rounded-xl border px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#edf4e9] file:px-3 file:py-2 file:font-bold"/>
     <input type="hidden" name="image_urls" value={JSON.stringify(images)}/>
-    <p className="text-xs text-[#748074]">JPG, PNG বা WebP। প্রতিটি ছবির জন্য আলাদা MB limit নেই; Supabase project-এর global upload limit প্রযোজ্য।</p>
+    <p className="text-xs text-[#748074]">JPG, PNG বা WebP। প্রতিটি ছবি ৫ MB-এর মধ্যে optimize করে Cloudflare R2-তে রাখা হয়।</p>
     {images.length > 0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{images.map((src, index) => <div key={src} className="space-y-1">
       <OptimizedImage src={src} alt={`পণ্যের ছবি ${index + 1}`} className="h-28 w-full rounded-xl border object-cover"/>
       <button type="button" disabled={loading} onClick={() => setImages(current => current.filter(item => item !== src))} className="text-xs font-bold text-red-700">ছবি {index + 1} সরান</button>
