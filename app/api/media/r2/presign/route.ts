@@ -57,7 +57,6 @@ export async function POST(request: NextRequest) {
     Bucket: config.bucket,
     Key: key,
     ContentType: contentType,
-    ContentLength: size,
     CacheControl: "public, max-age=31536000, immutable",
   });
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
