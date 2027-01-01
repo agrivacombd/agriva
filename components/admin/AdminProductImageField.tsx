@@ -1,6 +1,5 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { useId, useState } from "react";
 import { uploadMarketplaceImageToR2 } from "@/lib/media/r2-upload";
 
