@@ -32,8 +32,11 @@ export async function POST(request: NextRequest) {
   if (authError || !user) return NextResponse.json({ error: "আবার লগইন করুন।" }, { status: 401 });
 
   if (purpose === "admin") {
-    const access = await requireAdminApi("catalog.edit");
-    if (!access.ok) return access.response;
+    const editAccess = await requireAdminApi("catalog.edit");
+    if (!editAccess.ok) {
+      const createAccess = await requireAdminApi("catalog.create");
+      if (!createAccess.ok) return createAccess.response;
+    }
   } else if (purpose === "plant-market") {
     const access = await checkModuleAccess("plant_market", "create", { type: "global" });
     if (!access.allowed) return NextResponse.json(
