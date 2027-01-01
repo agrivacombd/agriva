@@ -89,7 +89,7 @@ function ProductCard({
             <Sprout size={38} strokeWidth={1.4} />
             <span className="text-[10px] font-bold">ছবি শিগগিরই যোগ হবে</span>
           </div>
-          {product.image_url && <Image src={product.image_url} alt={product.name + " পণ্যের ছবি"} fill unoptimized sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" onError={(event) => { event.currentTarget.style.display = "none"; }} className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] sm:p-4" />}
+          {product.image_url && <Image src={product.image_url} alt={product.name + " পণ্যের ছবি"} fill sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" onError={(event) => { event.currentTarget.style.display = "none"; }} className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] sm:p-4" />}
         </Link>
         <span className={"absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-sm " + (inStock ? (isPlantMarket ? "bg-[#e5eee4] text-[#315d43]" : "bg-emerald-700 text-white") : "bg-slate-900/85 text-white")}>
           {inStock ? "স্টকে আছে" : hasStock ? "স্টক শেষ" : "স্টক যাচাই করুন"}
