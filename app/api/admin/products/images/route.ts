@@ -23,9 +23,13 @@ export async function PATCH(request: NextRequest) {
     const valid = imageUrls.every(value => {
       const url = new URL(value);
       const parts = url.pathname.split("/");
-      const validR2Key = parts.length === 4 && parts[1] === "admin" &&
-        /^[0-9a-f-]+$/i.test(parts[2]) &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(parts[3]);
+      const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+      const validFilename = /^[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(parts[3] || "");
+      const validAdminUpload = parts.length === 4 && parts[1] === "admin" &&
+        isUuid(parts[2]) && isUuid(parts[3]?.replace(/\.(?:jpg|png|webp)$/i, "") || "");
+      const validMigratedMarketplace = parts.length === 4 && parts[1] === "marketplace" &&
+        isUuid(parts[2]) && validFilename;
+      const validR2Key = validAdminUpload || validMigratedMarketplace;
       const legacyPrefix = "/storage/v1/object/public/product-images/";
       const legacyPath = url.pathname.startsWith(legacyPrefix) && /^[0-9a-f-]+\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(url.pathname.slice(legacyPrefix.length));
       const validR2 = url.origin === origin && validR2Key;
