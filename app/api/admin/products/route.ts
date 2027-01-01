@@ -3,6 +3,7 @@ import { requireAdminApi } from "@/lib/admin/authz";
 import { getCategory, getSubcategory } from "@/lib/marketplace/taxonomy";
 import { MAX_PRODUCT_DESCRIPTION_HTML_LENGTH, sanitizeProductDescription } from "@/lib/marketplace/product-description";
 import { productNameToSlug } from "@/lib/marketplace/product-slug";
+import { isMarketplaceProductImageUrl } from "@/lib/media/r2-url";
 
 
 export async function POST(request: NextRequest) {
@@ -40,20 +41,9 @@ export async function POST(request: NextRequest) {
 
   if (imageUrls.length) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (authError || !user || !storageUrl) return NextResponse.json({ error: "ছবির upload authorization যাচাই করা যায়নি।" }, { status: 401 });
-    try {
-      const origin = new URL(storageUrl).origin;
-      const valid = imageUrls.every(value => {
-        const url = new URL(value);
-        const prefix = `/storage/v1/object/public/product-images/${user.id}/`;
-        const filename = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
-        return url.origin === origin && url.protocol === "https:" && !url.search && !url.hash &&
-          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(filename);
-      });
-      if (!valid) return NextResponse.json({ error: "শুধু Admin account থেকে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
-    } catch {
-      return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
+    if (authError || !user) return NextResponse.json({ error: "ছবির upload authorization যাচাই করা যায়নি।" }, { status: 401 });
+    if (!imageUrls.every(value => isMarketplaceProductImageUrl(value, user.id))) {
+      return NextResponse.json({ error: "শুধু Admin account থেকে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
     }
   }
 
