@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
         const image = new URL(imageUrl);
         const prefix = `/marketplace/${user.id}/`;
         const fileName = image.pathname.startsWith(prefix) ? image.pathname.slice(prefix.length) : "";
-        const validFileName = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(fileName);
+        const validFileName = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(fileName);
         return image.origin === base.origin && validFileName && !image.search && !image.hash && image.protocol === "https:";
       });
       if (!validImageUrls) return NextResponse.json({ error: "শুধু নিজের Marketplace account থেকে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
