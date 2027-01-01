@@ -19,13 +19,18 @@ export async function PATCH(request: NextRequest) {
   if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
   try {
     const origin = new URL(storageUrl).origin;
+    const legacyBase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
     const valid = imageUrls.every(value => {
       const url = new URL(value);
       const parts = url.pathname.split("/");
-      const validKey = parts.length === 4 && parts[1] === "admin" &&
+      const validR2Key = parts.length === 4 && parts[1] === "admin" &&
         /^[0-9a-f-]+$/i.test(parts[2]) &&
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(parts[3]);
-      return url.origin === origin && url.protocol === "https:" && validKey && !url.search && !url.hash;
+      const legacyPrefix = "/storage/v1/object/public/product-images/";
+      const legacyPath = url.pathname.startsWith(legacyPrefix) && /^[0-9a-f-]+\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(url.pathname.slice(legacyPrefix.length));
+      const validR2 = url.origin === origin && validR2Key;
+      const validLegacy = !!legacyBase && url.origin === legacyBase && legacyPath;
+      return url.protocol === "https:" && (validR2 || validLegacy) && !url.search && !url.hash;
     });
     if (!valid) return NextResponse.json({ error: "শুধু AGRIVA Admin image storage-এর ছবি ব্যবহার করা যাবে।" }, { status: 400 });
   } catch {
