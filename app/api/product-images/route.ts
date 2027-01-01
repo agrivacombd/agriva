@@ -53,6 +53,18 @@ export async function POST(request: NextRequest) {
 
 
 
+  if (purpose === "plant-market") {
+    const { data: profile, error: profileError } = await supabase
+      .from("gardener_profiles")
+      .select("verification_status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (profileError) return NextResponse.json({ error: "Gardener verification unavailable" }, { status: 503 });
+    if (profile?.verification_status !== "verified") {
+      return NextResponse.json({ error: "Verified Plant Market gardener identity required." }, { status: 403 });
+    }
+  }
+
   const prefix = purpose === "plant-market" ? "plant-market" : purpose === "admin" ? "admin" : "marketplace";
   const key = `${prefix}/${user.id}/${randomUUID()}.${TYPES[file.type]}`;
   try {
