@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { isMarketplaceProductImageUrl } from "@/lib/media/r2-url";
 
 export async function PATCH(request: NextRequest) {
   const access = await requireAdminApi("catalog.edit");
@@ -15,19 +16,10 @@ export async function PATCH(request: NextRequest) {
   if (!productId || imageUrls.length > 4 || imageUrls.length !== submitted.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি সঠিক product image URL দিন।" }, { status: 400 });
   }
-  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
-  try {
-    const origin = new URL(storageUrl).origin;
-    const valid = imageUrls.every(value => {
-      const url = new URL(value);
-      return url.origin === origin && url.protocol === "https:" &&
-        /^\/storage\/v1\/object\/public\/product-images\/[0-9a-f-]+\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f-]{3}-[0-9a-f-]{12}\.(?:jpg|png|webp)$/i.test(url.pathname) &&
-        !url.search && !url.hash;
-    });
-    if (!valid) return NextResponse.json({ error: "শুধু AGRIVA product storage-এর ছবি ব্যবহার করা যাবে।" }, { status: 400 });
-  } catch {
-    return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: "ছবির upload authorization যাচাই করা যায়নি।" }, { status: 401 });
+  if (!imageUrls.every(value => isMarketplaceProductImageUrl(value, user.id))) {
+    return NextResponse.json({ error: "শুধু Admin account থেকে আপলোড করা ছবি ব্যবহার করা যাবে।" }, { status: 400 });
   }
   const { error } = await supabase.rpc("admin_update_product_images", { p_product_id: productId, p_image_urls: imageUrls });
   if (error) {
