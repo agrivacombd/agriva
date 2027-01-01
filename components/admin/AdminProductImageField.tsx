@@ -2,7 +2,7 @@
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { useId, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { uploadMarketplaceImageToR2 } from "@/lib/media/r2-upload";
 
 const MAX_IMAGES = 4;
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -28,26 +28,14 @@ export default function AdminProductImageField({ initialImages = [] }: { initial
     if (!selected.length) return;
 
     setLoading(true);
-    const supabase = createSupabaseBrowserClient();
-    const uploadedPaths: string[] = [];
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) throw new Error("ছবি আপলোড করতে Admin account-এ আবার লগইন করুন।");
       const uploadedUrls: string[] = [];
       for (const file of selected) {
-        const optimizedFile = await optimizeImageForUpload(file);
-        const extension = optimizedFile.type === "image/png" ? "png" : optimizedFile.type === "image/webp" ? "webp" : "jpg";
-        const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
-        const { error } = await supabase.storage.from("product-images").upload(path, optimizedFile, {
-          contentType: optimizedFile.type, cacheControl: "31536000", upsert: false,
-        });
-        if (error) throw new Error("ছবি আপলোড করা যায়নি। Storage policy ও project upload limit যাচাই করুন।");
-        uploadedPaths.push(path);
-        uploadedUrls.push(supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+        const uploaded = await uploadMarketplaceImageToR2(file, "admin");
+        uploadedUrls.push(uploaded.publicUrl);
       }
       setImages(current => [...current, ...uploadedUrls].slice(0, MAX_IMAGES));
     } catch (error) {
-      if (uploadedPaths.length) await supabase.storage.from("product-images").remove(uploadedPaths);
       setMessage(error instanceof Error ? error.message : "ছবি আপলোড করা যায়নি।");
     } finally {
       setLoading(false);
