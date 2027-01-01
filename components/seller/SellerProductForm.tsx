@@ -1,6 +1,5 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import { optimizeImageForUpload } from "@/lib/media/optimize-image";
 import { useEffect, useState } from "react";
 import { MARKETPLACE_CATEGORIES } from "@/lib/marketplace/taxonomy";
 import { productNameToSlug } from "@/lib/marketplace/product-slug";
