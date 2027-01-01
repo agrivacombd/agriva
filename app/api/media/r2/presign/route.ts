@@ -17,7 +17,7 @@ function getR2Config() {
   if (!accountId || !accessKeyId || !secretAccessKey || !bucket || !publicBase) return null;
   const base = new URL(publicBase);
   if (base.protocol !== "https:" || base.search || base.hash) return null;
-  return { accountId, accessKeyId, secretAccessKey, bucket, publicBase: base.toString().replace(/\\/$/, "") };
+  return { accountId, accessKeyId, secretAccessKey, bucket, publicBase: base.toString().replace(/\/$/, "") };
 }
 
 export async function POST(request: NextRequest) {
