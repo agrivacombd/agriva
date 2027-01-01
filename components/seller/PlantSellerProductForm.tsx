@@ -1,6 +1,7 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
