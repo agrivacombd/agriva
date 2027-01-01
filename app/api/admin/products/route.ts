@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
         const url = new URL(value);
         const parts = url.pathname.split("/");
         const validKey = parts.length === 4 && parts[1] === "admin" && parts[2] === user.id &&
-          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(parts[3]);
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(parts[3]);
         return url.origin === origin && url.protocol === "https:" && validKey && !url.search && !url.hash;
       });
       if (!valid) return NextResponse.json({ error: "শুধু Admin account থেকে R2-তে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
