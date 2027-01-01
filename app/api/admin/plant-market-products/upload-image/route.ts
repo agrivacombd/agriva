@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { putR2Object, getR2PublicUrl } from "@/lib/storage/r2";
+import { randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -43,20 +45,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "ছবিটি অপ্টিমাইজ করা যায়নি। অন্য ছবি নির্বাচন করুন।" }, { status: 400 });
   }
 
-  const storage = access.supabase.storage.from("product-images");
-  const path = productId + "/" + crypto.randomUUID() + ".webp";
-  const uploaded = await storage.upload(path, bytes, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
-  if (uploaded.error) {
-    console.error("Plant Market image upload failed", { code: uploaded.error.name || "unknown" });
-    return NextResponse.json({ error: "ছবি Storage-এ আপলোড করা যায়নি। Storage permission যাচাই করুন।" }, { status: 500 });
+  const key = `plant-market/${productId}/${randomUUID()}.webp`;
+  try {
+    await putR2Object({ key, body: bytes, contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" });
+  } catch (error) {
+    console.error("Plant Market R2 image upload failed", { message: error instanceof Error ? error.message : "unknown" });
+    return NextResponse.json({ error: "ছবি Cloudflare R2-তে আপলোড করা যায়নি।" }, { status: 503 });
   }
-  const imageUrl = storage.getPublicUrl(path).data.publicUrl;
+  const imageUrl = getR2PublicUrl(key);
   const nextUrls = [...currentUrls, imageUrl];
   const { error: updateError } = await access.supabase.from("plant_market_products")
     .update({ image_urls: nextUrls, image_url: nextUrls[0], updated_at: new Date().toISOString() }).eq("id", productId);
   if (updateError) {
-    await storage.remove([path]);
-    return NextResponse.json({ error: "ছবি আপলোড হয়েছে, কিন্তু পণ্যে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।" }, { status: 500 });
+    return NextResponse.json({ error: "ছবি R2-তে আপলোড হয়েছে, কিন্তু পণ্যে সংরক্ষণ করা যায়নি। Admin থেকে আবার চেষ্টা করুন।" }, { status: 500 });
   }
   return NextResponse.json({ ok: true, image_url: imageUrl, image_urls: nextUrls });
 }
