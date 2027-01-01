@@ -40,18 +40,18 @@ export async function POST(request: NextRequest) {
 
   if (imageUrls.length) {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (authError || !user || !storageUrl) return NextResponse.json({ error: "ছবির upload authorization যাচাই করা যায়নি।" }, { status: 401 });
+    const publicBase = process.env.R2_PUBLIC_URL;
+    if (authError || !user || !publicBase) return NextResponse.json({ error: "ছবির upload authorization যাচাই করা যায়নি।" }, { status: 401 });
     try {
-      const origin = new URL(storageUrl).origin;
+      const origin = new URL(publicBase).origin;
       const valid = imageUrls.every(value => {
         const url = new URL(value);
-        const prefix = `/storage/v1/object/public/product-images/${user.id}/`;
-        const filename = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
-        return url.origin === origin && url.protocol === "https:" && !url.search && !url.hash &&
-          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(filename);
+        const parts = url.pathname.split("/");
+        const validKey = parts.length === 4 && parts[1] === "admin" && parts[2] === user.id &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(parts[3]);
+        return url.origin === origin && url.protocol === "https:" && validKey && !url.search && !url.hash;
       });
-      if (!valid) return NextResponse.json({ error: "শুধু Admin account থেকে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
+      if (!valid) return NextResponse.json({ error: "শুধু Admin account থেকে R2-তে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
     } catch {
       return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
     }
