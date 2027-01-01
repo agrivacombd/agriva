@@ -81,9 +81,13 @@ export async function PATCH(request: NextRequest) {
     const valid = imageUrls.every(value => {
       const url = new URL(value);
       const parts = url.pathname.split("/");
-      const validR2 = url.origin === origin && parts.length === 4 && parts[1] === "admin" &&
-        parts[2] === access.user.id &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(parts[3]);
+      const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+      const validFilename = /^[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(parts[3] || "");
+      const validAdminUpload = parts.length === 4 && parts[1] === "admin" &&
+        parts[2] === access.user.id && isUuid((parts[3] || "").replace(/\.(?:jpg|png|webp)$/i, ""));
+      const validMigratedPlant = parts.length === 4 && parts[1] === "plant-market" &&
+        isUuid(parts[2]) && validFilename;
+      const validR2 = url.origin === origin && (validAdminUpload || validMigratedPlant);
       const prefix = "/storage/v1/object/public/product-images/";
       const filename = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
       const validLegacy = !!legacyOrigin && url.origin === legacyOrigin && filename.startsWith(productId + "/") &&
