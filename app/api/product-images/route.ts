@@ -48,10 +48,27 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (purpose === "plant-market") {
+    const { data: profile, error: profileError } = await supabase
+      .from("gardener_profiles")
+      .select("verification_status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (profileError) return NextResponse.json({ error: "Gardener verification unavailable" }, { status: 503 });
+    if (profile?.verification_status !== "verified") {
+      return NextResponse.json({ error: "Verified Plant Market gardener identity required." }, { status: 403 });
+    }
+  }
+
   const prefix = purpose === "plant-market" ? "plant-market" : purpose === "admin" ? "admin" : "marketplace";
   const key = `${prefix}/${user.id}/${randomUUID()}.${TYPES[file.type]}`;
   try {
     const body = Buffer.from(await file.arrayBuffer());
+    const validSignature =
+      (file.type === "image/jpeg" && body.length >= 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff) ||
+      (file.type === "image/png" && body.length >= 8 && body.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) ||
+      (file.type === "image/webp" && body.length >= 12 && body.toString("ascii", 0, 4) === "RIFF" && body.toString("ascii", 8, 12) === "WEBP");
+    if (!validSignature) return NextResponse.json({ error: "ছবির ফাইল ফরম্যাট সঠিক নয়।" }, { status: 400 });
     await putR2Object({ key, body, contentType: file.type, cacheControl: "public, max-age=31536000, immutable" });
     return NextResponse.json({ url: getR2PublicUrl(key), key }, { status: 201 });
   } catch (error) {
