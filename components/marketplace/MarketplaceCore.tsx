@@ -630,7 +630,7 @@ export default function MarketplaceCore({ products, showCategories = true, avail
                   onClick={()=>{trackProductRankEvents("marketplace","listing_click",[item.id]);recordInterest(item,"click");}}
                   className="group flex min-w-0 flex-col rounded-xl border border-emerald-100 bg-white p-2.5 hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
                   <div className="relative aspect-[5/4] overflow-hidden rounded-lg bg-slate-50">
-                    {item.image_url?<Image src={item.image_url} alt={item.name} fill unoptimized sizes="(max-width: 640px) 45vw, 200px" className="object-contain p-1.5" />:<span className="grid h-full place-items-center" aria-hidden="true"><Sprout size={34} strokeWidth={1.6} className="text-emerald-600" /></span>}
+                    {item.image_url?<Image src={item.image_url} alt={item.name} fill sizes="(max-width: 640px) 45vw, 200px" className="object-contain p-1.5" />:<span className="grid h-full place-items-center" aria-hidden="true"><Sprout size={34} strokeWidth={1.6} className="text-emerald-600" /></span>}
                   </div>
                   <span className="mt-2 line-clamp-2 min-h-10 break-words text-xs font-bold leading-5 text-slate-900 sm:text-sm">{item.name}</span>
                   <span className="mt-auto pt-1 text-sm font-black text-emerald-900">{isPackagePricedProduct(item.slug) ? "৳" + money(item.price as number | string) + " থেকে" : "৳" + money(item.price as number | string)}</span>
