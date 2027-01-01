@@ -31,7 +31,8 @@ export async function PATCH(request: NextRequest) {
         isUuid(parts[2]) && validFilename;
       const validR2Key = validAdminUpload || validMigratedMarketplace;
       const legacyPrefix = "/storage/v1/object/public/product-images/";
-      const legacyPath = url.pathname.startsWith(legacyPrefix) && /^[0-9a-f-]+\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(url.pathname.slice(legacyPrefix.length));
+      const legacyPath = url.pathname.startsWith(legacyPrefix) &&
+        /^[0-9a-f-]+\/[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(url.pathname.slice(legacyPrefix.length));
       const validR2 = url.origin === origin && validR2Key;
       const validLegacy = !!legacyBase && url.origin === legacyBase && legacyPath;
       return url.protocol === "https:" && (validR2 || validLegacy) && !url.search && !url.hash;
