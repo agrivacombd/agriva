@@ -21,9 +21,11 @@ export async function PATCH(request: NextRequest) {
     const origin = new URL(storageUrl).origin;
     const valid = imageUrls.every(value => {
       const url = new URL(value);
-      return url.origin === origin && url.protocol === "https:" &&
-        /^\\/admin\\/[0-9a-f-]+\\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f-]{3}-[0-9a-f-]{12}\\.(?:jpg|png|webp)$/i.test(url.pathname) &&
-        !url.search && !url.hash;
+      const parts = url.pathname.split("/");
+      const validKey = parts.length === 4 && parts[1] === "admin" &&
+        /^[0-9a-f-]+$/i.test(parts[2]) &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(parts[3]);
+      return url.origin === origin && url.protocol === "https:" && validKey && !url.search && !url.hash;
     });
     if (!valid) return NextResponse.json({ error: "শুধু AGRIVA Admin image storage-এর ছবি ব্যবহার করা যাবে।" }, { status: 400 });
   } catch {
