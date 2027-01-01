@@ -23,7 +23,8 @@ export default function OptimizedImage({
   const isLocalPreview = source.startsWith("blob:") || source.startsWith("data:");
   const isRelative = source.startsWith("/");
   const isTrustedRemote = /^https:\/\/[^/]+\.supabase\.co\//i.test(source)
-    || /^https:\/\/agriva\.com\.bd\//i.test(source);
+    || /^https:\/\/agriva\.com\.bd\//i.test(source)
+    || /^https:\/\/assets\.agriva\.com\.bd\//i.test(source);
 
   return (
     <Image

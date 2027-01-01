@@ -2,7 +2,6 @@
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
 import { useEffect, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const MAX_IMAGES = 4;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -16,21 +15,20 @@ export default function AdminProductImages({ productId, initialUrls }: { product
   async function addFiles(files: FileList | null) {
     const selected = Array.from(files ?? []);
     if (urls.length + selected.length > MAX_IMAGES) { setMessage("সর্বোচ্চ ৪টি ছবি রাখা যাবে।"); return; }
-    const invalid = selected.find(file => !ALLOWED_TYPES.includes(file.type));
-    if (invalid) { setMessage("শুধু JPG, PNG অথবা WebP ছবি আপলোড করুন।"); return; }
+    const invalid = selected.find(file => !ALLOWED_TYPES.includes(file.type) || file.size > 5 * 1024 * 1024);
+    if (invalid) { setMessage("শুধু JPG, PNG অথবা WebP ছবি আপলোড করুন; সর্বোচ্চ ৫ MB।"); return; }
     if (!selected.length) return;
     setBusy(true); setMessage("");
-    const supabase = createSupabaseBrowserClient();
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) throw new Error("আবার লগইন করুন।");
       const uploaded: string[] = [];
       for (const file of selected) {
-        const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-        const path = user.id + "/" + crypto.randomUUID() + "." + ext;
-        const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
-        if (error) throw new Error("ছবি আপলোড হয়নি। Storage policy ও project global limit যাচাই করুন।");
-        uploaded.push(supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+        const body = new FormData();
+        body.set("file", file);
+        body.set("purpose", "admin");
+        const response = await fetch("/api/product-images", { method: "POST", body });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || typeof result.url !== "string") throw new Error(result.error || "ছবি আপলোড করা যায়নি।");
+        uploaded.push(result.url);
       }
       setUrls(current => [...current, ...uploaded]);
     } catch (error) {
@@ -55,7 +53,7 @@ export default function AdminProductImages({ productId, initialUrls }: { product
   }, [urls]);
 
   return <section className="mt-4 rounded-xl border border-[#e2e9df] bg-[#fbfcfa] p-4 md:col-span-2 xl:col-span-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-bold">Product images ({urls.length}/4)</p><span className="text-xs text-[#748074]">JPG, PNG, WebP · MB app limit নেই</span></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-bold">Product images ({urls.length}/4)</p><span className="text-xs text-[#748074]">JPG, PNG, WebP · সর্বোচ্চ ৫ MB</span></div>
     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
       {previews.map((url, index) => <div key={url} className="relative"><OptimizedImage src={url} alt={"Product image " + (index + 1)} className="h-28 w-full rounded-lg border object-cover"/><button type="button" disabled={busy} onClick={() => setUrls(current => current.filter((_, i) => i !== index))} className="mt-1 text-xs font-bold text-red-700">ছবি সরান</button></div>)}
     </div>

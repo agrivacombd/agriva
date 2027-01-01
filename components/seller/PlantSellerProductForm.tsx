@@ -1,6 +1,7 @@
 "use client";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { optimizeImageForUpload } from "@/lib/media/optimize-image";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -8,7 +9,6 @@ import {
   AlertCircle, ArrowRight, BadgeCheck, Camera, Check, CheckCircle2, CircleHelp,
   FileText, ImagePlus, Leaf, Package, Search, ShieldCheck, Sparkles, UploadCloud, X,
 } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import ProductSeoEditor from "@/components/seller/ProductSeoEditor";
 import AdminProductDescriptionEditor from "@/components/admin/AdminProductDescriptionEditor";
 import { productDescriptionToText } from "@/lib/marketplace/product-description";
@@ -274,21 +274,19 @@ export default function PlantSellerProductForm() {
     setLoading(true);
     setMessage("");
     setIsError(false);
-    const supabase = createSupabaseBrowserClient();
-    let uploadedPath: string | null = null;
     try {
       let imageUrl: string | null = null;
       if (image) {
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError || !user) throw new Error("ছবি আপলোড করতে আবার লগইন করুন।");
         const optimizedImage = await optimizeImageForUpload(image);
-        const ext = optimizedImage.type === "image/png" ? "png" : optimizedImage.type === "image/webp" ? "webp" : "jpg";
-        uploadedPath = user.id + "/" + crypto.randomUUID() + "." + ext;
-        const { error } = await supabase.storage.from("plant-product-images").upload(uploadedPath, optimizedImage, {
-          contentType: optimizedImage.type, cacheControl: "31536000", upsert: false,
-        });
-        if (error) throw new Error("ছবি আপলোড করা যায়নি। আপনার Plant Seller অনুমোদন যাচাই করুন।");
-        imageUrl = supabase.storage.from("plant-product-images").getPublicUrl(uploadedPath).data.publicUrl;
+        const uploadBody = new FormData();
+        uploadBody.set("file", optimizedImage);
+        uploadBody.set("purpose", "plant-market");
+        const uploadResponse = await fetch("/api/product-images", { method: "POST", body: uploadBody });
+        const uploadResult = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || typeof uploadResult.url !== "string") {
+          throw new Error(typeof uploadResult.error === "string" ? uploadResult.error : "ছবি আপলোড করা যায়নি।");
+        }
+        imageUrl = uploadResult.url;
       }
 
       // SEO fallbacks contain only the seller's own text, with no invented claims or AI request.
@@ -311,7 +309,6 @@ export default function PlantSellerProductForm() {
         throw new Error(typeof data.error === "string" ? data.error : "পণ্য জমা দেওয়া যায়নি। আবার চেষ্টা করুন।");
       }
 
-      uploadedPath = null;
       setSubmitted(true);
       setMessage("পণ্যটি সফলভাবে পর্যালোচনার জন্য জমা হয়েছে। অ্যাডমিন অনুমোদনের আগে প্রকাশিত হবে না।");
       try { window.localStorage.removeItem(draftKey); } catch { /* no storage */ }
@@ -321,10 +318,6 @@ export default function PlantSellerProductForm() {
       setSeoGenerated(false);
       if (fileInput.current) fileInput.current.value = "";
     } catch (error) {
-      if (uploadedPath) {
-        const { error: cleanupError } = await supabase.storage.from("plant-product-images").remove([uploadedPath]);
-        if (cleanupError) console.warn("Plant product image cleanup failed", cleanupError.name);
-      }
       setIsError(true);
       setMessage(error instanceof Error ? error.message : "সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
     } finally {

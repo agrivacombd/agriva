@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAdminApi } from "@/lib/admin/authz";
+import { putR2Object, getR2PublicUrl } from "@/lib/storage/r2";
+import { randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -43,20 +45,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "ছবিটি অপ্টিমাইজ করা যায়নি। অন্য ছবি নির্বাচন করুন।" }, { status: 400 });
   }
 
-  const storage = access.supabase.storage.from("product-images");
-  const path = productId + "/" + crypto.randomUUID() + ".webp";
-  const uploaded = await storage.upload(path, bytes, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
-  if (uploaded.error) {
-    console.error("Plant Market image upload failed", { code: uploaded.error.name || "unknown" });
-    return NextResponse.json({ error: "ছবি Storage-এ আপলোড করা যায়নি। Storage permission যাচাই করুন।" }, { status: 500 });
+  const key = `plant-market/${productId}/${randomUUID()}.webp`;
+  try {
+    await putR2Object({ key, body: bytes, contentType: "image/webp", cacheControl: "public, max-age=31536000, immutable" });
+  } catch (error) {
+    console.error("Plant Market R2 image upload failed", { message: error instanceof Error ? error.message : "unknown" });
+    return NextResponse.json({ error: "ছবি Cloudflare R2-তে আপলোড করা যায়নি।" }, { status: 503 });
   }
-  const imageUrl = storage.getPublicUrl(path).data.publicUrl;
+  const imageUrl = getR2PublicUrl(key);
   const nextUrls = [...currentUrls, imageUrl];
   const { error: updateError } = await access.supabase.from("plant_market_products")
     .update({ image_urls: nextUrls, image_url: nextUrls[0], updated_at: new Date().toISOString() }).eq("id", productId);
   if (updateError) {
-    await storage.remove([path]);
-    return NextResponse.json({ error: "ছবি আপলোড হয়েছে, কিন্তু পণ্যে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।" }, { status: 500 });
+    return NextResponse.json({ error: "ছবি R2-তে আপলোড হয়েছে, কিন্তু পণ্যে সংরক্ষণ করা যায়নি। Admin থেকে আবার চেষ্টা করুন।" }, { status: 500 });
   }
   return NextResponse.json({ ok: true, image_url: imageUrl, image_urls: nextUrls });
 }
@@ -72,22 +73,35 @@ export async function PATCH(request: NextRequest) {
   if (!UUID.test(productId) || imageUrls.length > 4 || imageUrls.length !== submitted.length || new Set(imageUrls).size !== imageUrls.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি বৈধ পণ্যের ছবি দিন।" }, { status: 400 });
   }
-  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const storageUrl = process.env.R2_PUBLIC_URL;
   if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
   try {
     const origin = new URL(storageUrl).origin;
+    const legacyOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
     const valid = imageUrls.every(value => {
       const url = new URL(value);
       const parts = url.pathname.split("/");
-      const objectName = parts.pop() || "";
-      const folder = parts.pop() || "";
-      return url.origin === origin && url.protocol === "https:" &&
-        folder === productId &&
-        /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(?:jpg|png|webp)$/i.test(objectName) &&
-        url.pathname.startsWith("/storage/v1/object/public/product-images/") &&
-        !url.search && !url.hash;
+      const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+      const validFilename = /^[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(parts[3] || "");
+      const validAdminUpload = parts.length === 4 && parts[1] === "admin" &&
+        parts[2] === access.user.id && isUuid((parts[3] || "").replace(/\.(?:jpg|png|webp)$/i, ""));
+      const validMigratedPlant = parts.length === 4 && parts[1] === "plant-market" &&
+        isUuid(parts[2]) && validFilename;
+      const validR2 = url.origin === origin && (validAdminUpload || validMigratedPlant);
+      const legacyPrefixes = [
+        "/storage/v1/object/public/product-images/",
+        "/storage/v1/object/public/plant-product-images/",
+      ];
+      const validLegacy = !!legacyOrigin && url.origin === legacyOrigin && legacyPrefixes.some(prefix => {
+        if (!url.pathname.startsWith(prefix)) return false;
+        const objectPath = url.pathname.slice(prefix.length);
+        const parts = objectPath.split("/");
+        return parts.length === 2 && isUuid(parts[0]) &&
+          /^[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(parts[1]);
+      });
+      return url.protocol === "https:" && (validR2 || validLegacy) && !url.search && !url.hash;
     });
-    if (!valid) return NextResponse.json({ error: "শুধু এই পণ্যের AGRIVA Storage ছবিই ব্যবহার করা যাবে।" }, { status: 400 });
+    if (!valid) return NextResponse.json({ error: "শুধু এই Admin account-এর R2 বা পূর্বের পণ্যের Storage ছবি ব্যবহার করা যাবে।" }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
   }

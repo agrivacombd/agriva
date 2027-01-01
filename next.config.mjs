@@ -15,6 +15,7 @@ const nextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "**.supabase.co", pathname: "/storage/v1/object/**" },
       { protocol: "https", hostname: "agriva.com.bd", pathname: "/**" },
+      { protocol: "https", hostname: "assets.agriva.com.bd", pathname: "/**" },
     ],
   },
 };

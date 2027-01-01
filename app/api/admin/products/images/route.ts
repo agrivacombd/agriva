@@ -15,17 +15,29 @@ export async function PATCH(request: NextRequest) {
   if (!productId || imageUrls.length > 4 || imageUrls.length !== submitted.length) {
     return NextResponse.json({ error: "সর্বোচ্চ ৪টি সঠিক product image URL দিন।" }, { status: 400 });
   }
-  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const storageUrl = process.env.R2_PUBLIC_URL;
   if (!storageUrl) return NextResponse.json({ error: "Storage configuration পাওয়া যায়নি।" }, { status: 500 });
   try {
     const origin = new URL(storageUrl).origin;
+    const legacyBase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
     const valid = imageUrls.every(value => {
       const url = new URL(value);
-      return url.origin === origin && url.protocol === "https:" &&
-        /^\/storage\/v1\/object\/public\/product-images\/[0-9a-f-]+\/[0-9a-f-]{8}-[0-9a-f-]{4}-4[0-9a-f-]{3}-[89ab][0-9a-f-]{3}-[0-9a-f-]{12}\.(?:jpg|png|webp)$/i.test(url.pathname) &&
-        !url.search && !url.hash;
+      const parts = url.pathname.split("/");
+      const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+      const validFilename = /^[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(parts[3] || "");
+      const validAdminUpload = parts.length === 4 && parts[1] === "admin" &&
+        isUuid(parts[2]) && isUuid(parts[3]?.replace(/\.(?:jpg|png|webp)$/i, "") || "");
+      const validMigratedMarketplace = parts.length === 4 && parts[1] === "marketplace" &&
+        isUuid(parts[2]) && validFilename;
+      const validR2Key = validAdminUpload || validMigratedMarketplace;
+      const legacyPrefix = "/storage/v1/object/public/product-images/";
+      const legacyPath = url.pathname.startsWith(legacyPrefix) &&
+        /^[0-9a-f-]+\/[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(url.pathname.slice(legacyPrefix.length));
+      const validR2 = url.origin === origin && validR2Key;
+      const validLegacy = !!legacyBase && url.origin === legacyBase && legacyPath;
+      return url.protocol === "https:" && (validR2 || validLegacy) && !url.search && !url.hash;
     });
-    if (!valid) return NextResponse.json({ error: "শুধু AGRIVA product storage-এর ছবি ব্যবহার করা যাবে।" }, { status: 400 });
+    if (!valid) return NextResponse.json({ error: "শুধু AGRIVA Admin image storage-এর ছবি ব্যবহার করা যাবে।" }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
   }
