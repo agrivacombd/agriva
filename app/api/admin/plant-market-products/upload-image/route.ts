@@ -88,10 +88,17 @@ export async function PATCH(request: NextRequest) {
       const validMigratedPlant = parts.length === 4 && parts[1] === "plant-market" &&
         isUuid(parts[2]) && validFilename;
       const validR2 = url.origin === origin && (validAdminUpload || validMigratedPlant);
-      const prefix = "/storage/v1/object/public/product-images/";
-      const filename = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
-      const validLegacy = !!legacyOrigin && url.origin === legacyOrigin && filename.startsWith(productId + "/") &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(filename.slice(productId.length + 1));
+      const legacyPrefixes = [
+        "/storage/v1/object/public/product-images/",
+        "/storage/v1/object/public/plant-product-images/",
+      ];
+      const validLegacy = !!legacyOrigin && url.origin === legacyOrigin && legacyPrefixes.some(prefix => {
+        if (!url.pathname.startsWith(prefix)) return false;
+        const objectPath = url.pathname.slice(prefix.length);
+        const parts = objectPath.split("/");
+        return parts.length === 2 && isUuid(parts[0]) &&
+          /^[a-z0-9][a-z0-9._-]{0,180}\.(?:jpg|png|webp)$/i.test(parts[1]);
+      });
       return url.protocol === "https:" && (validR2 || validLegacy) && !url.search && !url.hash;
     });
     if (!valid) return NextResponse.json({ error: "শুধু এই Admin account-এর R2 বা পূর্বের পণ্যের Storage ছবি ব্যবহার করা যাবে।" }, { status: 400 });
