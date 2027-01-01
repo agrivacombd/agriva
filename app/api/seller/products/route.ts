@@ -53,20 +53,20 @@ export async function POST(request: NextRequest) {
   }
 
   if (imageUrls.length) {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!supabaseUrl) return NextResponse.json({ error: "ছবির storage configuration পাওয়া যায়নি।" }, { status: 500 });
+    const publicBase = process.env.R2_PUBLIC_URL;
+    if (!publicBase) return NextResponse.json({ error: "ছবির storage configuration পাওয়া যায়নি।" }, { status: 500 });
     try {
-      const base = new URL(supabaseUrl);
+      const base = new URL(publicBase);
       const validImageUrls = imageUrls.every((imageUrl) => {
         const image = new URL(imageUrl);
-        const expectedPrefix = `/storage/v1/object/public/product-images/${user.id}/`;
-        const fileName = image.pathname.startsWith(expectedPrefix) ? image.pathname.slice(expectedPrefix.length) : "";
-        const validFileName = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(fileName);
+        const prefix = `/marketplace/${user.id}/`;
+        const fileName = image.pathname.startsWith(prefix) ? image.pathname.slice(prefix.length) : "";
+        const validFileName = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|png|webp)$/i.test(fileName);
         return image.origin === base.origin && validFileName && !image.search && !image.hash && image.protocol === "https:";
       });
-      if (!validImageUrls) return NextResponse.json({ error: "শুধু নিজের account থেকে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
+      if (!validImageUrls) return NextResponse.json({ error: "শুধু নিজের Marketplace account থেকে আপলোড করা সর্বোচ্চ ৪টি ছবি ব্যবহার করা যাবে।" }, { status: 400 });
     } catch {
-      return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
+      return NextResponse.json({ error: "ছবির URL সঠিক নয়।" }, { status: 400 });
     }
   }
 
